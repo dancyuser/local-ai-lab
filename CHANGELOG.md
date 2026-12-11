@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — 2026-12-12
+
+- Correct power scenarios; add public power sweeps, price snapshots and resale lifecycle policy. Endgame subject to measured power and economics.
+
 ## 0.4.0 — 2026-12-12
 
 - Adopt endgame-first modular platform principle; revise tiers and procurement gates.
