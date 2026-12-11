@@ -76,10 +76,10 @@
     "id": "3",
     "name": "Endgame under AC cap",
     "vram_gib": [
-      96,
-      128
+      48,
+      96
     ],
-    "wall_w_target": 1000,
+    "wall_w_target": 850,
     "ram_gib": [
       256,
       512
@@ -92,7 +92,13 @@
       2,
       4
     ],
-    "platform_policy": "ADR-0002; capacities are targets not validated BOM; higher VRAM optional if power and cost permit"
+    "platform_policy": "ADR-0002; capacities are targets not validated BOM; higher VRAM optional if power and cost permit",
+    "vram_gib_stretch": [
+      96,
+      192
+    ],
+    "wall_w_hard_ceiling": 1000,
+    "notes": "48–96 GiB provisional planning band, not verified; stretch only after real full-system power and cost validation. Physical slots are not simultaneous GPU population."
   },
   {
     "id": "X",
