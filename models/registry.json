@@ -1,0 +1,133 @@
+[
+  {
+    "id": "M01",
+    "name": "Nemotron-Cascade-14B-Thinking",
+    "total_b": 14,
+    "active_b": 14,
+    "architecture": "dense",
+    "source_ids": [
+      "S01",
+      "S10"
+    ],
+    "artifacts": [
+      {
+        "quant": "Q4_0",
+        "download_gb": 8.54,
+        "gpu_weights_gb": null
+      }
+    ],
+    "tier": [
+      "0",
+      "1"
+    ],
+    "notes": "Q4 quality and performance untested"
+  },
+  {
+    "id": "M02",
+    "name": "Qwen4-35B-A3B GSQ-RCO",
+    "total_b": 35,
+    "active_b": 3,
+    "architecture": "MoE + external embeddings",
+    "source_ids": [
+      "S02",
+      "S13",
+      "S14"
+    ],
+    "artifacts": [
+      {
+        "quant": "IQ2_S",
+        "gpu_weights_gb": 11.88,
+        "recovery_pct": 95.3,
+        "download_gb": null,
+        "external_ngram_bf16_gb": 40.96,
+        "external_ngram_q8_gb": 21.76
+      },
+      {
+        "quant": "Q2_K_XL",
+        "gpu_weights_gb": 12.96,
+        "recovery_pct": 96,
+        "download_gb": null,
+        "external_ngram_bf16_gb": 40.96,
+        "external_ngram_q8_gb": 21.76
+      },
+      {
+        "quant": "IQ3_XXS",
+        "gpu_weights_gb": 14.03,
+        "recovery_pct": 100.2,
+        "download_gb": null,
+        "external_ngram_bf16_gb": 40.96,
+        "external_ngram_q8_gb": 21.76
+      },
+      {
+        "quant": "IQ3_S",
+        "gpu_weights_gb": 15.11,
+        "recovery_pct": 98.4,
+        "download_gb": null,
+        "external_ngram_bf16_gb": 40.96,
+        "external_ngram_q8_gb": 21.76
+      }
+    ],
+    "tier": [
+      "1",
+      "2"
+    ],
+    "notes": "GPU weight figures exclude runtime and external ngram; recovery on five tests with BF16 table, xhigh. Q8 table unbenchmarked."
+  },
+  {
+    "id": "M03",
+    "name": "Qwen4-35B-A3B AtomicChat derivative",
+    "total_b": 35,
+    "active_b": 3,
+    "source_ids": [
+      "S11",
+      "X-018"
+    ],
+    "tier": [
+      "1",
+      "2"
+    ],
+    "notes": "Modified weights; quality regression, license, provenance and benign-task behavior need checking; no installation advice."
+  },
+  {
+    "id": "M04",
+    "name": "Qwen4-35B-A3B-Cyber-GGUF",
+    "total_b": 35,
+    "active_b": 3,
+    "source_ids": [
+      "S04"
+    ],
+    "tier": [
+      "1",
+      "2"
+    ],
+    "notes": "Authorized defensive evaluation only; compare against base on evidence analysis, secure coding and false-positive rate"
+  },
+  {
+    "id": "M05",
+    "name": "Nanbeige4.3-3B",
+    "total_b": 4.17,
+    "non_embedding_b": 3,
+    "architecture": "looped transformer",
+    "source_ids": [
+      "S08",
+      "S09",
+      "S15",
+      "X-019"
+    ],
+    "tier": [
+      "0",
+      "1"
+    ],
+    "artifacts": [
+      {
+        "quant": "Q4_K_M",
+        "download_gb": null
+      },
+      {
+        "quant": "Q6_K",
+        "download_gb": null
+      }
+    ],
+    "notes": "22 layers repeated; 512K advertised context not proof of practical fit; exact quant/runtime test pending"
+  }
+]
