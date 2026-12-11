@@ -1,0 +1,57 @@
+[
+  {
+    "id": "P01",
+    "gpu": "RTX 3090",
+    "market": "eBay US",
+    "currency": "USD",
+    "price_type": "sold",
+    "median": 1650,
+    "low_quartile": 1550,
+    "high_quartile": 1750,
+    "sample_n": 94,
+    "from": "2026-09-29",
+    "to": "2026-11-14",
+    "source_ids": [
+      "S61"
+    ]
+  },
+  {
+    "id": "P02",
+    "gpu": "RTX 3090",
+    "market": "eBay 7 markets",
+    "currency": "USD",
+    "price_type": "median_daily_average_sold",
+    "median": 1691,
+    "to": "2026-12-11",
+    "source_ids": [
+      "S60"
+    ]
+  },
+  {
+    "id": "P03",
+    "gpu": "RTX 3090",
+    "market": "RF",
+    "currency": "RUB",
+    "price_type": "asking_secondary_report",
+    "spring_2026": 60000,
+    "autumn_2026_lower_bound": 100000,
+    "source_ids": [
+      "S62"
+    ]
+  },
+  {
+    "id": "P04",
+    "gpu": "RTX 3090",
+    "market": "RF Farpost",
+    "currency": "RUB",
+    "price_type": "asking",
+    "observations": [
+      95000,
+      120000
+    ],
+    "observed": "2026-12-12",
+    "source_ids": [
+      "S63"
+    ]
+  }
+]
