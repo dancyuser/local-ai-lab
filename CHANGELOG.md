@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-12
+
+- Resolve Magnitude, Strata, DSX, MFlashKV, Rosetta, Feynman, Theta and DFIR dataset sources.
+- Add Tier 1L, benchmark comparisons, power methodology and procurement delta.
+- Preserve unresolved claims and exact source-ID uncertainty.
+
 ## 0.2.0 — 2026-12-11
 
 - Initialize public repository and normalized registries.
