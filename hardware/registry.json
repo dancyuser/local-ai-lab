@@ -1,0 +1,63 @@
+[
+  {
+    "id": "H01",
+    "name": "RTX 3090",
+    "vram_gib": 24,
+    "nominal_gpu_w": 350,
+    "target_gpu_w": 250,
+    "status": "candidate"
+  },
+  {
+    "id": "H02",
+    "name": "RTX 5060 Ti 16GB",
+    "vram_gib": 16,
+    "nominal_gpu_w": 180,
+    "target_gpu_w": 180,
+    "status": "candidate"
+  },
+  {
+    "id": "H03",
+    "name": "CMP 50HX modified",
+    "vram_gib": 20,
+    "nominal_gpu_w": 225,
+    "target_gpu_w": 170,
+    "status": "seller_claim",
+    "source_ids": [
+      "S16"
+    ],
+    "notes": "20 GiB retrofit; verify full VRAM, driver, PCIe, stability; no display output"
+  },
+  {
+    "id": "H04",
+    "name": "V100 SXM2",
+    "vram_gib_options": [
+      16,
+      32
+    ],
+    "nominal_gpu_w": 300,
+    "status": "experimental",
+    "notes": "Volta sm70; cooling, carrier, power, runtime support"
+  },
+  {
+    "id": "H05",
+    "name": "ZX-DU99D4 V1.31 / 2x E5-2680 v4",
+    "status": "candidate",
+    "notes": "NUMA, PCIe lane wiring, BIOS and Above 4G need verification"
+  },
+  {
+    "id": "H06",
+    "name": "Huananzhi BD4 / E5-2695 v4",
+    "status": "candidate",
+    "notes": "single socket; actual dual GPU lane width and physical spacing unverified"
+  },
+  {
+    "id": "H07",
+    "name": "AX-X99-6PLUS / 2x E5-2698 v3",
+    "status": "defer"
+  },
+  {
+    "id": "H08",
+    "name": "Spring V100-SXM2-NVLINK_D V2.10",
+    "status": "experimental"
+  }
+]
