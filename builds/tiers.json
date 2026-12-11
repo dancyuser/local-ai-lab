@@ -7,9 +7,9 @@
   },
   {
     "id": "1",
-    "name": "Single GPU",
+    "name": "Initial population of scalable platform",
     "vram_gib": [
-      16,
+      12,
       24
     ],
     "wall_w_target": 600,
@@ -39,33 +39,60 @@
         "vram_gib": 20,
         "notes": "experimental CMP"
       }
-    ]
+    ],
+    "ssd_tb": [
+      1,
+      2
+    ],
+    "gpu_count": [
+      1,
+      1
+    ],
+    "platform_policy": "ADR-0002; target same board/CPU through Tier 3"
   },
   {
     "id": "2",
-    "name": "Dual GPU",
+    "name": "Expanded population",
     "vram_gib": [
-      32,
-      48
+      24,
+      96
     ],
     "wall_w_target": 850,
     "ram_gib": [
       64,
       128
-    ]
+    ],
+    "ssd_tb": [
+      2,
+      4
+    ],
+    "gpu_count": [
+      2,
+      2
+    ],
+    "platform_policy": "ADR-0002"
   },
   {
     "id": "3",
-    "name": "Home ceiling",
+    "name": "Endgame under AC cap",
     "vram_gib": [
-      48,
-      96
+      96,
+      128
     ],
     "wall_w_target": 1000,
     "ram_gib": [
-      128,
-      256
-    ]
+      256,
+      512
+    ],
+    "ssd_tb": [
+      8,
+      16
+    ],
+    "gpu_count": [
+      2,
+      4
+    ],
+    "platform_policy": "ADR-0002; capacities are targets not validated BOM; higher VRAM optional if power and cost permit"
   },
   {
     "id": "X",
