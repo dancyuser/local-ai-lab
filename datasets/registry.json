@@ -1,0 +1,20 @@
+[
+  {
+    "id": "D01",
+    "name": "AIR-DS-2026-001 ARTEX vs Mizan Chain",
+    "source_ids": [
+      "S32",
+      "S33"
+    ],
+    "size_gb": 401,
+    "license": "CC-BY-NC-4.0",
+    "purpose": "Offline defensive incident reconstruction, detection quality, log evidence QA",
+    "tier": [
+      "0",
+      "1",
+      "2"
+    ],
+    "status": "metadata_only",
+    "notes": "Use selected sanitized evidence; no live execution; commercial use requires separate license. Storage and processing overhead separate from GPU memory."
+  }
+]
