@@ -17,6 +17,28 @@
     "ram_gib": [
       32,
       64
+    ],
+    "variants": [
+      {
+        "id": "1L",
+        "vram_gib": 12,
+        "notes": "hybrid MoE, not general full-GPU minimum; compare price/power"
+      },
+      {
+        "id": "1A",
+        "vram_gib": 24,
+        "notes": "capacity-oriented"
+      },
+      {
+        "id": "1B",
+        "vram_gib": 16,
+        "notes": "efficiency-oriented"
+      },
+      {
+        "id": "1C",
+        "vram_gib": 20,
+        "notes": "experimental CMP"
+      }
     ]
   },
   {
