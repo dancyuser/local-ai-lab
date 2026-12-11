@@ -110,5 +110,350 @@
     "engine": "Strata/Maya",
     "kind": "seller_claim",
     "marketplace_id": "AV-003"
+  },
+  {
+    "id": "B09",
+    "model_id": "M02",
+    "hardware_id": "H09",
+    "engine_id": "E03",
+    "metric": "decode",
+    "value": 236.7,
+    "baseline_value": 65.7,
+    "baseline_engine": "llama.cpp",
+    "unit": "tok/s",
+    "quant": "GSQ-RCO IQ3_XXS",
+    "kv_quant": "q4_0",
+    "external_ngram": "BF16",
+    "cpu": "Ryzen 5 5600",
+    "ram_gib": 16,
+    "task": "AIME 2025",
+    "reported_context_label": null,
+    "actual_context_tokens": null,
+    "configured_context_tokens": 196608,
+    "kind": "community_report",
+    "source_ids": [
+      "S22",
+      "S23",
+      "X-028"
+    ],
+    "notes": "DFlash2; screenshot chart; version, acceptance, wall W, repeat count unknown"
+  },
+  {
+    "id": "B10",
+    "model_id": "M02",
+    "hardware_id": "H09",
+    "engine_id": "E03",
+    "metric": "decode",
+    "value": 180.4,
+    "baseline_value": 57.7,
+    "baseline_engine": "llama.cpp",
+    "unit": "tok/s",
+    "quant": "GSQ-RCO IQ3_XXS",
+    "kv_quant": "q4_0",
+    "external_ngram": "BF16",
+    "cpu": "Ryzen 5 5600",
+    "ram_gib": 16,
+    "task": "HumanEval+",
+    "reported_context_label": null,
+    "actual_context_tokens": null,
+    "configured_context_tokens": 196608,
+    "kind": "community_report",
+    "source_ids": [
+      "S22",
+      "S23",
+      "X-028"
+    ],
+    "notes": "DFlash2; screenshot chart; version, acceptance, wall W, repeat count unknown"
+  },
+  {
+    "id": "B11",
+    "model_id": "M02",
+    "hardware_id": "H09",
+    "engine_id": "E03",
+    "metric": "decode",
+    "value": 125.3,
+    "baseline_value": 30.8,
+    "baseline_engine": "llama.cpp",
+    "unit": "tok/s",
+    "quant": "GSQ-RCO IQ3_XXS",
+    "kv_quant": "q4_0",
+    "external_ngram": "BF16",
+    "cpu": "Ryzen 5 5600",
+    "ram_gib": 16,
+    "task": "long context",
+    "reported_context_label": "190K",
+    "actual_context_tokens": null,
+    "configured_context_tokens": 196608,
+    "kind": "community_report",
+    "source_ids": [
+      "S22",
+      "S23",
+      "X-028"
+    ],
+    "notes": "DFlash2; screenshot chart; version, acceptance, wall W, repeat count unknown"
+  },
+  {
+    "id": "B12",
+    "model_id": "M02",
+    "hardware_id": "H09",
+    "engine_id": "E03",
+    "metric": "prefill",
+    "value": 4087,
+    "baseline_value": 1799,
+    "baseline_engine": "llama.cpp",
+    "unit": "tok/s",
+    "quant": "GSQ-RCO IQ3_XXS",
+    "kv_quant": "q4_0",
+    "external_ngram": "BF16",
+    "cpu": "Ryzen 5 5600",
+    "ram_gib": 16,
+    "task": "long context",
+    "reported_context_label": "190K",
+    "actual_context_tokens": null,
+    "configured_context_tokens": 196608,
+    "kind": "community_report",
+    "source_ids": [
+      "S22",
+      "S23",
+      "X-028"
+    ],
+    "notes": "DFlash2; screenshot chart; version, acceptance, wall W, repeat count unknown"
+  },
+  {
+    "id": "B13",
+    "model_id": "M02",
+    "hardware_id": "H09",
+    "engine_id": "E03",
+    "metric": "prefill",
+    "value": 3659,
+    "baseline_value": 2394,
+    "baseline_engine": "llama.cpp",
+    "unit": "tok/s",
+    "quant": "GSQ-RCO IQ3_XXS",
+    "kv_quant": "q4_0",
+    "external_ngram": "BF16",
+    "cpu": "Ryzen 5 5600",
+    "ram_gib": 16,
+    "task": "long context",
+    "reported_context_label": "32K",
+    "actual_context_tokens": null,
+    "configured_context_tokens": 196608,
+    "kind": "community_report",
+    "source_ids": [
+      "S22",
+      "S23",
+      "X-028"
+    ],
+    "notes": "DFlash2; screenshot chart; version, acceptance, wall W, repeat count unknown"
+  },
+  {
+    "id": "B14",
+    "model_id": "M02",
+    "hardware_id": "H09",
+    "engine_id": "E03",
+    "metric": "decode_peak",
+    "value": 282.7,
+    "baseline_value": null,
+    "baseline_engine": "llama.cpp",
+    "unit": "tok/s",
+    "quant": "GSQ-RCO IQ3_XXS",
+    "kv_quant": "q4_0",
+    "external_ngram": "BF16",
+    "cpu": "Ryzen 5 5600",
+    "ram_gib": 16,
+    "task": "unspecified",
+    "reported_context_label": null,
+    "actual_context_tokens": null,
+    "configured_context_tokens": 196608,
+    "kind": "community_report",
+    "source_ids": [
+      "S22",
+      "S23",
+      "X-028"
+    ],
+    "notes": "DFlash2; screenshot chart; version, acceptance, wall W, repeat count unknown"
+  },
+  {
+    "id": "B15",
+    "model_id": "M06",
+    "hardware_id": "H01",
+    "engine_id": "E09",
+    "metric": "decode",
+    "value": 15,
+    "unit": "tok/s",
+    "ram_gib": 64,
+    "storage": "PCIe 4.0 SSD",
+    "quant": "IQ2_XXS GSQ-RCO",
+    "kind": "developer_report",
+    "source_ids": [
+      "S25"
+    ],
+    "actual_context_tokens": null,
+    "notes": "Vendor benchmark; context, exact build, power not established"
+  },
+  {
+    "id": "B16",
+    "model_id": "M06",
+    "hardware_id": "H10",
+    "engine_id": "E09",
+    "metric": "decode",
+    "value": 6,
+    "unit": "tok/s",
+    "ram_gib": 32,
+    "storage": "PCIe 3.0 SSD",
+    "quant": "IQ2_XXS GSQ-RCO",
+    "kind": "developer_report",
+    "source_ids": [
+      "S25"
+    ],
+    "actual_context_tokens": null,
+    "notes": "Vendor benchmark; context, exact build, power not established"
+  },
+  {
+    "id": "B17",
+    "model_id": "M07",
+    "hardware_id": "H01",
+    "engine_id": "E09",
+    "metric": "decode",
+    "value": 79,
+    "unit": "tok/s",
+    "ram_gib": 64,
+    "storage": "PCIe 4.0 SSD",
+    "quant": "Q2_0 GSQ-RCO",
+    "kind": "developer_report",
+    "source_ids": [
+      "S25"
+    ],
+    "actual_context_tokens": null,
+    "notes": "Vendor benchmark; context, exact build, power not established"
+  },
+  {
+    "id": "B18",
+    "model_id": "M07",
+    "hardware_id": "H10",
+    "engine_id": "E09",
+    "metric": "decode",
+    "value": 28,
+    "unit": "tok/s",
+    "ram_gib": 32,
+    "storage": "PCIe 3.0 SSD",
+    "quant": "Q2_0 GSQ-RCO",
+    "kind": "developer_report",
+    "source_ids": [
+      "S25"
+    ],
+    "actual_context_tokens": null,
+    "notes": "Vendor benchmark; context, exact build, power not established"
+  },
+  {
+    "id": "B19",
+    "model_id": "M11",
+    "hardware_id": "H01",
+    "engine_id": "E09",
+    "metric": "decode",
+    "value": 4,
+    "unit": "tok/s",
+    "ram_gib": 64,
+    "storage": "PCIe 4.0 SSD",
+    "quant": "UD-IQ2_XXS",
+    "kind": "developer_report",
+    "source_ids": [
+      "S25"
+    ],
+    "actual_context_tokens": null,
+    "notes": "Vendor benchmark; context, exact build, power not established"
+  },
+  {
+    "id": "B20",
+    "model_id": "M06",
+    "hardware_id": "H01",
+    "gpu_count": 2,
+    "engine_id": "E10",
+    "metric": "decode",
+    "low": 40,
+    "unit": "tok/s",
+    "ram_gib": 128,
+    "cpu": "i7-12700K",
+    "quant": "T16",
+    "kind": "developer_report",
+    "source_ids": [
+      "S26"
+    ],
+    "notes": "40+; expert deferral changes computation; exact speed profile not established"
+  },
+  {
+    "id": "B21",
+    "model_id": "M06",
+    "hardware_id": "H11",
+    "gpu_count": 2,
+    "engine_id": "E10",
+    "metric": "decode",
+    "low": 21,
+    "high": 23,
+    "unit": "tok/s",
+    "ram_gib": 108,
+    "quant": "T16",
+    "reported_context_label": "123K prompt",
+    "kind": "developer_report",
+    "source_ids": [
+      "S26"
+    ]
+  },
+  {
+    "id": "B22",
+    "model_id": "M06",
+    "hardware_id": "H11",
+    "gpu_count": 2,
+    "engine_id": "E10",
+    "metric": "prefill",
+    "value": 467,
+    "unit": "tok/s",
+    "ram_gib": 108,
+    "quant": "T16",
+    "reported_context_label": "123K prompt",
+    "kind": "developer_report",
+    "source_ids": [
+      "S26"
+    ]
+  },
+  {
+    "id": "B23",
+    "model_id": "M02",
+    "hardware_id": "H10",
+    "engine_id": "E03",
+    "metric": "decode",
+    "value": 133,
+    "baseline_value": 120,
+    "baseline_engine": "Strata old MTP",
+    "unit": "tok/s",
+    "quant": "GSQ-RCO IQ2_S",
+    "kind": "developer_report",
+    "source_ids": [
+      "S21"
+    ],
+    "notes": "15 prompts x 5; contexts 1/8/32K; not baseline llama.cpp"
+  },
+  {
+    "id": "B24",
+    "model_id": "M08",
+    "metric": "OOD differential fuzz match",
+    "value": 91.41,
+    "unit": "percent",
+    "kind": "developer_report",
+    "source_ids": [
+      "S30"
+    ],
+    "notes": "454 builds /169 functions; repair 95.59% separate multi-turn setup"
+  },
+  {
+    "id": "B25",
+    "model_id": "M08",
+    "metric": "OOD differential fuzz match with repair",
+    "value": 95.59,
+    "unit": "percent",
+    "kind": "developer_report",
+    "source_ids": [
+      "S30"
+    ]
   }
 ]
