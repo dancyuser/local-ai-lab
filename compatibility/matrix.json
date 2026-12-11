@@ -64,5 +64,75 @@
     "fit": "unverified",
     "speed_tok_s": null,
     "notes": "Version and exact file split unresolved"
+  },
+  {
+    "model_id": "M02",
+    "tier": "1",
+    "hardware_id": "H09",
+    "engine_id": "E03",
+    "quant": "IQ3_XXS",
+    "fit": "community_report",
+    "speed_tok_s": null,
+    "benchmark_ids": [
+      "B09",
+      "B10",
+      "B11",
+      "B12",
+      "B13",
+      "B14"
+    ],
+    "notes": "12GiB hybrid, not full residency; no independent reproduction"
+  },
+  {
+    "model_id": "M06",
+    "tier": "1",
+    "hardware_id": "H01",
+    "engine_id": "E09",
+    "quant": "IQ2_XXS",
+    "fit": "developer_report",
+    "speed_tok_s": 15,
+    "benchmark_ids": [
+      "B15"
+    ]
+  },
+  {
+    "model_id": "M06",
+    "tier": "1",
+    "hardware_id": "H10",
+    "engine_id": "E09",
+    "quant": "IQ2_XXS",
+    "fit": "developer_report",
+    "speed_tok_s": 6,
+    "benchmark_ids": [
+      "B16"
+    ]
+  },
+  {
+    "model_id": "M06",
+    "tier": "2",
+    "hardware_id": "H01",
+    "engine_id": "E10",
+    "gpu_count": 2,
+    "quant": "T16",
+    "fit": "developer_report",
+    "speed_tok_s": null,
+    "benchmark_ids": [
+      "B20"
+    ],
+    "notes": "40+ claimed, quality check with expert deferral off"
+  },
+  {
+    "model_id": "M06",
+    "tier": "2",
+    "hardware_id": "H11",
+    "engine_id": "E10",
+    "gpu_count": 2,
+    "quant": "T16",
+    "fit": "developer_report",
+    "speed_tok_s": null,
+    "benchmark_ids": [
+      "B21",
+      "B22"
+    ]
   }
 ]
