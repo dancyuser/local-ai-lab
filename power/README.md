@@ -4,3 +4,6 @@ AC estimate = (host DC + sum GPU DC) / PSU efficiency. Design ceiling 1000 W AC;
 
 ## Dec 12 methodology update
 See S34: B200 microbenchmark shows input data can change switching activity and power limiting; do not generalize its 10% effect to consumer GPUs. Test realistic prompts, separate prefill/decode, measure warm steady-state and peaks at wall, GPU board power and clocks. No new measured wall power in this intake.
+
+## Superseding power policy
+See [ADR 0003](../decisions/0003-power-lifecycle.md) and [equal-cap scenarios](scenarios.json). Prior 180W host assumption and mixed caps are illustrative only, not comparable or validated. Preferred 850W sustained, hard 1000W AC subject to circuit validation. S53–S59/S65 document external tests; no verified full-system worst-case yet.
