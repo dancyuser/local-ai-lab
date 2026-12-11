@@ -675,5 +675,96 @@
     "note": "96GB, 300W board power; premium aspirational target",
     "status": "primary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S53",
+    "url": "https://llmgarage.ai/power-limit-tokens-per-second-benchmark/",
+    "note": "6x3090 MiniMax M2.5 UD_IQ2_M; power sweep GPU DC only; 150W prefill 2549 vs 9893 at 350W, decode 62.6 vs 72.6; different contexts",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S54",
+    "url": "https://github.com/AnnoyingTechnology/nvidia-dual-3090-llm-inference",
+    "note": "2x3090 stock Qwen3.8-27B W4A16 DFlash2; fixed decode/prefill cells; 150W 102.9/966.9, 200W 172.7/1499, 225W 180.3/1570.6; not wall W",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S55",
+    "url": "https://www.reddit.com/r/LocalLLaMA/comments/1te9o18/finding_the_4x_3090_sweet_spot/",
+    "note": "4x3090 Qwen3.6-27B FP16 TP4; 220W cap 27 decode, 220 prefill; wall W unknown",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S56",
+    "url": "https://github.com/alesha-pro/4x3090-llm-benchmarks",
+    "note": "4x3090 96GB, mostly 220W/card; matched campaigns, P2P verified; not wall W",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S57",
+    "url": "https://github.com/TheSOV/quad-3090-llm-bench",
+    "note": "4x3090 WRX80 5965WX 128GB, board power NVML not wall",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S58",
+    "url": "https://ollama.linkworksinc.com/hardware/hydra",
+    "note": "Search snippet claims 800W load, 170W idle at wall; direct page inaccessible; not validated",
+    "status": "identified",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S59",
+    "url": "https://www.reddit.com/r/LocalLLaMA/comments/1dvax0g/making_the_best_low_cost_relatively_4x3090/",
+    "note": "4x3090 community build, 2050W PSU, claimed 1800W+ training; inference unspecified",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S60",
+    "url": "https://www.pcprice.watch/gpu-prices",
+    "note": "7 eBay markets completed sales; median of daily averages, not individual trades; Dec 11 2026 3090 $1691, category index +51% vs Jan 2025",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S61",
+    "url": "https://www.soldcomps.io/comps/rtx-3090",
+    "note": "US eBay 94 completed sales Sep29-Nov14 2026; median $1650, middle half $1550–1750",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S62",
+    "url": "https://tvgram.ru/mknewsru/30774",
+    "note": "Secondary report Russian asking prices 60k spring to >100k autumn 2026; no representative sold data",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S63",
+    "url": "https://www.farpost.ru/tech/computers/components/video/?condition%5B%5D=used&query=GeForce%2BRTX%2B30%2BSeries%2C+GeForce%2BRTX%2B3090",
+    "note": "Russian asking prices 95k/120k; not sales",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S64",
+    "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a5000/",
+    "note": "24GB, 230W nominal, dual slot",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S65",
+    "url": "https://kimono-oyaji.com/en/gpu-power-saving-local-llm-en/",
+    "note": "Single 3090: 370W cap actual 244W, 25 t/s; 150W cap actual154W, 9.5 t/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
   }
 ]
