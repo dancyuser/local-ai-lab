@@ -1,0 +1,90 @@
+[
+  {
+    "id": "O01",
+    "name": "GSQ-RCO mixed precision",
+    "source_ids": [
+      "S02",
+      "S13",
+      "S14"
+    ],
+    "tier": [
+      "1",
+      "2"
+    ],
+    "status": "test",
+    "notes": "Evaluate actual memory, quality and supported kernels"
+  },
+  {
+    "id": "O02",
+    "name": "Inference Techniques corpus",
+    "source_ids": [
+      "S05"
+    ],
+    "tier": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "status": "index",
+    "notes": "Do not import all 798 claims blindly; filter by device and verify upstream"
+  },
+  {
+    "id": "O03",
+    "name": "Network of Theseus",
+    "source_ids": [
+      "S06"
+    ],
+    "tier": [
+      "X"
+    ],
+    "status": "research_pending"
+  },
+  {
+    "id": "O04",
+    "name": "SSD-backed PLE / ngram",
+    "source_ids": [
+      "S02"
+    ],
+    "tier": [
+      "1",
+      "2"
+    ],
+    "status": "test",
+    "notes": "Record disk latency, read throughput, file sizes, runtime"
+  },
+  {
+    "id": "O05",
+    "name": "MTP speculative decoding",
+    "source_ids": [
+      "S02"
+    ],
+    "tier": [
+      "1",
+      "2"
+    ],
+    "status": "test",
+    "notes": "H200 author test 0.9–1.5x across three prompts, not portable to consumer GPU"
+  },
+  {
+    "id": "O06",
+    "name": "DFlash2",
+    "source_ids": [
+      "S15"
+    ],
+    "tier": [
+      "0",
+      "1"
+    ],
+    "status": "verify"
+  },
+  {
+    "id": "O07",
+    "name": "Spellbreaker",
+    "source_ids": [
+      "S12"
+    ],
+    "tier": [],
+    "status": "unresolved"
+  }
+]
