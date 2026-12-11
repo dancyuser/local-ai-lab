@@ -1,0 +1,97 @@
+[
+  {
+    "id": "E01",
+    "name": "llama.cpp",
+    "source_ids": [
+      "S17"
+    ],
+    "tier": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "status": "baseline"
+  },
+  {
+    "id": "E02",
+    "name": "Ollama",
+    "url": "https://github.com/ollama/ollama",
+    "tier": [
+      "0",
+      "1",
+      "2"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "E03",
+    "name": "Strata/Maya",
+    "source_ids": [
+      "S02"
+    ],
+    "tier": [
+      "1",
+      "2"
+    ],
+    "status": "verify",
+    "notes": "Strata mentioned by model card; Maya and exact version unresolved"
+  },
+  {
+    "id": "E04",
+    "name": "vLLM",
+    "url": "https://github.com/vllm-project/vllm",
+    "tier": [
+      "1",
+      "2",
+      "3"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "E05",
+    "name": "SGLang",
+    "url": "https://github.com/sgl-project/sglang",
+    "tier": [
+      "1",
+      "2",
+      "3"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "E06",
+    "name": "all-uncensored-ai",
+    "source_ids": [
+      "S03"
+    ],
+    "tier": [
+      "0",
+      "1"
+    ],
+    "status": "reference_only",
+    "notes": "Model selector/setup wrapper around Ollama; review supply chain and fit scoring; no execution"
+  },
+  {
+    "id": "E07",
+    "name": "llmfit",
+    "url": "https://github.com/AlexsJones/llmfit",
+    "tier": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "status": "identified",
+    "notes": "Alternative selector referenced by S03; independent evaluation pending"
+  },
+  {
+    "id": "E08",
+    "name": "Basalt",
+    "tier": [
+      "1",
+      "2"
+    ],
+    "status": "unresolved"
+  }
+]
