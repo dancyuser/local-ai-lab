@@ -86,5 +86,87 @@
       "S26"
     ],
     "notes": "Do not conflate with SXM2"
+  },
+  {
+    "id": "H12",
+    "name": "Supermicro H12SSL-i / EPYC SP3",
+    "type": "platform",
+    "source_ids": [
+      "S45",
+      "S46"
+    ],
+    "status": "candidate",
+    "pcie_gen": 4,
+    "pcie_slots_advertised": [
+      "5 x16",
+      "2 x8"
+    ],
+    "ram_slots": 8,
+    "ram_channels": 8,
+    "notes": "Verify CPU BIOS/QVL, GPU enumeration, real slot spacing, airflow, storage expansion and price."
+  },
+  {
+    "id": "H13",
+    "name": "ASRock Rack ROMED8-2T / EPYC SP3",
+    "type": "platform",
+    "source_ids": [
+      "S45",
+      "S47"
+    ],
+    "status": "candidate",
+    "pcie_gen": 4,
+    "pcie_slots_advertised": [
+      "7 x16"
+    ],
+    "ram_slots": 8,
+    "ram_channels": 8,
+    "notes": "SLOT2 and storage share resources; exact simultaneous lane map required."
+  },
+  {
+    "id": "H14",
+    "name": "ASUS Pro WS WRX80E-SAGE SE WIFI II",
+    "type": "platform",
+    "source_ids": [
+      "S48"
+    ],
+    "status": "candidate",
+    "pcie_gen": 4,
+    "pcie_slots_advertised": [
+      "7 x16 physical"
+    ],
+    "ram_slots": 8,
+    "ram_channels": 8,
+    "notes": "Check CPU compatibility, lanes, physical spacing, BIOS and price."
+  },
+  {
+    "id": "H15",
+    "name": "RTX A6000",
+    "vram_gib": 48,
+    "nominal_gpu_w": 300,
+    "source_ids": [
+      "S50"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H16",
+    "name": "RTX 6000 Ada",
+    "vram_gib": 48,
+    "nominal_gpu_w": 300,
+    "source_ids": [
+      "S51"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H17",
+    "name": "RTX PRO 6000 Blackwell Max-Q",
+    "vram_gib": 96,
+    "nominal_gpu_w": 300,
+    "source_ids": [
+      "S52"
+    ],
+    "status": "aspirational",
+    "notes": "No price or availability verified."
   }
 ]
