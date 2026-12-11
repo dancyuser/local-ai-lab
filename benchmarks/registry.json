@@ -1,0 +1,114 @@
+[
+  {
+    "id": "B01",
+    "model_id": "M01",
+    "metric": "LiveCodeBench v6",
+    "value": 74.6,
+    "unit": "percent",
+    "kind": "screenshot_claim",
+    "source_ids": [
+      "X-001",
+      "X-004",
+      "S01"
+    ],
+    "notes": "Teacher 73.3 per screenshot; compare same protocol; no inference speed"
+  },
+  {
+    "id": "B02",
+    "model_id": "M02",
+    "metric": "mean recovery over five benchmarks",
+    "value": 100.2,
+    "unit": "percent_of_baseline",
+    "quant": "IQ3_XXS",
+    "kind": "developer_report",
+    "source_ids": [
+      "S02"
+    ],
+    "notes": "BF16 ngram, xhigh; 76.08 vs 75.91 raw mean, not statistical equivalence"
+  },
+  {
+    "id": "B03",
+    "model_id": "M05",
+    "metric": "SWE-bench Pro",
+    "value": 67.85,
+    "unit": "percent",
+    "kind": "developer_report",
+    "source_ids": [
+      "S08"
+    ],
+    "notes": "thinking mode; harness and comparability need verification"
+  },
+  {
+    "id": "B04",
+    "model_id": "M05",
+    "metric": "decode",
+    "low": 2,
+    "high": 3,
+    "unit": "tok/s",
+    "hardware": "Pixel 8a 8GB RAM",
+    "quant": null,
+    "engine": null,
+    "kind": "screenshot_claim",
+    "source_ids": [
+      "X-019"
+    ]
+  },
+  {
+    "id": "B05",
+    "metric": "TSecBench v2 agent score",
+    "value": 95.86,
+    "unit": "points/100",
+    "kind": "leaderboard",
+    "source_ids": [
+      "S07",
+      "X-008"
+    ],
+    "notes": "CyberRadix using deepseek/deepseek-flash, 7h16m, 2.07B tokens displayed; not standalone model or local speed"
+  },
+  {
+    "id": "B06",
+    "metric": "decode",
+    "low": 38.5,
+    "high": 41,
+    "unit": "tok/s",
+    "hardware": "RTX 3060 12GB",
+    "model": "Qwen3.5-9B-heretic-v2",
+    "quant": "Q4_K_M",
+    "engine": "Ollama 0.40.21",
+    "configured_context_tokens": 32768,
+    "actual_context_tokens": null,
+    "kind": "developer_report",
+    "source_ids": [
+      "S03"
+    ],
+    "notes": "Windows 11; context configured, not necessarily filled"
+  },
+  {
+    "id": "B07",
+    "metric": "decode",
+    "low": 50,
+    "high": 70,
+    "unit": "tok/s",
+    "hardware_id": "H03",
+    "model": "Qwen3.8 Flash Next",
+    "quant": "IQ3_S GSQ RCO",
+    "engine": "Strata/Maya",
+    "configured_context_tokens": 262144,
+    "actual_context_tokens": null,
+    "kind": "seller_claim",
+    "marketplace_id": "AV-003"
+  },
+  {
+    "id": "B08",
+    "metric": "prefill",
+    "low": 800,
+    "high": 1300,
+    "unit": "tok/s",
+    "hardware_id": "H03",
+    "model": "Qwen3.8 Flash Next",
+    "quant": "IQ3_S GSQ RCO",
+    "engine": "Strata/Maya",
+    "kind": "seller_claim",
+    "marketplace_id": "AV-003"
+  }
+]
