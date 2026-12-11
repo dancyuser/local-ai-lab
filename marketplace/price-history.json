@@ -25,7 +25,10 @@
     "to": "2026-12-11",
     "source_ids": [
       "S60"
-    ]
+    ],
+    "change_pct_vs_jan_2025": 92,
+    "change_pct_vs_prior_30d": 12,
+    "change_pct_vs_90d": 31
   },
   {
     "id": "P03",
@@ -52,6 +55,45 @@
     "observed": "2026-12-12",
     "source_ids": [
       "S63"
+    ]
+  },
+  {
+    "id": "P05",
+    "gpu": "RTX 3060",
+    "median": 374,
+    "currency": "USD",
+    "market": "eBay 7 markets",
+    "price_type": "median_daily_average_sold",
+    "to": "2026-12-11",
+    "change_pct_vs_jan_2025": 43,
+    "source_ids": [
+      "S60"
+    ]
+  },
+  {
+    "id": "P06",
+    "gpu": "RTX 3080",
+    "median": 521,
+    "currency": "USD",
+    "market": "eBay 7 markets",
+    "price_type": "median_daily_average_sold",
+    "to": "2026-12-11",
+    "change_pct_vs_jan_2025": 9,
+    "source_ids": [
+      "S60"
+    ]
+  },
+  {
+    "id": "P07",
+    "gpu": "RTX 4090",
+    "median": 3350,
+    "currency": "USD",
+    "market": "eBay 7 markets",
+    "price_type": "median_daily_average_sold",
+    "to": "2026-12-11",
+    "change_pct_vs_jan_2025": 67,
+    "source_ids": [
+      "S60"
     ]
   }
 ]
