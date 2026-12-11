@@ -1,0 +1,10 @@
+# Procurement
+
+1. Verify power budget and measure existing equipment.
+2. Test small models on existing devices before purchases.
+3. Select target GPU and motherboard together: physical spacing, PCIe electrical lanes, Above 4G, BIOS, driver support, RAM channels.
+4. Prioritize reusable PSU, case, cooling, 1TB+ NVMe, 32–64GiB RAM. Select actual PSU on measured demand and headroom.
+5. Compare RTX 3090 and 5060 Ti 16GB; CMP 50HX only after verification. Do not buy V100 carrier or six-slot mining platform first.
+6. Add second GPU only when tests demonstrate memory or throughput bottleneck.
+
+Hard gates: electrical limits, verified compatibility, used equipment health, total upgrade cost. Score capacity 25%, cost 20%, efficiency 20%, software 15%, upgrade 10%, reliability 5%, noise 5%. Unknowns block purchase recommendation. Prices are historical observations, not offers.
