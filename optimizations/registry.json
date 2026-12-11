@@ -33,12 +33,14 @@
     "id": "O03",
     "name": "Network of Theseus",
     "source_ids": [
-      "S06"
+      "S06",
+      "S19"
     ],
     "tier": [
       "X"
     ],
-    "status": "research_pending"
+    "status": "watch",
+    "notes": "Training-stage progressive architecture replacement. No demonstrated drop-in acceleration for current LLMs; defer hardware decisions."
   },
   {
     "id": "O04",
