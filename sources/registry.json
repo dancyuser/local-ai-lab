@@ -188,9 +188,9 @@
   },
   {
     "id": "S06",
-    "url": null,
-    "status": "unresolved",
-    "note": "Network of Theseus paper not yet identified",
+    "url": "https://arxiv.org/abs/2512.04198",
+    "status": "primary_read",
+    "note": "Architecture conversion training method; v1 2025-12-03, v2 2026-11-25. Not a ready-to-deploy LLM optimization.",
     "reviewed": "2026-12-11"
   },
   {
@@ -238,15 +238,15 @@
   {
     "id": "S13",
     "url": "https://arxiv.org/abs/2604.18556",
-    "status": "identified",
-    "note": "GSQ paper linked by model card",
+    "status": "primary_read",
+    "note": "GSQ post-training scalar quantization; arXiv v3 abstract reviewed",
     "reviewed": "2026-12-11"
   },
   {
     "id": "S14",
     "url": "https://arxiv.org/abs/2605.00649",
-    "status": "identified",
-    "note": "RCO paper linked by model card",
+    "status": "primary_read",
+    "note": "Riemannian constrained optimization; arXiv v3 abstract reviewed",
     "reviewed": "2026-12-11"
   },
   {
@@ -275,13 +275,34 @@
     "url": null,
     "status": "screenshot_only",
     "note": "@bencongyyds AtomicChat Qwen4 derivative; exact status ID unknown",
-    "reviewed": "2026-12-11"
+    "reviewed": "2026-12-11",
+    "primary_ids": [
+      "S11"
+    ]
   },
   {
     "id": "X-019",
     "url": null,
     "status": "screenshot_only",
     "note": "@momotomo1 Nanbeige Pixel 8a; exact status ID unknown",
+    "reviewed": "2026-12-11",
+    "primary_ids": [
+      "S08",
+      "S09"
+    ]
+  },
+  {
+    "id": "S18",
+    "url": "https://huggingface.co/nvidia/Nemotron-Cascade-14B-Thinking",
+    "status": "primary_read",
+    "note": "Official model card; NVIDIA open model license",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S19",
+    "url": "https://computing.mit.edu/news/designing-deep-learning-models-that-require-less-memory-and-power-when-deployed/",
+    "status": "primary_read",
+    "note": "MIT explanation of Network of Theseus",
     "reviewed": "2026-12-11"
   }
 ]
