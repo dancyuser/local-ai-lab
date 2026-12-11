@@ -130,5 +130,130 @@
       }
     ],
     "notes": "22 layers repeated; 512K advertised context not proof of practical fit; exact quant/runtime test pending"
+  },
+  {
+    "id": "M06",
+    "name": "DeepSeek V4.1 Flash",
+    "total_b": 552,
+    "active_b": 16,
+    "architecture": "MoE; DSX separately reports 196B Engram",
+    "source_ids": [
+      "S25",
+      "S26"
+    ],
+    "artifacts": [
+      {
+        "quant": "IQ2_XXS GSQ-RCO",
+        "download_gb": 249,
+        "engine": "Magnitude"
+      },
+      {
+        "quant": "T16",
+        "download_gb": 252,
+        "engine": "DSX"
+      }
+    ],
+    "tier": [
+      "1",
+      "2",
+      "3"
+    ],
+    "notes": "Hybrid streaming, not full VRAM; artifact-specific quality and speed"
+  },
+  {
+    "id": "M07",
+    "name": "Qwen3.8 Flash Next",
+    "total_b": 180,
+    "active_b": 6,
+    "source_ids": [
+      "S25"
+    ],
+    "artifacts": [
+      {
+        "quant": "Q2_0 GSQ-RCO",
+        "download_gb": 66,
+        "engine": "Magnitude"
+      }
+    ],
+    "tier": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "M08",
+    "name": "Rosetta / Inkling-2-Mini LoRA",
+    "total_b": 26.4,
+    "active_b": 3.4,
+    "source_ids": [
+      "S30",
+      "S31"
+    ],
+    "tier": [
+      "1",
+      "2"
+    ],
+    "notes": "Author active-parameter convention; base plus adapter; exact quant and local runtime unverified. Authorized benign binary analysis only."
+  },
+  {
+    "id": "M09",
+    "name": "Feynman-0 Flash",
+    "total_b": 321,
+    "active_b": 18,
+    "source_ids": [
+      "S35",
+      "S36",
+      "S37",
+      "S25"
+    ],
+    "artifacts": [
+      {
+        "quant": "FP8 base + adapter",
+        "base_gb": 328,
+        "adapter_gb": 14.6
+      }
+    ],
+    "tier": [
+      "X"
+    ],
+    "notes": "Reference 8x80GB GPUs, dev SGLang; base GGUF not proof adapter compatibility."
+  },
+  {
+    "id": "M10",
+    "name": "Theta",
+    "total_b_options": [
+      0.2,
+      1,
+      3
+    ],
+    "architecture": "weight-space encoder/decoder",
+    "source_ids": [
+      "S38",
+      "S39"
+    ],
+    "tier": [
+      "X"
+    ],
+    "notes": "Research; not chat model or drop-in LLM speedup"
+  },
+  {
+    "id": "M11",
+    "name": "Inkling 2 Small",
+    "total_b": 594,
+    "active_b": 17,
+    "source_ids": [
+      "S25"
+    ],
+    "artifacts": [
+      {
+        "quant": "UD-IQ2_XXS",
+        "download_gb": 191
+      }
+    ],
+    "tier": [
+      "1",
+      "2",
+      "3"
+    ]
   }
 ]
