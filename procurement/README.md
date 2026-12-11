@@ -8,3 +8,6 @@
 6. Add second GPU only when tests demonstrate memory or throughput bottleneck.
 
 Hard gates: electrical limits, verified compatibility, used equipment health, total upgrade cost. Score capacity 25%, cost 20%, efficiency 20%, software 15%, upgrade 10%, reliability 5%, noise 5%. Unknowns block purchase recommendation. Prices are historical observations, not offers.
+
+## Dec 12 update
+Tier 1L: compare 12GiB Ampere with 24GiB 3090 using Strata/Magnitude; no purchase until price and useful-task test. 2TB NVMe preferred if multiple 200GB-class artifacts or defensive dataset planned. Assess random I/O, thermal throttling, endurance and lanes. 64GiB RAM expandable to 128GiB; 128GiB specifically justified by DSX reference, not mandatory on day one. V100 PCIe 32GiB re-enters watchlist; SXM2 carrier still deferred. Keep 1000W AC ceiling.
