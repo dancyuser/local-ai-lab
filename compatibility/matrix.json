@@ -1,0 +1,68 @@
+[
+  {
+    "model_id": "M05",
+    "tier": "0",
+    "engine_id": "E01",
+    "quant": "Q4_K_M",
+    "fit": "candidate",
+    "speed_tok_s": null,
+    "notes": "Small model, actual device specs required"
+  },
+  {
+    "model_id": "M01",
+    "tier": "1",
+    "engine_id": "E01",
+    "quant": "Q4_0",
+    "fit": "likely",
+    "speed_tok_s": null,
+    "notes": "8.54GB weights, reserve KV and buffers"
+  },
+  {
+    "model_id": "M02",
+    "tier": "1",
+    "hardware_id": "H02",
+    "engine_id": "E01",
+    "quant": "IQ3_XXS",
+    "fit": "conditional",
+    "speed_tok_s": null,
+    "notes": "14.03GB GPU weights; context and buffers may exceed 16GiB; disk PLE support required"
+  },
+  {
+    "model_id": "M02",
+    "tier": "1",
+    "hardware_id": "H01",
+    "engine_id": "E01",
+    "quant": "IQ3_XXS",
+    "fit": "candidate",
+    "speed_tok_s": null,
+    "notes": "24GiB offers more headroom; exact runtime version and context to test"
+  },
+  {
+    "model_id": "M02",
+    "tier": "1",
+    "hardware_id": "H03",
+    "engine_id": "E03",
+    "quant": "IQ3_S",
+    "fit": "experimental",
+    "speed_tok_s": null,
+    "notes": "driver and kernels unverified; do not borrow seller benchmark from different model"
+  },
+  {
+    "model_id": "M04",
+    "tier": "1",
+    "engine_id": "E01",
+    "quant": null,
+    "fit": "unverified",
+    "speed_tok_s": null,
+    "notes": "Select artifact after file-size and runtime review"
+  },
+  {
+    "model_id": "M03",
+    "tier": "2",
+    "engine_id": "E01",
+    "quant": null,
+    "fit": "unverified",
+    "speed_tok_s": null,
+    "notes": "Version and exact file split unresolved"
+  }
+]
