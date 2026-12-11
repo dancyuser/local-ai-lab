@@ -14,3 +14,6 @@ Tier 1L: compare 12GiB Ampere with 24GiB 3090 using Strata/Magnitude; no purchas
 
 ## Superseding policy: Endgame-first
 See [ADR 0002](../decisions/0002-endgame-first.md). Base chosen against Tier 3 before GPU purchase; target 3–4 GPU connectivity, 256–512GiB RAM, 8–16TB NVMe, 96–128GiB VRAM under 1000W AC. Prefer SP3 and compare WRX80/dual X99; verify full topology and lifecycle cost. New scoring in ADR 0002 supersedes previous score. If <100k start cannot fit scalable base + GPU, stage the acquisition rather than silently compromise expansion.
+
+## Lifecycle update
+[ADR 0003](../decisions/0003-power-lifecycle.md) permits replacement/resale as well as adding GPUs. Track [price history](../marketplace/price-history.json), compare net upgrade cost and retained capacity per watt. Four slots are expansion options, not required population. No assumption of depreciation rate.
