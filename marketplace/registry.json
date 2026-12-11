@@ -1,0 +1,77 @@
+[
+  {
+    "id": "AV-001",
+    "price_rub": 55000,
+    "hardware_ids": [
+      "H08"
+    ],
+    "gpu_included": false,
+    "decision": "defer",
+    "notes": "carrier + PCIe adapter only; cooling, PSU and GPU extra",
+    "observed": "2026-12-11",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-002",
+    "price_rub": 20460,
+    "hardware_ids": [
+      "H05"
+    ],
+    "gpu_included": false,
+    "ram_gib": 32,
+    "ssd_gb": 120,
+    "decision": "reserve",
+    "observed": "2026-12-11",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-003",
+    "price_rub": 55000,
+    "hardware_ids": [
+      "H03",
+      "H06"
+    ],
+    "gpu_included": true,
+    "ram_gib": null,
+    "ssd_gb": null,
+    "decision": "verify",
+    "notes": "ATX platform 20k + GPU 35k; optional 128GiB RAM 45k, SSD 256GB 4k; 104k total. Seller claims 50-70 decode and 800-1300 prefill for Qwen3.8 Flash Next IQ3_S GSQ-RCO with Strata/Maya at 262K, not reproduced.",
+    "observed": "2026-12-11",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-004",
+    "price_rub": 65000,
+    "hardware_ids": [],
+    "gpu_included": false,
+    "ram_gib": 64,
+    "decision": "defer",
+    "notes": "2x E5-2682 v4, six PCIe slots, exact motherboard and wiring unknown",
+    "observed": "2026-12-11",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-005",
+    "price_rub": 52500,
+    "hardware_ids": [
+      "H07"
+    ],
+    "gpu_included": false,
+    "ram_gib": 32,
+    "ssd_gb": 1000,
+    "decision": "defer",
+    "notes": "2x CPU, mining frame, claimed 2000-2500W PSU; PSU rating not draw",
+    "observed": "2026-12-11",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  }
+]
