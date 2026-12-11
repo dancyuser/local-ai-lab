@@ -88,5 +88,85 @@
     ],
     "tier": [],
     "status": "unresolved"
+  },
+  {
+    "id": "O08",
+    "name": "Magnitude expert streaming",
+    "source_ids": [
+      "S24",
+      "S25"
+    ],
+    "tier": [
+      "0",
+      "1",
+      "2"
+    ],
+    "status": "test"
+  },
+  {
+    "id": "O09",
+    "name": "MFlashKV",
+    "source_ids": [
+      "S28",
+      "S29"
+    ],
+    "tier": [
+      "X"
+    ],
+    "status": "watch",
+    "notes": "Hopper+ CUDA; storage KV not model weights; dedicated expendable SSD only; no home integration validated"
+  },
+  {
+    "id": "O10",
+    "name": "GPU power capping and data dependence",
+    "source_ids": [
+      "S34"
+    ],
+    "tier": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "status": "methodology"
+  },
+  {
+    "id": "O11",
+    "name": "UME Strata KV research",
+    "source_ids": [
+      "X-029",
+      "X-030",
+      "S43"
+    ],
+    "tier": [
+      "X"
+    ],
+    "status": "unresolved"
+  },
+  {
+    "id": "O12",
+    "name": "Pixel-LLM / JEPA training experiment",
+    "source_ids": [
+      "X-031",
+      "X-032"
+    ],
+    "tier": [
+      "X"
+    ],
+    "status": "unresolved",
+    "notes": "Training throughput, BPE-equivalent units; not LLM decode; no upstream verified"
+  },
+  {
+    "id": "O13",
+    "name": "DSX expert deferral",
+    "source_ids": [
+      "S26"
+    ],
+    "tier": [
+      "2",
+      "3"
+    ],
+    "status": "test",
+    "notes": "Approximate, changes computation; compare quality against non-deferred baseline"
   }
 ]
