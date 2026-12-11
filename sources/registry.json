@@ -122,34 +122,45 @@
   {
     "id": "X-014",
     "url": "https://x.com/tomgreenwald/status/2130773558704095330",
-    "status": "unresolved",
-    "note": "No matching screenshot yet",
-    "reviewed": "2026-12-11",
-    "primary_ids": []
+    "status": "screenshot_only",
+    "note": "Magnitude announcement; releases described as planned, not verified",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S24",
+      "S25"
+    ]
   },
   {
     "id": "X-015",
     "url": "https://x.com/rcx86/status/2130692731534229807",
-    "status": "unresolved",
-    "note": "No matching screenshot yet",
-    "reviewed": "2026-12-11",
-    "primary_ids": []
+    "status": "screenshot_only",
+    "note": "Rosetta announcement and primary abstract",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S30",
+      "S31"
+    ]
   },
   {
     "id": "X-016",
     "url": "https://x.com/benthecarman/status/2130344431173976560",
-    "status": "unresolved",
-    "note": "No matching screenshot yet",
-    "reviewed": "2026-12-11",
-    "primary_ids": []
+    "status": "screenshot_only",
+    "note": "Spellbreak author claim; article still inaccessible",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S12"
+    ]
   },
   {
     "id": "X-017",
     "url": "https://x.com/r3nzsec/status/2130301812766810417",
-    "status": "unresolved",
-    "note": "No matching screenshot yet",
-    "reviewed": "2026-12-11",
-    "primary_ids": []
+    "status": "screenshot_only",
+    "note": "ARTEX simulation evidence, defensive dataset",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S32",
+      "S33"
+    ]
   },
   {
     "id": "S01",
@@ -304,5 +315,309 @@
     "status": "primary_read",
     "note": "MIT explanation of Network of Theseus",
     "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S20",
+    "url": "https://github.com/Niko1221/Strata/blob/main/docs/QWEN4_35B.md",
+    "note": "Strata DFlash2 CUDA sm75+; per-model support; Turing not proof CMP works",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S21",
+    "url": "https://www.stratat.com/en/releases/v0.2.29",
+    "note": "Release 0.2.29; 15 prompts 1K/8K/32K, 5 repetitions; DFlash2 compared with older MTP",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S22",
+    "url": "https://nitter.cf/parkgo_dev",
+    "note": "ParkK Dec 8 post mirrored; RTX 3080 Ti Strata test, original status ID unconfirmed",
+    "status": "community_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S23",
+    "url": "https://xitter.cf/parkgo_dev/status/2130205338268061838",
+    "note": "Related llama.cpp baseline thread; exact quant and context; community evidence",
+    "status": "community_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S24",
+    "url": "https://github.com/magnitudedev/magnitude",
+    "note": "GPU/RAM/SSD expert streaming; Apache-2.0",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S25",
+    "url": "https://magnitude.dev/benchmarks",
+    "note": "Vendor benchmark; quant and disk requirements; exact context and power not verified",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S26",
+    "url": "https://github.com/lxe/dsx",
+    "note": "Reference 2x3090 128GB; 252 GB T16; 2x V100 PCIe 32GB result; expert deferral alters computation",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S27",
+    "url": "https://github.com/lxe/volta",
+    "note": "8x V100 SXM2 32GB batched; outside 1000W plan",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S28",
+    "url": "https://www.minimax.io/blog/mflashkv-open",
+    "note": "Dec 7; SSD-backed KV blocks and sparse attention; cost per GB not replacement for all GPU memory",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S29",
+    "url": "https://github.com/MiniMax-AI/MFlashKV",
+    "note": "CUDA local requires Hopper+, remote adds RoCE; exclusive SSD takeover, destructive writes possible",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S30",
+    "url": "https://arxiv.org/abs/2612.12500",
+    "note": "Rosetta primary abstract: 454 builds across 169 functions; 91.41%, repair 95.59%",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S31",
+    "url": "https://huggingface.co/rexion-ai/rosetta",
+    "note": "LoRA model card identified; direct primary file inspection pending",
+    "status": "identified",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S32",
+    "url": "https://huggingface.co/datasets/r3nzsec/air-ds-2026-001-artex-mizan-chain",
+    "note": "401 GB; CC BY-NC 4.0; commercial consulting needs separate license",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S33",
+    "url": "https://www.agenticir.si/artifacts/air-ds-2026-001",
+    "note": "Defensive incident evidence dataset landing page",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S34",
+    "url": "https://syfi.cs.washington.edu/blog/2026-12-02-power-capping/",
+    "note": "B200 power-capping microbenchmark; random vs zero data; no direct extrapolation",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S35",
+    "url": "https://arxiv.org/abs/2612.07814",
+    "note": "Feynman-0 Flash science RL on GLM-5.3-Flash",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S36",
+    "url": "https://www.benchflow.ai/feynman/blog",
+    "note": "14.6 GB adapter + 328 GB FP8 base, eight 80GB GPU reference, development SGLang",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S37",
+    "url": "https://huggingface.co/benchflow/Feynman-0-Flash",
+    "note": "Model identified from developer blog; direct page inaccessible",
+    "status": "identified",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S38",
+    "url": "https://weightspacelabs.ai/theta/",
+    "note": "Weight-space foundation model; training 50k models; not text LLM",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S39",
+    "url": "https://github.com/weightspacelabs/theta",
+    "note": "Official code repository identified",
+    "status": "identified",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S40",
+    "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/rtx-3080-3080ti/",
+    "note": "RTX 3080 Ti 12GB, 350W reference",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S41",
+    "url": "https://github.com/Niko1221/Strata/issues/8367",
+    "note": "3090 cold prefill and expert cache issue; specific build not general",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S42",
+    "url": "https://github.com/Niko1221/Strata/issues/8262",
+    "note": "Reported Russian language drift in Compact build; regression test needed",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S43",
+    "url": "https://www.teapawt.net/imksoo/reposts",
+    "note": "UME KV optimization screenshot corroborated via mirror; no code or paper identified",
+    "status": "community_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S44",
+    "url": "https://teapawt.org/lxe",
+    "note": "Author post describing successful/failed techniques and DSX/Q4X/QFNX/Q38X/Volta",
+    "status": "community_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "X-020",
+    "url": null,
+    "note": "lxe library construction post; two prior lxe status IDs ambiguous; link to S05, S44",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S05",
+      "S44"
+    ]
+  },
+  {
+    "id": "X-021",
+    "url": null,
+    "note": "Keisuke Kamahori B200 post; matched via mirror, see S34",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S34"
+    ]
+  },
+  {
+    "id": "X-022",
+    "url": null,
+    "note": "0xprincess PCIe compression anecdote 2018; no original article identified",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "X-023",
+    "url": null,
+    "note": "Xiangyi Li Feynman-0 Flash announcement; see S35/S36",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S35",
+      "S36"
+    ]
+  },
+  {
+    "id": "X-024",
+    "url": null,
+    "note": "Trumoo MiniMax SSD/HBM claim; causality of memory price fall unsupported",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S28",
+      "S29"
+    ]
+  },
+  {
+    "id": "X-025",
+    "url": null,
+    "note": "Liquid MFlashKV announcement; see S28/S29",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S28",
+      "S29"
+    ]
+  },
+  {
+    "id": "X-026",
+    "url": null,
+    "note": "SergioGMN Qwen4 Cyber author chart; existing M04; not independent",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S04"
+    ]
+  },
+  {
+    "id": "X-027",
+    "url": "https://x.com/WeightSpaceLabs/status/2130286280332505465",
+    "note": "Theta announcement matched via mirror; see S38",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S38",
+      "S39"
+    ]
+  },
+  {
+    "id": "X-028",
+    "url": null,
+    "note": "ParkK Strata comparison; see S22/S23",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S20",
+      "S21",
+      "S22",
+      "S23"
+    ]
+  },
+  {
+    "id": "X-029",
+    "url": null,
+    "note": "UME claims 2x speed, modified Strata; no published code identified",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S43"
+    ]
+  },
+  {
+    "id": "X-030",
+    "url": null,
+    "note": "UME KV cache on 8GB claim; no quantitative context/reproducible method",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12",
+    "primary_ids": [
+      "S43"
+    ]
+  },
+  {
+    "id": "X-031",
+    "url": null,
+    "note": "Negix Pixel-LLM 2.98M BPE-equivalent training units/s, 4.7M model; not decode; unverified",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "X-032",
+    "url": null,
+    "note": "summerAI_O quoted training claim 80k token-equivalent/s on GTX1660 Super; no primary code confirmed",
+    "status": "screenshot_only",
+    "reviewed": "2026-12-12"
   }
 ]
