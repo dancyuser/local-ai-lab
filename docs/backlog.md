@@ -16,3 +16,6 @@
 - P1: price survey of 12GiB Ampere and V100 PCIe 32GiB; compare power and upgrade loss.
 - P1: resolve Q4X/QFNX/Q38X, Spellbreaker, UME, Pixel-LLM and remaining X IDs.
 - P1: defensive dataset sample review and license gate; no full download yet.
+
+## Endgame-first P0
+- Compare SP3 H12SSL-i / ROMED8-2T, WRX80, dual X99 and alternatives on used-market prices, BIOS, electrical lane maps, GPU spacing, DIMM QVL, storage sharing, idle/loaded host power and full staged BOM. Quantify stranded cost and achievable endgame within cap.
