@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-12-12
+
+- Adopt endgame-first modular platform principle; revise tiers and procurement gates.
+- Register SP3/WRX80 candidates and 48/96GB GPU options; proposed capacity targets, no finalized BOM.
+
 ## 0.3.0 — 2026-12-12
 
 - Resolve Magnitude, Strata, DSX, MFlashKV, Rosetta, Feynman, Theta and DFIR dataset sources.
