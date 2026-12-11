@@ -1,0 +1,287 @@
+[
+  {
+    "id": "X-001",
+    "url": "https://x.com/NeonKernel/status/2131098281057075578",
+    "status": "screenshot_only",
+    "note": "Nemotron-Cascade",
+    "reviewed": "2026-12-11",
+    "primary_ids": [
+      "S01"
+    ]
+  },
+  {
+    "id": "X-002",
+    "url": "https://x.com/BaiZhongzh20198/status/2131231837435703613",
+    "status": "screenshot_only",
+    "note": "GSQ-RCO Qwen4",
+    "reviewed": "2026-12-11",
+    "primary_ids": [
+      "S02"
+    ]
+  },
+  {
+    "id": "X-003",
+    "url": "https://x.com/0xCodila/status/2131089917497471386",
+    "status": "screenshot_only",
+    "note": "hardware/model selector",
+    "reviewed": "2026-12-11",
+    "primary_ids": [
+      "S03"
+    ]
+  },
+  {
+    "id": "X-004",
+    "url": "https://x.com/crazyMLguy/status/2130829918108008759",
+    "status": "screenshot_only",
+    "note": "Nemotron-Cascade duplicate",
+    "reviewed": "2026-12-11",
+    "primary_ids": [
+      "S01"
+    ]
+  },
+  {
+    "id": "X-005",
+    "url": "https://x.com/HuggingModels/status/2130741021608972294",
+    "status": "screenshot_only",
+    "note": "Cyber GGUF",
+    "reviewed": "2026-12-11",
+    "primary_ids": [
+      "S04"
+    ]
+  },
+  {
+    "id": "X-006",
+    "url": "https://x.com/lxe/status/2130752926746628367",
+    "status": "screenshot_only",
+    "note": "optimization library",
+    "reviewed": "2026-12-11",
+    "primary_ids": [
+      "S05"
+    ]
+  },
+  {
+    "id": "X-007",
+    "url": "https://x.com/NeonKernel/status/2130738827388215540",
+    "status": "screenshot_only",
+    "note": "Network of Theseus",
+    "reviewed": "2026-12-11",
+    "primary_ids": [
+      "S06"
+    ]
+  },
+  {
+    "id": "X-008",
+    "url": "https://x.com/dyp2006dp/status/2130935905896788017",
+    "status": "screenshot_only",
+    "note": "CyberRadix score",
+    "reviewed": "2026-12-11",
+    "primary_ids": [
+      "S07"
+    ]
+  },
+  {
+    "id": "X-009",
+    "url": "https://x.com/isTsNameAlright/status/2131018231238504671",
+    "status": "screenshot_only",
+    "note": "subjective agent list",
+    "reviewed": "2026-12-11",
+    "primary_ids": []
+  },
+  {
+    "id": "X-010",
+    "url": "https://x.com/cybersec/status/2130664395558560051",
+    "status": "unresolved",
+    "note": "No matching screenshot yet",
+    "reviewed": "2026-12-11",
+    "primary_ids": []
+  },
+  {
+    "id": "X-011",
+    "url": "https://x.com/Hikari_07_jp/status/2130599604647563608",
+    "status": "screenshot_only",
+    "note": "DDR price screenshot",
+    "reviewed": "2026-12-11",
+    "primary_ids": []
+  },
+  {
+    "id": "X-012",
+    "url": "https://x.com/lxe/status/2130753316212891677",
+    "status": "unresolved",
+    "note": "No matching screenshot yet",
+    "reviewed": "2026-12-11",
+    "primary_ids": []
+  },
+  {
+    "id": "X-013",
+    "url": "https://x.com/lxe/status/2130737266335351089",
+    "status": "unresolved",
+    "note": "No matching screenshot yet",
+    "reviewed": "2026-12-11",
+    "primary_ids": []
+  },
+  {
+    "id": "X-014",
+    "url": "https://x.com/tomgreenwald/status/2130773558704095330",
+    "status": "unresolved",
+    "note": "No matching screenshot yet",
+    "reviewed": "2026-12-11",
+    "primary_ids": []
+  },
+  {
+    "id": "X-015",
+    "url": "https://x.com/rcx86/status/2130692731534229807",
+    "status": "unresolved",
+    "note": "No matching screenshot yet",
+    "reviewed": "2026-12-11",
+    "primary_ids": []
+  },
+  {
+    "id": "X-016",
+    "url": "https://x.com/benthecarman/status/2130344431173976560",
+    "status": "unresolved",
+    "note": "No matching screenshot yet",
+    "reviewed": "2026-12-11",
+    "primary_ids": []
+  },
+  {
+    "id": "X-017",
+    "url": "https://x.com/r3nzsec/status/2130301812766810417",
+    "status": "unresolved",
+    "note": "No matching screenshot yet",
+    "reviewed": "2026-12-11",
+    "primary_ids": []
+  },
+  {
+    "id": "S01",
+    "url": "https://arxiv.org/abs/2512.13607",
+    "status": "primary_read",
+    "note": "Cascade RL; published 2025-12-15, revised 2026-03-27",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S02",
+    "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+    "status": "primary_read",
+    "note": "GPU weight footprint differs from download and runtime",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S03",
+    "url": "https://github.com/51bodila/all-uncensored-ai",
+    "status": "primary_read",
+    "note": "README blob c0cdadb803858767055acc7cd2cfed9f13c7f3b3; model selector, not a new engine",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S04",
+    "url": "https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber-GGUF",
+    "status": "primary_read",
+    "note": "Domain model; quality needs separate validation",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S05",
+    "url": "https://github.com/lxe/inference-optimization",
+    "status": "primary_read",
+    "note": "README blob 0eac725c4f73a27a935ee9e14ce64ebfaf9d3f07; CC0 corpus; upstream terms apply",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S06",
+    "url": null,
+    "status": "unresolved",
+    "note": "Network of Theseus paper not yet identified",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S07",
+    "url": "https://tsecbench.zc.tencent.com/en/",
+    "status": "primary_read",
+    "note": "Agent leaderboard, not standalone model performance",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S08",
+    "url": "https://huggingface.co/Nanbeige/Nanbeige4.3-3B",
+    "status": "primary_read",
+    "note": "Developer benchmark, thinking mode",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S09",
+    "url": "https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF",
+    "status": "primary_read",
+    "note": "Official GGUF",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S10",
+    "url": "https://huggingface.co/bartowski/nvidia_Nemotron-Cascade-14B-Thinking-GGUF",
+    "status": "primary_read",
+    "note": "Community quantizations",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S11",
+    "url": "https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+    "status": "primary_read",
+    "note": "Modified model; compare against base on benign workloads",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S12",
+    "url": "https://spellbreak.ai/blog/how-spellbreaker-works/",
+    "status": "unresolved",
+    "note": "Direct page inaccessible",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S13",
+    "url": "https://arxiv.org/abs/2604.18556",
+    "status": "identified",
+    "note": "GSQ paper linked by model card",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S14",
+    "url": "https://arxiv.org/abs/2605.00649",
+    "status": "identified",
+    "note": "RCO paper linked by model card",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S15",
+    "url": "https://huggingface.co/Nanbeige/Nanbeige4.3-3B-Dflash2-GGUF",
+    "status": "identified",
+    "note": "Draft model; validate supported backend",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S16",
+    "url": "https://github.com/xrip/cmp50hx-unlock",
+    "status": "identified",
+    "note": "Experimental driver patch; review security and compatibility",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "S17",
+    "url": "https://github.com/ggml-org/llama.cpp",
+    "status": "identified",
+    "note": "Baseline runtime and benchmark",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "X-018",
+    "url": null,
+    "status": "screenshot_only",
+    "note": "@bencongyyds AtomicChat Qwen4 derivative; exact status ID unknown",
+    "reviewed": "2026-12-11"
+  },
+  {
+    "id": "X-019",
+    "url": null,
+    "status": "screenshot_only",
+    "note": "@momotomo1 Nanbeige Pixel 8a; exact status ID unknown",
+    "reviewed": "2026-12-11"
+  }
+]
