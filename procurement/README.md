@@ -11,3 +11,6 @@ Hard gates: electrical limits, verified compatibility, used equipment health, to
 
 ## Dec 12 update
 Tier 1L: compare 12GiB Ampere with 24GiB 3090 using Strata/Magnitude; no purchase until price and useful-task test. 2TB NVMe preferred if multiple 200GB-class artifacts or defensive dataset planned. Assess random I/O, thermal throttling, endurance and lanes. 64GiB RAM expandable to 128GiB; 128GiB specifically justified by DSX reference, not mandatory on day one. V100 PCIe 32GiB re-enters watchlist; SXM2 carrier still deferred. Keep 1000W AC ceiling.
+
+## Superseding policy: Endgame-first
+See [ADR 0002](../decisions/0002-endgame-first.md). Base chosen against Tier 3 before GPU purchase; target 3–4 GPU connectivity, 256–512GiB RAM, 8–16TB NVMe, 96–128GiB VRAM under 1000W AC. Prefer SP3 and compare WRX80/dual X99; verify full topology and lifecycle cost. New scoring in ADR 0002 supersedes previous score. If <100k start cannot fit scalable base + GPU, stage the acquisition rather than silently compromise expansion.
