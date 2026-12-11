@@ -1,0 +1,53 @@
+[
+  {
+    "id": "0",
+    "name": "Existing devices",
+    "vram_gib": null,
+    "wall_w": null
+  },
+  {
+    "id": "1",
+    "name": "Single GPU",
+    "vram_gib": [
+      16,
+      24
+    ],
+    "wall_w_target": 600,
+    "initial_budget_rub": 100000,
+    "ram_gib": [
+      32,
+      64
+    ]
+  },
+  {
+    "id": "2",
+    "name": "Dual GPU",
+    "vram_gib": [
+      32,
+      48
+    ],
+    "wall_w_target": 850,
+    "ram_gib": [
+      64,
+      128
+    ]
+  },
+  {
+    "id": "3",
+    "name": "Home ceiling",
+    "vram_gib": [
+      48,
+      96
+    ],
+    "wall_w_target": 1000,
+    "ram_gib": [
+      128,
+      256
+    ]
+  },
+  {
+    "id": "X",
+    "name": "Experimental",
+    "notes": "SXM2, specialized multi-GPU, distributed/unified memory; separate feasibility assessment"
+  }
+]
