@@ -1,0 +1,386 @@
+[
+  {
+    "host_dc_w": 120,
+    "gpu_count": 1,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 293,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 1,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 348,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 1,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 402,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 1,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 511,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 2,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 457,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 2,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 565,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 2,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 674,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 2,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 891,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 3,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 620,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 3,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 783,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 3,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 946,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 3,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1272,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 4,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 783,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 4,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1000,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 4,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1217,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 120,
+    "gpu_count": 4,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1652,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 1,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 424,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 1,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 478,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 1,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 533,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 1,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 641,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 2,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 587,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 2,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 696,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 2,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 804,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 2,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1022,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 3,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 750,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 3,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 913,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 3,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1076,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 3,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1402,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 4,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 913,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 4,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1130,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 4,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1348,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 240,
+    "gpu_count": 4,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1783,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 1,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 576,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 1,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 630,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 1,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 685,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 1,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 793,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 2,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 739,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 2,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 848,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 2,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 957,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 2,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1174,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 3,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 902,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 3,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1065,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 3,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1228,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 3,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1554,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 4,
+    "gpu_cap_w": 150,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1065,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 4,
+    "gpu_cap_w": 200,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1283,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 4,
+    "gpu_cap_w": 250,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1500,
+    "kind": "scenario_not_measurement"
+  },
+  {
+    "host_dc_w": 380,
+    "gpu_count": 4,
+    "gpu_cap_w": 350,
+    "psu_efficiency": 0.92,
+    "wall_w_estimate": 1935,
+    "kind": "scenario_not_measurement"
+  }
+]
