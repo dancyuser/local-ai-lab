@@ -9,3 +9,10 @@
 - P1: verify hardware support before buying modified CMP or SXM2.
 - P2: machine-readable estimates, build BOMs, cost history, and automated validation.
 - P2: optional generated dashboard (not a second source of truth).
+
+## 2026-12-12 priorities
+- P0: compare Strata DFlash2 vs llama.cpp on the same artifact and prompt set, including Russian and long context; verify actual context, cold/warm cache, acceptance and wall power.
+- P0: Magnitude 12/24GiB streaming; measure SSD random read and RAM pressure. Compare DSX 2x3090 and 2xV100 PCIe, including quality with expert deferral off.
+- P1: price survey of 12GiB Ampere and V100 PCIe 32GiB; compare power and upgrade loss.
+- P1: resolve Q4X/QFNX/Q38X, Spellbreaker, UME, Pixel-LLM and remaining X IDs.
+- P1: defensive dataset sample review and license gate; no full download yet.
