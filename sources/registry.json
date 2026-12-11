@@ -619,5 +619,61 @@
     "note": "summerAI_O quoted training claim 80k token-equivalent/s on GTX1660 Super; no primary code confirmed",
     "status": "screenshot_only",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S45",
+    "url": "https://www.amd.com/en/products/processors/server/epyc/7002-series.html",
+    "note": "EPYC 7002: eight DDR4 channels, up to 128 PCIe 4.0 lanes",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S46",
+    "url": "https://www.supermicro.com/en/products/motherboard/H12SSL-i",
+    "note": "5 x16 + 2 x8 PCIe Gen4, eight DIMMs, 2 M.2",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S47",
+    "url": "https://www.asrockrack.com/general/productdetail.asp?Model=ROMED8-2T",
+    "note": "7 x16 Gen4 advertised; SLOT2 shares storage resources via jumpers",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S48",
+    "url": "https://www.asus.com/uk/motherboards-components/motherboards/workstation/pro-ws-wrx80e-sage-se-wifi-ii/techspec/",
+    "note": "7 physical x16 PCIe slots, eight memory channels; CPU and slot configuration matter",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S49",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/91316/intel-xeon-processor-e52695-v4-45m-cache-2-10-ghz/specifications.html",
+    "note": "E5-2695 v4 40 PCIe Gen3 lanes; motherboard routing separate",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S50",
+    "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a6000/",
+    "note": "48GB, 300W board power",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S51",
+    "url": "https://www.nvidia.com/en-us/products/workstations/rtx-6000/",
+    "note": "48GB, 300W board power",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S52",
+    "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000-max-q/",
+    "note": "96GB, 300W board power; premium aspirational target",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
   }
 ]
