@@ -1,0 +1,10 @@
+# Never commit private material or large model artifacts
+private/
+raw/
+*.pdf
+*.png
+*.jpg
+*.gguf
+*.safetensors
+.env
+__pycache__/
