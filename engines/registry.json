@@ -26,16 +26,19 @@
   },
   {
     "id": "E03",
-    "name": "Strata/Maya",
+    "name": "Strata",
     "source_ids": [
-      "S02"
+      "S02",
+      "S20",
+      "S21"
     ],
     "tier": [
       "1",
       "2"
     ],
-    "status": "verify",
-    "notes": "Strata mentioned by model card; Maya and exact version unresolved"
+    "status": "test",
+    "notes": "Maya identity unresolved; not assumed same engine. DFlash2 sm75+ for documented Qwen4 kernels.",
+    "url": "https://github.com/Niko1221/Strata"
   },
   {
     "id": "E04",
@@ -93,5 +96,46 @@
       "2"
     ],
     "status": "unresolved"
+  },
+  {
+    "id": "E09",
+    "name": "Magnitude",
+    "url": "https://github.com/magnitudedev/magnitude",
+    "source_ids": [
+      "S24",
+      "S25"
+    ],
+    "tier": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "status": "test"
+  },
+  {
+    "id": "E10",
+    "name": "DSX",
+    "url": "https://github.com/lxe/dsx",
+    "source_ids": [
+      "S26"
+    ],
+    "tier": [
+      "2",
+      "3"
+    ],
+    "status": "test"
+  },
+  {
+    "id": "E11",
+    "name": "Volta",
+    "url": "https://github.com/lxe/volta",
+    "source_ids": [
+      "S27"
+    ],
+    "tier": [
+      "X"
+    ],
+    "status": "watch"
   }
 ]
