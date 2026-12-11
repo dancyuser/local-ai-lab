@@ -32,3 +32,6 @@
 
 - [Source review 2026-12-11](docs/source-review-2026-12-11.md)
 - [Research backlog](docs/backlog.md)
+
+- [Source review 2026-12-12](docs/source-review-2026-12-12.md)
+- [Defensive datasets](datasets/registry.json)
