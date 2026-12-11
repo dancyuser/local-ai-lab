@@ -59,5 +59,32 @@
     "id": "H08",
     "name": "Spring V100-SXM2-NVLINK_D V2.10",
     "status": "experimental"
+  },
+  {
+    "id": "H09",
+    "name": "RTX 3080 Ti",
+    "vram_gib": 12,
+    "nominal_gpu_w": 350,
+    "target_gpu_w": null,
+    "status": "candidate",
+    "source_ids": [
+      "S40"
+    ]
+  },
+  {
+    "id": "H10",
+    "name": "RTX 3060 12GB",
+    "vram_gib": 12,
+    "status": "candidate"
+  },
+  {
+    "id": "H11",
+    "name": "V100 PCIe 32GB",
+    "vram_gib": 32,
+    "status": "experimental",
+    "source_ids": [
+      "S26"
+    ],
+    "notes": "Do not conflate with SXM2"
   }
 ]
