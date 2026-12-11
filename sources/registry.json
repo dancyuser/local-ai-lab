@@ -766,5 +766,19 @@
     "note": "Single 3090: 370W cap actual 244W, 25 t/s; 150W cap actual154W, 9.5 t/s",
     "status": "primary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S66",
+    "url": "https://www.reddit.com/r/LocalLLaMA/comments/1t4b203/for_those_wondering_about_the_power_consumption/",
+    "status": "community_read",
+    "reviewed": "2026-12-12",
+    "note": "Owner reports 2x3090 about 760W AC inference via smart plug, 90W idle, no power limit tweaks; exact model/peak unknown."
+  },
+  {
+    "id": "S67",
+    "url": "https://llmgarage.ai/builders-notes-ironhorse-phase-1/",
+    "status": "primary_read",
+    "reviewed": "2026-12-12",
+    "note": "3x3090 WRX80 5995WX 384GB working ECC, 1900W total PSU rating, not measured AC; prior AM4 platform ran out of lanes."
   }
 ]
