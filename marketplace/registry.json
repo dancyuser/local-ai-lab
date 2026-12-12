@@ -219,5 +219,83 @@
     "source_type": "user_screenshot",
     "availability": "unverified",
     "url": null
+  },
+  {
+    "id": "AV-018",
+    "price_rub": 50000,
+    "hardware_ids": [
+      "H42"
+    ],
+    "decision": "conditional",
+    "notes": "H12D-8D+BMC v.3, new per seller, on-site test possible, delivery disabled on screenshot. Ver2.0 manufacturer specs not exact revision confirmation.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-019",
+    "price_rub": 62000,
+    "hardware_ids": [
+      "H38"
+    ],
+    "decision": "conditional",
+    "notes": "Tyan S8030GM2NE, stock multiple per header, condition not visible. Adjacent screenshot belongs to ROMED8-2T metadata, not assigned.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-020",
+    "price_rub": 55000,
+    "hardware_ids": [
+      "H43"
+    ],
+    "decision": "conditional",
+    "notes": "ASUS KRPA-U16; CPU pictured but inclusion not established; stock multiple claimed; adjacent Z97-K metadata not assigned.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-021",
+    "price_rub": 79000,
+    "hardware_ids": [
+      "H44"
+    ],
+    "decision": "defer",
+    "notes": "GooXi G2DERO-B; exact PCIe variant/condition unknown. Adjacent H12DSi-N6 metadata not assigned.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-022",
+    "price_rub": null,
+    "hardware_ids": [
+      "H13"
+    ],
+    "decision": "conditional",
+    "notes": "ROMED8-2T used per separate metadata screenshot; on-site test possible. No price shown; listed EATX contradicts manufacturer ATX.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-023",
+    "price_rub": null,
+    "hardware_ids": [
+      "H45"
+    ],
+    "decision": "defer",
+    "notes": "H12DSi-N6 used per separate metadata screenshot, made-to-order, seller claims 12–16 day delivery; no price shown.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
   }
 ]
