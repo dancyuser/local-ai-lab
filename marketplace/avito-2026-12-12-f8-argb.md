@@ -1,6 +1,6 @@
 # Avito F8 ARGB assortment — 2026-12-12
 
-Anonymized screenshot observations; no screenshots, seller identifiers, or listing URL retained. AV-050 main board, AV-051–070 conditional accessory quotes from the same advertisement (not separate live listings). Availability, standalone pricing and condition unverified. No purchase approval.
+Anonymized screenshot observations; no screenshots, seller identifiers, or listing URL retained. AV-050 main board, AV-051–069 conditional accessory quotes from the same advertisement (not separate live listings). Availability, standalone pricing and condition unverified. No purchase approval.
 
 - Board 14,300 RUB; V6.0 feature match, PCB revision unknown. Vendor S178 documents 8 DIMMs/256GiB, 2 x16 + x4, mixed REG ECC and UDIMM unsupported, Gen3/Gen2 NVMe, 6-phase VRM. Confirm 8x32GiB, actual ECC, Above 4G, PCIe links and physical GPU spacing. Seller offers separate Avito delivery; no off-platform advance payment.
 - CPU options (used): 2650 v4 900; 2695 v3 900; 2670 v3 1000; 2680 v4 1400; 2683 v4 1400; 2690 v4 2000; 2673 v4 2000; 2667 v4 2700; 2697 v4 2700; 2697A v4 3200; 2687W v4 3900 RUB. E5-2680 v4 1,400 or E5-2683 v4 1,400 preferred for initial quote; OEM 2673 v4 TDP unverified. Prior 2650 v4 observation AV-015 was 500 RUB; no live comparison.
