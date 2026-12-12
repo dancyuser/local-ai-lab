@@ -997,5 +997,166 @@
     "note": "Hybrid attention, external ngram, separate weight and storage budgets.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S99",
+    "url": "https://www.amd.com/en/support/downloads/drivers.html/processors/epyc/epyc-7002-series/amd-epyc-7252.html",
+    "note": "7252 85.3 GB/s rated bandwidth",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S100",
+    "url": "https://www.amd.com/en/support/downloads/drivers.html/processors/epyc/epyc-7002-series/amd-epyc-7282.html",
+    "note": "7282 85.3 GB/s rated bandwidth",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S101",
+    "url": "https://www.amd.com/en/support/downloads/drivers.html/processors/epyc/epyc-7002-series/amd-epyc-7302p.html",
+    "note": "7302P 204.8 GB/s rated bandwidth",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S102",
+    "url": "https://www.amd.com/en/products/processors/server/epyc/7003-series.html",
+    "note": "Milan SKU specifications",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S103",
+    "url": "https://www.gigabyte.com/Enterprise/Server-Motherboard/MZ32-AR0-rev-3x",
+    "note": "16 DIMM, EPYC 7002/7003, slot and storage sharing",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S104",
+    "url": "https://www.servethehome.com/amd-psb-vendor-locks-epyc-cpus-for-enhanced-security-at-a-cost/",
+    "note": "Used EPYC OEM PSB lock risk",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S105",
+    "url": "https://www.servethehome.com/lenovo-is-using-amd-psb-to-vendor-lock-amd-cpus/",
+    "note": "Lenovo PSB lock",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S106",
+    "url": "https://docs.nvidia.com/datacenter/tesla/drivers/latest/cuda-toolkit-driver-and-architecture-matrix.html",
+    "note": "GPU architecture lifecycle",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S107",
+    "url": "https://www.techspot.com/specs/gpu/307872-nvidia-geforce-rtx-5060-ti-16gb.html",
+    "note": "5060 Ti 16GB 448 GB/s 180W PCIe5 x8",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S108",
+    "url": "https://www.techspot.com/specs/gpu/223291-nvidia-geforce-rtx-3060-12gb.html",
+    "note": "3060 12GB 360 GB/s 170W",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S109",
+    "url": "https://www.techspot.com/specs/gpu/224809-nvidia-geforce-rtx-3090.html",
+    "note": "3090 24GB 936 GB/s 350W",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S110",
+    "url": "https://www.pny.com/geforce-rtx-4060-ti-16gb-xlr8-gaming-verto-oc-df",
+    "note": "4060 Ti 16GB 288 GB/s 165W",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S111",
+    "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a5000/",
+    "note": "A5000 24GB 230W dual slot",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S112",
+    "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-4500/",
+    "note": "PRO 4500 32GB 200W",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S113",
+    "url": "https://www.micron.com/products/storage/ssd/data-center-ssd/7450-ssd",
+    "note": "Enterprise NVMe family, verify exact form factor",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S114",
+    "url": "https://github.com/smartmontools/smartmontools/blob/main/src/smartd.conf.5.in",
+    "note": "NVMe health monitoring",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S115",
+    "url": "https://www.supermicro.com/en/products/motherboard/H11SSL-i",
+    "note": "H11 revision/CPU restrictions and Gen3",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S116",
+    "url": "https://www.nvidia.com/en-eu/products/workstations/rtx-a4500/",
+    "note": "A4500 20GB 200W",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S117",
+    "url": "https://www.nvidia.com/en-us/products/workstations/rtx-4000/",
+    "note": "4000 Ada 20GB",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S118",
+    "url": "https://www.nvidia.com/en-eu/products/workstations/professional-desktop-gpus/",
+    "note": "Professional GPU comparisons",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S119",
+    "url": "https://www.tomshardware.com/reviews/kingston-kc3000-m2-ssd-review",
+    "note": "Consumer NVMe review, sustained performance/endurance",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S120",
+    "url": "https://www.asrockrack.com/general/productdetail.asp?Model=ROMED8-2T",
+    "note": "Slot2 storage sharing",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S121",
+    "url": "https://www.thomas-krenn.com/en/wiki/Optimization_of_AMD_EPYC_7002_Rome_and_7003_Milan_working_memory_performance",
+    "note": "STREAM and DIMM population guidance",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
   }
 ]
