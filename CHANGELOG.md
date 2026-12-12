@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.14 — 2026-12-12
+
+- Add nine marketplace observations, five hardware records and six technical references. Separate defective and misclassified offers, flag unconfirmed RAM inclusion, OEM conversion cost and D8 MAX slot wiring. Preserve architecture and purchase status.
+
 ## 0.4.13 — 2026-12-12
 
 - Record four listings, three hardware records and ASUS/secondary sources. Flag model ambiguity in F8D and Jingsha listings; document ASUS Z10PA-D8 memory, PCIe sharing and legacy M.2. No architecture or purchase change.

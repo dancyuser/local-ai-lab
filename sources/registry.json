@@ -1690,5 +1690,47 @@
     "note": "PassMark OEM CPU listing corroborates model/base/TDP; no LLM benchmark inferred.",
     "status": "secondary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S198",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/81908/intel-xeon-processor-e52680-v3-30m-cache-2-50-ghz/specifications.html",
+    "note": "Intel E5-2680 v3 12c/24t, 2.5/3.3GHz, 120W, DDR4-2133, 2S.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S199",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Xeon+E5-2682+v4+%40+2.50GHz&id=3081",
+    "note": "PassMark OEM E5-2682 v4 16c/32t, 2.5GHz base, 120W typical; not primary Intel specification or LLM benchmark.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S200",
+    "url": "https://manuals.plus/m/249706263ca56a026ac773f4a50e6708f3a1c3e31c614a64b43b12fdcda3fbc2",
+    "note": "Republished Machinist D8 MAX manual: 8 DDR4 DIMMs, 256GiB, 4 full-length PCIe connectors, two NVMe, ten SATA, dual LAN; electrical lane allocation not established.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S201",
+    "url": "https://www.manualzz.com/doc/81104003/machinist-x99-d8-x99-dual-cpu-motherboard-user-manual",
+    "note": "Republished D8 MAX manual corroborates 4 long PCIe, 2 NVMe and 10 SATA; 305x330mm; manual memory-channel wording ambiguous.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S202",
+    "url": "https://www.gigabyte.com/eu/Motherboard/GA-X99-Gaming-5P-rev-10/sp",
+    "note": "Official Gaming 5P rev1.0: Xeon E5 v3/v4 subject to CPU list, 8 DIMMs, 4 channels, 128GB standard / 512GB registered DIMM in non-ECC mode; applies only to confirmed 5P.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S203",
+    "url": "https://www.gigabyte.com/Motherboard/GA-Z270X-Gaming-5-rev-10/sp",
+    "note": "Official example of Aorus Z270X family using LGA1151; exact AV-107 Aorus model not identified, do not assign Gaming 5 specifications.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
   }
 ]

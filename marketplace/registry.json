@@ -1318,5 +1318,126 @@
     ],
     "decision": "defer",
     "notes": "Title Jingsha X99 Dual, metadata D8 Dual; photo two long orange PCIe connectors and layout resembling ZX-DU99D4 family (H89), differs from earlier D8 BQ36 reference. Exact PCB ID/revision and wiring unverified; seller claims 8 DIMMs, four channels per CPU, both sockets/PCIe/M.2/SATA tested, I/O shield included; offers personalized dual CPU test video and 7 days testing. CPUs/RAM/coolers optional unpriced. Used, 4.8/241, Krasnodar, delivery from 251; quantity discount 6750 for 5+ goods not standalone price. Do not count as verified D8 or ZX price."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-103",
+    "price_rub": 7900,
+    "hardware_ids": [
+      "H89",
+      "H76"
+    ],
+    "decision": "reserve",
+    "notes": "Used V1.31 per catalog, two E5-2680 v4 explicitly included, 28c/56t and 240W summed CPU TDP; I/O shield and mounting rings pictured, RAM/coolers absent in photo and not stated. 4.9/655, delivery from 344, Avito Guarantee badge, seller offers checks. Premium over AV-095/098 not justified without superior test/return terms."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-104",
+    "price_rub": 7999,
+    "hardware_ids": [
+      "H89"
+    ],
+    "decision": "defer",
+    "notes": "PatchFix, Naberezhnye Chelny; new Atermiter X99-D4 Dual board only, exact revision unverified; photo resembles ZX-DU99D4 family (H89 reference only). Metadata ATX/X99 vs description E-ATX; quad-channel claim ambiguous, 6 SATA, 4 USB3 +4 USB2 stated. 5.0/487, delivery from 511, Avito Guarantee badge. CPU/RAM optional not included; service warranty not hardware warranty. Above lower-priced board and bundle alternatives."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-105",
+    "price_rub": 8000,
+    "hardware_ids": [
+      "H89",
+      "H98"
+    ],
+    "decision": "conditional",
+    "notes": "Title X99 Dual + 2x E5-2680 v3, board family visually resembles ZX-DU99D4; exact revision unknown. Used, seller rating 5.0 (review count not visible), delivery from 190, old price 10000. Photo appears to show 8 DIMMs and mounting rings; RAM inclusion, capacity, type and cooler inclusion unknown (no description). 24c/48t and summed 240W CPU TDP if title confirmed. Do not price RAM as included until seller confirms."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-106",
+    "price_rub": 8000,
+    "hardware_ids": [
+      "H90"
+    ],
+    "decision": "experimental",
+    "notes": "Used Lenovo RD452X board only per title/description, catalog incorrectly Supermicro X10DRL-C ATX. Seller claims NVMe boot, IPMI, three OCP 2.0 ports, tower mounting hardware included, 1TB DDR4, CPU v3/v4 up to 145W, EATX case fit. Exact FRU, OCP/riser standard, power pinout, boot/management function and chassis mount unverified. Photo appears 16 DIMM slots. 4.9/659, delivery from 469; less attractive than AV-108 bundle if both equivalent and functional."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-107",
+    "price_rub": 8000,
+    "hardware_ids": [
+      "H102"
+    ],
+    "decision": "reject",
+    "notes": "Used board + 16GiB Corsair per description; catalog ANGXUN X99-XD4 C612 LGA2011-3 microATX contradicts Gigabyte AORUS image and description 'b270 gaming'. Exact board model unverified; not valid X99 comparable. 5.0/4, delivery from 371.",
+    "ram_gib": 16
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-108",
+    "price_rub": 7440,
+    "hardware_ids": [
+      "H90",
+      "H99"
+    ],
+    "decision": "conditional",
+    "notes": "Used Lenovo RD452X (catalog RD450X) + 2x E5-2682 v4 explicitly included; 32c/64t, 240W summed secondary-source CPU TDP. Seller claims tested, IPMI, DDR4 ECC Registered, quiet operation; no objective test results. Photo appears 16 DIMMs, nonstandard PCB and riser connectors. Exact FRU, adapters and power pinout, GPU connections, mounting, BMC and fan control unknown; RAM/coolers not stated. 4.9/117, delivery from 347, old price 8000. Interesting OEM experiment; conditional on total conversion cost and tests, not SP3 replacement."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-109",
+    "price_rub": 8710,
+    "hardware_ids": [
+      "H100"
+    ],
+    "decision": "conditional",
+    "notes": "Used D8 MAX board, stock product photo only. Seller says in use since April, working, test possible, upgrade reason; 3.0/2 rating, no delivery option visible, actual PCB revision and condition unknown. Suggested bids 8274/7839 not confirmed prices. 4 physical long slots potentially useful but electrical widths/CPU mapping, 4 GPU enumeration and cooling need validation. No CPU/RAM/coolers stated."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-110",
+    "price_rub": 8750,
+    "hardware_ids": [
+      "H101"
+    ],
+    "decision": "reject",
+    "notes": "Used Gigabyte title Gaming 5P vs catalog Gaming 5 rev1.0, exact revision uncertain. Seller explicitly says two right-side DIMMs are detected but excluded from system memory; root cause unknown (socket, CPU, PCB, slots). I/O shield included, no CPU/RAM stated. 4.9/413, delivery from 512, Krasnoyarsk, no bargaining. Not a working board comparable; reject specific unit regardless of nominal RDIMM capacity."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-111",
+    "price_rub": 8791,
+    "hardware_ids": [
+      "H67"
+    ],
+    "decision": "conditional",
+    "notes": "Used MSI X99A SLI PLUS, PCB marking visible. Board only, description provides no functional test or warranty; exposed socket in photo, pin integrity cannot be verified. 4.6/11, delivery from 489. Official 128GiB non-ECC UDIMM, 40-lane CPU x16/x16/x8, verify CPU list, BIOS, slots, M.2 and Above 4G. Higher RAM cost relative to ECC RDIMM X99/SP3; secondary single-socket candidate."
   }
 ]

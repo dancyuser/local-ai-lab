@@ -1167,7 +1167,7 @@
       "S186"
     ],
     "status": "experimental",
-    "notes": "Seller title RD452X vs catalog RD450X, exact FRU and model unverified. Photo appears to show dual sockets, 16 DIMM connectors and OEM riser connectors, nonstandard PCB shape. Do not equate to H64 or inherit its topology. Specific AV-089 unit has no video output and offered for repair/parts; POST and BMC functionality unknown. Board family is not categorically defective."
+    "notes": "Seller title RD452X vs catalog RD450X, exact FRU and model unverified. Photo appears to show dual sockets, 16 DIMM connectors and OEM riser connectors, nonstandard PCB shape. Do not equate to H64 or inherit its topology. Specific AV-089 unit has no video output and offered for repair/parts; POST and BMC functionality unknown. Board family is not categorically defective. AV-106/108 seller claims functional units; AV-106 claims 1TB, NVMe boot, IPMI, three OCP 2.0 ports and tower mounting. Photos appear 16 DIMMs. These are not independently verified; exact FRU, pinout and riser mapping remain open. AV-089 defective unit is separate."
   },
   {
     "id": "H91",
@@ -1261,5 +1261,75 @@
     ],
     "status": "candidate",
     "notes": "Official 512GiB via 8x64 LRDIMM; 256GiB via listed 8x32 RDIMM. Gen3 x16 slots 3 and 5 drop to x8 if slots 4/6 populated (slot 6 MIO exception), three Gen3 x8, one Gen2 x4 electrical. 305x254mm ATX-like; check chassis clearance. AST2400 VGA; ASMB8-iKVM optional, not assume included. M.2 2242 SATA/Gen2 x1, not modern x4 NVMe; verify adapter and boot support. Verify CPU1-only slot map, v4 BIOS, Above 4G, GPU enumeration and thermals; no proof specific listing works."
+  },
+  {
+    "id": "H98",
+    "name": "Xeon E5-2680 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 12,
+    "threads": 24,
+    "tdp_w": 120,
+    "source_ids": [
+      "S198"
+    ],
+    "status": "conditional",
+    "notes": "Official SKU DDR4-2133, 2S; older than v4, equal nominal TDP, fewer cores. Specific listing units untested."
+  },
+  {
+    "id": "H99",
+    "name": "Xeon E5-2682 v4",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 16,
+    "threads": 32,
+    "tdp_w": 120,
+    "source_ids": [
+      "S199"
+    ],
+    "status": "conditional",
+    "notes": "OEM SKU, secondary source only for 16c/32t and 120W typical. Seller claims up to 3GHz; verify CPU IDs, stepping, turbo, compatibility and power. No official Intel SKU specification established."
+  },
+  {
+    "id": "H100",
+    "name": "Machinist X99 D8 MAX",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 8,
+    "ram_max_gib": 256,
+    "source_ids": [
+      "S200",
+      "S201"
+    ],
+    "status": "conditional",
+    "notes": "Republished manual: 4 physical x16 connectors, 2 NVMe M.2, 10 SATA, dual gigabit LAN, 305x330mm, 24+8+8 power. Electrical slot widths, CPU mapping, independent channel count per socket, ECC behavior and Above 4G unverified. Stock photo not evidence of seller unit revision. No proof four GPUs fit without risers or enumerate simultaneously."
+  },
+  {
+    "id": "H101",
+    "name": "Gigabyte GA-X99-Gaming 5P rev1.0 (seller title; catalog Gaming 5)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 8,
+    "memory_channels": 4,
+    "ram_max_gib": 512,
+    "source_ids": [
+      "S202"
+    ],
+    "status": "conditional",
+    "notes": "Official 5P model supports 128GB standard DIMM or 512GB RDIMM (non-ECC mode); not verified for AV-110 since title 5P vs catalog Gaming 5. Specific listing has 2 nonfunctional DIMM slots; reject unit, not entire model."
+  },
+  {
+    "id": "H102",
+    "name": "Gigabyte AORUS consumer DDR4 board (exact model unverified)",
+    "type": "motherboard",
+    "cpu_sockets": 1,
+    "dimm_slots": 4,
+    "source_ids": [
+      "S203"
+    ],
+    "status": "excluded",
+    "notes": "AV-107 metadata ANGXUN X99-XD4 inconsistent with AORUS photo and seller description 'b270 gaming'. Visually consumer LGA115x-like socket; likely 200-series family but exact model and chipset not verified. Official Z270X Gaming 5 reference only illustrative; do not assume same SKU."
   }
 ]
