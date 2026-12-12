@@ -22,3 +22,6 @@
 
 ## Plateau-first P0
 - Measure available circuit and host cooling budget; select low-power single-socket platform and verify stock/reset PSU envelope. Run paired prefill/decode/task benchmarks on 3090, 5060Ti and mixed pairs; test third GPU as helper or separate service. Compare professional 24/32GB cards by actual performance, resale and used price. Validate thermal soak and noise.
+
+## Long context P0
+- Local tokenizer corpus inventory; benchmark sanitized Russian multi-document audit tasks at 256/512/1024Ki and smaller controls. Compare full-context, retrieval plus long context and exhaustive evidence ledger; validate memory and power plateau at actual fill. Test Strata/llama.cpp Qwen4 and host RAM KV prototypes.
