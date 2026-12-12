@@ -313,5 +313,171 @@
       "S116"
     ],
     "status": "candidate"
+  },
+  {
+    "id": "H31",
+    "name": "EPYC 7F32",
+    "type": "cpu",
+    "socket": "SP3",
+    "cores": 8,
+    "tdp_w": 180,
+    "memory_channels": 8,
+    "memory_bandwidth_gbs": 204.8,
+    "pcie_gen": 4,
+    "pcie_lanes": 128,
+    "source_ids": [
+      "S122"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H32",
+    "name": "EPYC 7452",
+    "type": "cpu",
+    "socket": "SP3",
+    "cores": 32,
+    "tdp_w": 155,
+    "memory_channels": 8,
+    "memory_bandwidth_gbs": 204.8,
+    "pcie_gen": 4,
+    "pcie_lanes": 128,
+    "source_ids": [
+      "S123"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H33",
+    "name": "EPYC 7262",
+    "type": "cpu",
+    "socket": "SP3",
+    "cores": 8,
+    "tdp_w": 155,
+    "memory_channels": 8,
+    "memory_bandwidth_gbs": 204.8,
+    "pcie_gen": 4,
+    "pcie_lanes": 128,
+    "source_ids": [
+      "S124"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H34",
+    "name": "EPYC 7313",
+    "type": "cpu",
+    "socket": "SP3",
+    "cores": 16,
+    "tdp_w": 155,
+    "memory_channels": 8,
+    "memory_bandwidth_gbs": 204.8,
+    "pcie_gen": 4,
+    "pcie_lanes": 128,
+    "source_ids": [
+      "S125"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H35",
+    "name": "EPYC 7642",
+    "type": "cpu",
+    "socket": "SP3",
+    "cores": 48,
+    "tdp_w": 225,
+    "memory_channels": 8,
+    "memory_bandwidth_gbs": 204.8,
+    "pcie_gen": 4,
+    "pcie_lanes": 128,
+    "source_ids": [
+      "S126"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H36",
+    "name": "EPYC 7402",
+    "type": "cpu",
+    "socket": "SP3",
+    "cores": 24,
+    "tdp_w": 180,
+    "memory_channels": 8,
+    "memory_bandwidth_gbs": 204.8,
+    "pcie_gen": 4,
+    "pcie_lanes": 128,
+    "source_ids": [
+      "S127"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H37",
+    "name": "EPYC 7303P",
+    "type": "cpu",
+    "socket": "SP3",
+    "cores": 16,
+    "tdp_w": 130,
+    "memory_channels": 8,
+    "memory_bandwidth_gbs": 204.8,
+    "pcie_gen": 4,
+    "pcie_lanes": 128,
+    "source_ids": [
+      "S133"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H38",
+    "name": "Tyan S8030GM2NE",
+    "type": "platform",
+    "ram_slots": 8,
+    "ram_channels": 8,
+    "pcie_gen": 4,
+    "pcie_slots_advertised": [
+      "5 x16"
+    ],
+    "source_ids": [
+      "S128"
+    ],
+    "status": "candidate",
+    "notes": "2 M.2 + 4 U.2; confirm revision-specific SSD support."
+  },
+  {
+    "id": "H39",
+    "name": "GooXi G2SERO-B",
+    "type": "platform",
+    "ram_slots": 16,
+    "ram_channels": 8,
+    "source_ids": [
+      "S129",
+      "S130"
+    ],
+    "status": "conditional",
+    "notes": "Gen3 and Gen4 variants exist; exact ver C unknown. Gen4 spec 4 x16 +6 x8, DDR4 up to 2933."
+  },
+  {
+    "id": "H40",
+    "name": "HUANANZHI H12D-16D V1.0",
+    "type": "platform",
+    "ram_slots": 16,
+    "sockets": 2,
+    "source_ids": [
+      "S131"
+    ],
+    "status": "defer",
+    "notes": "7 advertised Gen4 x16; verify CPU ownership, 1P mode, NUMA, power and board size."
+  },
+  {
+    "id": "H41",
+    "name": "EPYC 7D12",
+    "type": "cpu",
+    "socket": "SP3",
+    "cores": 32,
+    "tdp_w": 85,
+    "source_ids": [
+      "S132"
+    ],
+    "status": "experimental",
+    "notes": "OEM, reported four DIMMs/channels, contradictory secondary specs; do not assume 8 channels or universal support."
   }
 ]
