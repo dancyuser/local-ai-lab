@@ -2400,7 +2400,9 @@
   {
     "id": "AV-157",
     "price_rub": 16150,
-    "hardware_ids": [],
+    "hardware_ids": [
+      "H117"
+    ],
     "ram_gib": null,
     "decision": "reserve",
     "notes": "Supermicro X10DRL-i board + shield, SSI CEB per seller, IPMI, slot wiring verify",
@@ -2563,7 +2565,8 @@
     "id": "AV-164",
     "price_rub": 20000,
     "hardware_ids": [
-      "H108"
+      "H108",
+      "H112"
     ],
     "ram_gib": 64,
     "decision": "verify",
@@ -2630,7 +2633,9 @@
   {
     "id": "AV-167",
     "price_rub": 21855,
-    "hardware_ids": [],
+    "hardware_ids": [
+      "H117"
+    ],
     "ram_gib": null,
     "decision": "reject",
     "notes": "Supermicro X10DRL-i + two E5-2687W v3 ES + two towers; ES not acceptable baseline",
@@ -2675,7 +2680,8 @@
     "id": "AV-169",
     "price_rub": 22000,
     "hardware_ids": [
-      "H76"
+      "H76",
+      "H115"
     ],
     "ram_gib": null,
     "decision": "verify",
@@ -2819,7 +2825,8 @@
     "id": "AV-175",
     "price_rub": 12000,
     "hardware_ids": [
-      "H57"
+      "H57",
+      "H116"
     ],
     "ram_gib": null,
     "decision": "reserve",
@@ -2934,7 +2941,8 @@
     "id": "AV-180",
     "price_rub": 13000,
     "hardware_ids": [
-      "H78"
+      "H78",
+      "H116"
     ],
     "ram_gib": null,
     "decision": "reserve",
@@ -3002,7 +3010,9 @@
   {
     "id": "AV-183",
     "price_rub": 16500,
-    "hardware_ids": [],
+    "hardware_ids": [
+      "H113"
+    ],
     "ram_gib": null,
     "decision": "verify",
     "notes": "Supermicro X10DAL-i new per seller, 3 long GPU slots not all x16 electrically; CPU and RAM extra, 8 DIMM, confirm actual board",
@@ -3045,7 +3055,8 @@
     "id": "AV-185",
     "price_rub": 17000,
     "hardware_ids": [
-      "H110"
+      "H110",
+      "H109"
     ],
     "ram_gib": 16,
     "decision": "reserve",
@@ -3115,7 +3126,9 @@
   {
     "id": "AV-188",
     "price_rub": 23500,
-    "hardware_ids": [],
+    "hardware_ids": [
+      "H117"
+    ],
     "ram_gib": null,
     "decision": "defer",
     "notes": "Supermicro X10DRL-i + 2x2640 v3, no RAM/cooler stated",
@@ -3137,7 +3150,8 @@
     "id": "AV-189",
     "price_rub": 24000,
     "hardware_ids": [
-      "H76"
+      "H76",
+      "H117"
     ],
     "ram_gib": null,
     "decision": "reserve",
@@ -3303,11 +3317,12 @@
     "id": "AV-196",
     "price_rub": 35000,
     "hardware_ids": [
-      "H56"
+      "H56",
+      "H114"
     ],
     "ram_gib": 128,
     "decision": "verify",
-    "notes": "X99-T8 + E5-2696 v4 + 4x32 Hynix PC3-10600 DDR3; claimed CPU/RAM compatibility requires boot proof, 128GB claim only, exact module count/type verify",
+    "notes": "X99-T8 + E5-2696 v4 + 4x32 Hynix PC3-10600 DDR3; claimed CPU/RAM compatibility requires boot proof, 128GB claim only, exact module count/type verify Manufacturer explicitly lists E5-2696 v4 (S220); seller-specific module compatibility still unverified.",
     "observed": "2026-12-12",
     "source_type": "user_screenshot",
     "availability": "unverified",
@@ -3604,7 +3619,8 @@
           255
         ]
       }
-    ]
+    ],
+    "gpu_included": true
   },
   {
     "id": "AV-209",
@@ -3626,6 +3642,213 @@
         "image_ordinals": [
           256,
           260
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-210",
+    "price_rub": 5990,
+    "hardware_ids": [],
+    "ram_gib": 16,
+    "ram_module_gib": 16,
+    "memory_speed_mt_s": 2133,
+    "decision": "verify",
+    "notes": "Samsung M393A2G40DB0-CPB0Q catalog; description six Hynix modules in stock, explicitly price per 16GiB module, discount from six; actual brand/count conflict",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-211",
+    "price_rub": 6999,
+    "hardware_ids": [],
+    "ram_gib": 16,
+    "ram_module_gib": 16,
+    "memory_speed_mt_s": 2133,
+    "decision": "reserve",
+    "notes": "Micron DDR4 RDIMM, seller explicitly unit price, 8 modules/128GiB stock claimed; seller says 1–2 not sold, confirm minimum quantity",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-212",
+    "price_rub": 7500,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "ram_module_gib": 16,
+    "memory_speed_mt_s": 2400,
+    "decision": "verify",
+    "notes": "XSIneworld PC4-19200 16GiB RDIMM catalog, 8 modules claimed; price unit basis not explicit; pickup/negotiated delivery",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-213",
+    "price_rub": 14000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "ram_module_gib": 16,
+    "memory_speed_mt_s": 3200,
+    "decision": "defer",
+    "notes": "SK hynix HMA82GR7DJR8N-XN (seller catalog), 16GiB 2Rx8, PC4-3200AA; price basis and stock verify; high if unit",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          7,
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-214",
+    "price_rub": 17000,
+    "hardware_ids": [],
+    "ram_gib": 32,
+    "ram_module_gib": 16,
+    "memory_speed_mt_s": 2133,
+    "decision": "reserve",
+    "notes": "Crucial CT16G4RFD4213, description explicitly 32GiB total price 17000, catalog 4x16 contradicts; likely two modules but confirm quantity",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          9,
+          10
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-215",
+    "price_rub": 19500,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "ram_module_gib": 32,
+    "memory_speed_mt_s": 2400,
+    "decision": "verify",
+    "notes": "Micron 32GiB DDR4-2400 RDIMM 2Rx4 ECC, two part numbers mentioned; price basis appears one module, not explicit; delivery disabled, 6-month warranty claimed",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          11,
+          13
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-216",
+    "price_rub": 19999,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "ram_module_gib": 32,
+    "memory_speed_mt_s": 2666,
+    "decision": "verify",
+    "notes": "SK hynix HMA84GR7AFR4N-VK family 32GiB 2Rx4 ECC RDIMM; catalog 8 modules vs description 12, headline price basis not explicitly stated",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          14,
+          15
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-217",
+    "price_rub": 72000,
+    "hardware_ids": [],
+    "ram_gib": 128,
+    "ram_module_gib": 32,
+    "memory_speed_mt_s": 2666,
+    "decision": "reserve",
+    "notes": "SK hynix 4x32GiB DDR4-2666 ECC REG 2Rx4, explicit kit price, seller claims 24h memory test; no independent evidence",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          16,
+          17
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-218",
+    "price_rub": 90000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "ram_module_gib": 32,
+    "memory_speed_mt_s": 2400,
+    "decision": "verify",
+    "notes": "Kingston DDR4 RDIMM, title 256GiB vs catalog 4x32=128GiB, photo shows more than four modules; price/capacity basis unresolved, do not calculate unconditional price per GiB",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          18,
+          19
         ]
       }
     ]
