@@ -17,3 +17,6 @@ See [ADR 0002](../decisions/0002-endgame-first.md). Base chosen against Tier 3 b
 
 ## Lifecycle update
 [ADR 0003](../decisions/0003-power-lifecycle.md) permits replacement/resale as well as adding GPUs. Track [price history](../marketplace/price-history.json), compare net upgrade cost and retained capacity per watt. Four slots are expansion options, not required population. No assumption of depreciation rate.
+
+## Plateau-first update
+NVIDIA CUDA/Linux primary, AMD GPU alternate not mixed baseline. Acquire one GPU first; verify 95%/90% performance gates before adding or replacing. Track professional low-power GPU candidates, same-vendor heterogeneous layer/expert splits and cooling/PSU requirements. See ADR 0004.
