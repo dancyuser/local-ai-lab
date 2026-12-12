@@ -1647,7 +1647,16 @@
       "H52"
     ],
     "decision": "defer",
-    "notes": "New in packaging per seller; photo label HUANANZHI X99-F8, exact PCB revision not visible. Board only; 5.0/7, delivery from 195. No CPU/RAM or functional tests stated. Compare AV-118 9999 with CPU and AV-070 8250 used board; new status not independently verified."
+    "notes": "New in packaging per seller; photo label HUANANZHI X99-F8, exact PCB revision not visible. Board only; 5.0/7, delivery from 195. No CPU/RAM or functional tests stated. Compare AV-118 9999 with CPU and AV-070 8250 used board; new status not independently verified.",
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          1,
+          2
+        ]
+      }
+    ]
   },
   {
     "observed": "2026-12-12",
@@ -1660,6 +1669,2197 @@
       "H65"
     ],
     "decision": "reserve",
-    "notes": "Used ASUS X99-A board, old 13000, several units shown, 4.9/249, delivery from 233. Seller offers i7-5820K optionally with cooler as gift, price of bundle unknown; do not count CPU/cooler/PSU from video as included in 10000. Shield included per seller, any checks offered, video preview not actual viewed test. More costly than AV-113/114; only reserve if testing/return terms superior."
+    "notes": "Used ASUS X99-A board, old 13000, several units shown, 4.9/249, delivery from 233. Seller offers i7-5820K optionally with cooler as gift, price of bundle unknown; do not count CPU/cooler/PSU from video as included in 10000. Shield included per seller, any checks offered, video preview not actual viewed test. More costly than AV-113/114; only reserve if testing/return terms superior.",
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-125",
+    "price_rub": 10500,
+    "hardware_ids": [
+      "H53"
+    ],
+    "ram_gib": 8,
+    "decision": "verify",
+    "notes": "F8D + two unspecified CPUs claimed total 40 threads + 8GB DDR4; GPU/PSU extra, delivery disabled",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-126",
+    "price_rub": 11000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "New X99-T8 G377Q v0.1, catalog TF; DDR3 only per description, 8 slots, 256GB claim, CPU optional",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          7,
+          10
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-127",
+    "price_rub": 11000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "ASUS Sabertooth X99 board with waterblock, E5-2696 v4 optional bundle 16800; stock heatsinks missing",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          11,
+          12
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-128",
+    "price_rub": 11000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "verify",
+    "notes": "JGINYUE X99-D8 Server v1.0 with two E5-2637 v3 per seller, no RAM/coolers",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          13,
+          14
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-129",
+    "price_rub": 12000,
+    "hardware_ids": [
+      "H65"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "ASUS X99-A + E5-2697 v3; catalog X99-A II; 8 DIMM, seller 3.6 GHz claim, exact board/CPU verify",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          15,
+          18
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-130",
+    "price_rub": 12000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "JGINYUE X99-D8 board, seller says working; dimensions 330x305, case fit uncertain",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          19,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-131",
+    "price_rub": 12325,
+    "hardware_ids": [
+      "H73"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "New F8 ARGB board only; optional CPUs and RAM; 16GB 9000/13000, 32GB 13000/16000 for 2133/2400; avoid external prepayment",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          21,
+          23
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-132",
+    "price_rub": 13000,
+    "hardware_ids": [
+      "H52",
+      "H76"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "F8 + E5-2680 v4 + cooler, no RAM, delivery disabled",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          24,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-133",
+    "price_rub": 13000,
+    "hardware_ids": [
+      "H89",
+      "H77"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "ZX-DU99D4 V1.31 + 2x E5-2683 v4 + two coolers; seven 16GB RDIMM optional 9000 each or full 112GB kit 70000",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          26,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-134",
+    "price_rub": 13392,
+    "hardware_ids": [
+      "H52",
+      "H80"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "F8 + E5-2697 v4 + cooler; 64GB RAM offered separately",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          29,
+          30
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-135",
+    "price_rub": 13600,
+    "hardware_ids": [
+      "H52",
+      "H78"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "F8 + E5-2690 v4, seller claims healthy ports, eight SATA disks tested; RAM not included",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          31,
+          33
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-136",
+    "price_rub": 14000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "Foxconn Powerring-A v1 LGA3647; catalog Supermicro X11DPI-N incorrect; OEM firmware, power and cooling, limited CPU support",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          34,
+          35
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-137",
+    "price_rub": 14000,
+    "hardware_ids": [
+      "H107"
+    ],
+    "ram_gib": 16,
+    "decision": "verify",
+    "notes": "Assortment: Keyou X99-XD4 14000, QD4 15500, BD4 17000, F8 19000, each E5-2660 v3 + 2x8 DDR4 REG ECC rated 3200; actual speed CPU-limited",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          36,
+          39
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-138",
+    "price_rub": 14500,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "MSI X99A Raider + unspecified CPU; CPU model and RAM inclusion unknown",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          40,
+          42
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-139",
+    "price_rub": 14700,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "Huananzhi X99-T8 ARGB DDR3 board; CPUs optional, claimed 2696 v4 support requires validation",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          43,
+          45
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-140",
+    "price_rub": 14835,
+    "hardware_ids": [
+      "H52",
+      "H63"
+    ],
+    "ram_gib": 16,
+    "decision": "reserve",
+    "notes": "F8 + E5-2678 v3 + 2x8 DDR4 + cooler; pickup price 13500",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          46,
+          47
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-141",
+    "price_rub": 15000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "MSI X99S S01 + i7-6900K; delivery disabled, no RAM stated",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          48,
+          49
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-142",
+    "price_rub": 15000,
+    "hardware_ids": [
+      "H52",
+      "H63"
+    ],
+    "ram_gib": 16,
+    "decision": "reserve",
+    "notes": "F8 + E5-2678 v3 + 2x8 DDR4-2400 ECC REG + Snowman cooler, damaged cosmetic shroud reported, pickup/negotiated delivery",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          50,
+          52
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-143",
+    "price_rub": 15000,
+    "hardware_ids": [
+      "H53",
+      "H76"
+    ],
+    "ram_gib": null,
+    "decision": "reject",
+    "notes": "F8D + 2x2680 v4, socket contacts replaced and untested after repair",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          53,
+          54
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-144",
+    "price_rub": 15000,
+    "hardware_ids": [
+      "H81"
+    ],
+    "ram_gib": 16,
+    "decision": "reserve",
+    "notes": "ASUS X99-E + E5-2697A v4 + 16GB Kingston DDR4 + cooler, SKU check",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          55,
+          56
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-145",
+    "price_rub": 15000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "Supermicro X10SRW-F board, seller only boot-tested, WIO/riser and chassis integration",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          57,
+          58
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-146",
+    "price_rub": 15000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "Huawei RH1288v2 server board title; catalog Huananzhi TF contradictory, no exact FRU or platform confirmed",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          59,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-147",
+    "price_rub": 15000,
+    "hardware_ids": [
+      "H58"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "F8D Plus board only, pickup only, exact revision and slot tests needed",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          61,
+          62
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-148",
+    "price_rub": 15000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "Supermicro X10DRW-i, WIO, 16 DIMMs, risers required; no RAM/CPU included",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          63,
+          66
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-149",
+    "price_rub": 15000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "ASUS X99-E + i7-6850K, optional 32GB total kit 33000; seller offers test",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          67,
+          69
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-150",
+    "price_rub": 15000,
+    "hardware_ids": [
+      "H53"
+    ],
+    "ram_gib": null,
+    "decision": "verify",
+    "notes": "F8D + two E5-2667 v3 claimed, used for test only; metadata new, delivery by agreement",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          70,
+          71
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-151",
+    "price_rub": 15000,
+    "hardware_ids": [
+      "H52"
+    ],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "F8 photo with cooler, description says parameters on photo; actual included parts unclear, delivery disabled",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          72,
+          73
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-152",
+    "price_rub": 15210,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "Supermicro X10DRW-i, board only, WIO, claims tested; photos include other items not included",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          74,
+          76
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-153",
+    "price_rub": 15725,
+    "hardware_ids": [
+      "H58"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "F8D Plus used per description despite new catalog, optional CPUs/RAM; exact rev unknown; optional new board price +8000",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          77,
+          79
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-154",
+    "price_rub": 15810,
+    "hardware_ids": [
+      "H66"
+    ],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "New T8D board DDR3, 8 DIMMs, seller claims 256GB and 2696 v4 support; verify compatibility",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          80,
+          83
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-155",
+    "price_rub": 15980,
+    "hardware_ids": [
+      "H53"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "New F8D, 8 DIMMs; seller claims 256GB and also 8x64 (inconsistent), 2 M.2, no CPU/RAM",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          84,
+          87
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-156",
+    "price_rub": 16000,
+    "hardware_ids": [
+      "H86"
+    ],
+    "ram_gib": null,
+    "decision": "verify",
+    "notes": "X10X99-8D base 16000; X10X99-16D +3000, exact model per offer; CPU and RAM extra, IPMI claim verify",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          88,
+          90
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-157",
+    "price_rub": 16150,
+    "hardware_ids": [
+      "H117"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "Supermicro X10DRL-i board + shield, SSI CEB per seller, IPMI, slot wiring verify",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          91,
+          93
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-158",
+    "price_rub": 16483,
+    "hardware_ids": [
+      "H52"
+    ],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "F8 Gaming board, seller says new unused, DDR3/DDR4 claim conflicts with F8 DDR4 specification",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          94,
+          95
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-159",
+    "price_rub": 16500,
+    "hardware_ids": [
+      "H52"
+    ],
+    "ram_gib": 24,
+    "decision": "reserve",
+    "notes": "F8 + E5-1650 v3 + 24GB + Deepcool Gammaxx 300 + TPM, overclock claimed; RAM configuration unknown",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          96,
+          98
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-160",
+    "price_rub": 16500,
+    "hardware_ids": [
+      "H100",
+      "H76"
+    ],
+    "ram_gib": null,
+    "decision": "verify",
+    "notes": "Machinist D8 MAX catalog, seller says 2x2680 v4 included; photo revision/actual second CPU and slot wiring verify",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          99,
+          100
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-161",
+    "price_rub": 18000,
+    "hardware_ids": [
+      "H89",
+      "H57"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "Atermiter V1.31 + 2x2673 v4 no RAM; optional 8GB modules 4000 and SSD 128GB 2000",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          101,
+          102
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-162",
+    "price_rub": 18600,
+    "hardware_ids": [
+      "H67"
+    ],
+    "ram_gib": 16,
+    "decision": "reserve",
+    "notes": "MSI X99A SLI Plus + i7-5820K + 4x4GB DDR4-2400, damaged extra USB3 header reported",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          103,
+          104
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-163",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H53",
+      "H108"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "F8D + 2x2699 v3, no RAM; new board per seller, cooling and power verify",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          105,
+          106
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-164",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H108",
+      "H112"
+    ],
+    "ram_gib": 64,
+    "decision": "verify",
+    "notes": "Machinist MR9D Plus + E5-2699 v3 + 4x16GB; pickup only, exact PCB and RAM type unknown",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          107,
+          108
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-165",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H111",
+      "H63"
+    ],
+    "ram_gib": 32,
+    "decision": "reserve",
+    "notes": "X99-TF + E5-2678 v3 + 32GB DDR3 + cooler, PSU and case per seller, confirm full basket; pickup only",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          109,
+          110
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-166",
+    "price_rub": 21500,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "Supermicro X10SDV-4C-TLN2F title, description D-1521, catalog X10SRi-F inconsistent; soldered CPU, limited GPU expansion",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          111,
+          113
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-167",
+    "price_rub": 21855,
+    "hardware_ids": [
+      "H117"
+    ],
+    "ram_gib": null,
+    "decision": "reject",
+    "notes": "Supermicro X10DRL-i + two E5-2687W v3 ES + two towers; ES not acceptable baseline",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          114,
+          117
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-168",
+    "price_rub": 21917,
+    "hardware_ids": [
+      "H52"
+    ],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "F8 + E5-2697 v3, screenshot seller rating 3.0, RAM not stated",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          118,
+          119
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-169",
+    "price_rub": 22000,
+    "hardware_ids": [
+      "H76",
+      "H115"
+    ],
+    "ram_gib": null,
+    "decision": "verify",
+    "notes": "Unidentified X99 dual plus + 2x2680 v4 + two coolers; seller claims 4x16+2x8 electrically, metadata Lenovo RD450X contradicts photo; no lane proof",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          120,
+          121
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-170",
+    "price_rub": 22000,
+    "hardware_ids": [
+      "H59",
+      "H78"
+    ],
+    "ram_gib": null,
+    "decision": "verify",
+    "notes": "JGINYUE X99-8D4/2.5G + 2x2690 v4 + two coolers; generic copied specifications conflict; RAM extra",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          122,
+          125
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-171",
+    "price_rub": 22900,
+    "hardware_ids": [
+      "H89",
+      "H76"
+    ],
+    "ram_gib": 32,
+    "decision": "reserve",
+    "notes": "V1.31 dual + 2x2680 v4 + 2x16GB DDR4 2133, shield/SATA cable, confirm module type",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          126,
+          127
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-172",
+    "price_rub": 50000,
+    "hardware_ids": [
+      "H58",
+      "H56"
+    ],
+    "ram_gib": 64,
+    "decision": "defer",
+    "notes": "F8D Plus + 2x2696 v4 + 64GB + two towers; no verified test or revision",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          128,
+          129
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-173",
+    "price_rub": 55000,
+    "hardware_ids": [
+      "H108"
+    ],
+    "ram_gib": 64,
+    "decision": "defer",
+    "notes": "Atermiter dual + 2x2699 v3 + 4x16 DDR4 rated 3200, exact board unknown",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          130,
+          131
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-174",
+    "price_rub": 11999,
+    "hardware_ids": [
+      "H66",
+      "H53",
+      "H111",
+      "H52"
+    ],
+    "ram_gib": null,
+    "decision": "verify",
+    "notes": "Huananzhi assortment T8D/F8D/TF/F8/T8, DDR3/DDR4 variants; headline price not assigned to every model",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          132,
+          136
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-175",
+    "price_rub": 12000,
+    "hardware_ids": [
+      "H57",
+      "H116"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "Machinist/Juxieshi MD8 + 2x2673 v4 no RAM; claims 8 DIMMs, 2x16+1x8, 256GB; actual topology verify",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          137,
+          141
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-176",
+    "price_rub": 12000,
+    "hardware_ids": [
+      "H92",
+      "H76"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "Kllisre X99 Dual + 2x2680 v4, catalog V1.11 vs description V1.31, RAM/coolers extra",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          142,
+          145
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-177",
+    "price_rub": 12000,
+    "hardware_ids": [
+      "H58",
+      "H96"
+    ],
+    "ram_gib": null,
+    "decision": "verify",
+    "notes": "F8D Plus + 2666 v3 CPUs (count not explicit) + NVMe 512GB; no delivery",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          146,
+          147
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-178",
+    "price_rub": 12500,
+    "hardware_ids": [
+      "H89"
+    ],
+    "ram_gib": null,
+    "decision": "verify",
+    "notes": "Atermiter V1.31 + 2x E5-2640 v4 (10c each per seller); no RAM",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          148,
+          149
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-179",
+    "price_rub": 12800,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "ASUS X99-E + E5-2609 v4, low clock, delivery disabled, cooler inclusion verify",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          150,
+          151
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-180",
+    "price_rub": 13000,
+    "hardware_ids": [
+      "H78",
+      "H116"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "Machinist MD8 + 2x2690 v4, board alone 9000; variants 2x2670 v3 11000, 2x2695 v3 11000, 2x2680 v4 11800; RAM extra 8GB 3600, 16GB 6300/8500; no prepaid external payment",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          152,
+          159
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-181",
+    "price_rub": 12325,
+    "hardware_ids": [
+      "H111"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "X99-TF ARGB board only, optional CPU/RAM; DDR3 and DDR4 cannot mix; seller claims optional 16GB 9000/13000 and 32GB 13000/16000",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          160,
+          163
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-182",
+    "price_rub": 13990,
+    "hardware_ids": [
+      "H68"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "MSI X99A Gaming Pro Carbon + i7-6800K, no RAM, pickup only",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          164,
+          165
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-183",
+    "price_rub": 16500,
+    "hardware_ids": [
+      "H113"
+    ],
+    "ram_gib": null,
+    "decision": "verify",
+    "notes": "Supermicro X10DAL-i new per seller, 3 long GPU slots not all x16 electrically; CPU and RAM extra, 8 DIMM, confirm actual board Seller's three full x16 claim conflicts with official 2x16 + x8 electrical; CPU/RAM variants priced separately.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          166,
+          168
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-184",
+    "price_rub": 16500,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "decision": "verify",
+    "notes": "Mixed boards: X99 Deluxe 21500, X99 Pro/USB3.1 17500, X99-A II 16500, ASRock X99 Extreme4 15500, GA-X99-UD3P 15500, Gaming 5P 16500; X299 Deluxe 29500, Sage 40000, OC Formula 19500, X299-A 19500; individual condition and exact SKU unknown",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          169,
+          170
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-185",
+    "price_rub": 17000,
+    "hardware_ids": [
+      "H110",
+      "H109"
+    ],
+    "ram_gib": 16,
+    "decision": "reserve",
+    "notes": "Jingsha D8I + E5-2696 v3 + 16GB Kingston REG per seller; verify exact DIMM and CPU",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          171,
+          172
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-186",
+    "price_rub": 17000,
+    "hardware_ids": [
+      "H89",
+      "H99"
+    ],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "V1.31 + 2x2682 v4 + coolers, no RAM",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          173,
+          174
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-187",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H89",
+      "H99"
+    ],
+    "ram_gib": 32,
+    "decision": "reserve",
+    "notes": "V1.31 + 2x2682 v4 + 4x8 DDR4; alternative 16GB 4x4; price applicability verify",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          175,
+          177
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-188",
+    "price_rub": 23500,
+    "hardware_ids": [
+      "H117"
+    ],
+    "ram_gib": null,
+    "decision": "defer",
+    "notes": "Supermicro X10DRL-i + 2x2640 v3, no RAM/cooler stated",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          178,
+          179
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-189",
+    "price_rub": 24000,
+    "hardware_ids": [
+      "H76",
+      "H117"
+    ],
+    "ram_gib": null,
+    "decision": "reserve",
+    "notes": "Supermicro X10DRL-i + 2x2680 v4 + cooling system; no RAM",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          180,
+          181
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-190",
+    "price_rub": 25000,
+    "hardware_ids": [
+      "H110"
+    ],
+    "ram_gib": 64,
+    "decision": "reject",
+    "notes": "Jingsha D8I + E5-2697 v3 + 4x16 DDR4 ECC; repeated hangs and FF error, fault undiagnosed",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          182,
+          185
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-191",
+    "price_rub": 25555,
+    "hardware_ids": [
+      "H89",
+      "H108"
+    ],
+    "ram_gib": 16,
+    "decision": "reserve",
+    "notes": "Atermiter dual + 2x2699 v3 + 2x8 DDR4, two coolers pictured, seller says new tuned, confirm inclusions",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          186,
+          187
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-192",
+    "price_rub": 25990,
+    "hardware_ids": [
+      "H58",
+      "H76"
+    ],
+    "ram_gib": 64,
+    "decision": "verify",
+    "notes": "F8D Plus + 2x2680 v4 + 4x16 Samsung ECC + two towers, no further stress tests available, delivery by agreement; 4 DIMMs populate at most 4 of 8 aggregate channels",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          188,
+          190
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-193",
+    "price_rub": 26000,
+    "hardware_ids": [
+      "H52",
+      "H96"
+    ],
+    "ram_gib": 32,
+    "decision": "reserve",
+    "notes": "F8 + E5-2666 v3 + 32GB Kllisre DDR4 + tower + WiFi; pickup only despite delivery UI",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          191,
+          193
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-194",
+    "price_rub": 28000,
+    "hardware_ids": [
+      "H89",
+      "H76"
+    ],
+    "ram_gib": 64,
+    "decision": "reserve",
+    "notes": "Dual + 2x2680 v4 + 64GB Hynix ECC DDR4 + one cooler; seller says cannot ship, second cooler needed",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          194,
+          195
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-195",
+    "price_rub": 32000,
+    "hardware_ids": [
+      "H111",
+      "H109"
+    ],
+    "ram_gib": 32,
+    "decision": "defer",
+    "notes": "TF + E5-2696 v3 + 32GB DDR4, modified BIOS turbo claim, pickup only",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          196,
+          198
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-196",
+    "price_rub": 35000,
+    "hardware_ids": [
+      "H56",
+      "H114"
+    ],
+    "ram_gib": 128,
+    "decision": "verify",
+    "notes": "X99-T8 + E5-2696 v4 + 4x32 Hynix PC3-10600 DDR3; claimed CPU/RAM compatibility requires boot proof, 128GB claim only, exact module count/type verify. Manufacturer explicitly lists E5-2696 v4 (S220); seller-specific module compatibility still unverified.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          199,
+          200
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-197",
+    "price_rub": 35000,
+    "hardware_ids": [
+      "H53"
+    ],
+    "ram_gib": 16,
+    "decision": "defer",
+    "notes": "F8D + 2x2698 v3 + one 16GB Samsung DIMM + cooler per description; pickup only",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          201,
+          202
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-198",
+    "price_rub": 37000,
+    "hardware_ids": [
+      "H66",
+      "H109"
+    ],
+    "ram_gib": 64,
+    "decision": "defer",
+    "notes": "T8D + 2x2696 v3 + 8x8 DDR3-1866; optional 128GB 48000, 256GB 68000; coolers extra, claimed 3-year warranty",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          203,
+          213
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-199",
+    "price_rub": 38000,
+    "hardware_ids": [
+      "H52",
+      "H56"
+    ],
+    "ram_gib": 64,
+    "decision": "defer",
+    "notes": "F8 + E5-2696 v4 + 4x16 Crucial/Micron ECC REG 2133 + cooler; seller also offers 32GB separately",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          214,
+          220
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-200",
+    "price_rub": 39999,
+    "hardware_ids": [
+      "H89"
+    ],
+    "ram_gib": 32,
+    "decision": "verify",
+    "notes": "Dual 72 threads + 32GB per title; CPU model not stated in visible description, coolers pictured but inclusion unclear; seller claims turbo unlock",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          221,
+          223
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-201",
+    "price_rub": 42000,
+    "hardware_ids": [
+      "H52",
+      "H78",
+      "H79"
+    ],
+    "ram_gib": 64,
+    "decision": "defer",
+    "notes": "F8 + 4x16 Samsung DDR4-2133 + E5-2690 v4 OR E5-2667 v4; confirm CPU and pricing, pickup",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          224,
+          225
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-202",
+    "price_rub": 49990,
+    "hardware_ids": [
+      "H111",
+      "H109"
+    ],
+    "ram_gib": 64,
+    "decision": "defer",
+    "notes": "TF + 2696 v3 + 4x16 Hynix DDR4 ECC REG 2133; premium over alternatives",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          226,
+          229
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-203",
+    "price_rub": 55000,
+    "hardware_ids": [
+      "H97",
+      "H76"
+    ],
+    "ram_gib": 64,
+    "decision": "defer",
+    "notes": "ASUS Z10PA-D8 + 2x2680 v4 + 64GB DDR4 ECC REG + two GreatWall towers; description heading 72 threads contradicts 28c/56t; check exact modules and CPU",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          230,
+          235
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-204",
+    "price_rub": 65000,
+    "hardware_ids": [
+      "H53",
+      "H76"
+    ],
+    "ram_gib": 96,
+    "decision": "reject",
+    "notes": "F8D + 2x2680 v4 + 6x16 DDR4 + two coolers; two DIMM slots fail, seller disclosed",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          236,
+          239
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-205",
+    "price_rub": 65000,
+    "hardware_ids": [
+      "H84",
+      "H79"
+    ],
+    "ram_gib": 128,
+    "decision": "defer",
+    "notes": "Jingsha/JGINYUE D8 dual + 2x2667 v4 + 8x16 Samsung DDR4-2400 + two towers, exact board uncertain; pickup",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          240,
+          241
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-206",
+    "price_rub": 70000,
+    "hardware_ids": [
+      "H52",
+      "H79"
+    ],
+    "ram_gib": 128,
+    "decision": "defer",
+    "notes": "F8 + E5-2667 v4 + 8x16 ECC REG; SSD 128GB, case, PSU and cooler as gifts; pickup test",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          242,
+          244
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-207",
+    "price_rub": 79990,
+    "hardware_ids": [
+      "H52",
+      "H109"
+    ],
+    "ram_gib": 128,
+    "decision": "defer",
+    "notes": "F8 + E5-2696 v3 + 4x32 DDR4 + cooler, new board per seller; expensive",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          245,
+          250
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-208",
+    "price_rub": 80000,
+    "hardware_ids": [],
+    "ram_gib": 32,
+    "decision": "reject",
+    "notes": "Complete SOYO X99 system E5-2698 v4 + 2x16 Micron ECC + RX5700 XT 8GB + 1TB NVMe + 600W PSU; CUDA-first mismatch",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          251,
+          255
+        ]
+      }
+    ],
+    "gpu_included": true
+  },
+  {
+    "id": "AV-209",
+    "price_rub": 85000,
+    "hardware_ids": [
+      "H97",
+      "H79"
+    ],
+    "ram_gib": 128,
+    "decision": "defer",
+    "notes": "Z10PA-D8 + 2x2667 v4 + 8x16 Samsung DDR4 ECC REG + two Xilence towers + ASMB8-iKVM; seller claims AIDA/MemTest, pickup or external prepayment; no independent test",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "motherboard-20261212",
+        "image_ordinals": [
+          256,
+          260
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-210",
+    "price_rub": 5990,
+    "hardware_ids": [],
+    "ram_gib": 16,
+    "ram_module_gib": 16,
+    "memory_speed_mt_s": 2133,
+    "decision": "verify",
+    "notes": "Samsung M393A2G40DB0-CPB0Q catalog; description six Hynix modules in stock, explicitly price per 16GiB module, discount from six; actual brand/count conflict",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          1,
+          2
+        ]
+      }
+    ],
+    "price_basis": "per_module"
+  },
+  {
+    "id": "AV-211",
+    "price_rub": 6999,
+    "hardware_ids": [],
+    "ram_gib": 16,
+    "ram_module_gib": 16,
+    "memory_speed_mt_s": 2133,
+    "decision": "reserve",
+    "notes": "Micron DDR4 RDIMM, seller explicitly unit price, 8 modules/128GiB stock claimed; seller says 1–2 not sold, confirm minimum quantity Exact seller part number MTA36ASF2G72PZ-2G1A2IG; 8 modules at stated unit price total 55,992 RUB before delivery.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          3,
+          4
+        ]
+      }
+    ],
+    "price_basis": "per_module"
+  },
+  {
+    "id": "AV-212",
+    "price_rub": 7500,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "ram_module_gib": 16,
+    "memory_speed_mt_s": 2400,
+    "decision": "verify",
+    "notes": "XSIneworld PC4-19200 16GiB RDIMM catalog, 8 modules claimed; price unit basis not explicit; pickup/negotiated delivery",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          5,
+          6
+        ]
+      }
+    ],
+    "price_basis": "unverified"
+  },
+  {
+    "id": "AV-213",
+    "price_rub": 14000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "ram_module_gib": 16,
+    "memory_speed_mt_s": 3200,
+    "decision": "defer",
+    "notes": "SK hynix HMA82GR7DJR8N-XN (seller catalog), 16GiB 2Rx8, PC4-3200AA; price basis and stock verify; high if unit",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          7,
+          8
+        ]
+      }
+    ],
+    "price_basis": "unverified"
+  },
+  {
+    "id": "AV-214",
+    "price_rub": 17000,
+    "hardware_ids": [],
+    "ram_gib": 32,
+    "ram_module_gib": 16,
+    "memory_speed_mt_s": 2133,
+    "decision": "reserve",
+    "notes": "Crucial CT16G4RFD4213, description explicitly 32GiB total price 17000, catalog 4x16 contradicts; likely two modules but confirm quantity",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          9,
+          10
+        ]
+      }
+    ],
+    "price_basis": "lot"
+  },
+  {
+    "id": "AV-215",
+    "price_rub": 19500,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "ram_module_gib": 32,
+    "memory_speed_mt_s": 2400,
+    "decision": "verify",
+    "notes": "Micron 32GiB DDR4-2400 RDIMM 2Rx4 ECC, two part numbers mentioned; price basis appears one module, not explicit; delivery disabled, 6-month warranty claimed",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          11,
+          13
+        ]
+      }
+    ],
+    "price_basis": "unverified"
+  },
+  {
+    "id": "AV-216",
+    "price_rub": 19999,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "ram_module_gib": 32,
+    "memory_speed_mt_s": 2666,
+    "decision": "verify",
+    "notes": "SK hynix HMA84GR7AFR4N-VK family 32GiB 2Rx4 ECC RDIMM; catalog 8 modules vs description 12, headline price basis not explicitly stated",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          14,
+          15
+        ]
+      }
+    ],
+    "price_basis": "unverified"
+  },
+  {
+    "id": "AV-217",
+    "price_rub": 72000,
+    "hardware_ids": [],
+    "ram_gib": 128,
+    "ram_module_gib": 32,
+    "memory_speed_mt_s": 2666,
+    "decision": "reserve",
+    "notes": "SK hynix 4x32GiB DDR4-2666 ECC REG 2Rx4, explicit kit price, seller claims 24h memory test; no independent evidence Seller identifies HMA84GR7AFR4N-VK.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          16,
+          17
+        ]
+      }
+    ],
+    "price_basis": "lot"
+  },
+  {
+    "id": "AV-218",
+    "price_rub": 90000,
+    "hardware_ids": [],
+    "ram_gib": null,
+    "ram_module_gib": 32,
+    "memory_speed_mt_s": 2400,
+    "decision": "verify",
+    "notes": "Kingston DDR4 RDIMM, title 256GiB vs catalog 4x32=128GiB, photo shows more than four modules; price/capacity basis unresolved, do not calculate unconditional price per GiB Catalog part number KSM24RD4/32MEI; delivery disabled.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "ram-20261212",
+        "image_ordinals": [
+          18,
+          19
+        ]
+      }
+    ],
+    "price_basis": "unverified"
   }
 ]

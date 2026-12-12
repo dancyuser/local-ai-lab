@@ -41,3 +41,5 @@
 - [Avito search and evaluation guide](procurement/avito-playbook.md)
 - [Avito query registry](procurement/avito-watchlist.json)
 - [ADR 0006 — right-sized RAM](decisions/0006-right-sized-ram.md)
+
+- [ADR 0007 — market-driven platform qualification (proposed)](decisions/0007-market-platform-qualification.md)
