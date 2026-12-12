@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.5 — 2026-12-12
+
+- Ingest 19 Avito screenshots, 12 deduplicated observations and seller assortment; add CPU/board candidates and verification sources. Reject nonbooting board and Dell-locked CPU. Prioritize 7452 and S8030 quotes; no purchase validation.
+
 ## 0.4.4 — 2026-12-12
 
 - Right-size RAM target to 128/256GiB, optional 512GiB. Add Avito search registry and technical acceptance guide; add candidates and sources. No live listing or purchase validation.
