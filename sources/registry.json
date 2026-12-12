@@ -1438,5 +1438,61 @@
     "note": "F8D PLUS 29296 RUB on order; V1.2 listed 25080, F8D 24780, F8D V2 21650",
     "status": "secondary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S162",
+    "url": "https://www.jginyue.com/index/Article/show/cat_id/48/id/219",
+    "note": "X99-8D4/2.5G V1.41 dual socket 8 DIMMs, 256GB, three physical x16 one x8; listing revision unknown",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S163",
+    "url": "https://www.jginyue.com/index/Article/show/cat_id/48/id/59",
+    "note": "X99M-PLUS D3, 128GB declared, quad channel, one x16; exact revision unverified",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S164",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/81709/intel-xeon-processor-e52670-v3-30m-cache-2-30-ghz/specifications.html",
+    "note": "E5-2670 v3 12c 120W 40 lanes DDR4-2133 four channels 68GB/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S165",
+    "url": "https://forums.overclockers.ru/viewtopic.php?f=1&start=960&t=638746",
+    "note": "RD450X Hyperscale forum, 16 DIMMs, up to 1TB reported, 2x16+4x8 reported, required adapters, BIOS/BMC/fan issues; not RD450",
+    "status": "community_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S166",
+    "url": "https://www.asus.com/us/supportonly/x99a/helpdesk_bios/",
+    "note": "BIOS 1801 supports 16GB DIMMs; BIOS 1401 NVMe; 4101 beta 2019",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S167",
+    "url": "https://www.asus.com/supportonly/x99-a/helpdesk_cpu/",
+    "note": "Xeon compatibility list; verify exact CPU and BIOS",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S168",
+    "url": "https://www.aiuto-jp.co.jp/products/product_1599.php",
+    "note": "X99-A distributor spec non-ECC UDIMM, 40-lane x16/x16/x8",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S169",
+    "url": "https://www.huananzhi.com/en/list_6/117.html",
+    "note": "T8D DDR3 1866 max, 256GB, CPU whitelist, 3 full-size PCIe and 24+8+8 power; seller conflicts",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
   }
 ]
