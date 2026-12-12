@@ -634,5 +634,105 @@
     ],
     "status": "conditional",
     "notes": "Metadata PN only; photo VEHT 8GB 2933 and price variants 2400/2666/2933; do not attribute Samsung PN to offered modules."
+  },
+  {
+    "id": "H52",
+    "name": "Huananzhi X99-F8",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "memory_channels": 4,
+    "dimm_slots": 8,
+    "ram_max_gib": 256,
+    "source_ids": [
+      "S152",
+      "S158"
+    ],
+    "status": "candidate",
+    "notes": "2 PCIe3 x16 + x4; 2 NVMe (Gen3/Gen2); actual ECC and 2-GPU operation verify."
+  },
+  {
+    "id": "H53",
+    "name": "Huananzhi X99-F8D",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "memory_channels": 8,
+    "dimm_slots": 8,
+    "ram_max_gib": 256,
+    "source_ids": [
+      "S153"
+    ],
+    "status": "conditional",
+    "notes": "4 channels per CPU; 3 x16 declared; revision and mapping verify; seller dimensions disagree with vendor."
+  },
+  {
+    "id": "H54",
+    "name": "MSI X99S Gaming 7",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "memory_channels": 4,
+    "dimm_slots": 8,
+    "ram_max_gib": 128,
+    "source_ids": [
+      "S154"
+    ],
+    "status": "conditional",
+    "notes": "40-lane CPU x16/x16/x8; vendor supports 1Rx8 RDIMM only in non-ECC mode; seller OEM Xeon compatibility demonstrated only by claim."
+  },
+  {
+    "id": "H55",
+    "name": "ZX-DU99D4 V1.41",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "source_ids": [
+      "S155"
+    ],
+    "status": "experimental",
+    "notes": "Seller title V1.41 vs catalog V1.31; seller 8 DIMMs vs review 4 total, 2 channels per CPU. Actual revision, channels, VRM and lanes unknown. Not same offer as H05."
+  },
+  {
+    "id": "H56",
+    "name": "Xeon E5-2696 v4",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 22,
+    "threads": 44,
+    "tdp_w": 150,
+    "source_ids": [
+      "S160"
+    ],
+    "status": "conditional",
+    "notes": "OEM CPU, actual VRM thermals and CPU power verify."
+  },
+  {
+    "id": "H57",
+    "name": "Xeon E5-2673 v4",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 20,
+    "threads": 40,
+    "status": "conditional",
+    "notes": "Seller-reported model and cores, OEM compatibility to verify."
+  },
+  {
+    "id": "H58",
+    "name": "Huananzhi X99-F8D PLUS V1.2",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "memory_channels": 8,
+    "dimm_slots": 8,
+    "ram_max_gib": 512,
+    "source_ids": [
+      "S156",
+      "S157",
+      "S159",
+      "S161"
+    ],
+    "status": "candidate",
+    "notes": "CPU1-only: 4 channels, x16 + 2x8, 3 M.2 per secondary review; dual CPU 3x16 + 3x8. Confirm revision, VRM cooling and BIOS."
   }
 ]
