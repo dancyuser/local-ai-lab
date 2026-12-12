@@ -168,5 +168,104 @@
     ],
     "status": "aspirational",
     "notes": "No price or availability verified."
+  },
+  {
+    "id": "H18",
+    "name": "RTX A5000",
+    "vram_gib": 24,
+    "nominal_gpu_w": 230,
+    "source_ids": [
+      "S64"
+    ],
+    "status": "candidate",
+    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
+  },
+  {
+    "id": "H19",
+    "name": "RTX 4000 Ada",
+    "vram_gib": 20,
+    "nominal_gpu_w": 130,
+    "source_ids": [
+      "S79"
+    ],
+    "status": "candidate",
+    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
+  },
+  {
+    "id": "H20",
+    "name": "RTX 4500 Ada",
+    "vram_gib": 24,
+    "nominal_gpu_w": 210,
+    "source_ids": [
+      "S79"
+    ],
+    "status": "candidate",
+    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
+  },
+  {
+    "id": "H21",
+    "name": "RTX PRO 4000 Blackwell",
+    "vram_gib": 24,
+    "nominal_gpu_w": 145,
+    "source_ids": [
+      "S79"
+    ],
+    "status": "candidate",
+    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
+  },
+  {
+    "id": "H22",
+    "name": "RTX PRO 4000 Blackwell SFF",
+    "vram_gib": 24,
+    "nominal_gpu_w": 70,
+    "source_ids": [
+      "S79"
+    ],
+    "status": "candidate",
+    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
+  },
+  {
+    "id": "H23",
+    "name": "RTX PRO 4500 Blackwell",
+    "vram_gib": 32,
+    "nominal_gpu_w": 200,
+    "source_ids": [
+      "S79"
+    ],
+    "status": "candidate",
+    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
+  },
+  {
+    "id": "H24",
+    "name": "RTX PRO 5000 Blackwell 48GB",
+    "vram_gib": 48,
+    "nominal_gpu_w": 300,
+    "source_ids": [
+      "S79"
+    ],
+    "status": "candidate",
+    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
+  },
+  {
+    "id": "H25",
+    "name": "RTX PRO 5000 Blackwell 72GB",
+    "vram_gib": 72,
+    "nominal_gpu_w": 300,
+    "source_ids": [
+      "S79"
+    ],
+    "status": "candidate",
+    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
+  },
+  {
+    "id": "H26",
+    "name": "RTX 5070 Ti",
+    "vram_gib": 16,
+    "nominal_gpu_w": 300,
+    "source_ids": [
+      "S80"
+    ],
+    "status": "candidate",
+    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
   }
 ]
