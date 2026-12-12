@@ -1,0 +1,7 @@
+# Avito motherboard batch 2 — 2026-12-12
+
+8 screenshots; four priced listing headers and two additional unpriced relevant metadata screenshots. One metadata screenshot ASUS Z97-K R2.0 LGA1150 DDR3 is excluded from SP3 and not joined to KRPA-U16. Do not join adjacent mismatched metadata (ROMED8-2T vs Tyan, H12DSi-N6 vs GooXi). Prices are asks; no URLs, stock or purchase verified.
+
+AV-018 H12D-8D+BMC v.3 50k: first budget quote, official Ver2.0 is 1P 8 DIMM, 4 Gen4 x16, 3 M.2 + 3 optional U.2; exact v.3 and link behavior unknown. Community S137 only. AV-019 S8030GM2NE 62k: stronger documented storage, 5 Gen4 x16, 2 M.2 + 4 U.2, 512GB ordinary RDIMM, manufacturer caveat on M.2 revision. AV-020 KRPA-U16 55k: 16 DIMM but mixed Gen3/4 and special x24, EEB 305x330; CPU in image not included unless confirmed. AV-021 GooXi G2DERO-B 79k: dual socket, defer, Gen3/4 variants. AV-022 ROMED8-2T price unknown, manufacturer ATX not EATX; request quote. AV-023 H12DSi-N6 price unknown, order only per metadata; dual socket defer.
+
+Quote H12SSL-i, ROMED8-2T, H12D-8D and S8030 with 7313/7302/7452 and 64/128GiB DDR4-3200 RDIMM. 50k board consumes half of initial target; using 12k 7F32 from separate listing and illustrative prior targets 10–15k RAM, 25–35k GPU, 20–35k remaining yields 117–147k, not a validated basket. Prefer quote for complete tested base, 40–50k prior target or revise budget transparently. Verify exact PCB, BIOS, BMC, all DIMM channels, PCIe link under load, NVMe sharing and cooling; no purchase approval. Raw screenshots and seller identity omitted.
