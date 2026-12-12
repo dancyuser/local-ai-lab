@@ -17,7 +17,10 @@
         "EPYC 7302P комплект",
         "EPYC 7313P комплект",
         "Tyan S8030GM2NE",
-        "Tyan S8030GM2NE EPYC комплект"
+        "Tyan S8030GM2NE EPYC комплект",
+        "HUANANZHI H12D-8D BMC",
+        "H12D-8D EPYC комплект",
+        "ASUS KRPA-U16"
       ],
       "alternatives": [
         "Supermicro H11SSL rev 2.0",
