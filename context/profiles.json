@@ -1,0 +1,140 @@
+{
+  "units": "K=1024 tokens; 1M=1048576; context includes input+output; configured vs filled vs effective distinct",
+  "profiles": [
+    {
+      "id": "LC256",
+      "window_tokens": 262144,
+      "document_budget_example": 196608,
+      "role": "initial working target",
+      "cold_prefill_target_s": 300
+    },
+    {
+      "id": "LC512",
+      "window_tokens": 524288,
+      "document_budget_example": 393216,
+      "role": "preferred audit working target",
+      "cold_prefill_target_s": 600
+    },
+    {
+      "id": "LC1024",
+      "window_tokens": 1048576,
+      "document_budget_example": 786432,
+      "role": "endgame single-session target",
+      "cold_prefill_target_s": 1200
+    }
+  ],
+  "note": "Proposed planning targets, not verified capabilities. 75% document allocation illustrative; measure actual tokenizer and thinking/output/tool reservations. 128K and 32K retained as control and quick modes.",
+  "kv": {
+    "model": "Qwen4-35B-A3B",
+    "engine": "Strata",
+    "main_kv_bytes_per_token": {
+      "fp16": 20480,
+      "int8": 10560,
+      "q4_0": 5760
+    },
+    "rows": [
+      {
+        "tokens": 262144,
+        "main_kv_gib": {
+          "fp16": 5,
+          "int8": 2.578125,
+          "q4_0": 1.40625
+        }
+      },
+      {
+        "tokens": 524288,
+        "main_kv_gib": {
+          "fp16": 10,
+          "int8": 5.15625,
+          "q4_0": 2.8125
+        }
+      },
+      {
+        "tokens": 1048576,
+        "main_kv_gib": {
+          "fp16": 20,
+          "int8": 10.3125,
+          "q4_0": 5.625
+        }
+      }
+    ],
+    "source_ids": [
+      "S20",
+      "S86"
+    ],
+    "note": "Main K/V only, not indexer, GDN state, draft, buffers, weights or host overhead. Placement differs by runtime."
+  },
+  "external_reports": [
+    {
+      "id": "LCB01",
+      "source_ids": [
+        "S87"
+      ],
+      "model": "Qwen4 UD-IQ4_XS",
+      "gpu": "RTX 3090 Ti 24GB",
+      "gpu_cap_w": 450,
+      "guest_ram_gib": 94.2,
+      "engine": "Strata 0.2.28",
+      "kv": "int8",
+      "thinking": "off",
+      "rows": [
+        {
+          "window": 262144,
+          "needle_prompt_tokens": 245079,
+          "cold_prefill_tps": 5352,
+          "tail_decode_tps": 240,
+          "peak_vram_mib": 23168,
+          "min_free_ram_gib": 54.5
+        },
+        {
+          "window": 524288,
+          "needle_prompt_tokens": 503695,
+          "cold_prefill_tps": 4188,
+          "tail_decode_tps": 164,
+          "peak_vram_mib": 23526,
+          "min_free_ram_gib": 38.2
+        },
+        {
+          "window": 1048576,
+          "needle_prompt_tokens": 1040653,
+          "cold_prefill_tps": 2846,
+          "tail_decode_tps": 86,
+          "peak_vram_mib": 23530,
+          "min_free_ram_gib": 5.99
+        }
+      ],
+      "quality": "synthetic needle, simple tool chain only",
+      "wall_w": null,
+      "notes": "Draft public issue; runtime warns experimental rope beyond 256K despite model native claim; not audit-quality or plateau validation."
+    },
+    {
+      "id": "LCB02",
+      "source_ids": [
+        "S88"
+      ],
+      "model": "Qwen4 UD-IQ4_XS",
+      "gpu": "RTX PRO 4500 Blackwell 32GB",
+      "ram_gib": 123,
+      "engine": "llama.cpp a105b1924",
+      "filled_prompt_approx": 1050000,
+      "rows": [
+        {
+          "mtp": false,
+          "kv": "K q8_0 V q4_0",
+          "prefill_tps": 1321,
+          "decode_tps": 13.7,
+          "prefill_minutes": 13.2
+        },
+        {
+          "mtp": true,
+          "kv": "q8_0",
+          "prefill_tps": 726,
+          "decode_tps": 29.9,
+          "prefill_minutes": 24
+        }
+      ],
+      "wall_w": null,
+      "notes": "Different settings and expert offload; quality and plateau unverified."
+    }
+  ]
+}
