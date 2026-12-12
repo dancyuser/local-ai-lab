@@ -1802,5 +1802,33 @@
     "note": "PassMark E5-2696 v3: 18c/36t, 145W typical TDP; OEM SKU secondary source.",
     "status": "secondary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S214",
+    "url": "https://www.huananzhi.com/en/list_6/33.html",
+    "note": "X99-TF official: C612, 4 DDR3 or 4 DDR4, 128GB max either type, no mixing; E5-2666 v3 on DDR3 CPU list; 2 PCIe3 x16 + x4, 2 NVMe.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S215",
+    "url": "https://manuals.plus/ae/1005005918250241",
+    "note": "D8I kit specification: 8 DDR4 DIMMs, quad-channel, 256GB claimed, 2 PCIe3 x16 + x4. Third-party republished kit description.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S216",
+    "url": "https://e5450.com/socket-2011-3/jingsha-x99-d8i/",
+    "note": "D8I review confirms two full x16 and third x4; passive VRM cooling.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S217",
+    "url": "https://device.report/m/a0cec67ead9291d4074bb229a7e6b0d5297ece08e8320e00e5e8e3f75d09986d",
+    "note": "D8I V1.0 manual indexed snippet states 128GB (8x16) and two x16; full document inaccessible, PDF mirror blocked, no screenshot verified.",
+    "status": "partial_read",
+    "reviewed": "2026-12-12"
   }
 ]

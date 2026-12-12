@@ -1434,5 +1434,36 @@
     ],
     "status": "conditional",
     "notes": "Optional pair AV-117; exact units unverified. OEM SKU, secondary specifications; seller claims test on this board."
+  },
+  {
+    "id": "H110",
+    "name": "Jingsha X99-D8I (single-socket)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 8,
+    "memory_channels": 4,
+    "source_ids": [
+      "S215",
+      "S216",
+      "S217"
+    ],
+    "status": "conditional",
+    "notes": "Three long slots x16/x16/x4 per secondary docs; conflicting 128GiB manual vs 256GiB kit claim. Use 128GiB provisional ceiling until 8x32 tested. Exact PCB, RDIMM support, effective ECC, Above 4G and simultaneous GPU links unverified. Not dual D8 H84."
+  },
+  {
+    "id": "H111",
+    "name": "Huananzhi X99-TF",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 8,
+    "memory_channels": 4,
+    "ram_max_gib": 128,
+    "source_ids": [
+      "S214"
+    ],
+    "status": "conditional",
+    "notes": "4 DDR3 or 4 DDR4 connectors, not simultaneous, 128GB max either type per vendor. DDR3 requires compatible CPU; E5-2666 v3 listed. Vendor C612 (seller catalog X99); 2 PCIe3 x16 + x4, two NVMe Gen3/Gen2, 24+8 pin. Actual revision, ECC, module compatibility, VRM and GPU links require testing."
   }
 ]

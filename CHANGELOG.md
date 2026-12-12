@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.17 — 2026-12-12
+
+- Add seven Avito observations, two single-socket X99 motherboard records and technical sources; record D8I memory capacity conflict, TF mixed-generation slots, and optional/uncertain bundle contents. Preserve architecture and purchase status.
+
 ## 0.4.16 — 2026-12-12
 
 - Complete AV-117 optional CPU and RAM price data from supplementary screenshots; add two CPU records and source references without duplicating marketplace observations. Preserve architecture and purchase status.
