@@ -1256,5 +1256,61 @@
     "note": "Community 7452 + R9700 DDR4-2400 eight channels 106GB/s measured read; not NVIDIA or directly transferable",
     "status": "secondary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S136",
+    "url": "https://www.huananzhi.com/en/list_6/183.html",
+    "note": "H12D-8D Ver2.0 official: 4 Gen4 x16, 3 M.2 Gen4 x4, 3 SFF-8643 optional U.2, 8 DIMM, optional BMC. Seller v.3 not matched to exact PCB.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S137",
+    "url": "https://cmp.wiki/wiki/Huananzhi_H12D-8D",
+    "note": "Community reports 4x3090 and inconsistent Gen4 link behavior; no universal conclusion.",
+    "status": "community_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S138",
+    "url": "https://www.mitaccomputing.com/products/detail/S8030GM2NE",
+    "note": "Official S8030: 5 Gen4 x16, 8 DIMM, 512GB ordinary RDIMM, 2 M.2 and 4 U.2, M.2 compatibility revision caveat.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S139",
+    "url": "https://dlcdnets.asus.com/pub/ASUS/mb/SocketSP3%284094%29/KRPA-U16/Manual/E16152_KRPA-U16_UM_V2_WEB.pdf",
+    "note": "Manual screenshots pp ix and 2-14: EEB 305x330, 16 DIMM, Gen3 and Gen4 mixed, special x24 connector, 6 Gen3 OCuLink; 2020 edition lists Rome.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S140",
+    "url": "https://www.gooxi.us/en/ProductList/info_lcid_161_itemid_1396.html",
+    "note": "G2DERO-B PCIe4 variant dual socket",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S141",
+    "url": "https://www.gooxi.us/en/ProductList/info_lcid_161_itemid_1398.html",
+    "note": "G2DERO-B PCIe3 variant dual socket",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S142",
+    "url": "https://www.supermicro.com/en/products/motherboard/h12dsi-n6",
+    "note": "H12DSi-N6 dual SP3, 3 Gen4 x16 +3 x8, 1 M.2, 4 internal NVMe.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S143",
+    "url": "https://www.asrockrack.com/general/productdetail.asp?Model=ROMED8-2T",
+    "note": "ROMED8-2T official ATX, 8 DIMM, 7 Gen4 x16 advertised, 2 M.2 and 2 OCuLink; slot sharing from earlier S47/S120.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
   }
 ]
