@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.15 — 2026-12-12
+
+- Add six marketplace observations and five hardware records; document HP Z4 G4 Xeon W and MSI D5000 official specifications, seller BIOS and manufacturing mode restrictions, optional CPU pairs and pricing. Preserve architecture and purchase status.
+
 ## 0.4.14 — 2026-12-12
 
 - Add nine marketplace observations, five hardware records and six technical references. Separate defective and misclassified offers, flag unconfirmed RAM inclusion, OEM conversion cost and D8 MAX slot wiring. Preserve architecture and purchase status.

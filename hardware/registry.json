@@ -1331,5 +1331,80 @@
     ],
     "status": "excluded",
     "notes": "AV-107 metadata ANGXUN X99-XD4 inconsistent with AORUS photo and seller description 'b270 gaming'. Visually consumer LGA115x-like socket; likely 200-series family but exact model and chipset not verified. Official Z270X Gaming 5 reference only illustrative; do not assume same SKU."
+  },
+  {
+    "id": "H103",
+    "name": "Intel Core i7-5930K",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 6,
+    "threads": 12,
+    "tdp_w": 140,
+    "source_ids": [
+      "S204"
+    ],
+    "status": "conditional",
+    "notes": "40 PCIe3 lanes, 4 DDR4 channels, official 64GB non-ECC CPU ceiling; higher capacity not validated for this CPU. Suitable as temporary GPU host, not RAM-heavy endgame."
+  },
+  {
+    "id": "H104",
+    "name": "HP Z4 G4 Xeon W motherboard (914285-601 seller title; 914285-001 catalog)",
+    "type": "motherboard",
+    "socket": "LGA2066",
+    "cpu_sockets": 1,
+    "dimm_slots": 8,
+    "memory_channels": 4,
+    "ram_max_gib": 512,
+    "source_ids": [
+      "S205",
+      "S206"
+    ],
+    "status": "experimental",
+    "notes": "Xeon W family C422 (not seller C612); HP QuickSpecs v24 supports up to 512GB ECC RDIMM, CPU-dependent, W-21xx/W-22xx family listed in later Z4 G4 docs; verify exact spare revision and BIOS before assuming W-22xx/64GB DIMM support. CPU Gen3 x16/x16/x8, 2 CPU M.2 x4, 2 PCH x4. Board 277x280mm not standard ATX dimensions; verify OEM power pinout, front panel, cooling and case. Specific listing has missing serial/manufacturing mode warning; require demonstrated normal boot and legitimate provisioning, no claim of defect-free firmware."
+  },
+  {
+    "id": "H105",
+    "name": "MSI D5000 (MS-S0991)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 16,
+    "memory_channels": 8,
+    "ram_max_gib": 1024,
+    "source_ids": [
+      "S207",
+      "S208",
+      "S209"
+    ],
+    "status": "experimental",
+    "notes": "Official 2017 D5000 catalog: 512GB RDIMM/1024GB LRDIMM, C612, EATX 330.2x304.8mm, 3 Gen3 x16, 1 Gen3 x8, 2 Gen3 x8 physical/x4 electrical; 10 SATA, 4 GbE + management. Family supports v3/v4, but seller says current BIOS only supports v3. Verify board revision/BIOS path, slot-to-CPU wiring, Above 4G, BMC, chassis/power and concurrent GPU enumeration. Eight channels aggregate inferred from two four-channel CPUs and seller test, not one memory domain."
+  },
+  {
+    "id": "H106",
+    "name": "Xeon E5-2630 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 8,
+    "threads": 16,
+    "tdp_w": 85,
+    "source_ids": [
+      "S210"
+    ],
+    "status": "conditional",
+    "notes": "Optional CPU pair AV-117, no independent stock or test."
+  },
+  {
+    "id": "H107",
+    "name": "Xeon E5-2660 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 10,
+    "threads": 20,
+    "tdp_w": 105,
+    "source_ids": [
+      "S211"
+    ],
+    "status": "conditional",
+    "notes": "Optional CPU pair AV-117, no independent stock or test."
   }
 ]

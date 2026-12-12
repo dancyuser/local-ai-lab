@@ -1732,5 +1732,61 @@
     "note": "Official example of Aorus Z270X family using LGA1151; exact AV-107 Aorus model not identified, do not assign Gaming 5 specifications.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S204",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/82931/intel-core-i75930k-processor-15m-cache-up-to-3-70-ghz/specifications.html",
+    "note": "Intel ARK: 6c/12t, 3.5–3.7GHz, 140W, 40 PCIe3 lanes, official 64GB non-ECC, 4 memory channels.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S205",
+    "url": "https://h30434.www3.hp.com/psg/attachments/psg/Business-PC-Workstation-POS/33805/1/HP%20Z4%20G4.pdf",
+    "note": "HP QuickSpecs v24 July 18 2020 pp6,21–22: Xeon W C422, 8 DIMMs, up to 512GB ECC RDIMM conditional on CPU/modules; CPU PCIe3 x16/x16/x8, two CPU M.2 x4, two PCH x4, board 277x280mm. Parsed text read; PDF screenshot unavailable. Not proof specific spare part supports every listed CPU or configuration.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S206",
+    "url": "https://support.hp.com/us-en/product/product-specs/hp-z4-g4-workstation/model/16449894?sku=5UC62EA",
+    "note": "HP support confirms Z4 G4 family C422/X299 variants and eight DIMMs; exact spare ID and firmware unverified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S207",
+    "url": "https://storage-asset.msi.com/files/pdf/server/Compute-Storage-series-20170101.pdf",
+    "note": "MSI Enterprise Platform catalog 2017 p12 D5000: EATX 330.2x304.8mm, dual E5-2600 v3/v4, C612, 16 DIMMs, 512GB RDIMM/1TB LRDIMM, 3 Gen3 x16, 1 x8, 2 x8 physical/x4 electrical, 10 SATA, 4 GbE+management. Parsed text read; PDF screenshot unavailable. Seller board BIOS v3-only claim overrides assumption of working v4 on specific unit.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S208",
+    "url": "https://www.kingston.com/en/memory/search/model/90595/msi-d5000-ms-s0991-motherboard",
+    "note": "Kingston identifies D5000 as MS-S0991; corroborates model association.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S209",
+    "url": "https://www.offtek.co.uk/microstar-msi-d5000-ms-s0991",
+    "note": "Memory reseller specifies 16 DIMMs, 8 per CPU, 512GB RDIMM/1TB LRDIMM.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S210",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/83356/intel-xeon-processor-e52630-v3-20m-cache-2-40-ghz/specifications.html",
+    "note": "E5-2630 v3 8c/16t, 85W, 2.4GHz.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S211",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/81706/intel-xeon-processor-e52660-v3-25m-cache-2-60-ghz/specifications.html",
+    "note": "E5-2660 v3 10c/20t, 105W, 2.6GHz.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
   }
 ]

@@ -1439,5 +1439,84 @@
     ],
     "decision": "conditional",
     "notes": "Used MSI X99A SLI PLUS, PCB marking visible. Board only, description provides no functional test or warranty; exposed socket in photo, pin integrity cannot be verified. 4.6/11, delivery from 489. Official 128GiB non-ECC UDIMM, 40-lane CPU x16/x16/x8, verify CPU list, BIOS, slots, M.2 and Above 4G. Higher RAM cost relative to ECC RDIMM X99/SP3; secondary single-socket candidate."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-112",
+    "price_rub": 8990,
+    "hardware_ids": [
+      "H67"
+    ],
+    "decision": "reserve",
+    "notes": "Used MSI X99A SLI PLUS board, I/O shield pictured; seller claims working, previously used with i7-5820K (not included), no bargaining, no Avito fee uplift, checks all parts. 5.0/1380, delivery from 381, Avito Guarantee badge; no actual test video shown. Stronger seller evidence than AV-111; delivered price 9371 vs 9280 using displayed minima; UDIMM cost and BIOS remain constraints."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-113",
+    "price_rub": 8999,
+    "hardware_ids": [
+      "H65"
+    ],
+    "decision": "reserve",
+    "notes": "Used ASUS X99-A board only, shield pictured; 4.9/375, pickup, delivery by agreement, seller claims working and offers pre-shipment test video with board serial. CPU/RAM absent, no warranty period shown."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-114",
+    "price_rub": 9000,
+    "hardware_ids": [
+      "H65",
+      "H103"
+    ],
+    "decision": "conditional",
+    "notes": "Used ASUS X99-A + i7-5930K explicitly included, shield pictured, 5.0/8, pickup only. CPU 6c/12t, 140W, 40 PCIe3 lanes, official CPU RAM limit 64GB; no RAM/cooler stated. Useful inexpensive single-socket GPU host if local pickup feasible and all slots tested; Xeon replacement for RAM-heavy workloads may be required."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-115",
+    "price_rub": 9000,
+    "hardware_ids": [
+      "H104"
+    ],
+    "decision": "experimental",
+    "notes": "New per seller HP Z4 G4 board, spare 914285-601 title/description vs catalog 914285-001; LGA2066 Xeon W only per seller, C612 catalog erroneous for Xeon W C422 family. No I/O shield, CPU/RAM absent. Explicit missing serial/manufacturing mode warning, normal boot/provisioning not proven. 4.9/549, two units, delivery from 365. Verify exact part, BIOS, proper serial provisioning, OEM chassis/power/front panel and cooling requirements. Compare full platform cost."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-116",
+    "price_rub": 9790,
+    "hardware_ids": [
+      "H65"
+    ],
+    "decision": "defer",
+    "notes": "Used ASUS X99-A board, seller claims fully working, delivery only/no pickup/no bargaining. 5.0/1275, two units, delivery from 472 (wallet conditional), promised socket cover, shield, new battery and shop box; no CPU/RAM or test results. Higher than AV-113/114."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-117",
+    "price_rub": 9895,
+    "hardware_ids": [
+      "H105"
+    ],
+    "decision": "experimental",
+    "notes": "Used MSI MS-S0991 silkscreen VER:1.0 appears visible; metadata incorrectly Supermicro X10DAL-i/ATX. Seller current BIOS only E5-26xx v3, claims test with pair E5-2696 v3 and all 8 memory channels, integrated video and 4 RJ45 LAN. Official D5000 family v4 support not proof for unit. Five units shown, delivery from 229, seller rating obscured. Board only; optional CPU pairs 2x2630 v3 +800=10695 (16c/32t,170W), 2x2650 v3 +1400=11295 (20c/40t,210W), 2x2660 v3 +2000=11895 (20c/40t,210W); lower line partly obscured, not recorded. Optional pairs not separate listings; no RAM/coolers stated. Verify BIOS, all slots, power, BMC and GPU tests."
   }
 ]
