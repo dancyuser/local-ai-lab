@@ -1406,5 +1406,33 @@
     ],
     "status": "conditional",
     "notes": "Optional CPU pair AV-117, no independent stock or test."
+  },
+  {
+    "id": "H108",
+    "name": "Xeon E5-2699 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 18,
+    "threads": 36,
+    "tdp_w": 145,
+    "source_ids": [
+      "S212"
+    ],
+    "status": "conditional",
+    "notes": "Optional pair AV-117; exact units unverified. Intel official specifications."
+  },
+  {
+    "id": "H109",
+    "name": "Xeon E5-2696 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 18,
+    "threads": 36,
+    "tdp_w": 145,
+    "source_ids": [
+      "S213"
+    ],
+    "status": "conditional",
+    "notes": "Optional pair AV-117; exact units unverified. OEM SKU, secondary specifications; seller claims test on this board."
   }
 ]

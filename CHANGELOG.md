@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.16 — 2026-12-12
+
+- Complete AV-117 optional CPU and RAM price data from supplementary screenshots; add two CPU records and source references without duplicating marketplace observations. Preserve architecture and purchase status.
+
 ## 0.4.15 — 2026-12-12
 
 - Add six marketplace observations and five hardware records; document HP Z4 G4 Xeon W and MSI D5000 official specifications, seller BIOS and manufacturing mode restrictions, optional CPU pairs and pricing. Preserve architecture and purchase status.

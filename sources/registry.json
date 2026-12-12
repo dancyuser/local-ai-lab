@@ -1788,5 +1788,19 @@
     "note": "E5-2660 v3 10c/20t, 105W, 2.6GHz.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S212",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/81061/intel-xeon-processor-e52699-v3-45m-cache-2-30-ghz/specifications.html",
+    "note": "Intel official E5-2699 v3: 18c/36t, 145W, 2.3GHz base, DDR4 up to 2133.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S213",
+    "url": "https://www.cpubenchmark.net/cpu.php?id=2526",
+    "note": "PassMark E5-2696 v3: 18c/36t, 145W typical TDP; OEM SKU secondary source.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
   }
 ]

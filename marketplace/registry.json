@@ -1517,6 +1517,55 @@
       "H105"
     ],
     "decision": "experimental",
-    "notes": "Used MSI MS-S0991 silkscreen VER:1.0 appears visible; metadata incorrectly Supermicro X10DAL-i/ATX. Seller current BIOS only E5-26xx v3, claims test with pair E5-2696 v3 and all 8 memory channels, integrated video and 4 RJ45 LAN. Official D5000 family v4 support not proof for unit. Five units shown, delivery from 229, seller rating obscured. Board only; optional CPU pairs 2x2630 v3 +800=10695 (16c/32t,170W), 2x2650 v3 +1400=11295 (20c/40t,210W), 2x2660 v3 +2000=11895 (20c/40t,210W); lower line partly obscured, not recorded. Optional pairs not separate listings; no RAM/coolers stated. Verify BIOS, all slots, power, BMC and GPU tests."
+    "notes": "Used MSI MS-S0991 silkscreen VER:1.0 appears visible; metadata incorrectly Supermicro X10DAL-i/ATX. Seller current BIOS only E5-26xx v3, claims test with pair E5-2696 v3 and all 8 memory channels, integrated video and 4 RJ45 LAN. Official D5000 family v4 support not proof for unit. Five units shown, delivery from 229, seller rating obscured. Board only; optional CPU pairs 2x2630 v3 +800=10695 (16c/32t,170W), 2x2650 v3 +1400=11295 (20c/40t,210W), 2x2660 v3 +2000=11895 (20c/40t,210W); additional screenshot resolves remaining options: 2x2699 v3 +6500=16395 (36c/72t,290W aggregate TDP); 2x2696 v3 +11000=20895 (36c/72t,290W typical aggregate TDP). Optional RAM DDR4: 16GB 2133/2400 at 9000/13000 RUB, 32GB 2133/2400 at 13000/16000 RUB per DIMM (16GB per-module interpretation inferred; ECC/RDIMM type not explicitly stated). v3 CPUs limited to at most DDR4-2133, no reason to pay premium for 2400 for current configuration. No bargaining or exchange; technical consultation offered only after advance payment to Sber; no advance recommended. Optional pairs/RAM not separate listings; RAM/coolers not included in base price. Verify BIOS, all slots, power, BMC and GPU tests.",
+    "optional_cpu_pairs": [
+      {
+        "hardware_id": "H106",
+        "quantity": 2,
+        "extra_rub": 800
+      },
+      {
+        "hardware_id": "H91",
+        "quantity": 2,
+        "extra_rub": 1400
+      },
+      {
+        "hardware_id": "H107",
+        "quantity": 2,
+        "extra_rub": 2000
+      },
+      {
+        "hardware_id": "H108",
+        "quantity": 2,
+        "extra_rub": 6500
+      },
+      {
+        "hardware_id": "H109",
+        "quantity": 2,
+        "extra_rub": 11000
+      }
+    ],
+    "optional_memory": [
+      {
+        "capacity_gib": 16,
+        "speed_mt_s": 2133,
+        "price_rub": 9000
+      },
+      {
+        "capacity_gib": 16,
+        "speed_mt_s": 2400,
+        "price_rub": 13000
+      },
+      {
+        "capacity_gib": 32,
+        "speed_mt_s": 2133,
+        "price_rub": 13000
+      },
+      {
+        "capacity_gib": 32,
+        "speed_mt_s": 2400,
+        "price_rub": 16000
+      }
+    ]
   }
 ]
