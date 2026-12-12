@@ -1,0 +1,914 @@
+{
+  "host_dc_scenarios": [
+    {
+      "id": "light",
+      "cpu": 80,
+      "board": 35,
+      "ram": 25,
+      "storage": 10,
+      "cooling": 30,
+      "total_dc_w": 180
+    },
+    {
+      "id": "middle",
+      "cpu": 120,
+      "board": 40,
+      "ram": 35,
+      "storage": 15,
+      "cooling": 50,
+      "total_dc_w": 260
+    },
+    {
+      "id": "heavy",
+      "cpu": 180,
+      "board": 50,
+      "ram": 50,
+      "storage": 30,
+      "cooling": 70,
+      "total_dc_w": 380
+    }
+  ],
+  "psu_efficiency": 0.92,
+  "wall_target_w": 850,
+  "wall_ceiling_w": 1000,
+  "ambient_cooling_included": false,
+  "configurations": [
+    {
+      "id": "C01",
+      "hardware_ids": [
+        "H01"
+      ],
+      "gpu_caps_w": [
+        320
+      ],
+      "total_gpu_cap_w": 320,
+      "aggregate_vram_gib": 24,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 543
+        },
+        {
+          "host": "middle",
+          "wall_w": 630
+        },
+        {
+          "host": "heavy",
+          "wall_w": 761
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C02",
+      "hardware_ids": [
+        "H01",
+        "H01"
+      ],
+      "gpu_caps_w": [
+        320,
+        320
+      ],
+      "total_gpu_cap_w": 640,
+      "aggregate_vram_gib": 48,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 891
+        },
+        {
+          "host": "middle",
+          "wall_w": 978
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1109
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C03",
+      "hardware_ids": [
+        "H01",
+        "H01"
+      ],
+      "gpu_caps_w": [
+        250,
+        250
+      ],
+      "total_gpu_cap_w": 500,
+      "aggregate_vram_gib": 48,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 739
+        },
+        {
+          "host": "middle",
+          "wall_w": 826
+        },
+        {
+          "host": "heavy",
+          "wall_w": 957
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C04",
+      "hardware_ids": [
+        "H01",
+        "H01"
+      ],
+      "gpu_caps_w": [
+        225,
+        225
+      ],
+      "total_gpu_cap_w": 450,
+      "aggregate_vram_gib": 48,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 685
+        },
+        {
+          "host": "middle",
+          "wall_w": 772
+        },
+        {
+          "host": "heavy",
+          "wall_w": 902
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C05",
+      "hardware_ids": [
+        "H01",
+        "H01",
+        "H01"
+      ],
+      "gpu_caps_w": [
+        250,
+        250,
+        250
+      ],
+      "total_gpu_cap_w": 750,
+      "aggregate_vram_gib": 72,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 1011
+        },
+        {
+          "host": "middle",
+          "wall_w": 1098
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1228
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C06",
+      "hardware_ids": [
+        "H01",
+        "H01",
+        "H01"
+      ],
+      "gpu_caps_w": [
+        220,
+        220,
+        220
+      ],
+      "total_gpu_cap_w": 660,
+      "aggregate_vram_gib": 72,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 913
+        },
+        {
+          "host": "middle",
+          "wall_w": 1000
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1130
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C07",
+      "hardware_ids": [
+        "H01",
+        "H01",
+        "H01",
+        "H01"
+      ],
+      "gpu_caps_w": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "total_gpu_cap_w": 800,
+      "aggregate_vram_gib": 96,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 1065
+        },
+        {
+          "host": "middle",
+          "wall_w": 1152
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1283
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C08",
+      "hardware_ids": [
+        "H02",
+        "H02"
+      ],
+      "gpu_caps_w": [
+        180,
+        180
+      ],
+      "total_gpu_cap_w": 360,
+      "aggregate_vram_gib": 32,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 587
+        },
+        {
+          "host": "middle",
+          "wall_w": 674
+        },
+        {
+          "host": "heavy",
+          "wall_w": 804
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C09",
+      "hardware_ids": [
+        "H02",
+        "H02",
+        "H02"
+      ],
+      "gpu_caps_w": [
+        180,
+        180,
+        180
+      ],
+      "total_gpu_cap_w": 540,
+      "aggregate_vram_gib": 48,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 783
+        },
+        {
+          "host": "middle",
+          "wall_w": 870
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1000
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C10",
+      "hardware_ids": [
+        "H02",
+        "H02",
+        "H02",
+        "H02"
+      ],
+      "gpu_caps_w": [
+        180,
+        180,
+        180,
+        180
+      ],
+      "total_gpu_cap_w": 720,
+      "aggregate_vram_gib": 64,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 978
+        },
+        {
+          "host": "middle",
+          "wall_w": 1065
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1196
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C11",
+      "hardware_ids": [
+        "H02",
+        "H02",
+        "H02",
+        "H02"
+      ],
+      "gpu_caps_w": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "total_gpu_cap_w": 600,
+      "aggregate_vram_gib": 64,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 848
+        },
+        {
+          "host": "middle",
+          "wall_w": 935
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1065
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C12",
+      "hardware_ids": [
+        "H01",
+        "H02"
+      ],
+      "gpu_caps_w": [
+        320,
+        180
+      ],
+      "total_gpu_cap_w": 500,
+      "aggregate_vram_gib": 40,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 739
+        },
+        {
+          "host": "middle",
+          "wall_w": 826
+        },
+        {
+          "host": "heavy",
+          "wall_w": 957
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C13",
+      "hardware_ids": [
+        "H01",
+        "H02",
+        "H02"
+      ],
+      "gpu_caps_w": [
+        250,
+        150,
+        150
+      ],
+      "total_gpu_cap_w": 550,
+      "aggregate_vram_gib": 56,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 793
+        },
+        {
+          "host": "middle",
+          "wall_w": 880
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1011
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C14",
+      "hardware_ids": [
+        "H01",
+        "H02",
+        "H02"
+      ],
+      "gpu_caps_w": [
+        320,
+        180,
+        180
+      ],
+      "total_gpu_cap_w": 680,
+      "aggregate_vram_gib": 56,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 935
+        },
+        {
+          "host": "middle",
+          "wall_w": 1022
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1152
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C15",
+      "hardware_ids": [
+        "H01",
+        "H10"
+      ],
+      "gpu_caps_w": [
+        320,
+        170
+      ],
+      "total_gpu_cap_w": 490,
+      "aggregate_vram_gib": 36,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 728
+        },
+        {
+          "host": "middle",
+          "wall_w": 815
+        },
+        {
+          "host": "heavy",
+          "wall_w": 946
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C16",
+      "hardware_ids": [
+        "H18",
+        "H18"
+      ],
+      "gpu_caps_w": [
+        230,
+        230
+      ],
+      "total_gpu_cap_w": 460,
+      "aggregate_vram_gib": 48,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 696
+        },
+        {
+          "host": "middle",
+          "wall_w": 783
+        },
+        {
+          "host": "heavy",
+          "wall_w": 913
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C17",
+      "hardware_ids": [
+        "H18",
+        "H18",
+        "H18"
+      ],
+      "gpu_caps_w": [
+        230,
+        230,
+        230
+      ],
+      "total_gpu_cap_w": 690,
+      "aggregate_vram_gib": 72,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 946
+        },
+        {
+          "host": "middle",
+          "wall_w": 1033
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1163
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C18",
+      "hardware_ids": [
+        "H19",
+        "H19",
+        "H19",
+        "H19"
+      ],
+      "gpu_caps_w": [
+        130,
+        130,
+        130,
+        130
+      ],
+      "total_gpu_cap_w": 520,
+      "aggregate_vram_gib": 80,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 761
+        },
+        {
+          "host": "middle",
+          "wall_w": 848
+        },
+        {
+          "host": "heavy",
+          "wall_w": 978
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C19",
+      "hardware_ids": [
+        "H21",
+        "H21",
+        "H21"
+      ],
+      "gpu_caps_w": [
+        145,
+        145,
+        145
+      ],
+      "total_gpu_cap_w": 435,
+      "aggregate_vram_gib": 72,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 668
+        },
+        {
+          "host": "middle",
+          "wall_w": 755
+        },
+        {
+          "host": "heavy",
+          "wall_w": 886
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C20",
+      "hardware_ids": [
+        "H21",
+        "H21",
+        "H21",
+        "H21"
+      ],
+      "gpu_caps_w": [
+        145,
+        145,
+        145,
+        145
+      ],
+      "total_gpu_cap_w": 580,
+      "aggregate_vram_gib": 96,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 826
+        },
+        {
+          "host": "middle",
+          "wall_w": 913
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1043
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C21",
+      "hardware_ids": [
+        "H23",
+        "H23"
+      ],
+      "gpu_caps_w": [
+        200,
+        200
+      ],
+      "total_gpu_cap_w": 400,
+      "aggregate_vram_gib": 64,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 630
+        },
+        {
+          "host": "middle",
+          "wall_w": 717
+        },
+        {
+          "host": "heavy",
+          "wall_w": 848
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C22",
+      "hardware_ids": [
+        "H23",
+        "H23",
+        "H23"
+      ],
+      "gpu_caps_w": [
+        200,
+        200,
+        200
+      ],
+      "total_gpu_cap_w": 600,
+      "aggregate_vram_gib": 96,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 848
+        },
+        {
+          "host": "middle",
+          "wall_w": 935
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1065
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C23",
+      "hardware_ids": [
+        "H15",
+        "H15"
+      ],
+      "gpu_caps_w": [
+        300,
+        300
+      ],
+      "total_gpu_cap_w": 600,
+      "aggregate_vram_gib": 96,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 848
+        },
+        {
+          "host": "middle",
+          "wall_w": 935
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1065
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C24",
+      "hardware_ids": [
+        "H17",
+        "H17"
+      ],
+      "gpu_caps_w": [
+        300,
+        300
+      ],
+      "total_gpu_cap_w": 600,
+      "aggregate_vram_gib": 192,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 848
+        },
+        {
+          "host": "middle",
+          "wall_w": 935
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1065
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C25",
+      "hardware_ids": [
+        "H25"
+      ],
+      "gpu_caps_w": [
+        300
+      ],
+      "total_gpu_cap_w": 300,
+      "aggregate_vram_gib": 72,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 522
+        },
+        {
+          "host": "middle",
+          "wall_w": 609
+        },
+        {
+          "host": "heavy",
+          "wall_w": 739
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C26",
+      "hardware_ids": [
+        "H22",
+        "H22",
+        "H22",
+        "H22"
+      ],
+      "gpu_caps_w": [
+        70,
+        70,
+        70,
+        70
+      ],
+      "total_gpu_cap_w": 280,
+      "aggregate_vram_gib": 96,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 500
+        },
+        {
+          "host": "middle",
+          "wall_w": 587
+        },
+        {
+          "host": "heavy",
+          "wall_w": 717
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C27",
+      "hardware_ids": [
+        "H01",
+        "H21"
+      ],
+      "gpu_caps_w": [
+        320,
+        145
+      ],
+      "total_gpu_cap_w": 465,
+      "aggregate_vram_gib": 48,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 701
+        },
+        {
+          "host": "middle",
+          "wall_w": 788
+        },
+        {
+          "host": "heavy",
+          "wall_w": 918
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C28",
+      "hardware_ids": [
+        "H01",
+        "H21",
+        "H21"
+      ],
+      "gpu_caps_w": [
+        320,
+        145,
+        145
+      ],
+      "total_gpu_cap_w": 610,
+      "aggregate_vram_gib": 72,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 859
+        },
+        {
+          "host": "middle",
+          "wall_w": 946
+        },
+        {
+          "host": "heavy",
+          "wall_w": 1076
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    },
+    {
+      "id": "C29",
+      "hardware_ids": [
+        "H17"
+      ],
+      "gpu_caps_w": [
+        300
+      ],
+      "total_gpu_cap_w": 300,
+      "aggregate_vram_gib": 96,
+      "wall_scenarios": [
+        {
+          "host": "light",
+          "wall_w": 522
+        },
+        {
+          "host": "middle",
+          "wall_w": 609
+        },
+        {
+          "host": "heavy",
+          "wall_w": 739
+        }
+      ],
+      "kind": "calculated_not_measured",
+      "qualification": "pending"
+    }
+  ]
+}
