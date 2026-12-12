@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.6 — 2026-12-12
+
+- Record second motherboard batch: 6 observations (4 priced), 4 hardware candidates, 8 source records. Preserve mismatched listing metadata and revision uncertainties; no purchase validation.
+
 ## 0.4.5 — 2026-12-12
 
 - Ingest 19 Avito screenshots, 12 deduplicated observations and seller assortment; add CPU/board candidates and verification sources. Reject nonbooting board and Dell-locked CPU. Prioritize 7452 and S8030 quotes; no purchase validation.
