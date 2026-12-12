@@ -1312,5 +1312,61 @@
     "note": "ROMED8-2T official ATX, 8 DIMM, 7 Gen4 x16 advertised, 2 M.2 and 2 OCuLink; slot sharing from earlier S47/S120.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S144",
+    "url": "https://www.amd.com/en/support/downloads/drivers.html/processors/epyc/epyc-7002-series/amd-epyc-7302.html",
+    "note": "7302 16c 155W 204.8GB/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S145",
+    "url": "https://www.amd.com/en/support/downloads/drivers.html/processors/epyc/epyc-7002-series/amd-epyc-7f52.html",
+    "note": "7F52 16c 240W 204.8GB/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S146",
+    "url": "https://www.amd.com/en/products/processors/server/epyc/7003-series/amd-epyc-7413.html",
+    "note": "7413 Milan 24c 180W 204.8GB/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S147",
+    "url": "https://corewavelabs.com/100-000000109-amd-epyc-7k62-server-cpu-48-core/",
+    "note": "7K62 secondary vendor 48c 240W; no AMD public SKU spec verified",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S148",
+    "url": "https://www.micron.com/products/obsolete/obsolete-rdimm/part-catalog/part-detail/mta18asf4g72pdz-2g9b2",
+    "note": "Micron 32GB 2933 RDIMM family; exact suffix differs from photo",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S149",
+    "url": "https://nemixram.com/pages/micron-memory-part-number-lookup",
+    "note": "MTA18ASF4G72PDZ-2G9 32GB 2Rx8 RDIMM",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S150",
+    "url": "https://www.compuram.biz/memory_module/samsung/m393a1k43db2-cwe.htm",
+    "note": "Samsung metadata PN 8GB DDR4-3200 ECC RDIMM; not matched to VEHT photo",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S151",
+    "url": "https://nemixram.com/pages/samsung-memory-part-number-lookup",
+    "note": "Samsung metadata PN 8GB 1Rx8 RDIMM",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
   }
 ]
