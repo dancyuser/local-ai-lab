@@ -1,0 +1,188 @@
+[
+  {
+    "id": "PL01",
+    "hardware_ids": [
+      "H01"
+    ],
+    "source_ids": [
+      "S68"
+    ],
+    "model": "Qwen3.8-27B UD-Q4_K_XL",
+    "engine": "llama.cpp",
+    "reference_w": 350,
+    "rows": [
+      [
+        350,
+        41.28,
+        1439
+      ],
+      [
+        320,
+        40.69,
+        1395
+      ],
+      [
+        280,
+        36.17,
+        1319
+      ],
+      [
+        250,
+        29.38,
+        1227
+      ]
+    ],
+    "columns": [
+      "cap_w",
+      "decode_tps",
+      "prefill_tps"
+    ],
+    "status": "external_report"
+  },
+  {
+    "id": "PL02",
+    "hardware_ids": [
+      "H01",
+      "H01"
+    ],
+    "source_ids": [
+      "S54"
+    ],
+    "model": "Qwen3.8-27B stock W4A16 DFlash2",
+    "engine": "vLLM",
+    "reference_decode_w": 350,
+    "reference_prefill_w": 300,
+    "rows": [
+      [
+        150,
+        102.9,
+        966.9
+      ],
+      [
+        175,
+        154.9,
+        1349.2
+      ],
+      [
+        200,
+        172.7,
+        1499
+      ],
+      [
+        225,
+        180.3,
+        1570.6
+      ],
+      [
+        250,
+        184.3,
+        1618.1
+      ],
+      [
+        300,
+        188.1,
+        1678.4
+      ],
+      [
+        350,
+        189,
+        null
+      ]
+    ],
+    "columns": [
+      "cap_w",
+      "decode_tps",
+      "prefill_tps"
+    ],
+    "status": "external_report"
+  },
+  {
+    "id": "PL03",
+    "hardware_ids": [
+      "H02"
+    ],
+    "source_ids": [
+      "S70"
+    ],
+    "model": "Qwen2.5-Coder-7B Q4_K_M",
+    "engine": "llama.cpp",
+    "reference_w": 180,
+    "rows": [
+      [
+        180,
+        81.2
+      ],
+      [
+        162,
+        81.4
+      ],
+      [
+        150,
+        80.4
+      ]
+    ],
+    "columns": [
+      "cap_w",
+      "decode_tps"
+    ],
+    "status": "decode_only"
+  },
+  {
+    "id": "PL04",
+    "hardware_ids": [
+      "H01",
+      "H01",
+      "H01",
+      "H01"
+    ],
+    "source_ids": [
+      "S57"
+    ],
+    "model": "Qwen3.6-35B-A3B AWQ DP2xTP2",
+    "engine": "vLLM",
+    "reference_w": 280,
+    "rows": [
+      [
+        280,
+        142.7,
+        1045
+      ],
+      [
+        250,
+        141,
+        960
+      ],
+      [
+        220,
+        136.8,
+        856
+      ],
+      [
+        200,
+        132.2,
+        781
+      ]
+    ],
+    "columns": [
+      "cap_w",
+      "single_user_tps",
+      "board_w_at_32_users"
+    ],
+    "status": "different_loads_do_not_pair_power_and_speed"
+  },
+  {
+    "id": "PL05",
+    "hardware_ids": [
+      "H02",
+      "H02",
+      "H02",
+      "H02"
+    ],
+    "source_ids": [
+      "S69"
+    ],
+    "model": "Qwen3.6-27B Q8_0",
+    "engine": "llama.cpp",
+    "notes": "4x5060Ti MTP f16 KV 255K decode 52.2 vs 4x3090 50.6; 2x3090 q8 KV 45.2 not equivalent; ~400 vs ~650W GPU telemetry quad5060 vs dual3090, not wall; no plateau curve."
+  }
+]
