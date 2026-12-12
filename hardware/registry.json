@@ -929,5 +929,146 @@
     ],
     "status": "candidate",
     "notes": "40 PCIe3 lanes, 4 memory channels, Intel officially lists 64GB max and no ECC. 128GB actual population not confirmed."
+  },
+  {
+    "id": "H73",
+    "name": "Huananzhi X99-F8 GAMING V6.0 / ARGB (revision unverified)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 8,
+    "memory_channels": 4,
+    "ram_max_gib": 256,
+    "source_ids": [
+      "S178"
+    ],
+    "status": "candidate",
+    "notes": "Listing matches V6.0 reference feature set; exact PCB revision unknown. 2 PCIe3 x16 + x4 per vendor, NVMe Gen3 x4 + Gen2 x4, ECC REG or UDIMM (no mixing), 24+8 pin, 6-phase VRM. Verify both GPU links under load, Above 4G, ECC operation and 8x32GiB, fan noise and thermals."
+  },
+  {
+    "id": "H74",
+    "name": "Xeon E5-2650 v4",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 12,
+    "threads": 24,
+    "tdp_w": 105,
+    "source_ids": [
+      "S179"
+    ],
+    "status": "candidate",
+    "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
+  },
+  {
+    "id": "H75",
+    "name": "Xeon E5-2695 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 14,
+    "threads": 28,
+    "tdp_w": 120,
+    "source_ids": [
+      "S180"
+    ],
+    "status": "conditional",
+    "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
+  },
+  {
+    "id": "H76",
+    "name": "Xeon E5-2680 v4",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 14,
+    "threads": 28,
+    "tdp_w": 120,
+    "source_ids": [
+      "S179"
+    ],
+    "status": "candidate",
+    "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
+  },
+  {
+    "id": "H77",
+    "name": "Xeon E5-2683 v4",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 16,
+    "threads": 32,
+    "tdp_w": 120,
+    "source_ids": [
+      "S179"
+    ],
+    "status": "candidate",
+    "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
+  },
+  {
+    "id": "H78",
+    "name": "Xeon E5-2690 v4",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 14,
+    "threads": 28,
+    "tdp_w": 135,
+    "source_ids": [
+      "S179"
+    ],
+    "status": "conditional",
+    "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
+  },
+  {
+    "id": "H79",
+    "name": "Xeon E5-2667 v4",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 8,
+    "threads": 16,
+    "tdp_w": 135,
+    "source_ids": [
+      "S179"
+    ],
+    "status": "defer",
+    "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
+  },
+  {
+    "id": "H80",
+    "name": "Xeon E5-2697 v4",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 18,
+    "threads": 36,
+    "tdp_w": 145,
+    "source_ids": [
+      "S179"
+    ],
+    "status": "conditional",
+    "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
+  },
+  {
+    "id": "H81",
+    "name": "Xeon E5-2697A v4",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 16,
+    "threads": 32,
+    "tdp_w": 145,
+    "source_ids": [
+      "S179"
+    ],
+    "status": "defer",
+    "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
+  },
+  {
+    "id": "H82",
+    "name": "Xeon E5-2687W v4",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 12,
+    "threads": 24,
+    "tdp_w": 160,
+    "source_ids": [
+      "S179"
+    ],
+    "status": "defer",
+    "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
   }
 ]

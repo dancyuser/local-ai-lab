@@ -1550,5 +1550,26 @@
     "note": "X99-PRO/USB3.1 distributor spec non-ECC UDIMM, 40-lane x16/x16/x8; last CPU slot shares bandwidth with M.2",
     "status": "secondary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S178",
+    "url": "https://huananzhi.com/en/list_6/640.html",
+    "note": "F8 GAMING V6.0 reference: 256GB, ECC REG/UDIMM separately, 2 PCIe3 x16 + x4, 2 NVMe Gen3/Gen2, ARGB, 6 phase; exact listing PCB revision unverified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S179",
+    "url": "https://www.intel.com/content/www/us/en/ark/products/series/91287/intel-xeon-processor-e5-v4-family.html",
+    "note": "Official retail E5 v4 cores, base/turbo, TDP; E5-2673 v4 OEM not listed.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S180",
+    "url": "https://www.intel.com/content/www/us/en/ark/products/series/78583/intel-xeon-processor-e5-v3-family.html",
+    "note": "Official E5 v3 cores, base/turbo and TDP.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
   }
 ]

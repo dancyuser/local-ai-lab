@@ -636,5 +636,249 @@
     ],
     "decision": "conditional",
     "notes": "Board+CPU, board-only 12000 per seller; RAM not included; seller only lists UDIMM but MSI confirms restricted 1Rx8 RDIMM non-ECC mode. Test exact modules; 5960X official max 64GB. Delivery from 275 RUB shown."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-050",
+    "price_rub": 14300,
+    "hardware_ids": [
+      "H73"
+    ],
+    "decision": "conditional",
+    "notes": "New board only; ARGB feature set matches vendor V6.0 but exact revision unconfirmed. Delivery from 217 RUB shown; seller offers full prepayment outside platform or separately arranged Avito delivery; use protected payment only. Reserve, not preferred if cheaper healthy boards qualify."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-051",
+    "price_rub": 900,
+    "hardware_ids": [
+      "H74"
+    ],
+    "decision": "candidate",
+    "notes": "Same seller assortment AV-050; optional used E5-2650 v4 unit price, not separate verified listing. Official family specs checked. Standalone sale at this price not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-052",
+    "price_rub": 900,
+    "hardware_ids": [
+      "H75"
+    ],
+    "decision": "conditional",
+    "notes": "Same seller assortment AV-050; optional used E5-2695 v3 unit price, not separate verified listing. Official family specs checked. Standalone sale at this price not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-053",
+    "price_rub": 1000,
+    "hardware_ids": [
+      "H60"
+    ],
+    "decision": "conditional",
+    "notes": "Same seller assortment AV-050; optional used E5-2670 v3 unit price, not separate verified listing. Official family specs checked. Standalone sale at this price not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-054",
+    "price_rub": 1400,
+    "hardware_ids": [
+      "H76"
+    ],
+    "decision": "candidate",
+    "notes": "Same seller assortment AV-050; optional used E5-2680 v4 unit price, not separate verified listing. Official family specs checked. Standalone sale at this price not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-055",
+    "price_rub": 1400,
+    "hardware_ids": [
+      "H77"
+    ],
+    "decision": "candidate",
+    "notes": "Same seller assortment AV-050; optional used E5-2683 v4 unit price, not separate verified listing. Official family specs checked. Standalone sale at this price not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-056",
+    "price_rub": 2000,
+    "hardware_ids": [
+      "H78"
+    ],
+    "decision": "conditional",
+    "notes": "Same seller assortment AV-050; optional used E5-2690 v4 unit price, not separate verified listing. Official family specs checked. Standalone sale at this price not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-057",
+    "price_rub": 2000,
+    "hardware_ids": [
+      "H57"
+    ],
+    "decision": "conditional",
+    "notes": "Same seller assortment AV-050; optional used E5-2673 v4 unit price, not separate verified listing. OEM seller claims 20c/40t, 135W; TDP not independently verified. Standalone sale at this price not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-058",
+    "price_rub": 2700,
+    "hardware_ids": [
+      "H79"
+    ],
+    "decision": "defer",
+    "notes": "Same seller assortment AV-050; optional used E5-2667 v4 unit price, not separate verified listing. Official family specs checked. Standalone sale at this price not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-059",
+    "price_rub": 2700,
+    "hardware_ids": [
+      "H80"
+    ],
+    "decision": "conditional",
+    "notes": "Same seller assortment AV-050; optional used E5-2697 v4 unit price, not separate verified listing. Official family specs checked. Standalone sale at this price not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-060",
+    "price_rub": 3200,
+    "hardware_ids": [
+      "H81"
+    ],
+    "decision": "defer",
+    "notes": "Same seller assortment AV-050; optional used E5-2697A v4 unit price, not separate verified listing. Official family specs checked. Standalone sale at this price not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-061",
+    "price_rub": 3900,
+    "hardware_ids": [
+      "H82"
+    ],
+    "decision": "defer",
+    "notes": "Same seller assortment AV-050; optional used E5-2687W v4 unit price, not separate verified listing. Official family specs checked. Standalone sale at this price not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-062",
+    "price_rub": 6300,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Same seller AV-050 optional used server DDR4 16GiB 2133MT/s per module; model, rank, RDIMM/ECC type and standalone price unconfirmed. Above preferred RAM price ceiling or avoid 8GiB."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-063",
+    "price_rub": 3600,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Same seller AV-050 optional used server DDR4 8GiB 2133MT/s per module; model, rank, RDIMM/ECC type and standalone price unconfirmed. Above preferred RAM price ceiling or avoid 8GiB."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-064",
+    "price_rub": 8500,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Same seller AV-050 optional used server DDR4 16GiB 2400MT/s per module; model, rank, RDIMM/ECC type and standalone price unconfirmed. Above preferred RAM price ceiling or avoid 8GiB."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-065",
+    "price_rub": 3400,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Same seller AV-050 optional PSU Cougar XTC600; exact revision, condition, independent electrical tests and cable inventory unverified; no PSU approval."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-066",
+    "price_rub": 3900,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Same seller AV-050 optional PSU Deepcool PF700; exact revision, condition, independent electrical tests and cable inventory unverified; no PSU approval."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-067",
+    "price_rub": 4200,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Same seller AV-050 optional PSU Powercase PW700; exact revision, condition, independent electrical tests and cable inventory unverified; no PSU approval."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-068",
+    "price_rub": 5400,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Same seller AV-050 optional PSU 1STPLAYER ACK Bronze 850W; exact revision, condition, independent electrical tests and cable inventory unverified; no PSU approval."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-069",
+    "price_rub": 2000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Same seller AV-050 optional used ASUS GT710 2GB GDDR5; display adapter only, not suitable AI accelerator; exact SKU unverified."
   }
 ]

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.8 — 2026-12-12
+
+- Add F8 ARGB and seller accessory price observations (one board listing, 20 optional quotes), 10 hardware entries and 3 primary sources; preserve remaining accessory prices in batch note. Verify registry IDs and references; no physical tests or purchase approval.
+
 ## 0.4.7 — 2026-12-12
 
 - Ingest third Avito CPU/RAM batch: 11 observations across 9 listings, 6 hardware records and 8 sources. Flag contradictory RAM metadata, conditional price basis and SP3 budget gap. No purchase validation.
