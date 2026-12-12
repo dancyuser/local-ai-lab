@@ -691,7 +691,7 @@
       "S155"
     ],
     "status": "experimental",
-    "notes": "Seller title V1.41 vs catalog V1.31; seller 8 DIMMs vs review 4 total, 2 channels per CPU. Actual revision, channels, VRM and lanes unknown. Not same offer as H05."
+    "notes": "Seller title V1.41 vs catalog V1.31; seller 8 DIMMs vs review 4 total, 2 channels per CPU. Actual revision, channels, VRM and lanes unknown. Not same offer as H05. New photos AV-086–088 show 8 physical DIMM connectors; review S155 internally inconsistent about slot count, so do not treat 4-slot claim as definitive. Seller 512GiB, active channel count, chipset and exact revision unverified."
   },
   {
     "id": "H56",
@@ -982,7 +982,8 @@
     "threads": 28,
     "tdp_w": 120,
     "source_ids": [
-      "S179"
+      "S179",
+      "S185"
     ],
     "status": "candidate",
     "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
@@ -1136,5 +1137,19 @@
     "dimm_slots": 8,
     "status": "experimental",
     "notes": "Photo shows 2 sockets, 8 apparent DIMM positions and 2 long PCIe connectors; actual PCB model, chipset, memory channel wiring and PCIe electrical width unverified; catalog microATX doubtful."
+  },
+  {
+    "id": "H89",
+    "name": "Atermiter ZX-DU99D4 V1.31 motherboard",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 8,
+    "source_ids": [
+      "S155",
+      "S184"
+    ],
+    "status": "experimental",
+    "notes": "Eight physical DIMM connectors and two long PCIe connectors visible in seller photos; electrical widths, active DIMMs/channels, 64GiB module compatibility and Above 4G unverified. Existing H05 is a bundle, not separate motherboard model. VRM cooling and BIOS vary."
   }
 ]

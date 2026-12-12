@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.10 — 2026-12-12
+
+- Record six ZX-DU99D4 listing presentations and one alternate bundle quote, one motherboard record and two sources. Clarify inconsistent review DIMM count, revision conflicts, VRM and two-socket costs; keep architecture and purchase status unchanged.
+
 ## 0.4.9 — 2026-12-12
 
 - Add six X99 listings and six alternative quotes, six hardware records, three sources. Prioritize F8 bundle for verification; flag single-x16 Jingsha, conflicting bundle price, untested and unidentified boards. No purchase or architecture change.

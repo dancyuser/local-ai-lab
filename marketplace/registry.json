@@ -1037,5 +1037,95 @@
     ],
     "decision": "defer",
     "notes": "Used, seller says working; title X99 bual, metadata Amentmen X99-B4 microATX, photo dual socket. Earlier crossed-out 9000. CPU not included unless confirmed, exact model and topology unknown."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-082",
+    "price_rub": 5000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Used Atermiter X99-2011 v3 Dual, title Dual-Channel. Photo similar to ZX-DU99D4 family, exact revision unverified; 8 physical DIMM and 2 long PCIe. Seller mentions E5-2678 and E5-2680 v3 but inclusion and separate prices unclear. Rating 5.0/6; Avito delivery disabled. Do not assume matched CPUs or include them in price."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-083",
+    "price_rub": 5000,
+    "hardware_ids": [
+      "H89"
+    ],
+    "decision": "experimental",
+    "notes": "Used V1.31 board only; seller rating 4.4/20, claimed year of 24/7 testing; crossed-out 6000. UI delivery from 394, description SDEK only; actual terms unknown."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-084",
+    "price_rub": 8000,
+    "hardware_ids": [
+      "H89",
+      "H76"
+    ],
+    "decision": "reserve",
+    "notes": "Alternative bundle AV-083: board + 2x E5-2680 v4 + one unspecified tower cooler + open test chassis; 28c/56t, total CPU TDP 240W, second cooler needed; no RAM/PSU/GPU/drive stated. Seller claims year 24/7. Experimental reserve only; not endgame."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-085",
+    "price_rub": 5000,
+    "hardware_ids": [
+      "H89"
+    ],
+    "decision": "experimental",
+    "notes": "Used V1.31 board + I/O shield; seller reports upgraded VRM cooling, condition working; 4.9/375, two units shown, delivery from 421. Verify heatsink contact, both sockets and memory, stress test."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-086",
+    "price_rub": 5300,
+    "hardware_ids": [
+      "H55"
+    ],
+    "decision": "experimental",
+    "notes": "5.0/148 reviews, delivery from 296. Title/description V1.41 but metadata and later description V1.31; C612 metadata vs X99 description. Seller claims 8 DDR4 slots, 512GiB (8x64), 2 long x16 + 2 x1, 6 SATA, 281x295mm, 24+8+8 pin; all electrical and capacity claims unverified. New condition seller claim; mechanical damage exclusions; corporate price +10%/+22% not baseline. Similar templated listings, seller independence not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-087",
+    "price_rub": 5410,
+    "hardware_ids": [
+      "H55"
+    ],
+    "decision": "experimental",
+    "notes": "5.0/93 reviews, delivery from 192, I/O shield and cable pictured. Title/description V1.41 but metadata and later description V1.31; C612 metadata vs X99 description. Seller claims 8 DDR4 slots, 512GiB (8x64), 2 long x16 + 2 x1, 6 SATA, 281x295mm, 24+8+8 pin; all electrical and capacity claims unverified. New condition seller claim; mechanical damage exclusions; corporate price +10%/+22% not baseline. Similar templated listings, seller independence not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-088",
+    "price_rub": 5460,
+    "hardware_ids": [
+      "H55"
+    ],
+    "decision": "experimental",
+    "notes": "5.0/1357 reviews, delivery from 192, box/shield/cables pictured. Title/description V1.41 but metadata and later description V1.31; C612 metadata vs X99 description. Seller claims 8 DDR4 slots, 512GiB (8x64), 2 long x16 + 2 x1, 6 SATA, 281x295mm, 24+8+8 pin; all electrical and capacity claims unverified. New condition seller claim; mechanical damage exclusions; corporate price +10%/+22% not baseline. Similar templated listings, seller independence not confirmed."
   }
 ]

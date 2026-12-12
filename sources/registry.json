@@ -1393,7 +1393,7 @@
   {
     "id": "S155",
     "url": "https://oldrigrevive.com/lga-2011-3/motherboards/zx-du99d4/",
-    "note": "V1.41 review: 4 DIMMs total, dual channel per CPU, 120W v4 recommendation; seller contradicts DIMM count",
+    "note": "V1.41 review reports 4 DIMMs total, dual channel per CPU, 120W v4 recommended, 2 PCIe Gen3 x16; internally inconsistent: FAQ describes orange primary and black secondary slots. Eight physical slots visible in new seller photos; active slots, channels, capacity and lane wiring remain unverified.",
     "status": "secondary_read",
     "reviewed": "2026-12-12"
   },
@@ -1590,6 +1590,20 @@
     "id": "S183",
     "url": "https://www.ul.com/services/combustion-fire-tests-plastics",
     "note": "UL 94 V-0 is a flammability class, not CPU power rating.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S184",
+    "url": "https://manuals.plus/asin/B0DJWBY6FR",
+    "note": "Third-party republished V1.31 manual describes eight DDR4 DIMM slots; provenance and channel wiring not established.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S185",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/91754/intel-xeon-processor-e52680-v4-35m-cache-2-40-ghz/specifications.html",
+    "note": "Official E5-2680 v4 14 cores, 28 threads, 120W TDP, DDR4-2400, 2S scalability.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
   }
