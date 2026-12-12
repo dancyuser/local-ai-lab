@@ -19,3 +19,6 @@
 
 ## Endgame-first P0
 - Compare SP3 H12SSL-i / ROMED8-2T, WRX80, dual X99 and alternatives on used-market prices, BIOS, electrical lane maps, GPU spacing, DIMM QVL, storage sharing, idle/loaded host power and full staged BOM. Quantify stranded cost and achievable endgame within cap.
+
+## Plateau-first P0
+- Measure available circuit and host cooling budget; select low-power single-socket platform and verify stock/reset PSU envelope. Run paired prefill/decode/task benchmarks on 3090, 5060Ti and mixed pairs; test third GPU as helper or separate service. Compare professional 24/32GB cards by actual performance, resale and used price. Validate thermal soak and noise.
