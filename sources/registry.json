@@ -1613,5 +1613,40 @@
     "note": "Lenovo official support confirms RD452X Hyperscale product family exists; exact board FRU and equivalence to RD450X not established.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S187",
+    "url": "https://partsurfer.hpe.com/Search.aspx?SearchText=868395-L21&type=PROD",
+    "note": "HPE OEM spare 869005-001 confirms Xeon E5-2673 v4 20 cores, 2.3GHz base, 50MB L3, 135W TDP, LGA2011-3; actual offered CPUs unverified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S188",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/81705/intel-xeon-processor-e52650-v3-25m-cache-2-30-ghz/specifications.html",
+    "note": "Intel E5-2650 v3 10c/20t, 105W, 2.3GHz base, DDR4 up to 2133 MT/s.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S189",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/91766/intel-xeon-processor-e52683-v4-40m-cache-2-10-ghz/specifications.html",
+    "note": "Intel E5-2683 v4 16c/32t, 40MB L3, 2.1GHz base, 3.0GHz turbo, 120W; seller 20c claim is not correct for this model.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S190",
+    "url": "https://www.asus.com/supportonly/m5a97_pro/helpdesk_cpu/",
+    "note": "ASUS M5A97 PRO official CPU support lists AMD AM3/AM3+ CPUs, not Xeon.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S191",
+    "url": "https://www.manualowl.com/m/Asus/M5A97-PRO/Manual/264326?page=10",
+    "note": "Republished ASUS M5A97 PRO manual specifications: AM3+, AMD 970/SB950, DDR3, four DIMM slots.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
   }
 ]

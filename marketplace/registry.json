@@ -1179,5 +1179,89 @@
     ],
     "decision": "experimental",
     "notes": "5.0/890 reviews, delivery from 418 by prior agreement. Metadata used X99 D4 microATX vs description new ZX-DU99D4 V1.31 E-ATX 281x295mm. Seller states 256GiB (8x32) and explicitly unofficial 512GiB (8x64), 2 long x16 and 2 x1, 6 SATA, 24+8+8 pin. Electrical width, actual RAM compatibility and revision unverified. No test period stated in visible text."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-093",
+    "price_rub": 5999,
+    "hardware_ids": [
+      "H89",
+      "H57"
+    ],
+    "decision": "conditional",
+    "notes": "Used board + 2x E5-2673 v4 per title and included-items list + I/O shield; CPU specs paragraph instead names E5-2683 v4 (H77), contradictory 20c/40t. If 2673 confirmed: 40c/80t, 270W summed TDP; if 2683: 32c/64t, 240W. 14 days testing promised, 4.9/421, 2 units, pickup UI. Conditional basket price 5699 for 3+ items, not normal unit price. Additional 8/16/32GiB ECC REG modules unpriced. First-priority dual experiment after verifying CPU IDs, POST and both sockets; no RAM/coolers/PSU included stated."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-094",
+    "price_rub": 6000,
+    "hardware_ids": [
+      "H93",
+      "H60",
+      "H94"
+    ],
+    "decision": "defer",
+    "notes": "Claimed Machinist K9 + E5-2670 v3 + 64GiB (4x16) DDR4, used. PHOTO CONTRADICTS: ASUS M5A97 PRO AM3+ DDR3, incompatible with listed Xeon/DDR4. Actual goods and RAM unverified, delivery disabled. H94 photo identification only, not part of claimed bundle. Exclude from confirmed DDR4 / X99 price comparisons until corrected photos and test proof."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-095",
+    "price_rub": 6400,
+    "hardware_ids": [
+      "H89",
+      "H76"
+    ],
+    "decision": "conditional",
+    "notes": "Title board + 2x E5-2680 v4; description generic assortment, no explicit bundle list, confirm 6400 includes both CPUs. 28c/56t, summed CPU TDP 240W if confirmed. Used, 4.7/235, 10 sales/month shown, delivery from 344. Seller offers demonstration/stress test. Conditional 6080 at 3+ items not unit price. First-priority dual experiment alongside AV-093; RAM/coolers not stated."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-096",
+    "price_rub": 6780,
+    "hardware_ids": [
+      "H92",
+      "H91"
+    ],
+    "decision": "reserve",
+    "notes": "Used ZX-DU99D4 + 2x E5-2650 v3 + mounting rings; 20c/40t total, 210W summed TDP. Seller catalog Kllisre V1.11. Optional DDR4 8GiB advertised 2600MHz +2000 (total 8780; speed/type unverified, CPU rated up to 2133 MT/s). 4.6/40, Avito Guarantee badge, delivery from 479. Lower priority than less expensive v4 kits; no cooler included stated."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-097",
+    "price_rub": 6900,
+    "hardware_ids": [
+      "H89"
+    ],
+    "decision": "defer",
+    "notes": "New per title/metadata/description; board only, 5.0/1285, delivery from 436; conditional price 6762 at 2+ items. Seller claims 512GiB, quad-channel ambiguous per socket vs total, 2666/3200 module ratings not actual supported Xeon v3/v4 operating speed (up to 2133/2400 by CPU model), two physical x16 slots, 6–8 SATA, 24+8+8, 281x295. No independent verification; premium over cheaper new board-only and complete bundles unjustified."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-098",
+    "price_rub": 7000,
+    "hardware_ids": [
+      "H89",
+      "H76"
+    ],
+    "decision": "reserve",
+    "notes": "Used V1.31 board + 2x E5-2680 v4 explicitly included; 28c/56t, 240W total CPU TDP, 4.7/14, delivery from 41. I/O shield and mounting rings pictured, no RAM/coolers stated. No test period stated. More expensive than AV-095 but bundle explicitly described."
   }
 ]

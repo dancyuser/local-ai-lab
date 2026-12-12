@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.12 — 2026-12-12
+
+- Add six listing observations, four hardware records and OEM/Intel/ASUS sources. Flag inconsistent CPU SKU and incompatible ASUS photo; compare dual CPU bundles separately from bare boards. Preserve architecture and purchase status.
+
 ## 0.4.11 — 2026-12-12
 
 - Add four listing observations, one unverified Lenovo OEM board and one official source. Reject defective donor offer; compare V1.31 seller test periods and distinguish provisional 256GiB from unofficial 512GiB. No architecture or purchase change.

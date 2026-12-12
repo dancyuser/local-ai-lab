@@ -715,7 +715,11 @@
     "cores": 20,
     "threads": 40,
     "status": "conditional",
-    "notes": "Seller-reported model and cores, OEM compatibility to verify."
+    "notes": "Seller-reported model and cores, OEM compatibility to verify. HPE OEM parts catalog independently corroborates 20 cores, 2.3GHz base, 50MB L3 and 135W. AV-093 actual SKU ambiguous (E5-2683 v4 typo or different CPU), not validated by running system.",
+    "tdp_w": 135,
+    "source_ids": [
+      "S187"
+    ]
   },
   {
     "id": "H58",
@@ -997,7 +1001,8 @@
     "threads": 32,
     "tdp_w": 120,
     "source_ids": [
-      "S179"
+      "S179",
+      "S189"
     ],
     "status": "candidate",
     "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
@@ -1163,5 +1168,51 @@
     ],
     "status": "experimental",
     "notes": "Seller title RD452X vs catalog RD450X, exact FRU and model unverified. Photo appears to show dual sockets, 16 DIMM connectors and OEM riser connectors, nonstandard PCB shape. Do not equate to H64 or inherit its topology. Specific AV-089 unit has no video output and offered for repair/parts; POST and BMC functionality unknown. Board family is not categorically defective."
+  },
+  {
+    "id": "H91",
+    "name": "Xeon E5-2650 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 10,
+    "threads": 20,
+    "tdp_w": 105,
+    "source_ids": [
+      "S188"
+    ],
+    "status": "candidate",
+    "notes": "DDR4 up to 2133 MT/s; not E5-2650 v4. Offered CPU identity/condition untested."
+  },
+  {
+    "id": "H92",
+    "name": "Kllisre ZX-DU99D4 V1.11 (seller catalog model)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "status": "experimental",
+    "notes": "AV-096 catalog V1.11/C612/EATX; photo cropped, exact PCB revision, DIMM and PCIe wiring, chipset, BIOS and POST unverified. Do not merge with V1.1 or V1.31."
+  },
+  {
+    "id": "H93",
+    "name": "Machinist X99 E5 K9 (claimed, photo contradicts)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "status": "conditional",
+    "notes": "AV-094 metadata and description claim K9 + E5-2670 v3 + 4x16GiB DDR4; photo instead shows ASUS M5A97 PRO. Actual board, RAM and functionality unverified. Do not infer board specs from incompatible photo."
+  },
+  {
+    "id": "H94",
+    "name": "ASUS M5A97 PRO (photo identification only)",
+    "type": "motherboard",
+    "socket": "AM3+",
+    "cpu_sockets": 1,
+    "dimm_slots": 4,
+    "source_ids": [
+      "S190",
+      "S191"
+    ],
+    "status": "excluded",
+    "notes": "AV-094 photo PCB visibly marked M5A97 PRO and AM3+ CPU SUPPORT. DDR3 platform, incompatible with Xeon E5-2670 v3 and DDR4. Not confirmed to be the actual item being sold."
   }
 ]
