@@ -1465,5 +1465,81 @@
     ],
     "status": "conditional",
     "notes": "4 DDR3 or 4 DDR4 connectors, not simultaneous, 128GB max either type per vendor. DDR3 requires compatible CPU; E5-2666 v3 listed. Vendor C612 (seller catalog X99); 2 PCIe3 x16 + x4, two NVMe Gen3/Gen2, 24+8 pin. Actual revision, ECC, module compatibility, VRM and GPU links require testing."
+  },
+  {
+    "id": "H112",
+    "name": "Machinist X99 MR9D Plus",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 8,
+    "memory_channels": 4,
+    "ram_max_gib": 256,
+    "status": "conditional",
+    "source_ids": [
+      "S218"
+    ],
+    "notes": "Retail claims 2 x16, 1 x4, 2 x1; exact revision, simultaneous link modes, RDIMM/ECC and GPU clearance unknown. AV-164 is not validated endgame."
+  },
+  {
+    "id": "H113",
+    "name": "Supermicro X10DAL-i",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 8,
+    "memory_channels": 8,
+    "ram_max_gib": 256,
+    "status": "candidate",
+    "source_ids": [
+      "S219"
+    ],
+    "notes": "256GiB RDIMM target, LRDIMM separate; two x16 and one x8 in x16 slot documented. Confirm CPU mapping, Above 4G and concurrent GPU links; listing condition unverified."
+  },
+  {
+    "id": "H114",
+    "name": "Huananzhi X99-T8",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 8,
+    "memory_channels": 4,
+    "ram_max_gib": 256,
+    "status": "conditional",
+    "source_ids": [
+      "S220"
+    ],
+    "notes": "DDR3 only, vendor explicitly lists E5-2696 v4; exact CPU stepping, 4x32GiB RDIMM support and actual speed unverified. Not reusable in SP3."
+  },
+  {
+    "id": "H115",
+    "name": "Unidentified X99 dual plus six-slot board",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "status": "experimental",
+    "notes": "AV-169 claims four x16 and two x8, consumes 80 CPU PCIe lanes; model/slot wiring not established; do not infer from Lenovo catalog or count of connectors."
+  },
+  {
+    "id": "H116",
+    "name": "Machinist X99 MD8",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 8,
+    "memory_channels": 8,
+    "status": "conditional",
+    "notes": "Seller claims 2 x16 and 1 x8, 256GiB; exact revision and real topology not confirmed."
+  },
+  {
+    "id": "H117",
+    "name": "Supermicro X10DRL-i",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 8,
+    "memory_channels": 8,
+    "status": "conditional",
+    "notes": "Seller screenshot identification only in this archive; separate from X10DAL-i and X10DRW-i; verify official revision and slot map before purchase."
   }
 ]
