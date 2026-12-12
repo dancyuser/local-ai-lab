@@ -841,5 +841,93 @@
     ],
     "status": "defer",
     "notes": "DDR3 up to 1866 vendor; restricted CPU compatibility; seller claims 2133 and two 24-pin, vendor one 24-pin + 2 EPS; exact revision verify."
+  },
+  {
+    "id": "H67",
+    "name": "MSI X99A SLI PLUS",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 8,
+    "memory_channels": 4,
+    "ram_max_gib": 128,
+    "source_ids": [
+      "S170"
+    ],
+    "status": "candidate",
+    "notes": "Non-ECC UDIMM official. 28-lane CPU x16/x8 (two GPU), x8/x8/x8 (three); 40-lane x16/x16/x8. Verify M.2 sharing and CPU compatibility."
+  },
+  {
+    "id": "H68",
+    "name": "Intel Core i7-6800K",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 6,
+    "threads": 12,
+    "tdp_w": 140,
+    "source_ids": [
+      "S172"
+    ],
+    "status": "candidate",
+    "notes": "28 PCIe3 lanes; ECC unsupported, four memory channels."
+  },
+  {
+    "id": "H69",
+    "name": "ASUS X99-PRO/USB 3.1",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 8,
+    "memory_channels": 4,
+    "source_ids": [
+      "S175",
+      "S176",
+      "S177"
+    ],
+    "status": "conditional",
+    "notes": "16GB DIMM support from BIOS 1801; potential 128GB with suitable CPU and DIMMs; non-ECC UDIMM, 40-lane x16/x16/x8, third CPU GPU slot shares M.2. Listing metadata X99-A/USB3.1 conflicts with visible X99-PRO/USB3.1 silkscreen."
+  },
+  {
+    "id": "H70",
+    "name": "Supermicro X10DRU-i+",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 24,
+    "memory_channels": 8,
+    "source_ids": [
+      "S174"
+    ],
+    "status": "defer",
+    "notes": "1.5TB RDIMM or 3TB 3DS LRDIMM official; proprietary 431.8x426.7mm, x32/x40/x8 riser topology, EOL, SuperServer only; seller metadata X10DRL-C incorrect. QPI not UPI."
+  },
+  {
+    "id": "H71",
+    "name": "MSI X99A GAMING 7",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 8,
+    "memory_channels": 4,
+    "ram_max_gib": 128,
+    "source_ids": [
+      "S171"
+    ],
+    "status": "candidate",
+    "notes": "Official 1Rx8 RDIMM support in non-ECC mode, not general ECC REG support. Verify DIMM organization and CPU. 40-lane x16/x16/x8; check M.2 lane sharing."
+  },
+  {
+    "id": "H72",
+    "name": "Intel Core i7-5960X",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 8,
+    "threads": 16,
+    "tdp_w": 140,
+    "source_ids": [
+      "S173"
+    ],
+    "status": "candidate",
+    "notes": "40 PCIe3 lanes, 4 memory channels, Intel officially lists 64GB max and no ECC. 128GB actual population not confirmed."
   }
 ]
