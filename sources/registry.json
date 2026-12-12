@@ -780,5 +780,131 @@
     "status": "primary_read",
     "reviewed": "2026-12-12",
     "note": "3x3090 WRX80 5995WX 384GB working ECC, 1900W total PSU rating, not measured AC; prior AM4 platform ran out of lanes."
+  },
+  {
+    "id": "S68",
+    "url": "https://insiderllm.com/guides/rtx-3090-power-limit-tested/",
+    "note": "Single 3090 Qwen3.8-27B UD-Q4_K_XL: 350/320/280/250W decode 41.28/40.69/36.17/29.38; prefill 1439/1395/1319/1227. Board telemetry; plateau specific.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S69",
+    "url": "https://github.com/jdkruzr/qwen36-27b-5060ti-bench",
+    "note": "4x5060Ti vs 2x3090 and 4x3090 Qwen3.6-27B Q8_0; compare like KV/speculation and context only. GPU telemetry not AC.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S70",
+    "url": "https://trust.inventivehq.com/blog/gpu-power-limit-tokens-per-watt",
+    "note": "5060Ti 180/162/150W 81.2/81.4/80.4 decode on 7B Q4_K_M 4K; no long-prefill sweep.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S71",
+    "url": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+    "note": "Unequal layer split documented, tensor restrictions, P2P limitations.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S72",
+    "url": "https://docs.vllm.ai/en/latest/serving/parallelism_scaling/",
+    "note": "TP vs PP, uneven layer splits.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S73",
+    "url": "https://github.com/AnnoyingTechnology/nvidia-dual-3090-llm-inference/blob/main/docs/three-gpu-evaluation.md",
+    "note": "Third 3090 not worthwhile for this service; TP3 invalid due to 32 heads, PP3 loses required speculation.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S74",
+    "url": "https://github.com/croll83/llama.cpp-dgx/blob/main/docs/benchmarks/multi-gpu-decode-2026-03-28.md",
+    "note": "2x3090 + 3080Ti, Qwen3.5-27B UD-Q5_K_XL q8 KV, layer allocation 2:2:1, 1038/200094 prompt tokens, decode 31.10/16.92, prefill 941.15/612.91.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S75",
+    "url": "https://github.com/daimonionnn/multi-gpu-llm-toolkit/blob/main/doc/benchmarks.md",
+    "note": "R9700 + RTX PRO 6000 ROCm/CUDA layer split works, 1635.6/50.58 vs NVIDIA alone 2232.6/61.17 prefill/decode on model fitting one card.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S76",
+    "url": "https://github.com/Niko1221/Strata/blob/main/docs/SOURCE_INSTALL.md",
+    "note": "Multi-GPU selection within same backend.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S77",
+    "url": "https://github.com/Niko1221/Strata/blob/main/docs/SECOND_GPU.md",
+    "note": "Specialized independent expert cache on helper CUDA GPUs; verify model and build.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S78",
+    "url": "https://github.com/Niko1221/Strata/issues/6858",
+    "note": "Reported mixed 4070+5070Ti layer split failure; not universal incompatibility.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S79",
+    "url": "https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/",
+    "note": "Current comparison: PRO 4000 24GB 145W (older datasheet 140W), SFF 24GB 70W, PRO 4500 32GB 200W, PRO 5000 48/72GB 300W.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S80",
+    "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
+    "note": "GeForce reference TGP, RTX5060Ti 180W, 5070Ti 300W, 3060 170W.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S81",
+    "url": "https://www.noctua.at/en/products/nf-a14-industrialppc-3000-pwm/specifications",
+    "note": "Fan rated max 6.6W; six =39.6W; not actual cooling capacity.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S82",
+    "url": "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html",
+    "note": "AMD 32GB candidate, alternate stack only.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S83",
+    "url": "https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/compatibility/compatibilityrad/native_linux/native_linux_compatibility.html",
+    "note": "AMD ROCm compatibility matrix.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S84",
+    "url": "https://docs.vllm.ai/en/latest/getting_started/installation/gpu/",
+    "note": "Separate CUDA/ROCm installation targets.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S85",
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/28767",
+    "note": "Community heterogeneous equal layer split Qwen27B Q6_K results; not comparable to other models.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
   }
 ]
