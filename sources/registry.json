@@ -1648,5 +1648,47 @@
     "note": "Republished ASUS M5A97 PRO manual specifications: AM3+, AMD 970/SB950, DDR3, four DIMM slots.",
     "status": "secondary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S192",
+    "url": "https://www.asus.com.cn/commercial-servers-workstations/z10pad8/specifications/",
+    "note": "Official Z10PA-D8: C612, 2x E5-2600 v3/v4, 8 DIMMs 4 channels/CPU, 256GiB RDIMM / 512GiB LRDIMM by listed module sizes, 2x Gen3 x16 switch to x8 with neighboring slot, 3x Gen3 x8, 1x Gen2 x4 link, 305x254mm, AST2400, optional ASMB8-iKVM, M.2 2242 SATA/Gen2 x1.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S193",
+    "url": "https://www.asus.com/supportonly/z10pa-d8/helpdesk_bios/",
+    "note": "Official model BIOS/ASMB8-iKVM firmware download page; installed firmware and CPU compatibility not established.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S194",
+    "url": "https://e5450.com/socket-2011-3/x99h/",
+    "note": "X99H family secondary review: four slots wired dual-channel, reported 128GiB ceiling, one x16, earlier revisions VRM intended for 90-100W CPU, variable chipsets. Exact V2.0 implementation unverified.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S195",
+    "url": "https://oldrigrevive.com/lga-2011-3/motherboards/x99h/",
+    "note": "Secondary X99H family review corroborates dual-channel memory; revision-specific VRM/BIOS require checks.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S196",
+    "url": "https://cpu.40i.net/cpu/xeon-e5-2666-v3/",
+    "note": "Secondary OEM CPU specification: 10c/20t, 135W, DDR4-2133 rated speed; no primary Intel SKU confirmation.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S197",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Xeon+E5-2666+v3+%40+2.90GHz&id=2471",
+    "note": "PassMark OEM CPU listing corroborates model/base/TDP; no LLM benchmark inferred.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
   }
 ]

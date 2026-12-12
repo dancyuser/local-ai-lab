@@ -1214,5 +1214,52 @@
     ],
     "status": "excluded",
     "notes": "AV-094 photo PCB visibly marked M5A97 PRO and AM3+ CPU SUPPORT. DDR3 platform, incompatible with Xeon E5-2670 v3 and DDR4. Not confirmed to be the actual item being sold."
+  },
+  {
+    "id": "H95",
+    "name": "Atermiter X99H V2.0 (seller catalog revision)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 4,
+    "memory_channels": 2,
+    "ram_max_gib": 128,
+    "source_ids": [
+      "S194",
+      "S195"
+    ],
+    "status": "defer",
+    "notes": "Family-level secondary specifications: two memory channels despite four slots, 128GiB reported, one physical x16. Exact V2.0 revision, chipset, memory capacity and VRM behavior not verified. 135W CPU is a sustained-load risk; earlier revision review cautions 90–100W."
+  },
+  {
+    "id": "H96",
+    "name": "Xeon E5-2666 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 10,
+    "threads": 20,
+    "tdp_w": 135,
+    "source_ids": [
+      "S196",
+      "S197"
+    ],
+    "status": "conditional",
+    "notes": "OEM SKU, secondary sources corroborate 2.9GHz base, 135W, rated DDR4-2133. No primary Intel SKU source verified; actual CPU untested."
+  },
+  {
+    "id": "H97",
+    "name": "ASUS Z10PA-D8",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 8,
+    "memory_channels": 8,
+    "ram_max_gib": 512,
+    "source_ids": [
+      "S192",
+      "S193"
+    ],
+    "status": "candidate",
+    "notes": "Official 512GiB via 8x64 LRDIMM; 256GiB via listed 8x32 RDIMM. Gen3 x16 slots 3 and 5 drop to x8 if slots 4/6 populated (slot 6 MIO exception), three Gen3 x8, one Gen2 x4 electrical. 305x254mm ATX-like; check chassis clearance. AST2400 VGA; ASMB8-iKVM optional, not assume included. M.2 2242 SATA/Gen2 x1, not modern x4 NVMe; verify adapter and boot support. Verify CPU1-only slot map, v4 BIOS, Above 4G, GPU enumeration and thermals; no proof specific listing works."
   }
 ]

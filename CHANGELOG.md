@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.13 — 2026-12-12
+
+- Record four listings, three hardware records and ASUS/secondary sources. Flag model ambiguity in F8D and Jingsha listings; document ASUS Z10PA-D8 memory, PCIe sharing and legacy M.2. No architecture or purchase change.
+
 ## 0.4.12 — 2026-12-12
 
 - Add six listing observations, four hardware records and OEM/Intel/ASUS sources. Flag inconsistent CPU SKU and incompatible ASUS photo; compare dual CPU bundles separately from bare boards. Preserve architecture and purchase status.

@@ -1263,5 +1263,60 @@
     ],
     "decision": "reserve",
     "notes": "Used V1.31 board + 2x E5-2680 v4 explicitly included; 28c/56t, 240W total CPU TDP, 4.7/14, delivery from 41. I/O shield and mounting rings pictured, no RAM/coolers stated. No test period stated. More expensive than AV-095 but bundle explicitly described."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-099",
+    "price_rub": 7000,
+    "hardware_ids": [
+      "H95",
+      "H96"
+    ],
+    "decision": "defer",
+    "notes": "Used X99H + E5-2666 v3 + 2x8GiB Kllisre DDR4-2666 module rating (actual speed unverified), AMI BIOS/microcode updated seller claim, GPU not included. Photo four DIMM connectors, one long PCIe. Delivery from 554; Avito Guarantee badge. Family dual-channel and 135W VRM risk. No LLM evidence from gaming FPS claims.",
+    "ram_gib": 16,
+    "gpu_included": false
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-100",
+    "price_rub": 7142,
+    "hardware_ids": [
+      "H97"
+    ],
+    "decision": "candidate",
+    "notes": "ASUS Z10PA-D8 marking visible, 8 DIMMs and 6 expansion connectors, I/O shield and one CPU physically pictured; exact CPU identity/inclusion unknown. Only header photo, no description/POST/test terms. Used, 4.6/18 reviews, delivery from 441. Treat price as board listing until bundle verified. Priority dual X99 alternative after tests; no architecture change."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-101",
+    "price_rub": 7500,
+    "hardware_ids": [
+      "H53"
+    ],
+    "decision": "defer",
+    "notes": "Title/metadata Huananzhi F8D; photo only 8 DIMM connectors and two long PCIe slots, description incorrectly claims 16 DIMM slots; official F8D has 8 DIMMs and 3 long x16 slots. Layout resembles ZX-DU99D4 family (H89), exact identity unverified; do not apply F8D specs or count as confirmed F8D price. Used, 4.9/133, Avito Guarantee badge, pickup Moscow Proletarskaya; seller says shipping by prepayment, avoid off-platform prepayment. I/O shield uncertain."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-102",
+    "price_rub": 7500,
+    "hardware_ids": [
+      "H84"
+    ],
+    "decision": "defer",
+    "notes": "Title Jingsha X99 Dual, metadata D8 Dual; photo two long orange PCIe connectors and layout resembling ZX-DU99D4 family (H89), differs from earlier D8 BQ36 reference. Exact PCB ID/revision and wiring unverified; seller claims 8 DIMMs, four channels per CPU, both sockets/PCIe/M.2/SATA tested, I/O shield included; offers personalized dual CPU test video and 7 days testing. CPUs/RAM/coolers optional unpriced. Used, 4.8/241, Krasnodar, delivery from 251; quantity discount 6750 for 5+ goods not standalone price. Do not count as verified D8 or ZX price."
   }
 ]
