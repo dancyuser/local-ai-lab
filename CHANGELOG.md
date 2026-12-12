@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3 — 2026-12-12
+
+- Add effective context profiles 256/512/1024Ki, long-context benchmark evidence and audit qualification criteria. No validated hardware or client data published.
+
 ## 0.4.2 — 2026-12-12
 
 - Add plateau qualification, 29 power scenarios, cooling budget, CUDA-first modular lifecycle and mixed-GPU evidence. Add professional GPU candidates; no purchase approval.
