@@ -1494,5 +1494,61 @@
     "note": "T8D DDR3 1866 max, 256GB, CPU whitelist, 3 full-size PCIe and 24+8+8 power; seller conflicts",
     "status": "primary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S170",
+    "url": "https://www.msi.com/Motherboard/X99A-SLI-PLUS/Specification",
+    "note": "128GB non-ECC UDIMM; 40-lane CPU x16/x16/x8 or 28-lane x16/x8 or x8/x8/x8; M.2 Gen3 x4",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S171",
+    "url": "https://www.msi.com/Motherboard/X99A-GAMING-7/Specification",
+    "note": "128GB; officially supports 1Rx8 RDIMM in non-ECC mode only; 40-lane CPU x16/x16/x8, M.2 lane sharing verify",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S172",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/94189/intel-core-i76800k-processor-15m-cache-up-to-3-60-ghz/specifications.html",
+    "note": "6c/12t, 28 PCIe 3.0 lanes, 140W TDP; ECC unsupported",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S173",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/82930/intel-core-i75960x-processor-extreme-edition-20m-cache-up-to-3-50-ghz/specifications.html",
+    "note": "8c/16t, 40 PCIe 3.0 lanes, 140W TDP; ECC unsupported; Intel CPU official max RAM 64GB",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S174",
+    "url": "https://www.supermicro.com/en/products/motherboard/x10dru-i%2B",
+    "note": "EOL proprietary 431.8x426.7mm; 24 DIMMs 1.5TB RDIMM or 3TB 3DS LRDIMM; proprietary risers, SuperServer only",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S175",
+    "url": "https://www.asus.com/supportonly/x99prousb_31/helpdesk_bios/",
+    "note": "BIOS 1801 adds 16GB DIMMs; 4101 beta 2019",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S176",
+    "url": "https://www.asus.com/supportonly/x99prousb_31/helpdesk_cpu/",
+    "note": "CPU compatibility list includes Xeon E5-2683 v4 with BIOS 3004",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S177",
+    "url": "https://www.tekwind.co.jp/ASU/products/entry_12406.php",
+    "note": "X99-PRO/USB3.1 distributor spec non-ECC UDIMM, 40-lane x16/x16/x8; last CPU slot shares bandwidth with M.2",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
   }
 ]
