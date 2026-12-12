@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.11 — 2026-12-12
+
+- Add four listing observations, one unverified Lenovo OEM board and one official source. Reject defective donor offer; compare V1.31 seller test periods and distinguish provisional 256GiB from unofficial 512GiB. No architecture or purchase change.
+
 ## 0.4.10 — 2026-12-12
 
 - Record six ZX-DU99D4 listing presentations and one alternate bundle quote, one motherboard record and two sources. Clarify inconsistent review DIMM count, revision conflicts, VRM and two-socket costs; keep architecture and purchase status unchanged.

@@ -1596,7 +1596,7 @@
   {
     "id": "S184",
     "url": "https://manuals.plus/asin/B0DJWBY6FR",
-    "note": "Third-party republished V1.31 manual describes eight DDR4 DIMM slots; provenance and channel wiring not established.",
+    "note": "Third-party republished V1.31 manual describes eight DDR4 DIMM slots; provenance and channel wiring not established. Published specification gives 256GB (8x32GB); not proof of real hardware operation.",
     "status": "secondary_read",
     "reviewed": "2026-12-12"
   },
@@ -1604,6 +1604,13 @@
     "id": "S185",
     "url": "https://www.intel.com/content/www/us/en/products/sku/91754/intel-xeon-processor-e52680-v4-35m-cache-2-40-ghz/specifications.html",
     "note": "Official E5-2680 v4 14 cores, 28 threads, 120W TDP, DDR4-2400, 2S scalability.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S186",
+    "url": "https://datacentersupport.lenovo.com/gb/en/products/servers/thinkserver-hyperscale/rd452x",
+    "note": "Lenovo official support confirms RD452X Hyperscale product family exists; exact board FRU and equivalence to RD450X not established.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
   }

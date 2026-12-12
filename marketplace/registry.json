@@ -1127,5 +1127,57 @@
     ],
     "decision": "experimental",
     "notes": "5.0/1357 reviews, delivery from 192, box/shield/cables pictured. Title/description V1.41 but metadata and later description V1.31; C612 metadata vs X99 description. Seller claims 8 DDR4 slots, 512GiB (8x64), 2 long x16 + 2 x1, 6 SATA, 281x295mm, 24+8+8 pin; all electrical and capacity claims unverified. New condition seller claim; mechanical damage exclusions; corporate price +10%/+22% not baseline. Similar templated listings, seller independence not confirmed."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-089",
+    "price_rub": 5494,
+    "hardware_ids": [
+      "H90"
+    ],
+    "decision": "reject",
+    "notes": "Used board, title RD452X vs metadata RD450X. Seller says works but no image, sold as donor/repair. Description quotes 5000 base and 5494 including claimed delivery uplift; actual arithmetic not exactly +10%, delivery disabled in UI. Rating 5.0/2. Not a working-board market comparable; POST unverified; no CPU/RAM included stated."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-090",
+    "price_rub": 5730,
+    "hardware_ids": [
+      "H89"
+    ],
+    "decision": "reserve",
+    "notes": "Samara, 4.9/997 reviews, Avito Guarantee badge, delivery from 323. Seller says new in factory packaging and 3 months for testing; metadata used, ATX/X99 vs description E-ATX/C612. 8 DDR4 slots, RDIMM/LRDIMM claimed, not tested. Actual condition and written return conditions unknown. Potentially related seller to AV-091; independence unverified."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-091",
+    "price_rub": 5730,
+    "hardware_ids": [
+      "H89"
+    ],
+    "decision": "reserve",
+    "notes": "Samara, 5.0/367 reviews, SKU 282, delivery from 312. Seller says new factory packaging, 6 months for testing, metadata used. ATX/X99 metadata vs description C612; RDIMM/LRDIMM claimed. I/O shield and cable pictured. Corporate +10% excluded. Written return terms and condition unverified; preferred among this batch only if confirmed. Potential related seller to AV-090."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-092",
+    "price_rub": 5990,
+    "hardware_ids": [
+      "H89"
+    ],
+    "decision": "experimental",
+    "notes": "5.0/890 reviews, delivery from 418 by prior agreement. Metadata used X99 D4 microATX vs description new ZX-DU99D4 V1.31 E-ATX 281x295mm. Seller states 256GiB (8x32) and explicitly unofficial 512GiB (8x64), 2 long x16 and 2 x1, 6 SATA, 24+8+8 pin. Electrical width, actual RAM compatibility and revision unverified. No test period stated in visible text."
   }
 ]

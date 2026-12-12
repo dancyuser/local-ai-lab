@@ -1150,6 +1150,18 @@
       "S184"
     ],
     "status": "experimental",
-    "notes": "Eight physical DIMM connectors and two long PCIe connectors visible in seller photos; electrical widths, active DIMMs/channels, 64GiB module compatibility and Above 4G unverified. Existing H05 is a bundle, not separate motherboard model. VRM cooling and BIOS vary."
+    "notes": "Eight physical DIMM connectors and two long PCIe connectors visible in seller photos; electrical widths, active DIMMs/channels, 64GiB module compatibility and Above 4G unverified. Existing H05 is a bundle, not separate motherboard model. VRM cooling and BIOS vary. AV-092 explicitly distinguishes advertised 256GiB (8x32) from unofficial 512GiB (8x64); third-party manual S184 lists 256GB. Use 256GiB as provisional planning ceiling, not validated capacity; 512GiB experimental. RDIMM/LRDIMM support and effective ECC, actual channel topology and chipset require testing."
+  },
+  {
+    "id": "H90",
+    "name": "Lenovo ThinkServer RD452X Hyperscale motherboard (seller model unverified)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "source_ids": [
+      "S186"
+    ],
+    "status": "experimental",
+    "notes": "Seller title RD452X vs catalog RD450X, exact FRU and model unverified. Photo appears to show dual sockets, 16 DIMM connectors and OEM riser connectors, nonstandard PCB shape. Do not equate to H64 or inherit its topology. Specific AV-089 unit has no video output and offered for repair/parts; POST and BMC functionality unknown. Board family is not categorically defective."
   }
 ]
