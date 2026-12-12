@@ -7,3 +7,6 @@ See S34: B200 microbenchmark shows input data can change switching activity and 
 
 ## Superseding power policy
 See [ADR 0003](../decisions/0003-power-lifecycle.md) and [equal-cap scenarios](scenarios.json). Prior 180W host assumption and mixed caps are illustrative only, not comparable or validated. Preferred 850W sustained, hard 1000W AC subject to circuit validation. S53–S59/S65 document external tests; no verified full-system worst-case yet.
+
+## Plateau and cooling
+[ADR 0004](../decisions/0004-plateau-cuda-thermal.md), [configuration matrix](configurations.json), [external plateau evidence](plateau-evidence.json). Host 180/260/380W includes 30/50/70W cooling; 92% illustrative efficiency. Ambient cooling outside station counted separately on circuit. No configuration validated by own measurements.
