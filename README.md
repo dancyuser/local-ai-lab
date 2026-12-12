@@ -37,3 +37,7 @@
 - [Defensive datasets](datasets/registry.json)
 
 - [ADR 0002: Endgame-first](decisions/0002-endgame-first.md)
+
+- [Avito search and evaluation guide](procurement/avito-playbook.md)
+- [Avito query registry](procurement/avito-watchlist.json)
+- [ADR 0006 — right-sized RAM](decisions/0006-right-sized-ram.md)
