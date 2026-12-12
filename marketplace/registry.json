@@ -297,5 +297,142 @@
     "source_type": "user_screenshot",
     "availability": "unverified",
     "url": null
+  },
+  {
+    "id": "AV-024",
+    "price_rub": 5500,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "8GB DDR4-2933 per title/photo VEHT, 5500 per module inferred from single module metadata; ECC/RDIMM/rank unverified, Samsung 3200 PN metadata mismatched; even quantities only.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-025",
+    "price_rub": 5000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Same 8GB listing 2666 variant per description, per module inferred; exact PN/ECC/RDIMM/stock unknown.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-026",
+    "price_rub": 4500,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Same 8GB listing 2400 variant per description, per module inferred; exact PN/ECC/RDIMM/stock unknown.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-027",
+    "price_rub": 12000,
+    "hardware_ids": [
+      "H31"
+    ],
+    "decision": "conditional",
+    "notes": "Separate 7F32 listing from earlier AV-006, new per seller, test on site possible; earlier warranty not attributed to this listing.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-028",
+    "price_rub": 14000,
+    "hardware_ids": [
+      "H46"
+    ],
+    "decision": "conditional",
+    "notes": "7302 16c 155W, new per seller, on-site test possible, delivery disabled on screenshot; PSB not proven.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-029",
+    "price_rub": 16000,
+    "hardware_ids": [
+      "H50"
+    ],
+    "decision": "conditional",
+    "notes": "Micron title 16GB 3200; photo/metadata 32GB 2933 2Rx8 MTA18ASF4G72PDZ-2G9 family. Price per 32GB conditional, not verified; used per metadata.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-030",
+    "price_rub": 17500,
+    "hardware_ids": [
+      "H36"
+    ],
+    "decision": "conditional",
+    "notes": "7402 used; on-site test possible; separate from Dell-locked AV-007; unlock unconfirmed.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-031",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H32"
+    ],
+    "decision": "conditional",
+    "notes": "7452 used, two remaining per header, on-site test possible; delivery offered per screenshot; PSB not verified.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-032",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H47"
+    ],
+    "decision": "defer",
+    "notes": "7F52 used, 240W TDP, on-site test possible; higher power, no purchase approval.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-033",
+    "price_rub": 30000,
+    "hardware_ids": [
+      "H48"
+    ],
+    "decision": "defer",
+    "notes": "7413 used, prior crossed-out 38000, delivery offered per screenshot; higher cost than Rome.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-034",
+    "price_rub": 30000,
+    "hardware_ids": [
+      "H49"
+    ],
+    "decision": "defer",
+    "notes": "7K62 used OEM; on-site test/negotiated shipment claimed in description, delivery disabled in header; full compatibility and PSB unknown.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
   }
 ]
