@@ -1830,5 +1830,33 @@
     "note": "D8I V1.0 manual indexed snippet states 128GB (8x16) and two x16; full document inaccessible, PDF mirror blocked, no screenshot verified.",
     "status": "partial_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S218",
+    "url": "https://www.machiniststore.com/shop/machinsit-x99-mr9d-plus-motherboard/",
+    "note": "Retail specification MR9D PLUS: 2 x16, 1 x4, 2 x1; exact revision/electrical links unverified",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S219",
+    "url": "https://www.supermicro.com/en/products/motherboard/x10dal-i",
+    "note": "Official X10DAL-i: two x16, one x8 in x16, 8 DIMMs; verify physical CPU mapping and revision",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S220",
+    "url": "https://www.huananzhi.com/en/list_6/109.html",
+    "note": "Official X99-T8 explicitly lists E5-2696 v4 and DDR3; actual OEM CPU and modules still need test",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S221",
+    "url": "https://www.huananzhi.com/en/list_6/38.html",
+    "note": "Official F8D Plus family: 3 PCIe3 x16 and 3 x8 advertised; exact unit/CPU slot mapping and concurrent GPU operation unverified",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
   }
 ]
