@@ -20,3 +20,6 @@ See [ADR 0002](../decisions/0002-endgame-first.md). Base chosen against Tier 3 b
 
 ## Plateau-first update
 NVIDIA CUDA/Linux primary, AMD GPU alternate not mixed baseline. Acquire one GPU first; verify 95%/90% performance gates before adding or replacing. Track professional low-power GPU candidates, same-vendor heterogeneous layer/expert splits and cooling/PSU requirements. See ADR 0004.
+
+## Current RAM and marketplace policy
+[ADR 0006](../decisions/0006-right-sized-ram.md) supersedes earlier RAM targets: 64–128GiB start, 128GiB preferred, 256GiB endgame, 512GiB optional; no 1–2TiB requirement. [Avito playbook](avito-playbook.md), [search queries](avito-watchlist.json). No live offers verified in this update.
