@@ -434,5 +434,59 @@
     "source_type": "user_screenshot",
     "availability": "unverified",
     "url": null
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-035",
+    "price_rub": 15725,
+    "hardware_ids": [
+      "H53"
+    ],
+    "decision": "conditional",
+    "notes": "New F8D board only, seller 3 x16, 8 DIMMs, 256GB. Check exact revision; not PLUS."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-036",
+    "price_rub": 18500,
+    "hardware_ids": [
+      "H52",
+      "H56"
+    ],
+    "decision": "conditional",
+    "notes": "Used F8 + E5-2696 v4, RAM not listed; modified-looking VRM heatsink, verify cooling and exact PCB."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-037",
+    "price_rub": 25000,
+    "hardware_ids": [
+      "H54",
+      "H57"
+    ],
+    "decision": "conditional",
+    "notes": "Used board + E5-2673 v4 + 4x8GB Crucial UDIMM 2133. 128GB official ceiling, ECC not active. Local pickup possible per seller."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-038",
+    "price_rub": 4799,
+    "hardware_ids": [
+      "H55"
+    ],
+    "decision": "experimental",
+    "notes": "Used board only; title V1.41, metadata V1.31, 8 DIMMs claim conflicts with secondary review; no independent testing; seller description includes unedited template note."
   }
 ]
