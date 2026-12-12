@@ -569,5 +569,72 @@
     ],
     "decision": "defer",
     "notes": "Board only, DDR3; seller claims broad CPU support and 2133, conflicts with official list and 1866 limit; avoid unless total RAM cost materially lower."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-045",
+    "price_rub": 11000,
+    "hardware_ids": [
+      "H67",
+      "H68"
+    ],
+    "decision": "conditional",
+    "notes": "Used board + CPU; seller states 1000 RUB pickup discount; RAM not included. 28-lane CPU, UDIMM cost; 10000 RUB pickup conditional."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-046",
+    "price_rub": 11500,
+    "hardware_ids": [
+      "H69"
+    ],
+    "decision": "conditional",
+    "notes": "Board only assumed; photo X99-PRO/USB3.1, metadata X99-A/USB3.1, CPU and cooler negotiated separately; delivery disabled, by agreement."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-047",
+    "price_rub": 12000,
+    "hardware_ids": [
+      "H70"
+    ],
+    "decision": "defer",
+    "notes": "Board only; seller also offers complete CSE-918U server; metadata wrong model/form factor. Proprietary riser, chassis and power/cooling cost not known."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-048",
+    "price_rub": 13000,
+    "hardware_ids": [
+      "H58"
+    ],
+    "decision": "candidate",
+    "notes": "F8D PLUS board, exact revision unknown (H58 is V1.2 reference); CPU visible not stated as included; 6 physical slots, only 3 x16 electrically with two CPUs; delivery disabled. Require CPU1-only and dual CPU tests, VRM fans, socket photos."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-049",
+    "price_rub": 14000,
+    "hardware_ids": [
+      "H71",
+      "H72"
+    ],
+    "decision": "conditional",
+    "notes": "Board+CPU, board-only 12000 per seller; RAM not included; seller only lists UDIMM but MSI confirms restricted 1Rx8 RDIMM non-ECC mode. Test exact modules; 5960X official max 64GB. Delivery from 275 RUB shown."
   }
 ]
