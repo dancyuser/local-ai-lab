@@ -1571,5 +1571,26 @@
     "note": "Official E5 v3 cores, base/turbo and TDP.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S181",
+    "url": "https://e5450.com/socket-2011-3/jingsha-x99-d8-dual/",
+    "note": "Secondary review BQ36 v1.1: 8 DDR4 slots, 256GiB reported, only one PCIe 3.0 x16 plus three x1; exact seller revision unverified.",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S182",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/83352/intel-xeon-processor-e52620-v3-15m-cache-2-40-ghz/specifications.html",
+    "note": "E5-2620 v3 6c/12t, 85W TDP, 2.4GHz base.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S183",
+    "url": "https://www.ul.com/services/combustion-fire-tests-plastics",
+    "note": "UL 94 V-0 is a flammability class, not CPU power rating.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
   }
 ]

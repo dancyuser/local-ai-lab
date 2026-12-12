@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.9 — 2026-12-12
+
+- Add six X99 listings and six alternative quotes, six hardware records, three sources. Prioritize F8 bundle for verification; flag single-x16 Jingsha, conflicting bundle price, untested and unidentified boards. No purchase or architecture change.
+
 ## 0.4.8 — 2026-12-12
 
 - Add F8 ARGB and seller accessory price observations (one board listing, 19 optional quotes), 10 hardware entries and 3 primary sources; preserve remaining accessory prices in batch note. Verify registry IDs and references; no physical tests or purchase approval.

@@ -1070,5 +1070,71 @@
     ],
     "status": "defer",
     "notes": "Official family specification; seller unit condition, stepping and compatibility untested."
+  },
+  {
+    "id": "H83",
+    "name": "Snowman MT6-V3",
+    "type": "cooler",
+    "status": "conditional",
+    "notes": "Seller model only; mount, fan, thermal performance and condition unverified."
+  },
+  {
+    "id": "H84",
+    "name": "Jingsha X99-D8 Dual (revision unverified)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 8,
+    "ram_max_gib": 256,
+    "source_ids": [
+      "S181"
+    ],
+    "status": "defer",
+    "notes": "BQ36 v1.1 secondary review reports 1 PCIe3 x16 + 3 PCIe2 x1, 256GiB; exact revision and channel wiring not confirmed. Poor multi-GPU fit."
+  },
+  {
+    "id": "H85",
+    "name": "Xeon E5-2620 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 6,
+    "threads": 12,
+    "tdp_w": 85,
+    "source_ids": [
+      "S182"
+    ],
+    "status": "defer"
+  },
+  {
+    "id": "H86",
+    "name": "Huananzhi X99 (model unverified; listing X10X99-8D)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "status": "defer",
+    "notes": "No actual PCB photo in supplied images. Seller reports desktop DDR4 and NVMe; catalog model and DIMM/PCIe topology unverified."
+  },
+  {
+    "id": "H87",
+    "name": "Atermiter ZX-DU99D4 V1.1 (revision unverified)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 8,
+    "source_ids": [
+      "S155",
+      "S183"
+    ],
+    "status": "experimental",
+    "notes": "8 DIMM positions and 2 long PCIe connectors appear in photo; exact PCB revision, channel count, link width, chipset and POST unconfirmed. Do not extrapolate V1.41 specs. UL94 V-0 is unrelated to CPU TDP."
+  },
+  {
+    "id": "H88",
+    "name": "Unidentified X99 dual socket board (listing Amentmen X99-B4)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 8,
+    "status": "experimental",
+    "notes": "Photo shows 2 sockets, 8 apparent DIMM positions and 2 long PCIe connectors; actual PCB model, chipset, memory channel wiring and PCIe electrical width unverified; catalog microATX doubtful."
   }
 ]

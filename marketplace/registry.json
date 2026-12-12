@@ -880,5 +880,162 @@
     "hardware_ids": [],
     "decision": "defer",
     "notes": "Same seller AV-050 optional used ASUS GT710 2GB GDDR5; display adapter only, not suitable AI accelerator; exact SKU unverified."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-070",
+    "price_rub": 8250,
+    "hardware_ids": [
+      "H52"
+    ],
+    "decision": "candidate",
+    "notes": "Used board only; exact revision unknown; seller claims ideal condition; delivery from 180 RUB shown. Different from defective AV-041 and new ARGB AV-050. Require socket, 8 DIMM, two GPU links and VRM tests."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-071",
+    "price_rub": 700,
+    "hardware_ids": [
+      "H57"
+    ],
+    "decision": "conditional",
+    "notes": "AV-070 optional OEM E5-2673 v4, 20c/40t 2.3GHz 135W seller claims; standalone sale and TDP unverified."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-072",
+    "price_rub": 1500,
+    "hardware_ids": [
+      "H83"
+    ],
+    "decision": "conditional",
+    "notes": "AV-070 optional Snowman MT6-V3 cooler; standalone price and mounting/thermals unverified."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-073",
+    "price_rub": 9500,
+    "hardware_ids": [
+      "H52",
+      "H57",
+      "H83"
+    ],
+    "decision": "candidate",
+    "notes": "AV-070 same seller bundle price, board+CPU+cooler; individual sum 10450, bundle saves 950. No RAM. Primary X99 single-socket quote for testing; not architecture approval."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-074",
+    "price_rub": 9500,
+    "hardware_ids": [
+      "H84",
+      "H63"
+    ],
+    "decision": "defer",
+    "notes": "Board + 2x E5-2678 v3 (24c/48t total seller-based), no RAM/coolers stated; seller offers tests and 7-day warranty. Earlier crossed-out 10500. BQ36 reference one x16; exact revision verify. Not scalable main Multi-GPU platform."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-075",
+    "price_rub": 9500,
+    "hardware_ids": [
+      "H65"
+    ],
+    "decision": "conditional",
+    "notes": "ASUS X99-A rev1.01 used board only assumed; CPU pictured but inclusion not stated; delivery negotiated; 8 DIMMs, UDIMM cost and BIOS verify. Separate from AV-043."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-076",
+    "price_rub": 5000,
+    "hardware_ids": [
+      "H85",
+      "H86"
+    ],
+    "decision": "defer",
+    "notes": "Used board+CPU+cooler+case+unknown 500/550W PSU; header 5000, description 6000; confirm actual bundle price. No RAM/GPU/drives. Actual board model not verified; PSU excluded from qualified build."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-077",
+    "price_rub": 4000,
+    "hardware_ids": [
+      "H85",
+      "H86"
+    ],
+    "decision": "defer",
+    "notes": "AV-076 optional board+CPU price in description; cooler inclusion unclear."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-078",
+    "price_rub": 1500,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "AV-076 optional unknown 500/550W PSU; no electrical qualification."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-079",
+    "price_rub": 1000,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "AV-076 optional case; model, clearance and airflow unknown."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-080",
+    "price_rub": 5000,
+    "hardware_ids": [
+      "H87"
+    ],
+    "decision": "defer",
+    "notes": "Header used, description new untested; title/description V1.1 vs metadata V1.31. No I/O shield; seller promises 7-day testing/return, no POST proof. Seller incorrectly equates 94V-0 to 94W CPU TDP."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-081",
+    "price_rub": 5000,
+    "hardware_ids": [
+      "H88"
+    ],
+    "decision": "defer",
+    "notes": "Used, seller says working; title X99 bual, metadata Amentmen X99-B4 microATX, photo dual socket. Earlier crossed-out 9000. CPU not included unless confirmed, exact model and topology unknown."
   }
 ]
