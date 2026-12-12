@@ -488,5 +488,86 @@
     ],
     "decision": "experimental",
     "notes": "Used board only; title V1.41, metadata V1.31, 8 DIMMs claim conflicts with secondary review; no independent testing; seller description includes unedited template note."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-039",
+    "price_rub": 5990,
+    "hardware_ids": [
+      "H59",
+      "H60"
+    ],
+    "decision": "conditional",
+    "notes": "Board + CPU, cooler Zalman +800; shipping by agreement. Cropped photo confirms CPU label but not board model/revision or dual sockets. Require full PCB photo, 1-CPU mode, DIMM channels and GPU slots."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-040",
+    "price_rub": 6000,
+    "hardware_ids": [
+      "H61",
+      "H62"
+    ],
+    "decision": "defer",
+    "notes": "Board + CPU + 8GB DDR3 + cooler. Single x16, DDR3, unsuitable as scalable main build."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-041",
+    "price_rub": 10000,
+    "hardware_ids": [
+      "H52",
+      "H63"
+    ],
+    "decision": "reject",
+    "notes": "Seller explicitly states bent socket contacts. Price observation for defective board, not comparable to healthy board."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-042",
+    "price_rub": 10000,
+    "hardware_ids": [
+      "H64"
+    ],
+    "decision": "experimental",
+    "notes": "Board only; 16 DIMMs, 2x16+4x8 reported; no I/O shield, local pickup Perm only, adapters not stated."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-043",
+    "price_rub": 10500,
+    "hardware_ids": [
+      "H65"
+    ],
+    "decision": "conditional",
+    "notes": "Board only price assumed from description; CPUs and cooler separately negotiable. Delivery disabled, by agreement. UDIMM total platform cost compare."
+  },
+  {
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "id": "AV-044",
+    "price_rub": 10625,
+    "hardware_ids": [
+      "H66"
+    ],
+    "decision": "defer",
+    "notes": "Board only, DDR3; seller claims broad CPU support and 2133, conflicts with official list and 1866 limit; avoid unless total RAM cost materially lower."
   }
 ]
