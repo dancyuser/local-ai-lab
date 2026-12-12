@@ -479,5 +479,66 @@
     ],
     "status": "experimental",
     "notes": "OEM, reported four DIMMs/channels, contradictory secondary specs; do not assume 8 channels or universal support."
+  },
+  {
+    "id": "H42",
+    "name": "HUANANZHI H12D-8D+BMC",
+    "type": "platform",
+    "sockets": 1,
+    "ram_slots": 8,
+    "ram_channels": 8,
+    "pcie_gen": 4,
+    "pcie_slots_advertised": [
+      "4 x16"
+    ],
+    "source_ids": [
+      "S136",
+      "S137"
+    ],
+    "status": "candidate",
+    "notes": "Official Ver2.0 only; seller v.3 exact PCB/BMC unverified. 3 M.2 and 3 optional U.2."
+  },
+  {
+    "id": "H43",
+    "name": "ASUS KRPA-U16",
+    "type": "platform",
+    "sockets": 1,
+    "ram_slots": 16,
+    "ram_channels": 8,
+    "source_ids": [
+      "S139"
+    ],
+    "status": "conditional",
+    "notes": "EEB 305x330; mixed Gen3/4; special x24 connector; 6 Gen3 OCuLink. Verify Milan BIOS/QVL, power and chassis."
+  },
+  {
+    "id": "H44",
+    "name": "GooXi G2DERO-B",
+    "type": "platform",
+    "sockets": 2,
+    "ram_slots": 16,
+    "source_ids": [
+      "S140",
+      "S141"
+    ],
+    "status": "defer",
+    "notes": "Separate Gen3/Gen4 variants, exact SKU and 1P slot map unknown."
+  },
+  {
+    "id": "H45",
+    "name": "Supermicro H12DSi-N6",
+    "type": "platform",
+    "sockets": 2,
+    "ram_slots": 16,
+    "pcie_gen": 4,
+    "pcie_slots_advertised": [
+      "3 x16",
+      "3 x8"
+    ],
+    "source_ids": [
+      "S142"
+    ],
+    "status": "defer",
+    "notes": "1 M.2 +4 internal x4 NVMe; single-CPU mode and slot ownership not verified."
   }
 ]
