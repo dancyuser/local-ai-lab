@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.7 — 2026-12-12
+
+- Ingest third Avito CPU/RAM batch: 11 observations across 9 listings, 6 hardware records and 8 sources. Flag contradictory RAM metadata, conditional price basis and SP3 budget gap. No purchase validation.
+
 ## 0.4.6 — 2026-12-12
 
 - Record second motherboard batch: 6 observations (4 priced), 4 hardware candidates, 8 source records. Preserve mismatched listing metadata and revision uncertainties; no purchase validation.
