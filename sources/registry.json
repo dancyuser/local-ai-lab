@@ -1368,5 +1368,75 @@
     "note": "Samsung metadata PN 8GB 1Rx8 RDIMM",
     "status": "secondary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S152",
+    "url": "https://www.huananzhi.com/en/list_6/34.html",
+    "note": "F8 256GB, quad channel, 2 x16 + x4",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S153",
+    "url": "https://www.huananzhi.com/en/list_6/37.html",
+    "note": "F8D 256GB, quad channel per CPU, 3 x16 declared",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S154",
+    "url": "https://www.msi.com/Motherboard/x99s-gaming-7/Specification",
+    "note": "128GB, 1Rx8 RDIMM non-ECC mode, 40-lane CPU x16/x16/x8",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S155",
+    "url": "https://oldrigrevive.com/lga-2011-3/motherboards/zx-du99d4/",
+    "note": "V1.41 review: 4 DIMMs total, dual channel per CPU, 120W v4 recommendation; seller contradicts DIMM count",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S156",
+    "url": "https://huananzhi.com/en/list_6/115.html",
+    "note": "F8D PLUS V1.2 512GB and 3 x16 + 3 x8",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S157",
+    "url": "https://oldrigrevive.com/lga-2011-3/motherboards/huananzhi-x99-f8d-plus/",
+    "note": "PLUS one-CPU mode and PCIe mapping; VRM and sensors caveats",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S158",
+    "url": "https://huananzhi.ru/product/materinskaya-plata-x99-f8-huananzhi/",
+    "note": "F8 catalog 17616 RUB, not transaction",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S159",
+    "url": "https://www.wildberries.ru/catalog/1518471682/detail.aspx",
+    "note": "F8D PLUS indexed price 17698 RUB; checkout not verified",
+    "status": "identified",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S160",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Xeon+E5-2696+v4+%40+2.20GHz&id=2750",
+    "note": "E5-2696 v4 22c/44t 150W secondary",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S161",
+    "url": "https://huananzhi.ru/product/materinskaya-plata-x99dual-f8d-plus-huananzhi/",
+    "note": "F8D PLUS 29296 RUB on order; V1.2 listed 25080, F8D 24780, F8D V2 21650",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
   }
 ]
