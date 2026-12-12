@@ -540,5 +540,99 @@
     ],
     "status": "defer",
     "notes": "1 M.2 +4 internal x4 NVMe; single-CPU mode and slot ownership not verified."
+  },
+  {
+    "id": "H46",
+    "name": "EPYC 7302",
+    "type": "cpu",
+    "socket": "SP3",
+    "architecture": "Rome",
+    "cores": 16,
+    "tdp_w": 155,
+    "memory_channels": 8,
+    "memory_bandwidth_gbs": 204.8,
+    "pcie_gen": 4,
+    "pcie_lanes": 128,
+    "source_ids": [
+      "S144"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H47",
+    "name": "EPYC 7F52",
+    "type": "cpu",
+    "socket": "SP3",
+    "architecture": "Rome",
+    "cores": 16,
+    "tdp_w": 240,
+    "memory_channels": 8,
+    "memory_bandwidth_gbs": 204.8,
+    "pcie_gen": 4,
+    "pcie_lanes": 128,
+    "source_ids": [
+      "S145"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H48",
+    "name": "EPYC 7413",
+    "type": "cpu",
+    "socket": "SP3",
+    "architecture": "Milan",
+    "cores": 24,
+    "tdp_w": 180,
+    "memory_channels": 8,
+    "memory_bandwidth_gbs": 204.8,
+    "pcie_gen": 4,
+    "pcie_lanes": 128,
+    "source_ids": [
+      "S146"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H49",
+    "name": "EPYC 7K62",
+    "type": "cpu",
+    "socket": "SP3",
+    "cores": 48,
+    "tdp_w": 240,
+    "source_ids": [
+      "S147"
+    ],
+    "status": "conditional",
+    "notes": "OEM; seller and secondary vendor specs, no primary AMD full spec verified; PSB/BIOS/actual bandwidth unknown."
+  },
+  {
+    "id": "H50",
+    "name": "Micron MTA18ASF4G72PDZ-2G9",
+    "type": "ram",
+    "ram_gib": 32,
+    "rank": "2Rx8",
+    "memory_type": "DDR4 ECC RDIMM",
+    "memory_mt_s": 2933,
+    "source_ids": [
+      "S148",
+      "S149"
+    ],
+    "status": "candidate",
+    "notes": "Photo/metadata 32GB 2933, listing title 16GB 3200 inconsistent; exact suffix and price basis confirm."
+  },
+  {
+    "id": "H51",
+    "name": "Samsung M393A1K43DB2-CWE",
+    "type": "ram",
+    "ram_gib": 8,
+    "rank": "1Rx8",
+    "memory_type": "DDR4 ECC RDIMM",
+    "memory_mt_s": 3200,
+    "source_ids": [
+      "S150",
+      "S151"
+    ],
+    "status": "conditional",
+    "notes": "Metadata PN only; photo VEHT 8GB 2933 and price variants 2400/2666/2933; do not attribute Samsung PN to offered modules."
   }
 ]
