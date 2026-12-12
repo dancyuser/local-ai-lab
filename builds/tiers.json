@@ -51,7 +51,9 @@
     "platform_policy": "ADR-0002; target same board/CPU through Tier 3",
     "gpu_ecosystem": "NVIDIA CUDA Linux primary; mixed generations conditional",
     "power_policy": "ADR 0004; plateau + cooling + AC qualification",
-    "acquisition": "incremental add or replace/resell after measured bottleneck"
+    "acquisition": "incremental add or replace/resell after measured bottleneck",
+    "single_session_context_target_tokens": 262144,
+    "context_qualification": "ADR 0005, proposed; not verified capacity"
   },
   {
     "id": "2",
@@ -76,7 +78,9 @@
     "platform_policy": "ADR-0002",
     "gpu_ecosystem": "NVIDIA CUDA Linux primary; mixed generations conditional",
     "power_policy": "ADR 0004; plateau + cooling + AC qualification",
-    "acquisition": "incremental add or replace/resell after measured bottleneck"
+    "acquisition": "incremental add or replace/resell after measured bottleneck",
+    "single_session_context_target_tokens": 524288,
+    "context_qualification": "ADR 0005, proposed; not verified capacity"
   },
   {
     "id": "3",
@@ -107,7 +111,9 @@
     "notes": "48–96 GiB provisional planning band, not verified; stretch only after real full-system power and cost validation. Physical slots are not simultaneous GPU population.",
     "gpu_ecosystem": "NVIDIA CUDA Linux primary; mixed generations conditional",
     "power_policy": "ADR 0004; plateau + cooling + AC qualification",
-    "acquisition": "incremental add or replace/resell after measured bottleneck"
+    "acquisition": "incremental add or replace/resell after measured bottleneck",
+    "single_session_context_target_tokens": 1048576,
+    "context_qualification": "ADR 0005, proposed; not verified capacity"
   },
   {
     "id": "X",
