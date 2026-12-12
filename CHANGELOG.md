@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4 — 2026-12-12
+
+- Right-size RAM target to 128/256GiB, optional 512GiB. Add Avito search registry and technical acceptance guide; add candidates and sources. No live listing or purchase validation.
+
 ## 0.4.3 — 2026-12-12
 
 - Add effective context profiles 256/512/1024Ki, long-context benchmark evidence and audit qualification criteria. No validated hardware or client data published.
