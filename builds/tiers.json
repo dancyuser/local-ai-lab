@@ -15,8 +15,8 @@
     "wall_w_target": 600,
     "initial_budget_rub": 100000,
     "ram_gib": [
-      32,
-      64
+      64,
+      128
     ],
     "variants": [
       {
@@ -53,7 +53,8 @@
     "power_policy": "ADR 0004; plateau + cooling + AC qualification",
     "acquisition": "incremental add or replace/resell after measured bottleneck",
     "single_session_context_target_tokens": 262144,
-    "context_qualification": "ADR 0005, proposed; not verified capacity"
+    "context_qualification": "ADR 0005, proposed; not verified capacity",
+    "ram_preferred_gib": 128
   },
   {
     "id": "2",
@@ -64,8 +65,8 @@
     ],
     "wall_w_target": 850,
     "ram_gib": [
-      64,
-      128
+      128,
+      256
     ],
     "ssd_tb": [
       2,
@@ -92,7 +93,7 @@
     "wall_w_target": 850,
     "ram_gib": [
       256,
-      512
+      256
     ],
     "ssd_tb": [
       8,
@@ -113,7 +114,9 @@
     "power_policy": "ADR 0004; plateau + cooling + AC qualification",
     "acquisition": "incremental add or replace/resell after measured bottleneck",
     "single_session_context_target_tokens": 1048576,
-    "context_qualification": "ADR 0005, proposed; not verified capacity"
+    "context_qualification": "ADR 0005, proposed; not verified capacity",
+    "ram_optional_gib": 512,
+    "ram_policy": "ADR 0006; no 1–2TiB requirement"
   },
   {
     "id": "X",
