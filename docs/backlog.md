@@ -25,3 +25,6 @@
 
 ## Long context P0
 - Local tokenizer corpus inventory; benchmark sanitized Russian multi-document audit tasks at 256/512/1024Ki and smaller controls. Compare full-context, retrieval plus long context and exhaustive evidence ledger; validate memory and power plateau at actual fill. Test Strata/llama.cpp Qwen4 and host RAM KV prototypes.
+
+## Avito procurement P0
+- Track queries in avito-watchlist.json; verify PSB, board revision/lane map, RAM channel population, GPU health, SSD SMART, complete delivered cost and power/thermal qualification. No 1–2TiB RAM requirement; benchmark 128 vs 256GiB before expansion.
