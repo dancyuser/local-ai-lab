@@ -1479,7 +1479,7 @@
     "source_ids": [
       "S218"
     ],
-    "notes": "Retail claims 2 x16, 1 x4, 2 x1; exact revision, simultaneous link modes, RDIMM/ECC and GPU clearance unknown. AV-164 is not validated endgame."
+    "notes": "Retail claims 2 x16, 1 x4, 2 x1; exact revision, simultaneous link modes, RDIMM/ECC and GPU clearance unknown. AV-164 is not validated endgame. Conflicting reseller descriptions count physical x16 connectors; not proof of electrical width."
   },
   {
     "id": "H113",
@@ -1489,12 +1489,13 @@
     "cpu_sockets": 2,
     "dimm_slots": 8,
     "memory_channels": 8,
-    "ram_max_gib": 256,
+    "ram_max_gib": 1024,
     "status": "candidate",
     "source_ids": [
       "S219"
     ],
-    "notes": "256GiB RDIMM target, LRDIMM separate; two x16 and one x8 in x16 slot documented. Confirm CPU mapping, Above 4G and concurrent GPU links; listing condition unverified."
+    "notes": "Official: 256GB ECC RDIMM (8x32), up to 1TB 3DS LRDIMM, BIOS 2.0+ for v4; two x16 and one x8 in x16 slot, not three electrical x16. Manufacturer positions board for two GPUs. Confirm CPU mapping, Above 4G, clearance and concurrent GPU links; listing condition unverified.",
+    "ram_max_rdimm_gib": 256
   },
   {
     "id": "H114",
@@ -1509,7 +1510,7 @@
     "source_ids": [
       "S220"
     ],
-    "notes": "DDR3 only, vendor explicitly lists E5-2696 v4; exact CPU stepping, 4x32GiB RDIMM support and actual speed unverified. Not reusable in SP3."
+    "notes": "DDR3 only, vendor explicitly lists E5-2696 v4; exact CPU stepping, 4x32GiB RDIMM support and actual speed unverified. Not reusable in SP3. Vendor lists 2 x16 + x4; does not satisfy three x8+ GPU gate as documented."
   },
   {
     "id": "H115",
