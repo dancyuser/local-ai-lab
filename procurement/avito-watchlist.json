@@ -15,7 +15,9 @@
         "EPYC SP3 комплект 64GB",
         "EPYC материнская плата процессор память",
         "EPYC 7302P комплект",
-        "EPYC 7313P комплект"
+        "EPYC 7313P комплект",
+        "Tyan S8030GM2NE",
+        "Tyan S8030GM2NE EPYC комплект"
       ],
       "alternatives": [
         "Supermicro H11SSL rev 2.0",
@@ -37,7 +39,9 @@
         "EPYC 7302P",
         "EPYC 7302",
         "EPYC 7313P",
-        "EPYC 7313"
+        "EPYC 7313",
+        "EPYC 7452",
+        "EPYC 7262"
       ],
       "alternatives": [
         "EPYC 7402P",
