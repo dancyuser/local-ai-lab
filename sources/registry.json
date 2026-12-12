@@ -1158,5 +1158,103 @@
     "note": "STREAM and DIMM population guidance",
     "status": "secondary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S122",
+    "url": "https://www.amd.com/en/support/downloads/drivers.html/processors/epyc/epyc-7002-series/amd-epyc-7f32.html",
+    "note": "7F32 8c 180W 204.8GB/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S123",
+    "url": "https://www.amd.com/en/support/downloads/drivers.html/processors/epyc/epyc-7002-series/amd-epyc-7452.html",
+    "note": "7452 32c 155W 204.8GB/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S124",
+    "url": "https://www.amd.com/en/support/downloads/drivers.html/processors/epyc/epyc-7002-series/amd-epyc-7262.html",
+    "note": "7262 8c 155W 204.8GB/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S125",
+    "url": "https://www.amd.com/en/products/processors/server/epyc/7003-series/amd-epyc-7313.html",
+    "note": "7313 16c 155W 204.8GB/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S126",
+    "url": "https://www.amd.com/en/support/downloads/drivers.html/processors/epyc/epyc-7002-series/amd-epyc-7642.html",
+    "note": "7642 48c 225W 204.8GB/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S127",
+    "url": "https://www.amd.com/en/support/downloads/drivers.html/processors/epyc/epyc-7002-series/amd-epyc-7402.html",
+    "note": "7402 24c 180W 204.8GB/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S128",
+    "url": "https://www.mitaccomputing.com/products/detail/s8030gm2ne?tab=spec",
+    "note": "S8030GM2NE SP3 8 DIMM 5 Gen4 x16 2 M.2 4 U.2, revision-dependent SSD support",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S129",
+    "url": "https://www.gooxi.us/en/ProductList/info_lcid_161_itemid_1697.html",
+    "note": "G2SERO-B Gen4 variant 4 x16 + 6 x8, 16 DIMM, max listed 2933 MT/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S130",
+    "url": "https://www.gooxi.us/en/ProductList/info_lcid_161_itemid_1696.html",
+    "note": "G2SERO-B Gen3 variant; exact revision not established",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S131",
+    "url": "https://www.huananzhi.com/list_6/650.html",
+    "note": "H12D-16D V1.0 dual SP3 16 DIMM 7 advertised Gen4 x16; slot ownership requires verification",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S132",
+    "url": "https://powerup.ua/ru/ohliad-naibilsh-nezvychainykh-oem-versii-epyc/",
+    "note": "Secondary OEM report 7D12 only four DIMMs, compatibility uncertain",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S133",
+    "url": "https://www.amd.com/en/products/processors/server/epyc/7003-series/amd-epyc-7303p.html",
+    "note": "7303P 16c 130W 64MB L3 204.8GB/s",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S134",
+    "url": "https://www.mitaccomputing.com/products/detail/s8050gm2ne?categoryId=24",
+    "note": "S8050 advertised Gen5; direct page failed, platform unresolved",
+    "status": "identified",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S135",
+    "url": "https://git.nkp.pet/okami.mom/strata/ref/ana/upstream-pick/blob/docs/QUANTS.md",
+    "note": "Community 7452 + R9700 DDR4-2400 eight channels 106GB/s measured read; not NVIDIA or directly transferable",
+    "status": "secondary_read",
+    "reviewed": "2026-12-12"
   }
 ]
