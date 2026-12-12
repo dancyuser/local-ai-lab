@@ -18,4 +18,26 @@ for p, rows in data.items():
         for field, target in [("model_id","models/registry.json"), ("engine_id","engines/registry.json"), ("hardware_id","hardware/registry.json"), ("marketplace_id","marketplace/registry.json")]:
             if row.get(field) is not None:
                 assert row[field] in ids[target], (p, field, row)
+# Archive evidence: each expected image is indexed exactly once per archive.
+expected_archives = {"motherboard-20261212": (260, 87), "ram-20261212": (19, 9)}
+coverage = {name: [] for name in expected_archives}
+for row in data["marketplace/registry.json"]:
+    for evidence in row.get("archive_evidence", []):
+        archive = evidence["archive"]
+        assert archive in coverage, ("Unknown archive", archive)
+        start, end = evidence["image_ordinals"]
+        assert type(start) is int and type(end) is int and 1 <= start <= end <= expected_archives[archive][0], (row["id"], evidence)
+        coverage[archive].append((start, end))
+    if row.get("price_basis") is not None:
+        assert row["price_basis"] in {"per_module", "lot", "unverified"}, row["id"]
+        if row["price_basis"] == "per_module":
+            assert row["ram_gib"] == row["ram_module_gib"] and row["ram_gib"] > 0, row["id"]
+        if row["price_basis"] == "unverified":
+            assert row.get("ram_gib") is None, row["id"]
+for archive, ranges in coverage.items():
+    n, groups = expected_archives[archive]
+    assert len(ranges) == groups, (archive, "group count")
+    ordinals = sorted(i for start, end in ranges for i in range(start, end + 1))
+    assert ordinals == list(range(1, n + 1)), (archive, "missing or duplicated image ordinal")
+    print("OK:", archive, n, "images;", groups, "groups")
 print("OK:", sum(map(len, data.values())), "records")
