@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-12",
+  "status": "search_plan_not_live_listings",
+  "groups": [
+    {
+      "id": "platform",
+      "priority": "P0",
+      "queries": [
+        "Supermicro H12SSL",
+        "H12SSL-i EPYC комплект",
+        "ASRock Rack ROMED8-2T",
+        "Gigabyte MZ32-AR0",
+        "Tyan S8030",
+        "EPYC SP3 комплект 128GB",
+        "EPYC SP3 комплект 64GB",
+        "EPYC материнская плата процессор память",
+        "EPYC 7302P комплект",
+        "EPYC 7313P комплект"
+      ],
+      "alternatives": [
+        "Supermicro H11SSL rev 2.0",
+        "ASUS WRX80 SAGE",
+        "Threadripper PRO WRX80 комплект",
+        "Xeon Scalable C621 комплект",
+        "Supermicro X11SPi",
+        "X99 128GB комплект",
+        "Xeon W-3300 C621A комплект"
+      ],
+      "search_url_template": "https://www.avito.ru/rossiya?q={encoded_query}"
+    },
+    {
+      "id": "cpu",
+      "priority": "P0",
+      "queries": [
+        "EPYC 7303P",
+        "EPYC 7303",
+        "EPYC 7302P",
+        "EPYC 7302",
+        "EPYC 7313P",
+        "EPYC 7313"
+      ],
+      "alternatives": [
+        "EPYC 7402P",
+        "EPYC 7443P",
+        "EPYC 7502P",
+        "EPYC 7543P",
+        "EPYC 7F52",
+        "EPYC 7282",
+        "EPYC 7252"
+      ],
+      "search_url_template": "https://www.avito.ru/rossiya?q={encoded_query}"
+    },
+    {
+      "id": "ram",
+      "priority": "P0",
+      "queries": [
+        "DDR4 ECC RDIMM 32GB 3200",
+        "DDR4 ECC REG 32GB 3200",
+        "PC4-25600R 32GB",
+        "PC4-3200AA-R 32GB",
+        "DDR4 RDIMM 128GB 4x32",
+        "DDR4 RDIMM 256GB 8x32",
+        "DDR4 ECC RDIMM 16GB 3200",
+        "DDR4 ECC REG 64GB комплект",
+        "DDR4 ECC RDIMM 32GB 2933",
+        "Samsung 32GB DDR4 3200 RDIMM",
+        "Micron 32GB DDR4 3200 RDIMM",
+        "SK Hynix 32GB DDR4 3200 RDIMM"
+      ],
+      "search_url_template": "https://www.avito.ru/rossiya?q={encoded_query}"
+    },
+    {
+      "id": "gpu",
+      "priority": "P0",
+      "queries": [
+        "RTX 3060 12GB",
+        "RTX 4060 Ti 16GB",
+        "RTX 5060 Ti 16GB",
+        "RTX 3090 24GB",
+        "RTX A4000 16GB",
+        "RTX A4500 20GB",
+        "RTX A5000 24GB",
+        "RTX 4000 Ada 20GB",
+        "RTX 4500 Ada 24GB"
+      ],
+      "alternatives": [
+        "RTX A5500 24GB",
+        "RTX A6000 48GB",
+        "RTX 6000 Ada 48GB",
+        "RTX PRO 4000 Blackwell 24GB",
+        "RTX PRO 4000 SFF",
+        "RTX PRO 4500 Blackwell 32GB",
+        "RTX PRO 5000 Blackwell",
+        "RTX 4090 24GB",
+        "RTX 5090 32GB",
+        "CMP 50HX 20GB",
+        "Tesla V100 PCIe 32GB"
+      ],
+      "search_url_template": "https://www.avito.ru/rossiya?q={encoded_query}"
+    },
+    {
+      "id": "ssd",
+      "priority": "P0",
+      "queries": [
+        "Samsung 990 Pro 2TB",
+        "Samsung 980 Pro 2TB",
+        "Kingston KC3000 2TB",
+        "WD SN850X 2TB",
+        "Solidigm P44 Pro 2TB",
+        "Crucial T500 2TB",
+        "Samsung PM9A3 3.84TB U.2",
+        "Micron 7450 PRO 3.84TB",
+        "Intel P4510 4TB U.2",
+        "Samsung PM983 3.84TB",
+        "NVMe U.2 3.84TB",
+        "NVMe U.2 7.68TB",
+        "PCIe x16 M.2 bifurcation x4 x4 x4 x4",
+        "SlimSAS SFF-8654 U.2 NVMe"
+      ],
+      "search_url_template": "https://www.avito.ru/rossiya?q={encoded_query}"
+    },
+    {
+      "id": "power_cooling",
+      "priority": "P1",
+      "queries": [
+        "Corsair HX1200",
+        "Seasonic Prime 1300",
+        "be quiet Dark Power Pro 1200",
+        "Super Flower Leadex 1200",
+        "Noctua NH-U14S TR4-SP3",
+        "Noctua NH-U9 TR4-SP3",
+        "кулер SP3 EPYC",
+        "корпус E-ATX workstation",
+        "открытая рама 4 GPU",
+        "PCIe 4.0 x16 райзер",
+        "ваттметр розетка 16А"
+      ],
+      "search_url_template": "https://www.avito.ru/rossiya?q={encoded_query}"
+    }
+  ]
+}
