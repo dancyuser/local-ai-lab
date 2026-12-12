@@ -5,7 +5,8 @@
     "vram_gib": 24,
     "nominal_gpu_w": 350,
     "target_gpu_w": 250,
-    "status": "candidate"
+    "status": "candidate",
+    "memory_bandwidth_gbs": 936
   },
   {
     "id": "H02",
@@ -13,7 +14,8 @@
     "vram_gib": 16,
     "nominal_gpu_w": 180,
     "target_gpu_w": 180,
-    "status": "candidate"
+    "status": "candidate",
+    "memory_bandwidth_gbs": 448
   },
   {
     "id": "H03",
@@ -75,7 +77,8 @@
     "id": "H10",
     "name": "RTX 3060 12GB",
     "vram_gib": 12,
-    "status": "candidate"
+    "status": "candidate",
+    "memory_bandwidth_gbs": 360
   },
   {
     "id": "H11",
@@ -267,5 +270,48 @@
     ],
     "status": "candidate",
     "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
+  },
+  {
+    "id": "H27",
+    "name": "Gigabyte MZ32-AR0 rev 3.x",
+    "type": "platform",
+    "ram_slots": 16,
+    "ram_channels": 8,
+    "source_ids": [
+      "S103"
+    ],
+    "status": "candidate",
+    "notes": "PCIe storage sharing, 2DPC frequency and exact revision require verification"
+  },
+  {
+    "id": "H28",
+    "name": "RTX 4060 Ti 16GB",
+    "vram_gib": 16,
+    "nominal_gpu_w": 165,
+    "memory_bandwidth_gbs": 288,
+    "source_ids": [
+      "S110"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H29",
+    "name": "RTX A4000",
+    "vram_gib": 16,
+    "nominal_gpu_w": 140,
+    "source_ids": [
+      "S118"
+    ],
+    "status": "candidate"
+  },
+  {
+    "id": "H30",
+    "name": "RTX A4500",
+    "vram_gib": 20,
+    "nominal_gpu_w": 200,
+    "source_ids": [
+      "S116"
+    ],
+    "status": "candidate"
   }
 ]
