@@ -73,5 +73,151 @@
     "source_type": "user_screenshot",
     "availability": "unverified",
     "url": null
+  },
+  {
+    "id": "AV-006",
+    "price_rub": 12000,
+    "hardware_ids": [
+      "H31"
+    ],
+    "decision": "conditional",
+    "notes": "Seller claims new 7F32, 90-day warranty, 8c; title also names 7402; price explicitly 7F32.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-007",
+    "price_rub": 7000,
+    "hardware_ids": [
+      "H36"
+    ],
+    "decision": "reject",
+    "notes": "Used Dell-only PSB-locked according to seller; 30-day warranty.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-008",
+    "price_rub": 37000,
+    "hardware_ids": [
+      "H35"
+    ],
+    "decision": "defer",
+    "notes": "Used 7642, test on site possible, delivery disabled on screenshot.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-009",
+    "price_rub": 45000,
+    "hardware_ids": [
+      "H12"
+    ],
+    "decision": "reject",
+    "notes": "Non-booting H12SSL-i, seller suspects IPMI, repair only, no delivery.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-010",
+    "price_rub": 5000,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "7302P add-on to AV-009 only; standalone price/health not confirmed.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-011",
+    "price_rub": 70000,
+    "hardware_ids": [
+      "H40"
+    ],
+    "decision": "defer",
+    "notes": "New per seller, dual board, on-site test possible, delivery disabled.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-012",
+    "price_rub": 72000,
+    "hardware_ids": [
+      "H39"
+    ],
+    "decision": "conditional",
+    "notes": "G2SERO-B ver C; price and title shown, condition and PCIe revision unknown; delivery disabled.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-013",
+    "price_rub": 1000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "E5-2683 v4, 8 units claimed, working per seller.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-014",
+    "price_rub": 2000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "E5-2695 v4, 4 units claimed, working per seller.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-015",
+    "price_rub": 500,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "E5-2650 v4, 3 units claimed, working per seller.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-016",
+    "price_rub": 200,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "E5-2620 v4, 11 units claimed, working per seller.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
+  },
+  {
+    "id": "AV-017",
+    "price_rub": null,
+    "hardware_ids": [
+      "H12"
+    ],
+    "decision": "conditional",
+    "notes": "Separate H12SSL-i listing described new, in stock, test possible, shipment possible; screenshot lacks price. Do not confuse with AV-009.",
+    "observed": "2026-12-12",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null
   }
 ]
