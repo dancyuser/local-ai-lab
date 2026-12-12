@@ -906,5 +906,96 @@
     "note": "Community heterogeneous equal layer split Qwen27B Q6_K results; not comparable to other models.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S86",
+    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "note": "Official native 1048576 context, hybrid 30 GDN/10 QSA, 2 KV heads x256; model card is not audit quality evidence.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S87",
+    "url": "https://github.com/Niko1221/Strata/issues/8533",
+    "note": "Community draft Dec 7; synthetic retrieval and tool-chain tests 3090 Ti 450W cap, guest RAM 94.2GiB; no reliable power data; thinking off.",
+    "status": "community_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S88",
+    "url": "https://zenn.dev/nooop/articles/ba9fe2370d6509?locale=en",
+    "note": "Community single PRO 4500 32GB, 123GiB RAM, llama.cpp a105b1924, UD-IQ4_XS; 1.05M filled test, MTP vs none.",
+    "status": "community_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S89",
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/34013",
+    "note": "Experimental host-RAM QSA KV and GPU-LRU branch, 2x2080Ti; configured 1M not evidence of full 1M quality.",
+    "status": "community_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S90",
+    "url": "https://github.com/NVIDIA/RULER",
+    "note": "Synthetic retrieval, aggregation, tracing; effective context not advertised context.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S91",
+    "url": "https://github.com/adobe-research/NoLiMa",
+    "note": "Nonliteral retrieval; longer context can degrade.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S92",
+    "url": "https://arxiv.org/abs/2605.02173",
+    "note": "Small preprint with 5 three-hop chains at each 256K/512K/1M; classical Chinese, not Russian audit.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S93",
+    "url": "https://arxiv.org/abs/2601.02872",
+    "note": "LongBench Pro natural English/Chinese documents 8K–256K.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S94",
+    "url": "https://arxiv.org/abs/2607.11192",
+    "note": "GDP.pdf professional multimodal document reasoning.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S95",
+    "url": "https://www.trychroma.com/research/context-rot",
+    "note": "2025 study: irrelevant context and retrieval difficulty can reduce accuracy.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S96",
+    "url": "https://proceedings.mlr.press/v267/li25dv.html",
+    "note": "LaRA 2025: no universal advantage of RAG or long context.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S97",
+    "url": "https://aclanthology.org/2025.findings-naacl.375/",
+    "note": "Long-form RAG performance saturates or drops beyond certain context sizes.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S98",
+    "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+    "note": "Hybrid attention, external ngram, separate weight and storage budgets.",
+    "status": "primary_read",
+    "reviewed": "2026-12-12"
   }
 ]
