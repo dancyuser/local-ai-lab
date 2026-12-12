@@ -734,5 +734,112 @@
     ],
     "status": "candidate",
     "notes": "CPU1-only: 4 channels, x16 + 2x8, 3 M.2 per secondary review; dual CPU 3x16 + 3x8. Confirm revision, VRM cooling and BIOS."
+  },
+  {
+    "id": "H59",
+    "name": "JGINYUE X99-8D4/2.5G (revision unverified)",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 8,
+    "ram_max_gib": 256,
+    "source_ids": [
+      "S162"
+    ],
+    "status": "conditional",
+    "notes": "Metadata model matches dual family; actual board identity not confirmed from cropped photo. V1.41 vendor 4 channels per CPU, 3 full-size slots (one x8), 2 M.2. One-CPU lane mapping and installed BIOS unknown."
+  },
+  {
+    "id": "H60",
+    "name": "Xeon E5-2670 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 12,
+    "threads": 24,
+    "tdp_w": 120,
+    "source_ids": [
+      "S164"
+    ],
+    "status": "candidate",
+    "notes": "40 PCIe3 lanes, 4 DDR4 channels up to 2133 MT/s, theoretical 68 GB/s."
+  },
+  {
+    "id": "H61",
+    "name": "JGINYUE X99M-PLUS D3",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 4,
+    "ram_max_gib": 128,
+    "source_ids": [
+      "S163"
+    ],
+    "status": "defer",
+    "notes": "DDR3, one x16; vendor claims quad channel, revision and capacity verify; weak upgrade path."
+  },
+  {
+    "id": "H62",
+    "name": "Xeon E5-2673 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 12,
+    "threads": 24,
+    "status": "conditional",
+    "notes": "OEM model; seller reports 12c/24t; Huananzhi DDR3 compatibility list includes this CPU (S169)."
+  },
+  {
+    "id": "H63",
+    "name": "Xeon E5-2678 v3",
+    "type": "cpu",
+    "socket": "LGA2011-3",
+    "cores": 12,
+    "threads": 24,
+    "status": "conditional",
+    "notes": "OEM model; seller reports 12c/24t; Huananzhi DDR3 compatibility list includes this CPU (S169)."
+  },
+  {
+    "id": "H64",
+    "name": "Lenovo RD450X Hyperscale V1.3",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 16,
+    "memory_channels": 8,
+    "source_ids": [
+      "S165"
+    ],
+    "status": "experimental",
+    "notes": "Community reports 1TB and 2x16+4x8 PCIe3; verify simultaneous operation and 64GB DIMMs. OEM adapters, BIOS/BMC and fan control issues; not standard RD450."
+  },
+  {
+    "id": "H65",
+    "name": "ASUS X99-A",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 1,
+    "dimm_slots": 8,
+    "memory_channels": 4,
+    "source_ids": [
+      "S166",
+      "S167",
+      "S168"
+    ],
+    "status": "candidate",
+    "notes": "Non-ECC UDIMM, BIOS 1801 supports 16GB modules (128GB arithmetic ceiling, population test required); 40-lane CPU x16/x16/x8, M.2 lane sharing verify; no RDIMM assumed."
+  },
+  {
+    "id": "H66",
+    "name": "Huananzhi X99-T8D",
+    "type": "motherboard",
+    "socket": "LGA2011-3",
+    "cpu_sockets": 2,
+    "dimm_slots": 8,
+    "memory_channels": 8,
+    "ram_max_gib": 256,
+    "source_ids": [
+      "S169"
+    ],
+    "status": "defer",
+    "notes": "DDR3 up to 1866 vendor; restricted CPU compatibility; seller claims 2133 and two 24-pin, vendor one 24-pin + 2 EPS; exact revision verify."
   }
 ]
