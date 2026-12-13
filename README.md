@@ -45,3 +45,5 @@
 - [ADR 0007 — market-driven platform qualification (proposed)](decisions/0007-market-platform-qualification.md)
 
 - [GPU and motherboard market review 2026-12-13](docs/gpu-market-2026-12-13.md)
+
+- [Retail component and SSD compatibility review 2026-12-13](docs/retail-components-2026-12-13.md)
