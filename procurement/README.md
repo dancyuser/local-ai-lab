@@ -23,3 +23,6 @@ NVIDIA CUDA/Linux primary, AMD GPU alternate not mixed baseline. Acquire one GPU
 
 ## Current RAM and marketplace policy
 [ADR 0006](../decisions/0006-right-sized-ram.md) supersedes earlier RAM targets: 64–128GiB start, 128GiB preferred, 256GiB endgame, 512GiB optional; no 1–2TiB requirement. [Avito playbook](avito-playbook.md), [search queries](avito-watchlist.json). No live offers verified in this update.
+
+## Retail component qualification — 2026-12-13
+See [retail components and SSD fit](../docs/retail-components-2026-12-13.md). New case, PSU, fans and boot SSD preferred subject to cost; used ECC RDIMM lots remain candidates. No catalog-only observation qualifies as an actual checkout price. First boot: native M.2 on CH8 subject to UEFI test; SATA fallback on X10DRD-iNT until PCIe NVMe boot proven. No architecture change.
