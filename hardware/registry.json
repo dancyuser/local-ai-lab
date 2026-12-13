@@ -1772,5 +1772,22 @@
     "source_ids": [
       "S225"
     ]
-  }
+  },
+  {"id":"H145","name":"Huananzhi X99-CH8","type":"platform","status":"conditional","notes":"Single socket candidate; 256GB vendor limit; verify BIOS boot, ECC correction, exact board revision, simultaneous PCIe/U.2/M.2 and cooling.","source_ids":["S230"],"ram_slots":8,"ram_channels":4,"pcie_gen":3},
+  {"id":"H146","name":"Supermicro X10DRD-iNT","type":"platform","status":"conditional","notes":"Dual socket fallback, EOL; 4 electrical x8 slots; verify CPU1/CPU2 mapping, mechanical connectors, cooler ILM, power and case. SATA boot fallback; NVMe via verified PCIe adapter only.","source_ids":["S231"],"pcie_gen":3},
+  {"id":"H147","name":"Seasonic Focus GX-1000 ATX 3.1","type":"psu","status":"conditional","notes":"Conditional; match exact revision to Cybenetics reports 2568/3022, count independent PCIe/EPS cables and verify transient capacity.","source_ids":["S232","S233"],"rated_dc_w":1000},
+  {"id":"H148","name":"Seasonic Focus GX-1000 ATX 3.0","type":"psu","status":"conditional","notes":"Separate revision, no local price verified.","source_ids":["S234"],"rated_dc_w":1000},
+  {"id":"H149","name":"Corsair RM1000x ATX 3.1","type":"psu","status":"conditional","notes":"Independent report identified; no verified Russian retail offer in this intake.","source_ids":["S235"],"rated_dc_w":1000},
+  {"id":"H150","name":"Phanteks Enthoo Pro 2 Server Edition PH-ES620PC_BK02","type":"case","status":"conditional","notes":"Non-window server edition; verify board mounting and PSU/cable clearance; no price captured.","source_ids":["S237"]},
+  {"id":"H151","name":"Phanteks Enthoo Pro 2 Server Edition PH-ES620PTG_BK02","type":"case","status":"conditional","notes":"Glass variant; distinct SKU; airflow and fit conditional.","source_ids":["S239"]},
+  {"id":"H152","name":"Montech AIR 903 MAX White","type":"case","status":"conditional","notes":"Mid-tower; ATX starter; exact width, mounting and GPU thickness limits needed; not guaranteed endgame.","source_ids":["S240"]},
+  {"id":"H153","name":"DeepCool CH560 Black","type":"case","status":"conditional","notes":"Mid-tower; budget fallback; not guaranteed endgame.","source_ids":["S241"]},
+  {"id":"H154","name":"ID-COOLING SE-226-XT Black","type":"cpu_cooler","status":"conditional","notes":"Retail lists LGA2011; confirm LGA2011-3 square ILM and hardware in box; narrow ILM not assumed.","source_ids":["S242"]},
+  {"id":"H155","name":"DeepCool AG400 R-AG400-BKNNMN-G-1","type":"cpu_cooler","status":"conditional","notes":"Published socket list lacks LGA2011; do not purchase for X99 without exact compatible mounting.","source_ids":["S243"]},
+  {"id":"H156","name":"DeepCool AG620 G2","type":"cpu_cooler","status":"conditional","notes":"Category listing only; exact SKU and ILM not qualified.","source_ids":["S244"]},
+  {"id":"H157","name":"Kingston KC3000 1TB SKC3000S/1024G","type":"ssd","status":"conditional","notes":"M.2 2280 NVMe Gen4 x4; opened snapshot had no price. Gen3 link expected on CH8; verify boot.","source_ids":["S245"]},
+  {"id":"H158","name":"Kingston KC3000 2TB SKC3000D/2048G","type":"ssd","status":"conditional","notes":"M.2 NVMe; check heatsink/clearance and boot; no price captured.","source_ids":["S246"]},
+  {"id":"H159","name":"Lexar NM790 1TB LNM790X001T-RNNNG","type":"ssd","status":"conditional","notes":"Alternate-product catalog, not direct SKU page; price unverified; check HMB performance and host support.","source_ids":["S247"]},
+  {"id":"H160","name":"Samsung M393A4K40CB1-CRC 32GB DDR4-2400 ECC RDIMM","type":"ram","status":"conditional","notes":"Specialist supply catalog; price/condition and matching lot not verified; do not infer per-module price.","source_ids":["S248"]},
+  {"id":"H161","name":"Arctic P14 PWM PST ARGB Black","type":"case_fan","status":"conditional","notes":"Catalog candidate; check fan current, header limit and non-RGB alternative; price unknown.","source_ids":["S249"]}
 ]
