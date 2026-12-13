@@ -10,3 +10,6 @@ See [ADR 0003](../decisions/0003-power-lifecycle.md) and [equal-cap scenarios](s
 
 ## Plateau and cooling
 [ADR 0004](../decisions/0004-plateau-cuda-thermal.md), [configuration matrix](configurations.json), [external plateau evidence](plateau-evidence.json). Host 180/260/380W includes 30/50/70W cooling; 92% illustrative efficiency. Ambient cooling outside station counted separately on circuit. No configuration validated by own measurements.
+
+## Independent PSU test watchlist — 2026-12-13
+See [retail component review](../docs/retail-components-2026-12-13.md): Focus GX-1000 ATX 3.0 and 3.1 and RM1000x ATX 3.1 certificates identified; exact sample/revision match and full test metrics remain purchase gates. Do not equate 1000W DC rating with 1000W AC ceiling.
