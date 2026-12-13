@@ -1858,5 +1858,61 @@
     "note": "Official F8D Plus family: 3 PCIe3 x16 and 3 x8 advertised; exact unit/CPU slot mapping and concurrent GPU operation unverified",
     "status": "primary_read",
     "reviewed": "2026-12-12"
+  },
+  {
+    "id": "S222",
+    "url": "https://www.intel.com/content/www/us/en/products/sku/229151/intel-arc-a770-graphics-16gb/specifications.html",
+    "note": "A770 16GB official specifications",
+    "status": "primary_read",
+    "reviewed": "2026-12-13"
+  },
+  {
+    "id": "S223",
+    "url": "https://www.intel.com/content/www/us/en/products/compare.html?productIds=245796%2C245797%2C242615%2C243916",
+    "note": "Intel Pro B50/B60/B65/B70 official comparison; B70 reference TBP 230W",
+    "status": "primary_read",
+    "reviewed": "2026-12-13"
+  },
+  {
+    "id": "S224",
+    "url": "https://www.intel.com/content/www/us/en/ark/products/series/241359/intel-arc-pro-dedicated-graphics-family.html",
+    "note": "Intel Arc Pro family bandwidth and SKU identification",
+    "status": "primary_read",
+    "reviewed": "2026-12-13"
+  },
+  {
+    "id": "S225",
+    "url": "https://www.intel.com/content/www/us/en/newsroom/news/client-computing/arc-pro-b65-super-workstation-graphics.html",
+    "note": "B65 Super announced, 32GB/608GB/s, partner designs up to 260W",
+    "status": "primary_read",
+    "reviewed": "2026-12-13"
+  },
+  {
+    "id": "S226",
+    "url": "https://docs.vllm.ai/en/stable/getting_started/installation/gpu/index.html",
+    "note": "vLLM CUDA minimum sm75; Intel XPU backend distinct",
+    "status": "primary_read",
+    "reviewed": "2026-12-13"
+  },
+  {
+    "id": "S227",
+    "url": "https://docs.vllm.ai/en/v0.35.0/models/hardware_supported_models/xpu/",
+    "note": "Versioned XPU model/quantization support; not blanket qualification",
+    "status": "primary_read",
+    "reviewed": "2026-12-13"
+  },
+  {
+    "id": "S228",
+    "url": "https://www.nvidia.com/en-gb/data-center/tesla-v100/",
+    "note": "NVIDIA V100 variants; distinguish PCIe from SXM",
+    "status": "primary_read",
+    "reviewed": "2026-12-13"
+  },
+  {
+    "id": "S229",
+    "url": "https://www.nvidia.com/en-eu/deep-learning-ai/solutions/inference-platform/hpc/",
+    "note": "NVIDIA legacy inference accelerators including P40; manufacturer reference",
+    "status": "primary_read",
+    "reviewed": "2026-12-13"
   }
 ]
