@@ -19,7 +19,7 @@ for p, rows in data.items():
             if row.get(field) is not None:
                 assert row[field] in ids[target], (p, field, row)
 # Archive evidence: each expected image is indexed exactly once per archive.
-expected_archives = {"motherboard-20261212": (260, 87), "ram-20261212": (19, 9)}
+expected_archives = {"motherboard-20261212": (260, 87), "ram-20261212": (19, 9), "gpu-motherboard-20261213": (163, 66)}
 coverage = {name: [] for name in expected_archives}
 for row in data["marketplace/registry.json"]:
     for evidence in row.get("archive_evidence", []):

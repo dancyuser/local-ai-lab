@@ -1542,5 +1542,235 @@
     "memory_channels": 8,
     "status": "conditional",
     "notes": "Seller screenshot identification only in this archive; separate from X10DAL-i and X10DRW-i; verify official revision and slot map before purchase."
+  },
+  {
+    "id": "H118",
+    "name": "Tesla P100 PCIe 16GB",
+    "status": "experimental",
+    "notes": "Legacy Pascal; passive cooling; confirm actual SKU.",
+    "vram_gib": 16,
+    "nominal_gpu_w": 250,
+    "source_ids": [
+      "S229"
+    ]
+  },
+  {
+    "id": "H119",
+    "name": "Tesla P40 24GB",
+    "status": "experimental",
+    "notes": "Legacy Pascal; passive cooling, old runtime.",
+    "vram_gib": 24,
+    "nominal_gpu_w": 250,
+    "source_ids": [
+      "S229"
+    ]
+  },
+  {
+    "id": "H120",
+    "name": "Tesla P100 SXM2 16GB",
+    "status": "experimental",
+    "notes": "Module, requires carrier and cooling; not native PCIe.",
+    "vram_gib": 16
+  },
+  {
+    "id": "H121",
+    "name": "Tesla V100 PCIe 16GB",
+    "status": "experimental",
+    "notes": "Native PCIe SKU only; separate adapters/mods.",
+    "vram_gib": 16,
+    "nominal_gpu_w": 250,
+    "source_ids": [
+      "S228"
+    ]
+  },
+  {
+    "id": "H122",
+    "name": "RTX A2000 LP 8GB claimed",
+    "status": "experimental",
+    "notes": "Seller title 8GB vs catalog 12GB; identity unresolved; not eligible as standard SKU.",
+    "vram_gib": 8
+  },
+  {
+    "id": "H123",
+    "name": "CMP 170HX unlock service / A100 claim",
+    "status": "experimental",
+    "notes": "Service only; seller claims 80GB and 128 SM, not verified; no equivalence to A100 inferred.",
+    "type": "accessory"
+  },
+  {
+    "id": "H124",
+    "name": "Radeon RX 6700 XT",
+    "status": "conditional",
+    "notes": "Alternative backend; exact driver/model qualification pending.",
+    "vram_gib": 12
+  },
+  {
+    "id": "H125",
+    "name": "Radeon Instinct MI50 16GB",
+    "status": "experimental",
+    "notes": "Seller listing flashed Radeon VII Pro; legacy ROCm, verify VRAM and firmware.",
+    "vram_gib": 16
+  },
+  {
+    "id": "H126",
+    "name": "AMD FirePro S7150 X2",
+    "status": "experimental",
+    "notes": "Multi-GPU card; seller capacity per card disputed/unverified, never treat lot memory as pooled."
+  },
+  {
+    "id": "H127",
+    "name": "CMP 90HX 10GB",
+    "status": "experimental",
+    "notes": "Below normal start floor; copper plate modification claimed.",
+    "vram_gib": 10
+  },
+  {
+    "id": "H128",
+    "name": "TNS-2SXM2-2P54E dual V100 carrier",
+    "status": "experimental",
+    "notes": "Carrier only; claimed NVLink and no bifurcation; verify board topology.",
+    "type": "accessory"
+  },
+  {
+    "id": "H129",
+    "name": "Radeon RX 5700 XT",
+    "status": "conditional",
+    "notes": "Below capacity floor; conflicting listing catalog.",
+    "vram_gib": 8
+  },
+  {
+    "id": "H130",
+    "name": "RTX 3060 LP 12GB claimed",
+    "status": "experimental",
+    "notes": "Unverified compact OEM/rework card; not regular 3060 assumption.",
+    "vram_gib": 12
+  },
+  {
+    "id": "H131",
+    "name": "RTX A3000 LP 12GB claimed",
+    "status": "experimental",
+    "notes": "Seller model conflicts with A2000 catalog; exact silicon and memory unverified.",
+    "vram_gib": 12
+  },
+  {
+    "id": "H132",
+    "name": "NVIDIA NVLink Bridge 3-slot",
+    "status": "conditional",
+    "notes": "Accessory only; exact connector spacing and SKU compatibility required.",
+    "type": "accessory"
+  },
+  {
+    "id": "H133",
+    "name": "Intel Arc A770 16GB",
+    "status": "conditional",
+    "notes": "Alternative XPU/SYCL/Vulkan; verify ReBAR and target model support.",
+    "vram_gib": 16,
+    "nominal_gpu_w": 225,
+    "source_ids": [
+      "S222"
+    ]
+  },
+  {
+    "id": "H134",
+    "name": "AMD Instinct MI25 16GB",
+    "status": "experimental",
+    "notes": "Legacy accelerator, passive cooling; runtime qualification.",
+    "vram_gib": 16
+  },
+  {
+    "id": "H135",
+    "name": "Radeon RX 6800",
+    "status": "conditional",
+    "notes": "Alternative backend.",
+    "vram_gib": 16
+  },
+  {
+    "id": "H136",
+    "name": "Radeon RX 6800 XT",
+    "status": "conditional",
+    "notes": "Alternative backend.",
+    "vram_gib": 16
+  },
+  {
+    "id": "H137",
+    "name": "Radeon RX 7600 XT",
+    "status": "conditional",
+    "notes": "Alternative backend.",
+    "vram_gib": 16
+  },
+  {
+    "id": "H138",
+    "name": "V100 SXM3 32GB claimed",
+    "status": "experimental",
+    "notes": "Seller claims 48V power; nonstandard module/carrier; not V100 PCIe.",
+    "vram_gib": 32
+  },
+  {
+    "id": "H139",
+    "name": "V100 16GB PCIe modified / SXM2 adapter",
+    "status": "experimental",
+    "notes": "Physical PCIe does not establish native SKU. Verify VBIOS, power wiring, carrier, cooling.",
+    "vram_gib": 16
+  },
+  {
+    "id": "H140",
+    "name": "Intel Arc Pro B50",
+    "status": "conditional",
+    "notes": "Alternative XPU; no archive offer.",
+    "vram_gib": 16,
+    "nominal_gpu_w": 70,
+    "source_ids": [
+      "S223",
+      "S224"
+    ]
+  },
+  {
+    "id": "H141",
+    "name": "Intel Arc Pro B60",
+    "status": "conditional",
+    "notes": "Reference TBP, lower-power partner SKU possible; no archive offer.",
+    "vram_gib": 24,
+    "nominal_gpu_w": 200,
+    "source_ids": [
+      "S223",
+      "S224",
+      "S227"
+    ]
+  },
+  {
+    "id": "H142",
+    "name": "Intel Arc Pro B65",
+    "status": "conditional",
+    "notes": "Alternative XPU; no archive offer.",
+    "vram_gib": 32,
+    "nominal_gpu_w": 200,
+    "source_ids": [
+      "S223",
+      "S224"
+    ]
+  },
+  {
+    "id": "H143",
+    "name": "Intel Arc Pro B70",
+    "status": "conditional",
+    "notes": "Official comparison reference TBP 230W; partner variants differ; no archive offer.",
+    "vram_gib": 32,
+    "nominal_gpu_w": 230,
+    "source_ids": [
+      "S223",
+      "S224",
+      "S227"
+    ]
+  },
+  {
+    "id": "H144",
+    "name": "Intel Arc Pro B65 Super",
+    "status": "conditional",
+    "notes": "Up to 260W partner design, announcement only; no archive offer.",
+    "vram_gib": 32,
+    "nominal_gpu_w": 260,
+    "source_ids": [
+      "S225"
+    ]
   }
 ]
