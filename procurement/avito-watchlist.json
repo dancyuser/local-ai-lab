@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "status": "search_plan_not_live_listings",
   "groups": [
     {
@@ -101,7 +101,18 @@
         "RTX 4090 24GB",
         "RTX 5090 32GB",
         "CMP 50HX 20GB",
-        "Tesla V100 PCIe 32GB"
+        "Tesla V100 PCIe 32GB",
+        "RTX A2000 12GB",
+        "RTX 4000 SFF Ada 20GB",
+        "RTX 5000 Ada 32GB",
+        "NVIDIA A10 24GB",
+        "NVIDIA A40 48GB",
+        "NVIDIA L4 24GB",
+        "RTX PRO 5000 Blackwell 72GB",
+        "RTX PRO 6000 Max-Q 96GB",
+        "RTX 4070 Ti Super 16GB",
+        "RTX 4080 16GB",
+        "RTX 5070 Ti 16GB"
       ],
       "search_url_template": "https://www.avito.ru/rossiya?q={encoded_query}"
     },
@@ -142,6 +153,60 @@
         "PCIe 4.0 x16 райзер",
         "ваттметр розетка 16А"
       ],
+      "search_url_template": "https://www.avito.ru/rossiya?q={encoded_query}"
+    },
+    {
+      "id": "gpu_intel_alternative",
+      "priority": "P1",
+      "queries": [
+        "Intel Arc Pro B50 16GB",
+        "Intel Arc Pro B60 24GB",
+        "Intel Arc Pro B65 32GB",
+        "Intel Arc Pro B65 Super 32GB",
+        "Intel Arc Pro B70 32GB",
+        "Intel Arc A770 16GB",
+        "Intel Arc B580 12GB",
+        "Intel Arc Pro B60 Dual 48GB"
+      ],
+      "notes": "Separate XPU track; no CUDA equivalence, ReBAR and workload qualification required. Archive A770 40–45k RUB, not price target. Pro B-series availability unverified.",
+      "search_url_template": "https://www.avito.ru/rossiya?q={encoded_query}"
+    },
+    {
+      "id": "gpu_amd_alternative",
+      "priority": "P1",
+      "queries": [
+        "RX 7900 XTX 24GB",
+        "RX 7900 XT 20GB",
+        "RX 9060 XT 16GB",
+        "Radeon PRO W6800 32GB",
+        "Radeon PRO W7800 32GB",
+        "Radeon PRO W7800 48GB",
+        "Radeon PRO W7900 48GB",
+        "Radeon AI PRO R9700 32GB",
+        "Radeon AI PRO R9600D 32GB",
+        "Instinct MI210 64GB"
+      ],
+      "notes": "Separate ROCm/Vulkan track; verify exact SKU and model kernels.",
+      "search_url_template": "https://www.avito.ru/rossiya?q={encoded_query}"
+    },
+    {
+      "id": "gpu_experimental",
+      "priority": "P2",
+      "queries": [
+        "Tesla P100 PCIe 16GB",
+        "Tesla P40 24GB",
+        "Tesla V100 PCIe 16GB",
+        "Tesla V100 PCIe 32GB",
+        "Tesla V100 SXM2 16GB",
+        "Tesla V100 SXM2 32GB",
+        "CMP 50HX 20GB",
+        "RTX 2080 Ti 22GB",
+        "RTX 3080 20GB",
+        "RTX 4090 48GB",
+        "AMD Instinct MI50 32GB",
+        "Intel Data Center GPU Max 1100"
+      ],
+      "notes": "Research only; no unverified mods or passive cards approved. Do not conflate adapters/services and GPUs.",
       "search_url_template": "https://www.avito.ru/rossiya?q={encoded_query}"
     }
   ]
