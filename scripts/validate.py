@@ -19,7 +19,7 @@ for p, rows in data.items():
             if row.get(field) is not None:
                 assert row[field] in ids[target], (p, field, row)
 # Archive evidence: each expected image is indexed exactly once per archive.
-expected_archives = {"motherboard-20261212": (260, 87), "ram-20261212": (19, 9), "gpu-motherboard-20261213": (163, 66)}
+expected_archives = {"motherboard-20261212": (260, 87), "ram-20261212": (19, 9), "gpu-motherboard-20261213": (163, 66), "parcel-20261213": (329, 103)}
 coverage = {name: [] for name in expected_archives}
 for row in data["marketplace/registry.json"]:
     for evidence in row.get("archive_evidence", []):
@@ -34,6 +34,12 @@ for row in data["marketplace/registry.json"]:
             assert row["ram_gib"] == row["ram_module_gib"] and row["ram_gib"] > 0, row["id"]
         if row["price_basis"] == "unverified":
             assert row.get("ram_gib") is None, row["id"]
+    if row.get("source_type") == "retailer_web_snapshot":
+        assert row.get("url", "").startswith("https://"), row["id"]
+        assert row.get("retailer") and row.get("product"), row["id"]
+        assert row["availability"] in {"listed_in_stock", "out_of_stock", "unverified"}, row["id"]
+        assert row.get("budget_eligible") is False, row["id"]  # Until local stock and price reconfirmed.
+        assert type(row.get("source_snapshot_age_days_approx")) is int and row["source_snapshot_age_days_approx"] >= 0, row["id"]
 for archive, ranges in coverage.items():
     n, groups = expected_archives[archive]
     assert len(ranges) == groups, (archive, "group count")
