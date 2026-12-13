@@ -3861,5 +3861,1533 @@
       }
     ],
     "price_basis": "unverified"
+  },
+  {
+    "id": "AV-219",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H118"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "P100 16GB PCIe passive; seller claims test and 2x8-pin adapter.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-220",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H122"
+    ],
+    "gpu_included": true,
+    "decision": "verify",
+    "notes": "Order from China; title/description A2000 LP 8GB, catalog A2000 12GB; not comparable.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-221",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H123"
+    ],
+    "gpu_included": false,
+    "decision": "defer",
+    "notes": "Unlock service, seller claims CMP170 to A100 80GB/128SM; GPU purchase not established.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-222",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H124"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "PowerColor RX 6700 XT 12GB used.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          7,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-223",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H118"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "P100 16GB; photo resembles PCIe, exact SKU and cooling verify.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          10,
+          11
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-224",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H119"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "P40 24GB, seller reports 24 tokens/s in unspecified Ollama test; fan not included, power adapter needed.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          12,
+          13
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-225",
+    "price_rub": 20000,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "verify",
+    "notes": "Palit RTX 3060 Dual 12GB used; enlarged title confirms 3060, not 3080; no box.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          14,
+          15
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-226",
+    "price_rub": 21000,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "verify",
+    "notes": "Palit RTX 3060 Dual LHR, used, seller claims working.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          16,
+          17
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-227",
+    "price_rub": 20700,
+    "hardware_ids": [
+      "H125"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "Headline range 20700–21390; flashed Radeon VII Pro according to seller; 16GB HBM2, blower, price basis varies, Linux/Vulkan claims untested.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          18,
+          22
+        ]
+      }
+    ],
+    "price_max_rub": 21390
+  },
+  {
+    "id": "AV-228",
+    "price_rub": 22000,
+    "hardware_ids": [
+      "H126"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "Pair of S7150 X2, seller claims 16GB each, 32GB total, two years mining; catalog W6800 32GB wrong; 22000 for pair via delivery, 10000 each before commission; capacity per device unverified.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          23,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-229",
+    "price_rub": 22000,
+    "hardware_ids": [
+      "H119"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "P40 24GB, 14-day seller warranty claimed; delivery disabled.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          26,
+          27
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-230",
+    "price_rub": 23000,
+    "hardware_ids": [
+      "H119"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "P40 24GB under order from China; not confirmed in stock.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          28,
+          29
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-231",
+    "price_rub": 23000,
+    "hardware_ids": [
+      "H120"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "P100 SXM2 16GB module, no PCIe carrier stated.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          30,
+          31
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-232",
+    "price_rub": 24000,
+    "hardware_ids": [
+      "H127"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "CMP 90HX 10GB, copper plates; catalog RTX 3080 12GB incorrect; price per unit explicitly.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          32,
+          33
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-233",
+    "price_rub": 24500,
+    "hardware_ids": [
+      "H128"
+    ],
+    "gpu_included": false,
+    "decision": "defer",
+    "notes": "Dual SXM2 carrier only, order from China, estimated 24 days; no GPUs.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          34,
+          35
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-234",
+    "price_rub": 25000,
+    "hardware_ids": [
+      "H124",
+      "H129"
+    ],
+    "gpu_included": true,
+    "decision": "verify",
+    "notes": "Title/photo RX 5700 XT 8GB vs catalog RX 6700 XT 12GB, actual identity unknown; exclude from model price stats.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          36,
+          37
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-235",
+    "price_rub": 20300,
+    "hardware_ids": [
+      "H118"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "P100 PCIe 16GB, passive; seller claims used.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          38,
+          40
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-236",
+    "price_rub": 20300,
+    "hardware_ids": [
+      "H118"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "Separate P100 listing page, same price and similar text as prior offer; possible duplicate inventory.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          41,
+          43
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-237",
+    "price_rub": 20310,
+    "hardware_ids": [
+      "H118"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "P100 PCIe 16GB marked new; seller describes clean server use; possible duplicate inventory.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          44,
+          46
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-238",
+    "price_rub": 20310,
+    "hardware_ids": [
+      "H118"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "P100 PCIe 16GB, similar listing price/description; possible duplicate inventory.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          47,
+          49
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-239",
+    "price_rub": 25999,
+    "hardware_ids": [
+      "H04",
+      "H139"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "V100 SXM2 16GB with adapter/cooling options; exact included parts clarify; seller mentions separate adapter 3500.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          50,
+          52
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-240",
+    "price_rub": 26000,
+    "hardware_ids": [
+      "H119"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "P40 24GB, power adapter and cooler adapter included per seller, actual cooling confirm; delivery disabled.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          53,
+          54
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-241",
+    "price_rub": 26500,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "verify",
+    "notes": "Gigabyte RTX 3060 Gaming OC 12GB; used.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          55,
+          56
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-242",
+    "price_rub": 27990,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "AFOX RTX 3060 12GB, two units claimed, price each.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          57,
+          58
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-243",
+    "price_rub": 28300,
+    "hardware_ids": [
+      "H121"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "V100 PCIe 16GB order from China; no stock confirmation.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          59,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-244",
+    "price_rub": 29000,
+    "hardware_ids": [
+      "H130"
+    ],
+    "gpu_included": true,
+    "decision": "verify",
+    "notes": "RTX 3060 LP 12GB, order from China; photos not proof of SKU.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          61,
+          62
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-245",
+    "price_rub": 29000,
+    "hardware_ids": [
+      "H131",
+      "H122"
+    ],
+    "gpu_included": true,
+    "decision": "verify",
+    "notes": "A3000 LP 12GB title/description vs A2000 12GB catalog; order from China.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          63,
+          64
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-246",
+    "price_rub": 29500,
+    "hardware_ids": [
+      "H139",
+      "H04"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "V100 16GB in RTX 4090 cooling, SXM2-to-PCIe adapter explicitly; not native PCIe.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          65,
+          67
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-247",
+    "price_rub": 29990,
+    "hardware_ids": [
+      "H124"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "XFX RX 6700 XT 12GB, conditional multi-item discount excluded.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          68,
+          69
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-248",
+    "price_rub": 30000,
+    "hardware_ids": [
+      "H120"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "P100 SXM2 16GB module; catalog interface not proof of native PCIe.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          70,
+          71
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-249",
+    "price_rub": 30000,
+    "hardware_ids": [
+      "H139"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "V100 16GB with turbine and temperature screen; seller reports Ubuntu 22.04 LM Studio, exact interface verify, coil noise claimed.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          72,
+          73
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-250",
+    "price_rub": 30990,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Gainward RTX 3060 Pegasus 12GB, 14-day seller warranty; delivery disabled.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          74,
+          75
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-251",
+    "price_rub": 31000,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "RTX 3060 12GB; seller says thermal pads replaced.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          76,
+          77
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-252",
+    "price_rub": 32000,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "EVGA RTX 3060 XC Gaming 12GB; delivery disabled.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          78,
+          79
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-253",
+    "price_rub": 32000,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "MSI RTX 3060 Ventus 12GB; seller says no Avito delivery.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          80,
+          81
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-254",
+    "price_rub": 32000,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "MSI RTX 3060 Ventus 12GB, title/photo only; possible duplicate of previous listing, not unique inventory.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          82,
+          82
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-255",
+    "price_rub": 32000,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Palit RTX 3060 Dual OC 12GB LHR; seller claims Samsung memory; no delivery.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          83,
+          84
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-256",
+    "price_rub": 32900,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Palit RTX 3060 Dual 12GB; delivery disabled.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          85,
+          86
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-257",
+    "price_rub": 32999,
+    "hardware_ids": [
+      "H139"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "V100 16GB with blower, marked new, part number points to SXM2 family; exact carrier unclear.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          87,
+          88
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-258",
+    "price_rub": 33990,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Palit RTX 3060 StormX OC 12GB LHR; seller shipping restrictions.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          89,
+          91
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-259",
+    "price_rub": 33999,
+    "hardware_ids": [
+      "H121"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "V100 PCIe 16GB HBM2, 12 units claimed, passive, power adapter included.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          92,
+          93
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-260",
+    "price_rub": 34000,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Colorful iGame RTX 3060 Advanced OC 12GB; used.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          94,
+          95
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-261",
+    "price_rub": 34000,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "MSI Ventus 2X 12GB; delivery disabled.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          96,
+          97
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-262",
+    "price_rub": 34000,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "KFA2 RTX 3060 Core 12GB LHR; delivery disabled.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          98,
+          99
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-263",
+    "price_rub": 34000,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Palit StormX OC 12GB; seller claims render use; delivery disabled.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          100,
+          101
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-264",
+    "price_rub": 34500,
+    "hardware_ids": [
+      "H10"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Zotac RTX 3060 12GB, seller says not possible to test at place, pickup/prepayment restrictions.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          102,
+          104
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-265",
+    "price_rub": 26500,
+    "hardware_ids": [
+      "H04",
+      "H139"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "V100 SXM2 16GB, radiator and PCIe adapter included per description; directed airflow required.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          105,
+          108
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-266",
+    "price_rub": 35990,
+    "hardware_ids": [
+      "H132"
+    ],
+    "gpu_included": false,
+    "decision": "defer",
+    "notes": "NVLink bridge 3-slot 60mm, not GPU. Seller lists compatible SKUs; verify exact bridge.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          109,
+          112
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-267",
+    "price_rub": null,
+    "hardware_ids": [
+      "H121",
+      "H04"
+    ],
+    "gpu_included": null,
+    "decision": "defer",
+    "notes": "Assortment description only, V100 PCIe-like 16GB 35000 and V100 SXM2 16GB 35000; P4 8GB 25000, K80 24GB aggregate 25000, K20 5GB 20000, M60 16GB aggregate 18000; no common headline price, variants not pooled.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          113,
+          113
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-268",
+    "price_rub": 40000,
+    "hardware_ids": [
+      "H133"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "ASRock Arc A770 Phantom Gaming D OC 16GB; pickup 38000 per seller; 2.8-slot, check exact geometry and ReBAR.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          114,
+          118
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-269",
+    "price_rub": 40000,
+    "hardware_ids": [
+      "H134"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "Instinct MI25 16GB HBM2; passive legacy accelerator.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          119,
+          120
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-270",
+    "price_rub": 43100,
+    "hardware_ids": [
+      "H135"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "ASRock RX 6800 Phantom Gaming D OC 16GB; seller claims condition good.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          121,
+          122
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-271",
+    "price_rub": 43327,
+    "hardware_ids": [
+      "H133"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Arc A770 Limited Edition 16GB; seller says platform fee 3327 included.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          123,
+          124
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-272",
+    "price_rub": 44999,
+    "hardware_ids": [
+      "H137"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Onda RX 7600 XT 16GB title/description, PowerColor catalog contradicts board partner; seller warranty claimed.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          125,
+          128
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-273",
+    "price_rub": 45000,
+    "hardware_ids": [
+      "H138"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "V100 SXM3 32GB with cooling, seller claims 48V. Other options in description: V100 SXM2 16GB 20500; P100 SXM2 16GB with radiator 9000; SXM2 PCIe adapter 8500; copper radiator 5000. Do not add without exact compatibility.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          129,
+          131
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-274",
+    "price_rub": 45000,
+    "hardware_ids": [
+      "H133"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Arc A770 16GB; description precedes header in timestamp order; seller claims local AI use, no mining, delivery disabled.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          132,
+          133
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-275",
+    "price_rub": 12000,
+    "hardware_ids": [
+      "H117"
+    ],
+    "gpu_included": false,
+    "decision": "verify",
+    "notes": "Supermicro X10DRL-i title, board photo only; CPU/RAM not stated; exact PCB revision and slot map verify.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          134,
+          134
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-276",
+    "price_rub": 33000,
+    "hardware_ids": [
+      "H52",
+      "H78"
+    ],
+    "gpu_included": false,
+    "decision": "reserve",
+    "notes": "X99-F8 + E5-2690 v4 + 32GB DDR4-2133 per seller; 2400 operation claimed, cooler separate, upgraded VRM heatsink, pickup-only listing.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          135,
+          137
+        ]
+      }
+    ],
+    "ram_gib": 32
+  },
+  {
+    "id": "AV-277",
+    "price_rub": 11000,
+    "hardware_ids": [
+      "H67",
+      "H68"
+    ],
+    "gpu_included": false,
+    "decision": "reserve",
+    "notes": "MSI X99A SLI Plus + i7-6800K; pickup 10000 per seller; RAM not stated.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          138,
+          139
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-278",
+    "price_rub": 35990,
+    "hardware_ids": [
+      "H132"
+    ],
+    "gpu_included": false,
+    "decision": "defer",
+    "notes": "NVLink bridge 3-slot, same price/similar seller wording as 109–112; possible repeat capture, not independent GPU offer.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          140,
+          142
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-279",
+    "price_rub": 45000,
+    "hardware_ids": [
+      "H133"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Acer Predator BiFrost Arc A770 OC 16GB, used.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          143,
+          144
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-280",
+    "price_rub": 45000,
+    "hardware_ids": [
+      "H133"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "ASRock Challenger OC Arc A770 16GB, seller offers mail shipment.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          145,
+          146
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-281",
+    "price_rub": 45000,
+    "hardware_ids": [
+      "H139"
+    ],
+    "gpu_included": true,
+    "decision": "defer",
+    "notes": "Physical PCIe card with V100-SXM2-16GB VBIOS per seller, 300W default, 150–300W limit claimed, custom power adapter/cooling; no native PCIe equivalence, no independent ECC test.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          147,
+          151
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-282",
+    "price_rub": 48000,
+    "hardware_ids": [
+      "H135"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Gigabyte RX 6800 Gaming OC 16GB, used; 3-month seller warranty.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          152,
+          154
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-283",
+    "price_rub": 48000,
+    "hardware_ids": [
+      "H136"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Gigabyte RX 6800 XT Gaming OC 16GB; seller claims working; listing specifications not independent tests.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          155,
+          160
+        ]
+      }
+    ]
+  },
+  {
+    "id": "AV-284",
+    "price_rub": 48990,
+    "hardware_ids": [
+      "H137"
+    ],
+    "gpu_included": true,
+    "decision": "reserve",
+    "notes": "Gigabyte RX 7600 XT Gaming OC 16GB; seller says Samsung memory; conditional discount excluded.",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "gpu-motherboard-20261213",
+        "image_ordinals": [
+          161,
+          163
+        ]
+      }
+    ]
   }
 ]
