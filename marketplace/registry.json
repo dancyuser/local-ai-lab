@@ -5389,5 +5389,2653 @@
         ]
       }
     ]
+  },
+  {
+    "id": "AV-285",
+    "price_rub": 52900,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "MZ32-AR0 rev 1.0; H27 is rev 3.x, not equivalent; plate only; price at personal pickup; optional 7F52 and RAM separately",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          1,
+          3
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-286",
+    "price_rub": 69500,
+    "hardware_ids": [
+      "H43"
+    ],
+    "decision": "conditional",
+    "notes": "ASUS KRPA-U16 + 7302P; RAM extra; seller claims test, 7-day check",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          4,
+          7
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-287",
+    "price_rub": 105500,
+    "hardware_ids": [
+      "H49"
+    ],
+    "decision": "defer",
+    "notes": "H11DSi rev2 + 2x EPYC 7K62 + two Coolserver M97; unlocked claimed; dual socket",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          8,
+          11
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-288",
+    "price_rub": 78000,
+    "hardware_ids": [
+      "H40"
+    ],
+    "decision": "defer",
+    "notes": "H12D-16D V1.0 board only; new per seller",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          12,
+          15
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-289",
+    "price_rub": 72000,
+    "hardware_ids": [
+      "H41"
+    ],
+    "decision": "conditional",
+    "notes": "MZ32-AR0 rev1.1 + EPYC 7D12, no RAM; revision not H27",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          16,
+          19
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-290",
+    "price_rub": 88000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Kingston Fury Renegade Pro KF556R28RBE2-32 DDR5-5600 RDIMM; header 4x32; description price per module; four claimed",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          20,
+          24
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 5600,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-291",
+    "price_rub": 70000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Hynix HMAA8GR7AJR4N-XN DDR4-3200 64GB 2Rx4; title says 128GB kit but price per module; test claimed",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          25,
+          28
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 64,
+    "ram_speed_mts": 3200,
+    "price_basis": "per_module",
+    "ram_module_gib": 64
+  },
+  {
+    "id": "AV-292",
+    "price_rub": 135000,
+    "hardware_ids": [
+      "H12"
+    ],
+    "decision": "defer",
+    "notes": "H12SSL-i + EPYC 7302P + tower + Thermaltake PF1 1200W + Chenbro RM42300; 128GB +144000 per description, title RAM64/128 not confirmed included",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          29,
+          31
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-293",
+    "price_rub": 18000,
+    "hardware_ids": [
+      "H50"
+    ],
+    "decision": "conditional",
+    "notes": "Micron MTA18ASF4G72PDZ-2G9 32GB 2933 1Rx4/3DS claimed; four available; verify exact rank/type",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          32,
+          40
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2933,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-294",
+    "price_rub": 43000,
+    "hardware_ids": [
+      "H76"
+    ],
+    "decision": "conditional",
+    "notes": "Huananzhi X99-CH8 + E5-2680 v4 + 64GB (4x16) + cooler; pickup only, after seller upgrade; turbo and benchmark claims not reproduced",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          41,
+          46
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 64
+  },
+  {
+    "id": "AV-295",
+    "price_rub": 19000,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Kingston KSM29RD4/32MRR 32GB DDR4-2933 RDIMM; two modules claimed, price each",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          47,
+          51
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2933,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-296",
+    "price_rub": 74400,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "TYAN S8026 + EPYC 7601 + 64GB (2x32) + cooler; catalog S8030 differs; confirm board identity",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          52,
+          53
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 64
+  },
+  {
+    "id": "AV-297",
+    "price_rub": 53000,
+    "hardware_ids": [
+      "H42"
+    ],
+    "decision": "conditional",
+    "notes": "H12D-8D+BMC v3 board; new per seller, 14 days check",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          54,
+          56
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-298",
+    "price_rub": 70000,
+    "hardware_ids": [
+      "H40"
+    ],
+    "decision": "defer",
+    "notes": "H12D-16D V1.0 board only; 14-day check; seller claims seven slots, verify wiring",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          57,
+          60
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-299",
+    "price_rub": 69500,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "SK hynix Lenovo OEM 128GB DDR4-3200 ECC; verify LRDIMM/3DS and supported SKU",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          61,
+          64
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 128,
+    "ram_speed_mts": 3200,
+    "price_basis": "per_module",
+    "ram_module_gib": 128
+  },
+  {
+    "id": "AV-300",
+    "price_rub": 88870,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Hynix HMAA8GR7AJR4N-XN PULL 64GB DDR4-3200 RDIMM; price header; check delivery",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          65,
+          67
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 64,
+    "ram_speed_mts": 3200,
+    "price_basis": "per_module",
+    "ram_module_gib": 64
+  },
+  {
+    "id": "AV-301",
+    "price_rub": 60000,
+    "hardware_ids": [
+      "H27"
+    ],
+    "decision": "conditional",
+    "notes": "MZ32-AR0 rev3.0 description; catalog rev1.0 contradicts; seller notes photo board rev1.0; verify actual revision",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          68,
+          71
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-302",
+    "price_rub": 139990,
+    "hardware_ids": [
+      "H12"
+    ],
+    "decision": "defer",
+    "notes": "H12SSL-i new per seller; China delivery 15–25 days; no verified stock",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          72,
+          76
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-303",
+    "price_rub": 310000,
+    "hardware_ids": [
+      "H13",
+      "H49"
+    ],
+    "decision": "defer",
+    "notes": "ROMED8-2T + 7K62 + 256GB 3200 + SuperFlower 2000W; board+CPU separately 105000 quoted",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          77,
+          78
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 256
+  },
+  {
+    "id": "AV-304",
+    "price_rub": 270000,
+    "hardware_ids": [
+      "H13"
+    ],
+    "decision": "defer",
+    "notes": "ROMED8-2T + EPYC 7B12 + 128GB (8x16) + 2x1200W PSUs, frame, 3 x16 risers; GPUs not included",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          79,
+          84
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 128
+  },
+  {
+    "id": "AV-305",
+    "price_rub": 74590,
+    "hardware_ids": [
+      "H27"
+    ],
+    "decision": "defer",
+    "notes": "MZ32-AR0 rev3.1; seller claims new, imported to order; verify stock",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          85,
+          87
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-306",
+    "price_rub": 29700,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Samsung M393A4K40EB3-CWE 32GB 3200 DDR4 RDIMM, cash per stick; legal entity surcharge",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          88,
+          91
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 3200,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-307",
+    "price_rub": 44500,
+    "hardware_ids": [
+      "H76"
+    ],
+    "decision": "defer",
+    "notes": "HP DL360 Gen9 1U 2x2680v4 32GB 2x500W; no disks; price list other CPUs/RAM/storage; GPU suitability not confirmed",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          92,
+          97
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32
+  },
+  {
+    "id": "AV-308",
+    "price_rub": 21700,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Samsung M393A4K40BB2-CTD 32GB DDR4-2666 RDIMM; cash each",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          98,
+          100
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2666,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-309",
+    "price_rub": 17500,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Samsung M393A2K43EB3-CWE 16GB DDR4-3200 RDIMM; different suffix from H51; cash per stick",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          101,
+          103
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 16,
+    "ram_speed_mts": 3200,
+    "price_basis": "per_module",
+    "ram_module_gib": 16
+  },
+  {
+    "id": "AV-310",
+    "price_rub": 16900,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Hynix HMA84GR7CJR4N-VK 32GB 2666 RDIMM; 120 units claimed; price per stick, minimum 2",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          104,
+          106
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2666,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-311",
+    "price_rub": 14000,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Hynix HMA84GR7MFR4N-UH 32GB DDR4-2400; single module; quantity confirm",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          107,
+          108
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2400,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-312",
+    "price_rub": 15900,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Kingston 32GB DDR4-2400 RDIMM; 16 units per description, title 120; price each, minimum 1 month warranty claimed",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          109,
+          110
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2400,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-313",
+    "price_rub": 18700,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Samsung M392A4K40BM0-CRC VLP 32GB DDR4-2400 RDIMM; cash each",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          111,
+          113
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2400,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-314",
+    "price_rub": 12500,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Samsung M393A4K40BB0-CPBQ 32GB DDR4-2133 RDIMM; price 1 pc",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          114,
+          115
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2133,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-315",
+    "price_rub": 19972,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Micron MTA36ASF4G72PZ-3G2 32GB 3200 RDIMM; price for 1 module; seller claims tests",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          116,
+          118
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 3200,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-316",
+    "price_rub": 26700,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "HPE P03052-091 32GB 2933 RDIMM; cash each",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          119,
+          122
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2933,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-317",
+    "price_rub": 12000,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Samsung 32GB DDR4-2133 RDIMM; header price; description and adjacent price list offers 16GB 2133 6600/6900, 2400 8000, 2666 11000; 32GB 2133 12000/12900, 2666 15000/16500, 2933 19000, 3200 26000; 64GB 2933 36000, 3200 40000; verify each SKU",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          123,
+          128
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2133,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-318",
+    "price_rub": 24500,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Hynix HMA84GR7DJR4N-XN 32GB DDR4-3200, four claimed; price each",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          129,
+          130
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 3200,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-319",
+    "price_rub": 15750,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Samsung 32GB DDR4-2133 RDIMM; price list 32GB 3200 27250 cash/29975 invoice, 2666 20400/22440; 16GB 3200 13900/15290 or 13000/14600; 2666 10900/11990, 2400 8400/9240; cash/noncash distinct",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          131,
+          134
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2133,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-320",
+    "price_rub": 25500,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Samsung M393A4K40BB3-CVF 32GB DDR4-2933 RDIMM; price each",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          135,
+          137
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2933,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-321",
+    "price_rub": 20000,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Hynix HMA84GR7AFR4N-VK 32GB 2666; eight claimed, price each",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          138,
+          139
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2666,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-322",
+    "price_rub": 20990,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "32GB DDR4 2666 RDIMM ECC; price each, seller claims 180 day check",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          140,
+          141
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2666,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-323",
+    "price_rub": 17000,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Kingston 32GB DDR4-2400 RDIMM; assorted SKUs, seven claimed, price each",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          142,
+          143
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2400,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-324",
+    "price_rub": 24225,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Samsung M393A4K40CB2-CVF 32GB DDR4-2933; header range 24225–25500, cash vs payment conditions to verify",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          144,
+          146
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2933,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-325",
+    "price_rub": 21700,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Samsung M393A4K40CB2-CTD 32GB DDR4-2666; cash each; distinct listing from 98–100",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          147,
+          149
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2666,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-326",
+    "price_rub": 15800,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Hynix HMA84GR7MFR4N-UH Lenovo OEM 32GB 2400 RDIMM; 48 claimed",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          150,
+          153
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2400,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-327",
+    "price_rub": 15000,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Kingston 32GB DDR4-2400 RDIMM; one unit price inferred from listing, verify",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          154,
+          155
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": null,
+    "ram_speed_mts": 2400,
+    "price_basis": "unverified"
+  },
+  {
+    "id": "AV-328",
+    "price_rub": 16500,
+    "hardware_ids": [
+      "H79"
+    ],
+    "decision": "conditional",
+    "notes": "Huananzhi X99-QD4 + E5-2667 v4 + 32GB (4x8) DDR4 ECC REG; Q87 per catalog; one GPU slot candidate, PCIe topology verify",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          156,
+          158
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32
+  },
+  {
+    "id": "AV-329",
+    "price_rub": 14000,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Kingston KVR21R15D4/32 DDR4-2133 32GB; separate Micron 64GB 2933 37000, faulty 32GB 3000 excluded",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          159,
+          160
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2133,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-330",
+    "price_rub": 29700,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Samsung M393A4K40DB3-CWE DDR4-3200 32GB; separate listing from 88–91",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          161,
+          163
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 3200,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-331",
+    "price_rub": 21790,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Micron MTA36ASF4G72PZ-2G6 DDR4-2666 32GB RDIMM; Avito delivery price, lower cash may differ",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          164,
+          166
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2666,
+    "price_basis": "per_module",
+    "ram_module_gib": 32
+  },
+  {
+    "id": "AV-332",
+    "price_rub": null,
+    "hardware_ids": [
+      "H01"
+    ],
+    "decision": "verify",
+    "notes": "Only description of i9-11900/RTX3090 ASUS Turbo system; GPU 160000 standalone claimed; 128GB optional; header not captured",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          167,
+          167
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-333",
+    "price_rub": 130000,
+    "hardware_ids": [
+      "H01"
+    ],
+    "decision": "conditional",
+    "notes": "Palit RTX3090 GamingPro OC 24GB; serviced, stress results seller claims; verify memory junction and warranty",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          168,
+          171
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-334",
+    "price_rub": 57500,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "RTX 2080 Ti modified 22GB blower; not stock VRAM; seller benchmarks unverified; verify driver/ECC/stability",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          172,
+          175
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-335",
+    "price_rub": 25000,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "Multi-SKU header price RTX3050 8GB; list RTX3080 10GB 50000, 3080Ti 67000, RTX3090 150000; header not price of 3090; used",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          176,
+          179
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-336",
+    "price_rub": 75000,
+    "hardware_ids": [
+      "H02"
+    ],
+    "decision": "reject",
+    "notes": "RTX5060Ti 16GB preorder, no stock; 100% prepayment; RTX3090 95000 preorder in description",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          180,
+          182
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-337",
+    "price_rub": 110000,
+    "hardware_ids": [
+      "H01"
+    ],
+    "decision": "reject",
+    "notes": "RTX3090 Gigabyte preorder, no stock; 50% prepayment, 2 month warranty claimed",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          183,
+          185
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-338",
+    "price_rub": null,
+    "hardware_ids": [
+      "H02",
+      "H10",
+      "H26"
+    ],
+    "decision": "verify",
+    "notes": "Price-list screenshot without header: RTX3060 12GB 44000–47000; RTX5060Ti 16GB 89000–91000; 5070Ti 16GB 167000–177000; stock unverified",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          186,
+          188
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-339",
+    "price_rub": 49990,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "RTX4060Ti title but MSI RTX4060 8GB description/catalog; contradictory capacity; not 16GB",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          189,
+          191
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-340",
+    "price_rub": null,
+    "hardware_ids": [
+      "H10"
+    ],
+    "decision": "reject",
+    "notes": "Multi-SKU price list: Palit RTX3060 12GB 43999 explicitly sold; other cards 8GB; not usable procurement price",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          192,
+          192
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-341",
+    "price_rub": 50000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Gigabyte RTX4060Ti Gaming OC 8GB; used, not 16GB",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          193,
+          195
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-342",
+    "price_rub": 55000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Gigabyte RTX3070 16GB custom memory mod; seller notes boot issue/potential workaround; not production GPU",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          196,
+          198
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-343",
+    "price_rub": 60000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "MSI RTX2080Ti Lightning 11GB stock model; used, seller 1 month warranty",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          199,
+          202
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-344",
+    "price_rub": null,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "Price list: Gainward RTX3080 10GB 54000, others 8GB; stock/individual listing not verified",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          203,
+          203
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-345",
+    "price_rub": 64662,
+    "hardware_ids": [
+      "H28"
+    ],
+    "decision": "verify",
+    "notes": "RTX4060Ti 16GB header only; confirm exact model/stock",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          204,
+          204
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-346",
+    "price_rub": 64990,
+    "hardware_ids": [
+      "H28"
+    ],
+    "decision": "conditional",
+    "notes": "Gigabyte RTX4060Ti Windforce OC 16GB used; thermal paste changed",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          205,
+          206
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-347",
+    "price_rub": 65000,
+    "hardware_ids": [
+      "H28"
+    ],
+    "decision": "verify",
+    "notes": "Palit RTX4060Ti JetStream 16GB claimed new; 3 reviews; verify availability/warranty",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          207,
+          208
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-348",
+    "price_rub": 67000,
+    "hardware_ids": [
+      "H136"
+    ],
+    "decision": "conditional",
+    "notes": "PowerColor RX6800XT Red Devil 16GB; seller claims good condition",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          209,
+          210
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-349",
+    "price_rub": 69000,
+    "hardware_ids": [
+      "H136"
+    ],
+    "decision": "conditional",
+    "notes": "PowerColor RX6800XT Red Devil Limited 16GB; verify VRAM and test",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          211,
+          212
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-350",
+    "price_rub": null,
+    "hardware_ids": [
+      "H26"
+    ],
+    "decision": "verify",
+    "notes": "Mixed seller price list: RTX3080 Phoenix 10GB 55000; Intel Arc B570 10GB 39000; RTX5070Ti 16GB 179000; not header prices",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          213,
+          215
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-351",
+    "price_rub": 42500,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "ASUS RTX3080 Turbo 10GB; two claimed; seller states mining/server use; test required",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          216,
+          218
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-352",
+    "price_rub": 50990,
+    "hardware_ids": [
+      "H02"
+    ],
+    "decision": "verify",
+    "notes": "Multi-SKU shop listing header RTX5050; RTX5060Ti 16GB separately 99990, 5070Ti 182990; stock unverified",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          219,
+          221
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-353",
+    "price_rub": 53000,
+    "hardware_ids": [
+      "H135"
+    ],
+    "decision": "conditional",
+    "notes": "ASRock RX6800 Challenger Pro 16GB; used; 14 day check; no Avito delivery per description",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          222,
+          224
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-354",
+    "price_rub": 75000,
+    "hardware_ids": [
+      "H18"
+    ],
+    "decision": "reject",
+    "notes": "Title RTX A5000 16GB, catalog 24GB and description GA102/6144 cores/16GB (inconsistent); actual GPU unverified",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          225,
+          228
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-355",
+    "price_rub": 89900,
+    "hardware_ids": [
+      "H29"
+    ],
+    "decision": "conditional",
+    "notes": "PNY RTX A4000 16GB used; seller claims good condition; eight reviews",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          229,
+          230
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-356",
+    "price_rub": 130000,
+    "hardware_ids": [
+      "H30"
+    ],
+    "decision": "defer",
+    "notes": "PNY RTX A4500 20GB used; multi-stock claim",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          231,
+          232
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-357",
+    "price_rub": 16000,
+    "hardware_ids": [
+      "H04"
+    ],
+    "decision": "defer",
+    "notes": "Tesla V100 SXM2 16GB module only; adapter/carrier power/cooling extra, ECC claim not independently tested",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          233,
+          237
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-358",
+    "price_rub": 85000,
+    "hardware_ids": [
+      "H04"
+    ],
+    "decision": "defer",
+    "notes": "Tesla V100 SXM2 32GB module only; verify SKU; not PCIe",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          238,
+          240
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-359",
+    "price_rub": 195000,
+    "hardware_ids": [
+      "H18"
+    ],
+    "decision": "defer",
+    "notes": "RTX A5000 24GB used; seller claims no mining; nine reviews",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          241,
+          242
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-360",
+    "price_rub": 349999,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Lenovo OEM RTX A5500 24GB; seller claims new; two reviews",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          243,
+          246
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-361",
+    "price_rub": 175000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "RTX 4000 SFF Ada 20GB; new per seller; model distinct from full-size H19",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          247,
+          248
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-362",
+    "price_rub": 190000,
+    "hardware_ids": [
+      "H19"
+    ],
+    "decision": "defer",
+    "notes": "RTX 4000 Ada 20GB new per seller, six-month warranty",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          249,
+          250
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-363",
+    "price_rub": 119990,
+    "hardware_ids": [],
+    "decision": "reject",
+    "notes": "MXM listing header RTX5000 but 119990 is A2000 8GB; RTX3500 12GB 209990; A4500 16GB 269990; RTX5000 16GB 534990; adapter 24990",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          251,
+          253
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-364",
+    "price_rub": 186000,
+    "hardware_ids": [
+      "H20"
+    ],
+    "decision": "defer",
+    "notes": "RTX4500 Ada 24GB new per seller; 4 reviews; price/stock verify",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          254,
+          255
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-365",
+    "price_rub": 99999,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Gigabyte WRX80-SU8-IPMI board, preorder 7–12 business days; no immediate stock",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          256,
+          261
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-366",
+    "price_rub": 139900,
+    "hardware_ids": [
+      "H14"
+    ],
+    "decision": "defer",
+    "notes": "ASUS Pro WS WRX80E-SAGE SE WIFI II board only; China/Moscow delivery, verify stock",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          262,
+          265
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-367",
+    "price_rub": 16000,
+    "hardware_ids": [],
+    "decision": "reject",
+    "notes": "Threadripper PRO 3945WX Lenovo PSB-locked according to seller; not general WRX80",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          266,
+          267
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-368",
+    "price_rub": 19500,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Threadripper PRO 3945WX OEM new per seller, unlocked claimed; verify PSB",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          268,
+          270
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-369",
+    "price_rub": 24645,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Threadripper PRO 3945WX OEM unlocked claimed; 280W TDP",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          271,
+          272
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-370",
+    "price_rub": 49990,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Threadripper PRO 3955WX used; confirm PSB and condition",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          273,
+          274
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-371",
+    "price_rub": 51900,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Threadripper PRO 3955WX OEM new claimed; verify PSB",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          275,
+          277
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-372",
+    "price_rub": 55800,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Threadripper PRO 5945WX per title/description, catalog 5955WX inconsistent; confirm SKU",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          278,
+          280
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-373",
+    "price_rub": 47000,
+    "hardware_ids": [],
+    "decision": "reject",
+    "notes": "ASUS Pro WS W790-ACE; socket pin intervention/replacement stated, seller claims no use; require test before reconsideration",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          281,
+          282
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-374",
+    "price_rub": 60330,
+    "hardware_ids": [],
+    "decision": "reject",
+    "notes": "Supermicro MBD-X14SAE-B article, description LGA4677/W790 contradicts model; not evidence for W790 prices",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          283,
+          287
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-375",
+    "price_rub": 68000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "ASUS Pro WS W790E-SAGE SE catalog, title W890-sage, box W790-SAGE; confirm exact model; unused per seller",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          288,
+          289
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-376",
+    "price_rub": 18000,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Machinist X99-MR9S/MR9A inconsistent text + E5-2673 v3 + 40GB (2x16+8) + Snowman cooler; one x16 per seller; verify channel population",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          290,
+          295
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 40
+  },
+  {
+    "id": "AV-377",
+    "price_rub": 7500,
+    "hardware_ids": [],
+    "decision": "reject",
+    "notes": "Supermicro X9DRL-i LGA2011 DDR3; seller says memory dual-channel only; long assorted component price list; outside LGA2011-3 target",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          296,
+          307
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-378",
+    "price_rub": 12325,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Supermicro X10DRD-iNT by title/description, catalog X10DRL-i+ contradicts; board only; 2x E5-2680v4 +4500; confirm model, slot topology; RAM extra",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          308,
+          311
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-379",
+    "price_rub": 16000,
+    "hardware_ids": [
+      "H81"
+    ],
+    "decision": "conditional",
+    "notes": "Machinist X99 MR9S/MR9A + E5-2697A v4 + TPM module + SATA cables; no RAM; direct bank prepayment for delivery requested; verify safe transaction",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          312,
+          316
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-380",
+    "price_rub": 12150,
+    "hardware_ids": [],
+    "decision": "conditional",
+    "notes": "Micron DDR4-2133 ECC RDIMM 2x16GB lot 32GB; 2 modules per title, confirm price for lot",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          317,
+          319
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 32,
+    "ram_speed_mts": 2133,
+    "price_basis": "lot"
+  },
+  {
+    "id": "AV-381",
+    "price_rub": 26000,
+    "hardware_ids": [],
+    "decision": "defer",
+    "notes": "Inspur SA5212M5 2U LGA3647 + 1x Gold 6132 + 16GB DDR4-2666; Gold 6254 config 34000; no GPU; rack cooling",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          320,
+          323
+        ]
+      }
+    ],
+    "budget_eligible": false,
+    "ram_gib": 16
+  },
+  {
+    "id": "AV-382",
+    "price_rub": 222260,
+    "hardware_ids": [
+      "H143"
+    ],
+    "decision": "defer",
+    "notes": "Intel Arc Pro B70 32GB; header only; stock status ambiguous",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          324,
+          324
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-383",
+    "price_rub": 110000,
+    "hardware_ids": [
+      "H141"
+    ],
+    "decision": "conditional",
+    "notes": "Gunnir Arc Pro B60 TF 24GB; seller says new; confirm backend/ReBAR and delivery",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          325,
+          325
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-384",
+    "price_rub": 119990,
+    "hardware_ids": [
+      "H141"
+    ],
+    "decision": "conditional",
+    "notes": "ASRock Arc Pro B60 Creator 24GB; verify actual stock and terms",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          326,
+          326
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-385",
+    "price_rub": 154000,
+    "hardware_ids": [
+      "H142"
+    ],
+    "decision": "defer",
+    "notes": "ASRock Arc Pro B65 Creator 32GB; explicitly order",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          327,
+          327
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-386",
+    "price_rub": 199940,
+    "hardware_ids": [
+      "H143"
+    ],
+    "decision": "defer",
+    "notes": "ASRock Arc Pro B70 Creator 32GB; verify stock and payment",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          328,
+          328
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "AV-387",
+    "price_rub": 239990,
+    "hardware_ids": [
+      "H141"
+    ],
+    "decision": "defer",
+    "notes": "MAXSUN Arc Pro B60 Dual 48GB, two 24GB GPUs, not shared VRAM; verify stock, slot/driver support",
+    "observed": "2026-12-13",
+    "source_type": "user_screenshot",
+    "availability": "unverified",
+    "url": null,
+    "archive_evidence": [
+      {
+        "archive": "parcel-20261213",
+        "image_ordinals": [
+          329,
+          329
+        ]
+      }
+    ],
+    "budget_eligible": false
+  },
+  {
+    "id": "RT-001",
+    "price_rub": 54999,
+    "hardware_ids": [
+      "H10"
+    ],
+    "decision": "verify",
+    "notes": "254 stores in indexed snapshot; 12GB; city not validated",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "DNS",
+    "product": "RTX 3060 MSI Ventus 2X OC 12GB",
+    "category": "gpu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 2,
+    "url": "https://www.dns-shop.ru/product/55cc9b9165b71b80/videokarta-msi-geforce-rtx-3060-ventus-2x-oc-lhr-rtx-3060-ventus-2x-12g-oc/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-002",
+    "price_rub": 124999,
+    "hardware_ids": [
+      "H02"
+    ],
+    "decision": "verify",
+    "notes": "115 stores in indexed snapshot; exact 16GB SKU",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "DNS",
+    "product": "Palit RTX 5060 Ti Infinity 3 OC 16GB",
+    "category": "gpu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 2,
+    "url": "https://www.dns-shop.ru/product/b7fd50231109d582/videokarta-palit-geforce-rtx-5060-ti-infinity-3-oc-ne7506ts19t1-gb2061s/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-003",
+    "price_rub": 35799,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "Notify only; Intel experimental backend; not procurement price",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "DNS",
+    "product": "ASRock Arc B580 Challenger 12GB OC",
+    "category": "gpu",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 2,
+    "url": "https://www.dns-shop.ru/product/c823ed63b90ed9cb/videokarta-asrock-intel-arc-b580-challenger-12gb-oc-b580-cl-12go/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-004",
+    "price_rub": 11199,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "1000W Gold; 2 EPS and 4 PCIe 6+2 connectors listed; actual separate cables verify; 124 stores",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "DNS",
+    "product": "DeepCool GamerStorm PQ1000G black",
+    "category": "psu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 2,
+    "url": "https://www.dns-shop.ru/catalog/recipe/7064050d02566a34/dla-pk/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-005",
+    "price_rub": 11399,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "1200W DC rating, not AC draw; 120-month warranty listed; 62 stores",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "DNS",
+    "product": "DeepCool GamerStorm PQ1200G black",
+    "category": "psu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://www.dns-shop.ru/product/80cdce8b5d44d9cb/blok-pitania-deepcool-gamerstorm-pq1200g-r-pqc00g-fd0b-wgeu-v1-cernyj/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-006",
+    "price_rub": 24199,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "800 TBW; offer date explicitly 2026-12-12; 125 stores; price above 16k assumption",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "DNS",
+    "product": "Kingston KC3000 1024GB SKC3000S/1024G",
+    "category": "ssd",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://www.dns-shop.ru/product/d843b8c700d5ed20/1024-gb-m2-nvme-nakopitel-kingston-kc3000-skc3000s1024g/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-007",
+    "price_rub": 21399,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "780 TBW; catalog price, stock not visible in excerpt",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "DNS",
+    "product": "ADATA Legend 960 MAX 1TB ALEG-960M-1TCS",
+    "category": "ssd",
+    "availability": "unverified",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://www.dns-shop.ru/catalog/recipe/f8c18197e327e47c/bystrye/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-008",
+    "price_rub": null,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "7 expansion slots and 4x140mm fans; delivery estimate shown but no numeric price; check actual board width, standoffs and GPU spacing",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "DNS",
+    "product": "Montech AIR 903 MAX black",
+    "category": "case",
+    "availability": "unverified",
+    "source_snapshot_age_days_approx": 2,
+    "url": "https://www.dns-shop.ru/product/4f8840dbe4deed20/korpus-montech-air-903-max-air-903-max-b-cernyj/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-009",
+    "price_rub": 26990,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "Regular price; club 26700 excluded; 5 units on warehouse in indexed result",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "Citilink",
+    "product": "Kingston KC3000 1TB SKC3000S/1024G",
+    "category": "ssd",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 6,
+    "url": "https://www.citilink.ru/catalog/ssd-nakopiteli/KINGSTON--kc3000/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-010",
+    "price_rub": 73990,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "Regular price; club 73950 excluded; 2 units warehouse",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "Citilink",
+    "product": "Kingston KC3000 4TB SKC3000D/4096G",
+    "category": "ssd",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 6,
+    "url": "https://www.citilink.ru/catalog/ssd-nakopiteli/KINGSTON--kc3000/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-011",
+    "price_rub": null,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "No stock; no price shown",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "Citilink",
+    "product": "Kingston KC3000 2TB SKC3000D/2048G",
+    "category": "ssd",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 6,
+    "url": "https://www.citilink.ru/catalog/ssd-nakopiteli/KINGSTON--kc3000/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-012",
+    "price_rub": 10500,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "Month-old indexed snapshot, cart button, not current price; conflicting 10250 from 3-week-old catalog",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "Citilink",
+    "product": "DeepCool GamerStorm PQ1000G Gen.5",
+    "category": "psu",
+    "availability": "unverified",
+    "source_snapshot_age_days_approx": 30,
+    "url": "https://www.citilink.ru/product/blok-pitaniya-deepcool-atx-1000w-gamerstorm-pq1000g-gen-5-80-gold-20-4-2126673/aksessuary/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-013",
+    "price_rub": 121270,
+    "hardware_ids": [
+      "H02"
+    ],
+    "decision": "verify",
+    "notes": "6 units warehouse shown; exact 16GB SKU; verify city and ordinary price",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "Citilink",
+    "product": "Gigabyte RTX5060Ti Eagle OC ICE 16GB",
+    "category": "gpu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://www.citilink.ru/catalog/videokarty--nvidia-geforce-rtx-5060ti/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
+  },
+  {
+    "id": "RT-014",
+    "price_rub": 85990,
+    "hardware_ids": [
+      "H02"
+    ],
+    "decision": "verify",
+    "notes": "Search snapshot about 3 months old; open page older snapshot 71990; neither current, excluded from budget",
+    "observed": "2026-12-13",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "Regard",
+    "product": "Palit RTX5060Ti Infinity 3 16GB",
+    "category": "gpu",
+    "availability": "unverified",
+    "source_snapshot_age_days_approx": 90,
+    "url": "https://www.regard.ru/reciept/34841517/videokarty-geforce-rtx-5060-ti-16-gb",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "unverified"
   }
 ]
