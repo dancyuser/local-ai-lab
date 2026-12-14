@@ -54,6 +54,21 @@ class Pipeline(unittest.TestCase):
             c.insert(db,"test",(["NVMe"],))
             self.assertEqual(json.loads(db.execute("select value from test").fetchone()[0]),["NVMe"])
 
+    def test_custom_staging_no_output_text(self):
+        raw=[{"label":"warmup","engine":{"decode_tok_s":1},"usage":{"prompt_tokens":1}},{"label":"sample","text":"private","engine":{"decode_tok_s":40,"prompt_tokens":1000,"reused":100,"prompt_ms":100},"usage":{"prompt_tokens":1000,"completion_tokens":128},"client_ttft_s":0.2}]
+        result=c.sanitize_strata(raw)
+        self.assertEqual(result["format"],"strata-custom-evidence-v1")
+        self.assertEqual(len(result["samples"]),1)
+        self.assertEqual(result["samples"][0]["prefill_tps"],9000)
+        self.assertEqual(result["samples"][0]["actual_tokens"],1000)
+        self.assertNotIn("private",c.dump(result))
+        with sqlite3.connect(":memory:") as db:
+            db.executescript(c.SCHEMA)
+            c.insert(db,"benchmark_sources",("strata","https://example.org","adapter",None,"{}"))
+            c.normalize(db,{"source":"strata","path":"x","blob_sha":"y","revision":"z","data":result})
+            self.assertEqual(db.execute("select count(*) from staged_custom_samples").fetchone()[0],1)
+            self.assertEqual(db.execute("select count(*) from benchmark_runs").fetchone()[0],0)
+
     def test_snapshot_idempotent(self):
         with tempfile.TemporaryDirectory() as t:
             dest=Path(t); a=c.snapshot(dest,"seed",[{"a":1}]); b=c.snapshot(dest,"seed",[{"a":1}])
