@@ -6,6 +6,7 @@ on:
     branches: [main]
 permissions:
   contents: read
+  actions: read
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -15,3 +16,41 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: python3 scripts/community.py build
       - run: python3 scripts/community.py report
+      - run: python3 scripts/platform_cohorts.py
+      - name: Restore immutable first-intake artifact
+        if: github.event_name == 'pull_request' && github.head_ref == 'research/community-platform-cohorts-20261214' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/download-artifact@v4
+        with:
+          name: community-initial-qualification
+          run-id: 49257891745
+          github-token: ${{ github.token }}
+          path: out/previous-intake
+      - name: Rebuild full corpus and extend Strata staging
+        if: github.event_name == 'pull_request' && github.head_ref == 'research/community-platform-cohorts-20261214' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          mkdir -p out/import-snapshots
+          python3 - <<'PY'
+          import json, hashlib, shutil
+          from pathlib import Path
+          manifest=json.loads(Path("benchmarks/community/intake-2026-12-14.json").read_text())
+          source=Path("out/previous-intake/import-snapshots")
+          for row in manifest["sources"]:
+              p=source/row["snapshot"]
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==row["sha256"],p
+          for p in source.glob("*.jsonl"):
+              shutil.copy2(p,"out/import-snapshots")
+          for p in Path("benchmarks/community/snapshots").glob("*.jsonl"):
+              shutil.copy2(p,"out/import-snapshots")
+          PY
+          python3 scripts/community.py --snapshots out/import-snapshots refresh --source strata
+          python3 scripts/community.py --snapshots out/import-snapshots build
+          python3 scripts/community.py report
+          python3 scripts/platform_cohorts.py
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && github.head_ref == 'research/community-platform-cohorts-20261214' && github.event.pull_request.head.repo.full_name == github.repository
+        with:
+          name: community-platform-cohorts
+          path: |
+            out/community.sqlite
+            out/community/
+            out/import-snapshots/
