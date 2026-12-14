@@ -77,7 +77,7 @@ def sanitize_strata(data):
     if isinstance(data, dict) and isinstance(data.get("machine"), dict) and isinstance(data.get("results"), dict):
         m = data["machine"]
         machine = pick(m, "gpu gpu_vram_mib gpu_driver cpu cpu_cores cpu_threads ram_gib os storage strata_version strata_commit engine_version model quant context parallel_slots")
-        machine["gpu_detail"] = [pick(g, "pcie power_limit_w") for g in m.get("gpu_detail", [])]
+        machine["gpu_detail"] = [pick(g, "pcie power_limit_w") for g in (m.get("gpu_detail") or []) if isinstance(g,dict)]
         machine["engine_info"] = pick(m.get("engine_info") or {}, "kv drafting expert_slots experts kv_resident expert_cache_mib spec mtp_max prefill_cap")
         results = {}
         for k, v in data["results"].items():
@@ -87,8 +87,10 @@ def sanitize_strata(data):
                 results[k] = {n: summary_fields(z) for n, z in v.items() if isinstance(z, dict)}
             else:
                 results[k] = summary_fields(v)
+                if k=="agent":
+                    results[k].update(summary_fields({"decode_tps":v.get("turn_decode_tps"),"ttft_s":v.get("turn_ttft_s"),"prompt_tokens":v.get("last_turn_prompt_tokens"),"cache_hit_pct":v.get("hit_pct")}))
                 # Keep failure status, not private prompt/output/error text.
-                requests = v.get("requests", [])
+                requests = v.get("requests") or []
                 results[k]["failed_requests"] = sum(1 for r in requests if isinstance(r, dict) and r.get("ok") is False)
         return {"schema": data.get("schema"), "tool": data.get("tool"), "date": data.get("date"),
                 "params": pick(data.get("params") or {}, "runs think"), "machine": machine, "results": results}
@@ -98,8 +100,8 @@ def sanitize_strata(data):
                "run": pick(data.get("run") or {}, "id started_at status"), "hardware": pick(h, "cpu ram_bytes storage"),
                "software": pick(s, "os strata_commit engine_version build_kind"), "model": pick(m, "id revision source_revision quantization tokenizer_revision"),
                "configuration": pick(c, "context_tokens server_capacity kv_cache"), "requests": []}
-        out["hardware"]["gpus"] = [pick(g, "name memory_bytes memory_kind power_limit_w") for g in h.get("gpus", [])]
-        for r in data.get("requests", []):
+        out["hardware"]["gpus"] = [pick(g, "name memory_bytes memory_kind power_limit_w") for g in (h.get("gpus") or []) if isinstance(g,dict)]
+        for r in (data.get("requests") or []):
             q = pick(r, "id phase case_id repetition status finish_reason concurrency")
             for k, fields in (("tokens","input_tokens cached_tokens read_tokens output_tokens decode_tokens"),("timings","ttft_s total_s prompt_s decode_s first_answer_s"),("metrics","prompt_tps decode_tps")):
                 q[k] = pick(r.get(k) or {}, fields)
@@ -126,8 +128,12 @@ def github_import(s, dest, latest=False):
         if blob != x["sha"]:
             raise ValueError("Git blob digest mismatch")
         data = json.loads(raw)
-        clean = sanitize_basal(data) if s["id"] == "basalt" else sanitize_strata(data)
         row = {"source":s["id"],"repository":repo,"revision":ref,"path":path,"blob_sha":blob}
+        try:
+            clean = sanitize_basal(data) if s["id"] == "basalt" else sanitize_strata(data)
+        except (TypeError,ValueError,KeyError,AttributeError,IndexError) as e:
+            row["quarantine"]="unsupported field structure: "+type(e).__name__
+            return row
         if clean is None:
             row["quarantine"] = "unsupported upstream schema"
         else:
@@ -202,6 +208,8 @@ CREATE VIEW gpu_price_scenarios AS SELECT r.id run_id, a.hardware_id, p.id marke
 ALIASES = [("RTX 3060",12,"H10"),("NVIDIA GeForce RTX 3060",12,"H10"),("RTX 3090",24,"H01"),("NVIDIA GeForce RTX 3090",24,"H01"),("RTX 5060 Ti",16,"H02"),("NVIDIA GeForce RTX 5060 Ti",16,"H02"),("RTX 5070 Ti",16,"H26"),("RTX PRO 4000 Blackwell",24,"H21"),("Intel Arc Pro B60",24,"H141"),("Intel Arc Pro B65",32,"H142"),("Intel Arc Pro B70",32,"H143")]
 
 def insert(db, table, values, ignore=False):
+    # Source metadata sometimes uses arrays instead of strings (e.g. storage devices).
+    values=tuple(dump(v) if isinstance(v,(dict,list)) else v for v in values)
     db.execute("INSERT "+("OR IGNORE " if ignore else "")+"INTO "+table+" VALUES ("+",".join("?" for _ in values)+")", values)
 
 def metric(db, rid, workload, key, v, unit="tok/s", target=None, actual=None, cache=None):
