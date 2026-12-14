@@ -36,6 +36,15 @@ class UpgradeTests(unittest.TestCase):
         self.assertTrue(all(not s["purchase_ready"] for s in p["steps"]))
         self.assertTrue(all(not n["compatibility"]["fit_verified"] for n in g["nodes"]))
         self.assertTrue(any(e["action"]=="migrate_sp3" and "ram" in e["replaced_component_groups"] for e in g["edges"]))
+    def test_direct_vs_staged_and_cuda_gate(self):
+        g=ug.build("MR9D-3060-PALIT-NV3")
+        direct=g["goals"]["tier3_allow_migration"];staged=g["goals"]["tier3_via_selected_tier2"]
+        self.assertIsNotNone(direct);self.assertIsNotNone(staged)
+        self.assertLessEqual(direct["incremental_known_parts_range_rub"][1],staged["incremental_known_parts_range_rub"][1])
+        self.assertEqual(direct["target"]["gpu_offers"],["3090","3090"])
+        self.assertTrue(any("cuda_primary_policy" in e["hard_blocks"] for e in g["edges"]))
+        self.assertEqual(g["goals"]["tier3_sp3_destination"]["target"]["platform"],"SP3")
+        self.assertTrue(any(e["action"]=="replace_gpu_in_pair" for e in staged["steps"]))
     def test_sp3_not_budget_approved(self):
         g=ug.build("SP3-3060-PALIT-NV3")
         self.assertFalse(g["base_planning_eligible"])

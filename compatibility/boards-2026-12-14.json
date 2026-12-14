@@ -89,26 +89,67 @@
       "ram_max_gib": null,
       "channels": 8,
       "rdimm_support": true,
-      "ordinary_gpu_slots_max": null,
+      "ordinary_gpu_slots_max": 2,
       "pcie_options_reported": [
         {
-          "gen": 4,
+          "slot": "PCIE1",
+          "gen": 3,
           "width": 16,
           "count": 1,
-          "scope": "special x24 branch via butterfly card only; not ordinary slot"
+          "scope": "ordinary full-length x16, conservative spec table; block diagram labels Gen4, actual negotiated generation unknown"
         },
         {
+          "slot": "PCIE3",
+          "gen": 3,
+          "width": 16,
+          "count": 1,
+          "scope": "ordinary full-length x16, x8 when shared switch routes other half to PCIE4 per block diagram; exact occupancy verify"
+        },
+        {
+          "slot": "PCIE4",
+          "gen": 3,
+          "width": 8,
+          "count": 1,
+          "scope": "half-length x8 shared switch, not full x16 GPU slot"
+        },
+        {
+          "slot": "PCIE5",
           "gen": 4,
           "width": 8,
           "count": 1,
-          "scope": "same special x24 branch; not independent ordinary GPU socket"
+          "scope": "half-length x8, not full x16 GPU slot"
+        },
+        {
+          "slot": "PCIE6",
+          "gen": 4,
+          "width": 16,
+          "count": 1,
+          "scope": "special x24 via butterfly, not ordinary GPU slot"
+        },
+        {
+          "slot": "PCIE6",
+          "gen": 4,
+          "width": 8,
+          "count": 1,
+          "scope": "second branch of same special connector, not independent slot"
         }
       ],
       "source_ids": [
         "S139",
         "S280"
       ],
-      "notes": "EEB 305x330; mixed PCIe Gen3/4, shared links and riser constraints. Exact ordinary slot map not yet encoded. 2133 DIMM clock/QVL unverified; no proof 16 DIMMs work at selected rate."
+      "notes": "E16152 V2 February 2020 pp ix, 2-14, A-2: two ordinary full-length x16 slots; half-length x8 and proprietary x24 separate. Table has self-referential shared-slot wording; block diagram clarifies PCIE3/4 shared branch. PCIE1 Gen3 table vs Gen4 block diagram conflict. EEB 305x330; 2133 DIMM clock/QVL unverified.",
+      "storage_reference": {
+        "m2_connectors": 1,
+        "m2_lengths_mm": [
+          42,
+          60,
+          80,
+          110
+        ],
+        "oculink_gen3_x4_count": 6,
+        "adapter_and_boot_verified": false
+      }
     }
   ],
   "psu": {

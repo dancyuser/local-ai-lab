@@ -68,5 +68,5 @@ def evaluate(platform,devices,ram_gib,dimm_count,ssd_tb,data,hw,assumptions):
     return {"hard_blocks":hard,"unknown_gates":unknown,"reference_socket":board["socket"],
             "reference_dimm_slots":board["dimm_slots"],"reference_ram_max_gib":board["ram_max_gib"],
             "max_populated_channels":min(dimm_count,board["channels"]),"reference_pcie_options":board["pcie_options_reported"],
-            "actual_pcie_links":None,"nominal_dc_scenario_w":dc,"nominal_ac_scenario_w":ac,"measured_ac_w":None,
+            "reference_storage":board.get("storage_reference"),"actual_pcie_links":None,"nominal_dc_scenario_w":dc,"nominal_ac_scenario_w":ac,"measured_ac_w":None,
             "purchase_ready":False,"fit_verified":False,"source_ids":board["source_ids"]}

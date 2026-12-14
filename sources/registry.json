@@ -1281,7 +1281,7 @@
   {
     "id": "S139",
     "url": "https://dlcdnets.asus.com/pub/ASUS/mb/SocketSP3%284094%29/KRPA-U16/Manual/E16152_KRPA-U16_UM_V2_WEB.pdf",
-    "note": "Manual screenshots pp ix and 2-14: EEB 305x330, 16 DIMM, Gen3 and Gen4 mixed, special x24 connector, 6 Gen3 OCuLink; 2020 edition lists Rome.",
+    "note": "Manual screenshots pp ix and 2-14: EEB 305x330, 16 DIMM, Gen3 and Gen4 mixed, special x24 connector, 6 Gen3 OCuLink; 2020 edition lists Rome. Re-reviewed visually pp ix, 2-14, A-2 on Dec 14: PCIE1 Gen3 table/Gen4 block diagram conflict; PCIE3/4 shared switch; special x24 distinct; one M.2 and six OCuLink.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
   },
