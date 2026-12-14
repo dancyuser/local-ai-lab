@@ -77,7 +77,7 @@
     {
       "id": "SP3",
       "board": "H43",
-      "cpu": "H165",
+      "cpu": "H173",
       "sockets": 1,
       "ram_gib": 128,
       "dimm_count": 8,

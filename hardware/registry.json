@@ -2078,7 +2078,7 @@
     "notes": "Exact external test GPU class, board vendor unspecified; benchmark does not prove project fit."
   },
   {
-    "id": "H165",
+    "id": "H173",
     "name": "EPYC 7302P",
     "type": "cpu",
     "socket": "SP3",
