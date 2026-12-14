@@ -985,6 +985,78 @@
           }
         }
       ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-03-community-2x-mi50/results.json",
+      "blob_sha": "10d3c2b675ce540088ba72ea3d5ad7c869e1a34c",
+      "reviewed_readme": "docs/bench-results/2026-10-03-community-2x-mi50/README.md",
+      "readme_blob_sha": "8d0301fba07cc15418aa67990ea0793abfddc970",
+      "groups": [
+        {
+          "label": "IQ1_M Coder; 2x MI50; ctx131072; int8",
+          "sample_indices": null,
+          "run_path": "docs/bench-results/2026-10-03-community-2x-mi50/README.md",
+          "expected_samples": 9,
+          "mode": "median_by_actual_tokens",
+          "notes": "Pinned README explicitly names results.json, three fresh 256-token outputs per actual context."
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-04-community-v100-16gb-ram/results.json",
+      "blob_sha": "c8a5002ad821282db75f7be7a7be9e35ac027f42",
+      "reviewed_readme": "docs/bench-results/2026-10-04-community-v100-16gb-ram/README.md",
+      "readme_blob_sha": "4d46c5cb15acef516942319a33ab83ab1567c34d",
+      "groups": [
+        {
+          "label": "IQ1_M Coder; V100 PCIe 32GB; ctx131072; int8",
+          "sample_indices": null,
+          "run_path": "docs/bench-results/2026-10-04-community-v100-16gb-ram/README.md",
+          "expected_samples": 9,
+          "mode": "median_by_actual_tokens",
+          "notes": "Pinned README explicitly names results.json, three fresh 256-token outputs per actual context."
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-02-community-rtx-5060-ti-x2/results.json",
+      "blob_sha": "5b62534faad84a8ea5ee5ad49af12786ee7b19bd",
+      "reviewed_readme": "docs/bench-results/2026-10-02-community-rtx-5060-ti-x2/README.md",
+      "readme_blob_sha": "a2ceb2cdabe2b22200bc8c74e86943d15b78c933",
+      "groups": [
+        {
+          "label": "IQ3_XXS; 2x 5060 Ti; ctx262144; int8",
+          "sample_indices": null,
+          "run_path": "docs/bench-results/2026-10-02-community-rtx-5060-ti-x2/README.md",
+          "expected_samples": 9,
+          "mode": "median_by_actual_tokens",
+          "notes": "Pinned README explicitly names results.json, three fresh 256-token outputs per actual context."
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-04-community-2x-rtx3060/results.json",
+      "blob_sha": "0705a59533ea142363ab22e901a12779e366d71a",
+      "reviewed_readme": "docs/bench-results/2026-10-04-community-2x-rtx3060/README.md",
+      "readme_blob_sha": "729d9939b9ccf69bbc2c1e32c28a2fedf40f549c",
+      "groups": [
+        {
+          "label": "IQ3_S; 2x3060; ctx524288; int8",
+          "sample_indices": null,
+          "run_path": null,
+          "expected_samples": 9,
+          "mode": "metadata_only",
+          "notes": "Exact report identity, variable output 150–220 tokens and missing staged TTFT; not full metric reconciliation."
+        }
+      ]
     }
   ]
 }

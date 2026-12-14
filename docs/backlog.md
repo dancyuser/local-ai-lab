@@ -8,8 +8,8 @@ Historical work remains in Git history and dated reports. This is the current qu
 - Step 1: frozen normalized input corpus recovered and locked, full offline replay/regression CI, SQLite schema v1, source review S252–S263; see stabilization documentation.
 
 ## P0 — step 2: qualification (in progress)
-- Primary ledger covers all 81 priority URLs: 9 numeric-subset, 4 qualitative-subset, 6 blocked, 62 pending. 13 inspected subsets (including 7 prior), not complete source audits. Review 68 blocked/pending links and complete partial extraction; HTTP prefix is not review.
-- Six of 64 raw files (247/826 staged requests) bound to explicit configurations; 53 aggregate members verified, 194 metadata-only. All staged requests remain excluded from independent benchmark/ranking counts; finish remaining exact bindings and quality review.
+- Primary ledger covers all 81 priority URLs: 9 numeric-subset, 8 qualitative-subset, 6 blocked, 58 pending. 17 inspected subsets (including 7 prior), not complete source audits. Review 64 blocked/pending links and complete partial extraction; HTTP prefix is not review.
+- Ten of 64 raw files (283/826 staged requests) bound to explicit configurations; 80 aggregate members verified, 203 metadata-only. All staged requests remain excluded from independent benchmark/ranking counts; finish remaining exact bindings and quality review.
 - Cross-source dedup: URL/campaign candidates require experiment identity, not just shared link. Preserve provenance of all representations.
 - Selected SAGE/Splash/oMLX v0.8.4 measurements normalized as author-reported descriptive campaigns; finish additional release/cache/SSD data, exact artifacts and quality. No board-power to wall-power conversion; Apple unified memory separate. See stage2 report.
 - Resolve Basalt actual context and missing Strata quant; distinguish cached/fresh and allocation/actual/effective context. Review exact Qwen4 artifacts, DFlash/MTP and engine compatibility.
@@ -30,3 +30,5 @@ Historical work remains in Git history and dated reports. This is the current qu
 9. Generated UI/dashboard from canonical data, not a second source of truth.
 
 Accepted design constraints unchanged: initial 100k RUB, 850W normal/1000W AC cap, one GPU first, scalable base preferred, 64–128GiB initial / 256GiB planned, no purchase approval. ADR 0007 remains proposed.
+
+Pilot: `scripts/local_lab.py` and `scripts/bom_plan.py` provide a loopback-only synthetic smoke harness and separate planning estimates. See stage2-lab-bom report. Stage 2 remains open.
