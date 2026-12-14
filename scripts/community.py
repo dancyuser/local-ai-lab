@@ -195,7 +195,7 @@ CREATE TABLE legacy_benchmarks(id TEXT PRIMARY KEY, metadata TEXT NOT NULL);
 CREATE TABLE discovery_results(id TEXT PRIMARY KEY, source_id TEXT REFERENCES benchmark_sources(id), original_url TEXT, metadata TEXT);
 CREATE TABLE system_boms(system_id TEXT REFERENCES systems(id), total_rub REAL CHECK(total_rub>0), verified INTEGER CHECK(verified IN(0,1)), evidence TEXT, PRIMARY KEY(system_id,evidence));
 CREATE VIEW measured_metrics AS SELECT r.id run_id,r.source_id,r.permalink,r.protocol,r.evidence_class,r.status,r.comparison_scope,r.context_tokens,r.kv,r.thinking,s.cpu,s.topology_status,mc.ram_gib,mc.ram_gbps,a.name model,a.quant,e.name engine,e.version engine_version,e.commit_sha,m.workload,m.metric,m.value,m.unit,m.sample_n,m.low,m.high,m.target_tokens,m.actual_tokens,m.cache_state FROM benchmark_runs r JOIN systems s ON r.system_id=s.id JOIN memory_configs mc ON s.memory_id=mc.id JOIN model_artifacts a ON r.model_id=a.id JOIN engine_builds e ON r.engine_id=e.id JOIN benchmark_metrics m ON r.id=m.run_id;
-CREATE VIEW gpu_price_scenarios AS SELECT r.id run_id, a.hardware_id, p.id market_id,p.price_rub,p.observed,p.budget_eligible,p.decision,m.value decode_tps,1000*m.value/p.price_rub gpu_only_tps_per_1000_rub FROM benchmark_runs r JOIN gpu_devices g ON g.system_id=r.system_id JOIN gpu_aliases a ON a.name=g.name AND a.vram_gib=g.vram_gib JOIN market_gpu_links l ON l.hardware_id=a.hardware_id JOIN marketplace p ON p.id=l.market_id JOIN benchmark_metrics m ON m.run_id=r.id WHERE (SELECT COUNT(*) FROM gpu_devices g2 WHERE g2.system_id=r.system_id)=1 AND (SELECT topology_status FROM systems s WHERE s.id=r.system_id)='reported' AND p.price_rub>0 AND m.metric='decode' AND m.workload IN ('short_chat','community_aggregate') AND r.status='reported';
+CREATE VIEW gpu_price_scenarios AS SELECT r.id run_id, a.hardware_id, p.id market_id,p.price_rub,p.observed,p.budget_eligible,p.decision,m.value decode_tps,1000*m.value/p.price_rub gpu_only_tps_per_1000_rub FROM benchmark_runs r JOIN gpu_devices g ON g.system_id=r.system_id JOIN gpu_aliases a ON a.name=g.name AND a.vram_gib=g.vram_gib JOIN market_gpu_links l ON l.hardware_id=a.hardware_id JOIN marketplace p ON p.id=l.market_id JOIN benchmark_metrics m ON m.run_id=r.id WHERE (SELECT COUNT(*) FROM gpu_devices g2 WHERE g2.system_id=r.system_id)=1 AND (SELECT topology_status FROM systems s WHERE s.id=r.system_id)='reported' AND p.price_rub>0 AND m.metric='decode' AND m.workload IN ('short_chat','community_aggregate') AND r.status='reported' AND r.evidence_class IN ('A','B','C');
 """
 ALIASES = [("RTX 3060",12,"H10"),("NVIDIA GeForce RTX 3060",12,"H10"),("RTX 3090",24,"H01"),("NVIDIA GeForce RTX 3090",24,"H01"),("RTX 5060 Ti",16,"H02"),("NVIDIA GeForce RTX 5060 Ti",16,"H02"),("RTX 5070 Ti",16,"H26"),("RTX PRO 4000 Blackwell",24,"H21"),("Intel Arc Pro B60",24,"H141"),("Intel Arc Pro B65",32,"H142"),("Intel Arc Pro B70",32,"H143")]
 
@@ -221,13 +221,19 @@ def normalize(db, row):
         insert(db,"quarantine",(source,path,row["revision"],blob,row["quarantine"]))
         return False
     d = row["data"]
-    if source=="rigbase":
+    if source=="rigbase" and d.get("format")!="reviewed-v1":
         insert(db,"discovery_results",(rid,source,d.get("source"),dump(d)),True)
         return False
     gpus, cpu, sockets, os, storage, ram, bw, model, quant, artifact_revision, version, commit, protocol, kv, ctx, think = [],None,None,None,None,None,None,None,None,None,None,None,None,None,None,None
     topology, evidence, status = "unknown","C","reported"
     permalink = "https://github.com/"+row["repository"]+"/blob/"+row["revision"]+"/"+path if row.get("repository") else sources()[source]["url"]
-    if source == "basalt":
+    if d.get("format")=="reviewed-v1":
+        gpus=d.get("gpus") or [];topology="reported" if gpus else "unknown"
+        cpu,sockets,os,storage,ram,bw,model,quant,artifact_revision,version,commit,protocol,kv,ctx,think=(d.get(k) for k in ("cpu","cpu_sockets","os","storage","ram_gib","ram_gbps","model","quant","artifact_revision","engine_version","engine_commit","protocol","kv","context_tokens","thinking"))
+        date=d.get("date");status=d.get("status","reported");evidence=d.get("evidence_class","C")
+        if evidence not in ("A","B","C","D","E"):raise ValueError("invalid evidence class")
+        if isinstance(d.get("original_url"),str) and d["original_url"].startswith("https://"):permalink=d["original_url"]
+    elif source == "basalt":
         gpus = d.get("gpus") or []
         topology = "reported" if gpus else "unknown"
         cpu,os,ram,bw = (d.get(k) for k in ("cpu","os","ram_gib","ram_gbps"))
@@ -269,12 +275,19 @@ def normalize(db, row):
     for i,g in enumerate(gpus):
         insert(db,"gpu_devices",(sysid,i,g.get("name"),number(g.get("vram_gib")),number(g.get("power_w")),g.get("pcie"),number(g.get("h2d_gbps")),g.get("numa")),True)
     aid=digest([source,model,quant,artifact_revision]);insert(db,"model_artifacts",(aid,model,quant,artifact_revision,source),True)
-    ename=source if source!="llm-speed" else engine
+    ename=d.get("engine") if d.get("format")=="reviewed-v1" else source if source!="llm-speed" else engine
     eid=digest([ename,version,commit]);insert(db,"engine_builds",(eid,ename,version,commit,None),True)
     # No strict cross-engine ranking without artifact hashes, matching workload and exact versions.
     scope="descriptive_only" if not (artifact_revision and version and protocol and status=="complete") else "protocol_candidate"
+    if evidence in ("D","E"):
+        scope="claim_or_estimate"
     insert(db,"benchmark_runs",(rid,source,path,blob,row["revision"],permalink,sysid,aid,eid,date,protocol,dump(kv) if isinstance(kv,(dict,list)) else kv,number(ctx),think,evidence,status,scope,dump({"provenance":row.get("repository"),"reported_topology":d.get("topology_verified_from_report"),"hardware_verified":False})))
-    if source=="basalt":
+    if d.get("format")=="reviewed-v1":
+        for m in d.get("metrics",[]):
+            metric(db,rid,m["workload"],m["metric"],m["value"],m.get("unit","tok/s"),m.get("target_tokens"),m.get("actual_tokens"),m.get("cache_state"))
+        for fail in d.get("failures",[]):
+            insert(db,"benchmark_failures",(rid,fail["workload"],fail["status"],fail["count"]))
+    elif source=="basalt":
         for k,w in [("prefill_16k_tps","prefill_16k"),("prefill_64k_tps","prefill_64k"),("decode_tps","community_aggregate"),("decode_conv_tps","conversation"),("decode_struct_tps","structured"),("decode_prose_tps","prose")]:
             metric(db,rid,w,"prefill" if k.startswith("prefill") else "decode",d.get(k),target=16384 if "16k" in w else 65536 if "64k" in w else None)
         for w,k in [("conversation","conv"),("structured","struct"),("prose","prose")]:
@@ -351,7 +364,7 @@ def report(db_path,out):
     queries={
       "observations":"SELECT * FROM measured_metrics ORDER BY source_id,model,workload,metric,value DESC",
       "gpu_configurations":"SELECT r.id run_id,r.source_id,r.permalink,s.cpu,s.cpu_sockets,s.topology_status,mc.ram_gib,mc.ram_gbps,g.* FROM benchmark_runs r JOIN systems s ON r.system_id=s.id JOIN memory_configs mc ON s.memory_id=mc.id JOIN gpu_devices g ON s.id=g.system_id",
-      "cohorts":"SELECT source_id,protocol,model,quant,engine_version,commit_sha,kv,context_tokens,workload,metric,COUNT(*) n,MIN(value) min_value,MAX(value) max_value FROM measured_metrics WHERE status IN ('reported','complete') GROUP BY source_id,protocol,model,quant,engine_version,commit_sha,kv,context_tokens,workload,metric",
+      "cohorts":"SELECT source_id,protocol,model,quant,engine_version,commit_sha,kv,context_tokens,workload,metric,COUNT(*) n,MIN(value) min_value,MAX(value) max_value FROM measured_metrics WHERE status IN ('reported','complete') AND evidence_class IN ('A','B','C') GROUP BY source_id,protocol,model,quant,engine_version,commit_sha,kv,context_tokens,workload,metric",
       "gpu_price_scenarios":"SELECT * FROM gpu_price_scenarios",
       "failures":"SELECT * FROM benchmark_failures",
       "quarantine":"SELECT * FROM quarantine",
