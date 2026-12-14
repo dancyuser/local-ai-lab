@@ -1,28 +1,26 @@
-# Procurement
+# Procurement — Tier 2 first
 
-1. Verify power budget and measure existing equipment.
-2. Test small models on existing devices before purchases.
-3. Select target GPU and motherboard together: physical spacing, PCIe electrical lanes, Above 4G, BIOS, driver support, RAM channels.
-4. Prioritize reusable PSU, case, cooling, 1TB+ NVMe, 32–64GiB RAM. Select actual PSU on measured demand and headroom.
-5. Compare RTX 3090 and 5060 Ti 16GB; CMP 50HX only after verification. Do not buy V100 carrier or six-slot mining platform first.
-6. Add second GPU only when tests demonstrate memory or throughput bottleneck.
+[ADR 0008](../decisions/0008-tier2-first.md) governs; [canonical tiers](../builds/tiers.json). Earlier Endgame-first expansion and weighted scoring are historical.
 
-Hard gates: electrical limits, verified compatibility, used equipment health, total upgrade cost. Score capacity 25%, cost 20%, efficiency 20%, software 15%, upgrade 10%, reliability 5%, noise 5%. Unknowns block purchase recommendation. Prices are historical observations, not offers.
+## Target and sequence
 
-## Dec 12 update
-Tier 1L: compare 12GiB Ampere with 24GiB 3090 using Strata/Magnitude; no purchase until price and useful-task test. 2TB NVMe preferred if multiple 200GB-class artifacts or defensive dataset planned. Assess random I/O, thermal throttling, endurance and lanes. 64GiB RAM expandable to 128GiB; 128GiB specifically justified by DSX reference, not mandatory on day one. V100 PCIe 32GiB re-enters watchlist; SXM2 carrier still deferred. Keep 1000W AC ceiling.
+1. Tier 0: inventory existing devices, test useful tasks and qualify electrical/cooling constraints before load.
+2. Tier 1: one GPU, <=100000 RUB all-in, 64–128 GiB RAM, 1–2 TB SSD. Prefer reusable single-socket base through Tier 2.
+3. Tier 2: exactly two GPU pools, 24–48 GiB aggregate target (higher by replacement if justified), 128–256 GiB RAM, 2–4 TB SSD; effective 256–512Ki context conditional on quality. 700 W preferred and 850 W upper modeled AC screen; separate 1000 W actual ceiling and circuit qualification.
+4. X99, KRPA and H12 possible permanent platforms; ROMED8/WRX80 alternatives if justified. Eight channels/Gen4 desirable not mandatory. Document two suitable GPU connections with simultaneous storage and ECC/RDIMM capacity; no premium solely for Tier 3.
+5. Compare RTX3060, 4060Ti/5060Ti 16GB, 3090, professional alternatives and conditional native V100 PCIe. CUDA/Linux primary. One GPU first; add/replace on measured limitation. No automatic pooling or unqualified modifications.
+6. Compare full delivered cost, net lifecycle costs, retained assets, delayed resale, useful task quality, wall energy, stability and noise. No score overrides hard gates.
+7. Tier 3 optional only after measured bottleneck.
 
-## Superseding policy: Endgame-first
-See [ADR 0002](../decisions/0002-endgame-first.md). Base chosen against Tier 3 before GPU purchase; target 3–4 GPU connectivity, 256–512GiB RAM, 8–16TB NVMe, 96–128GiB VRAM under 1000W AC. Prefer SP3 and compare WRX80/dual X99; verify full topology and lifecycle cost. New scoring in ADR 0002 supersedes previous score. If <100k start cannot fit scalable base + GPU, stage the acquisition rather than silently compromise expansion.
+## Hard gates and evidence stages
 
-## Lifecycle update
-[ADR 0003](../decisions/0003-power-lifecycle.md) permits replacement/resale as well as adding GPUs. Track [price history](../marketplace/price-history.json), compare net upgrade cost and retained capacity per watt. Four slots are expansion options, not required population. No assumption of depreciation rate.
+- Pre-purchase: exact board/CPU/BIOS, DIMM type, two-GPU/storage topology, geometry, PSU revision/cables, cooling, full delivered cost, condition, stock and protected test/return terms.
+- Physical acceptance: actual ECC operation, negotiated links, concurrent storage, health tests, sustained runtime/task quality and measured AC after circuit review. Quote and CI are not physical qualification.
+- Unknown gate = hold; explicit infeasibility preferable to incomplete basket. New PSU and boot SSD preferred; used GPU/RAM subject to acceptance. No purchase approved.
 
-## Plateau-first update
-NVIDIA CUDA/Linux primary, AMD GPU alternate not mixed baseline. Acquire one GPU first; verify 95%/90% performance gates before adding or replacing. Track professional low-power GPU candidates, same-vendor heterogeneous layer/expert splits and cooling/PSU requirements. See ADR 0004.
+## Tools and evidence
 
-## Current RAM and marketplace policy
-[ADR 0006](../decisions/0006-right-sized-ram.md) supersedes earlier RAM targets: 64–128GiB start, 128GiB preferred, 256GiB endgame, 512GiB optional; no 1–2TiB requirement. [Avito playbook](avito-playbook.md), [search queries](avito-watchlist.json). No live offers verified in this update.
-
-## Retail component qualification — 2026-12-13
-See [retail components and SSD fit](../docs/retail-components-2026-12-13.md). New case, PSU, fans and boot SSD preferred subject to cost; used ECC RDIMM lots remain candidates. No catalog-only observation qualifies as an actual checkout price. First boot: native M.2 on CH8 subject to UEFI test; SATA fallback on X10DRD-iNT until PCIe NVMe boot proven. No architecture change.
+- [Market Watch](../docs/market-watch.md), [Avito playbook](avito-playbook.md); [historical watchlist](avito-watchlist.json) discovery only; current [targets](../marketplace/watch/targets.json).
+- [Retail/SSD review](../docs/retail-components-2026-12-13.md), [historical price ceilings](price-ceilings-2026-12-12.md), [market reassessment](market-reassessment-2026-12-12.md): dated evidence, not current quotes.
+- [Tier 2 planning](../docs/tier2-first-2026-12-14.md), [qualification](../docs/tier2-qualification-2026-12-14.md), [resale](../docs/lifecycle-resale-2026-12-14.md): scripts/tier2_planning.py primary; legacy multi-GPU reports historical/optional.
+- [Active backlog](../docs/backlog.md). Previous procurement policy remains available in Git history.

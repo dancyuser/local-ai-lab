@@ -4,6 +4,12 @@
 
 **Проектные рамки:** старт до 100 000 RUB; одна GPU на старте, ровно две в основной конфигурации; предпочтение односокетной платформе; предельная расчетная мощность станции 1000 W AC, не гарантия безопасности электросети. Никаких персональных данных, приватных документов и исходных скриншотов объявлений в публичном репозитории.
 
+## Актуальная архитектура и roadmap
+
+- [Decision index](decisions/README.md), [ADR 0008](decisions/0008-tier2-first.md): Tier 2 first; прежние требования 3–4 GPU отменены.
+- [Roadmap](docs/backlog.md), [research status](docs/research-status.json), [Issues](https://github.com/dancyuser/local-ai-lab/issues).
+- [Правила агентов](AGENTS.md). Канонические цели: `builds/tiers.json`; основной отчёт: `scripts/tier2_planning.py`.
+
 ## Навигация
 
 | Раздел | Содержимое |
@@ -19,7 +25,7 @@
 | [power](power/README.md) | Расчет мощности |
 | [procurement](procurement/README.md) | Приоритет закупок |
 | [sources](sources/registry.json) | Первичные и вторичные источники |
-| [decisions](decisions/0001-baseline.md) | Архитектурные решения |
+| [decisions](decisions/README.md) | Архитектурные решения |
 | [methodology](docs/methodology.md) | Схема данных и верификация |
 | [scripts](scripts/validate.py) | Проверка структуры реестров |
 
@@ -36,7 +42,7 @@
 - [Source review 2026-12-12](docs/source-review-2026-12-12.md)
 - [Defensive datasets](datasets/registry.json)
 
-- [ADR 0002: Endgame-first](decisions/0002-endgame-first.md)
+- [ADR 0002: historical Endgame-first (superseded expansion)](decisions/0002-endgame-first.md)
 
 - [Avito search and evaluation guide](procurement/avito-playbook.md)
 - [Avito query registry](procurement/avito-watchlist.json)
