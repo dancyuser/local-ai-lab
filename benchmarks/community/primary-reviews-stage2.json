@@ -217,6 +217,13 @@
       "evidence": "https://github.com/geerlingguy/ai-benchmarks/issues/40#issuecomment-3619399420",
       "source_ids": [],
       "note": "2025 RTX3060 12GB Vulkan Pi vs Core Ultra 265K (different builds 933414c0b/d8c0a7b08): Llama2 13B Q4_K_M tg128 32.79 vs 32.28, pp512 1007.65 vs 1015.72; desktop gpt-oss original long test OOM, reduced test tg128 83.96. Do not suppress failure or infer wall power."
+    },
+    {
+      "url": "https://github.com/ValerioDolci/capy-flash/issues/11",
+      "state": "qualitative_subset",
+      "evidence": "https://github.com/ValerioDolci/capy-flash/issues/11#issuecomment-6390799415",
+      "source_ids": [],
+      "note": "Oct 19–26 2026: 2x RTX5080 PCIe4 x16, EPYC7F52 AVX2, 8x32 DDR4-3200 reported MLC135–140GB/s. Capy Flash v0.7.0 AVX2 path; v0.7.2 CPU threads 8/15 129.9/139.1 median tok/s on same 53-turn replay, cached share .901. v0.7.5 CUDA13.4, 15 physical threads: calibrate 152.1 vs off 155.4, default 149.6 vs 152.2, 53/53, TTFT1.36/1.36 and 1.35/1.35 respectively. Reported copy 26.2–26.3GB/s, 4096 calls calibration. Warm second run differs in cache and expert residency. No measured wall power, exact artifact hash, audited prompt lengths/quality or independent run import; do not equate to target hardware or fresh long context. Source comments #6376665597, #6389728850, #6390799415."
     }
   ]
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 — 2026-12-14 (Tier 2 first)
+
+- Adopt exactly two GPUs as the main endpoint; Tier 3 optional. Add resale-aware target-state coverage for two GPUs, H12 as optional priced migration, power screens, per-pool memory scenarios, exact reported pair evidence coverage and a new Capy Flash primary-source review. No performance prediction or verified BOM.
+
 ## 0.5.9 — 2026-12-14 (multi-GPU power scenarios)
 
 - Add H12SSL-i historical migration bundle and ROMED8-2T reference topology; optional four-GPU upgrade DAG and assumed per-GPU power ceilings, integrated with resale-aware lifecycle search. Add offline nvbandwidth adapter. No power setting or real hardware test performed.

@@ -34,3 +34,5 @@ jobs:
       - run: python3 scripts/lifecycle_optimizer.py
 
       - run: python3 scripts/multigpu_planning.py
+
+      - run: python3 scripts/tier2_planning.py

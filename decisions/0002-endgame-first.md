@@ -19,3 +19,5 @@ SP3 EPYC 7002/7003 single socket (H12/H13, S45–S47) is primary research path; 
 For each base, record motherboard revision and CPU, lanes and slot sharing, RAM max and channel population, GPU geometry, storage topology, idle/loaded host W, PSU, complete start/end BOM, upgrade loss (net proceeds from removed parts), cost and evidence confidence. Reject unverified topology for recommended final BOM. Score upgradeability 25%, endgame capacity 20%, total lifecycle cost 20%, efficiency 15%, software 10%, reliability 5%, noise 5%. Safety/compatibility are hard gates. Software improvements may defer GPU purchases, never reduce the base expansion requirement.
 
 **Correction:** power assumptions and capacity targets superseded by [ADR 0003](0003-power-lifecycle.md). Do not compare different per-card caps as a scaling test.
+
+**Supersession (2026-12-14):** [ADR 0008](0008-tier2-first.md) replaces mandatory 3–4 GPU endgame expansion, old mandatory endgame capacity and scoring. Same-base modularity through Tier 2 remains preferred; Tier 3 not a purchasing gate.
