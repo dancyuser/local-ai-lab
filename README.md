@@ -49,3 +49,5 @@
 - [Retail component and SSD compatibility review 2026-12-13](docs/retail-components-2026-12-13.md)
 
 - [Qwen4 35B-A3B external GPU benchmark review 2026-12-14](docs/gpu-tier-list-qwen4-2026-12-14.md)
+
+- [Community benchmark pipeline](benchmarks/community/README.md) — normalized SQLite, reproducible source snapshots, import and analytics.

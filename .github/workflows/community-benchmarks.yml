@@ -1,0 +1,46 @@
+name: Community benchmark pipeline
+on:
+  workflow_dispatch:
+    inputs:
+      full_refresh:
+        description: Download pinned external data and emit an artifact
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/validate.py
+      - run: python3 -m unittest discover -s tests -v
+      - run: python3 scripts/community.py build
+      - run: python3 scripts/community.py report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: community-seed-analysis
+          path: out/
+  refresh:
+    if: inputs.full_refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned snapshots
+        id: fetch
+        continue-on-error: true
+        run: python3 scripts/community.py refresh --source all
+      - run: python3 scripts/community.py build
+      - run: python3 scripts/community.py report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: community-refreshed-data
+          path: |
+            out/
+            benchmarks/community/snapshots/
+      - name: Enforce complete network intake
+        if: steps.fetch.outcome != 'success'
+        run: exit 1

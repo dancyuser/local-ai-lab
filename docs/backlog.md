@@ -32,3 +32,8 @@
 ## Qwen4 GPU comparison 2026-12-14
 - P0: reproduce 32K speed and actual 128/256/512/1024Ki filled results separately with 3060 12GB; compare 64/128GiB host and Gen3 vs Gen4. Record same artifact, draft/KV, quality, wall power, peak memory and I/O.
 - P1: native V100 16GB qualification (SKU, cooling, power, legacy CUDA); RTX3080 10GB / 5060 8GB alternatives; RTX5060Ti Basalt conditional test against 3090, llama.cpp and Strata. See [external report](gpu-tier-list-qwen4-2026-12-14.md); author tier not production readiness.
+
+## Community benchmark pipeline — 2026-12-14
+- Implemented: independent append-only evidence layer, four source adapters, reviewed manual intake, normalized DB, CSV outputs, conservative source-level dedup and price-scenario linkage. See [implementation and gates](../benchmarks/community/README.md).
+- P0: complete bulk refresh and review manifest; curate unsupported sources, resolve artifact identities, topology and source duplicates. Test CPU/RAM/PCIe matched cohorts, not uncontrolled headline speeds.
+- P1: verified full BOM and wall energy/task outcomes before ROI or energy rankings; no automatic changes to ADRs.

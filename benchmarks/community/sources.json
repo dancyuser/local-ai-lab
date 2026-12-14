@@ -1,0 +1,221 @@
+[
+  {
+    "id": "basalt",
+    "priority": 0,
+    "kind": "github_tree",
+    "repository": "jesdga95/basalt",
+    "ref": "d32cac97a3cb7e4759e98b30bd46b7a18ecba539",
+    "prefix": "docs/community/runs/",
+    "suffix": ".json",
+    "url": "https://github.com/jesdga95/basalt/blob/main/docs/community.md",
+    "license": "MIT repository; attribution retained",
+    "status": "adapter",
+    "discovered_files": 433,
+    "limitations": "Fixed preset; excludes SSD expert reads; power limit not actual watts; versions vary."
+  },
+  {
+    "id": "strata",
+    "priority": 0,
+    "kind": "github_tree",
+    "repository": "Niko1221/Strata",
+    "ref": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+    "prefix": "docs/bench-results/",
+    "suffix": "/results.json",
+    "url": "https://github.com/Niko1221/Strata/blob/main/docs/COMMUNITY_BENCHMARKS.md",
+    "license": "MIT repository; attribution retained",
+    "status": "adapter",
+    "discovered_files": 149,
+    "limitations": "Several custom schemas; unsupported formats quarantine; machine.gpu may list only primary device."
+  },
+  {
+    "id": "rigbase",
+    "priority": 0,
+    "url": "https://getrigbase.com/data/",
+    "status": "adapter",
+    "limitations": "CSV schema documented; direct download unavailable in chat. Imported into discovery only, not independent benchmark rows. Verify primary source before promotion.",
+    "download": "https://getrigbase.com/data/builds.csv",
+    "license": "CC BY 4.0 (compilation), retain original source URL"
+  },
+  {
+    "id": "openllmtest",
+    "priority": 0,
+    "url": "https://github.com/openllmtest/llm-community-benchmarks",
+    "status": "schema_and_license_review",
+    "limitations": "Protocol 1.0 excluded; 1.1 vs 1.2 separate; data license not verified."
+  },
+  {
+    "id": "localmaxxing",
+    "priority": 0,
+    "url": "https://www.localmaxxing.com/en",
+    "status": "schema_and_license_review",
+    "limitations": "GET endpoint documented, limit/offset pagination; code MIT does not establish data redistribution license. Review terms before mass ingestion.",
+    "api": "https://www.localmaxxing.com/api/speed-tests",
+    "api_docs": "https://www.localmaxxing.com/en/api-docs"
+  },
+  {
+    "id": "llm-speed",
+    "priority": 0,
+    "url": "https://llm-speed.com/data",
+    "download": "https://llm-speed.com/data/runs.json",
+    "status": "adapter",
+    "license": "CC BY 4.0",
+    "limitations": "Bulk summary only, not independently signature-verified; full run metadata required for ranking."
+  },
+  {
+    "id": "llamaperf",
+    "priority": 0,
+    "url": "https://llamaperf.com/",
+    "status": "primary_link_review",
+    "limitations": "Aggregated claims may overlap other data; avoid numerical duplicate imports."
+  },
+  {
+    "id": "llamacpp-15013",
+    "priority": 1,
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/15013",
+    "status": "manual_review",
+    "limitations": "CUDA; preserve original comment permalink, workload and version."
+  },
+  {
+    "id": "llamacpp-15021",
+    "priority": 1,
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/15021",
+    "status": "manual_review",
+    "limitations": "ROCm; preserve original comment permalink, workload and version."
+  },
+  {
+    "id": "llamacpp-23313",
+    "priority": 1,
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/23313",
+    "status": "manual_review",
+    "limitations": "SYCL; preserve original comment permalink, workload and version."
+  },
+  {
+    "id": "llamacpp-10879",
+    "priority": 1,
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/10879",
+    "status": "manual_review",
+    "limitations": "Vulkan; preserve original comment permalink, workload and version."
+  },
+  {
+    "id": "llamacpp-6373",
+    "priority": 1,
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/6373",
+    "status": "manual_review",
+    "limitations": "general; preserve original comment permalink, workload and version."
+  },
+  {
+    "id": "llamacpp-4167",
+    "priority": 1,
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+    "status": "manual_review",
+    "limitations": "Metal; preserve original comment permalink, workload and version."
+  },
+  {
+    "id": "llamacpp-30069",
+    "priority": 1,
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/30069",
+    "status": "manual_review",
+    "limitations": "ARM; preserve original comment permalink, workload and version."
+  },
+  {
+    "id": "llamacpp-11733",
+    "priority": 1,
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/11733",
+    "status": "manual_review",
+    "limitations": "dual EPYC; preserve original comment permalink, workload and version."
+  },
+  {
+    "id": "llamacpp-11765",
+    "priority": 1,
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/11765",
+    "status": "manual_review",
+    "limitations": "CPU-only; preserve original comment permalink, workload and version."
+  },
+  {
+    "id": "llamacpp-28248",
+    "priority": 1,
+    "url": "https://github.com/ggml-org/llama.cpp/discussions/28248",
+    "status": "manual_review",
+    "limitations": "expert cache; preserve original comment permalink, workload and version."
+  },
+  {
+    "id": "polystrata",
+    "priority": 1,
+    "url": "https://github.com/simplexai-labs/PolyStrata/blob/main/docs/COMMUNITY_BENCHMARKS.md",
+    "status": "manual_review",
+    "limitations": "Fork reports overlap Strata; custom data and source comments."
+  },
+  {
+    "id": "b70-bench",
+    "priority": 1,
+    "url": "https://github.com/riceharvest/b70-bench/blob/main/RESULTS.md",
+    "status": "schema_and_license_review",
+    "limitations": "Fixed 7B/27B/MoE test, SYCL vs Vulkan and deep context; result issue schema not yet verified."
+  },
+  {
+    "id": "intel-arc-pro",
+    "priority": 1,
+    "url": "https://github.com/ninabot-ch/intel-arc-pro-benchmarks",
+    "status": "manual_review"
+  },
+  {
+    "id": "ktransformers",
+    "priority": 1,
+    "url": "https://ktransformers.net/en/benchmarks",
+    "status": "manual_review"
+  },
+  {
+    "id": "ik-llama",
+    "priority": 1,
+    "url": "https://github.com/ikawrakow/ik_llama.cpp/discussions/1544",
+    "status": "manual_review"
+  },
+  {
+    "id": "ik-numa",
+    "priority": 1,
+    "url": "https://github.com/ikawrakow/ik_llama.cpp/discussions/2030",
+    "status": "manual_review"
+  },
+  {
+    "id": "openbenchmarking",
+    "priority": 1,
+    "url": "https://openbenchmarking.org/test/pts/llama-cpp",
+    "status": "manual_review"
+  },
+  {
+    "id": "token-atlas",
+    "priority": 2,
+    "url": "https://tokatlas.github.io/",
+    "status": "discovery_only"
+  },
+  {
+    "id": "modelrigs",
+    "priority": 2,
+    "url": "https://modelrigs.com/benchmarks",
+    "status": "discovery_only"
+  },
+  {
+    "id": "llm-bench",
+    "priority": 2,
+    "url": "https://llm-bench.io/",
+    "status": "discovery_only"
+  },
+  {
+    "id": "tps-ai",
+    "priority": 2,
+    "url": "https://tokenspersecond.ai/",
+    "status": "discovery_only"
+  },
+  {
+    "id": "metrillm",
+    "priority": 2,
+    "url": "https://metrillm.dev/",
+    "status": "discovery_only"
+  },
+  {
+    "id": "localscore",
+    "priority": 2,
+    "url": "https://www.localscore.ai/",
+    "status": "discovery_only"
+  }
+]
