@@ -8,3 +8,6 @@ raw/
 *.safetensors
 .env
 __pycache__/
+
+# Derived analysis; immutable normalized JSONL is tracked
+/out/
