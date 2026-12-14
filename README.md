@@ -74,3 +74,5 @@
 - [Compatibility, interconnect and staged upgrade graph](docs/compatibility-upgrades-2026-12-14.md)
 
 - [Lifecycle optimization: resale, replacement inventory and cash flow](docs/lifecycle-resale-2026-12-14.md)
+
+- [Multi-GPU power scenarios and interconnect profiling](docs/multigpu-power-2026-12-14.md)

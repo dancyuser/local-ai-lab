@@ -61,6 +61,7 @@ def transition(lots,u,v,e,gpus,market,rates):
         if oid in ("AV-211","AV-217","AV-310"):cat,groups="ram",("ram",)
         elif oid in ("RT-006","RT-010"):cat,groups="storage",("storage",)
         elif oid=="AV-286":cat,groups="platform",("board_cpu",)
+        elif oid=="AV-292":cat,groups="platform",("board_cpu","case","cooler","psu")
         elif oid in {gpus[i]["offer"] for i in added}:continue
         else:raise ValueError("untracked purchase "+oid)
         out.append(lot(oid,cat,market[oid]["price_rub"]*q,groups))
@@ -95,7 +96,7 @@ def optimize(base_id,rates,budget=100000,ac_upper=None,graph=None,monthly_saving
     if graph["base_id"]!=base_id:raise ValueError("graph identity")
     nodes={state(n):n for n in graph["nodes"]};start=state(graph["start"]);edges=defaultdict(list)
     def allowed(n):
-        c=n["compatibility"];ac=c["nominal_ac_scenario_w"]
+        c=n["compatibility"];ac=c.get("scenario_ac_w",c["nominal_ac_scenario_w"])
         return not c["hard_blocks"] and (ac_upper is None or ac is not None and ac[1]<=ac_upper)
     for e in graph["edges"]:
         u,v=state(e["from"]),state(e["to"])
@@ -103,7 +104,7 @@ def optimize(base_id,rates,budget=100000,ac_upper=None,graph=None,monthly_saving
     # The graph is acyclic: migration, GPU count/capacity, RAM or storage strictly increases.
     def order(s):
         n=nodes[s]
-        return (int(s[0]=="SP3"),len(s[1]),n["aggregate_vram_capacity_gib"],s[2],s[4],s)
+        return ({"SP3":1,"H12":2}.get(s[0],0),len(s[1]),n["aggregate_vram_capacity_gib"],s[2],s[4],s)
     for u,links in edges.items():
         if any(order(v)<=order(u) for v,e in links):raise ValueError("nonmonotone graph")
     # State + full remaining lot inventory + reached any Tier2. Keep label with least net high cost.
@@ -135,8 +136,8 @@ def optimize(base_id,rates,budget=100000,ac_upper=None,graph=None,monthly_saving
     goals={}
     all_labels=[(nodes[s],lots,visited,entry) for s,ls in labels.items() for (lots,visited),entry in ls.items()]
     for tier in (2,3):
-        for scope in ("same_platform","allow_migration","sp3_destination"):
-            goals[f"tier{tier}_{scope}"]=result([x for x in all_labels if x[0][f"tier{tier}_capacity_target"] and (scope=="allow_migration" or (scope=="same_platform" and x[0]["platform"]==start[0]) or (scope=="sp3_destination" and x[0]["platform"]=="SP3"))])
+        for scope in ("same_platform","allow_migration","sp3_destination")+(("h12_destination",) if graph.get("max_gpus",2)>2 else ()):
+            goals[f"tier{tier}_{scope}"]=result([x for x in all_labels if x[0][f"tier{tier}_capacity_target"] and (scope=="allow_migration" or (scope=="same_platform" and x[0]["platform"]==start[0]) or (scope=="sp3_destination" and x[0]["platform"]=="SP3") or (scope=="h12_destination" and x[0]["platform"]=="H12"))])
     goals["tier3_via_any_tier2"]=result([x for x in all_labels if x[0]["tier3_capacity_target"] and x[2]])
     return {"base_id":base_id,"rates":rates,"modeled_ac_upper_w":ac_upper,"initial_cash_rub":budget,"monthly_savings_rub":monthly_savings,"sale_delay_months":sale_delay,
             "labels":len(all_labels),"goals":goals,"scope":"Minimize net historical high known capital cost then gross and replacements; globally optimal only within bounded existing DAG and specified static rates. Cash flow post-evaluated, not time-optimal; no confirmed resale or performance."}

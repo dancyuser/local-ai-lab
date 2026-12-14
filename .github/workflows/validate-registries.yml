@@ -32,3 +32,5 @@ jobs:
       - run: python3 scripts/upgrade_graph.py
 
       - run: python3 scripts/lifecycle_optimizer.py
+
+      - run: python3 scripts/multigpu_planning.py
