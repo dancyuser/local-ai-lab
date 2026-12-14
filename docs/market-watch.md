@@ -23,3 +23,9 @@ Use seller-supplied test video only as preliminary evidence; repeat after delive
 
 ## Seller/failure/resale local records
 Local-only suggested templates: seller key (private), platform, first/last seen, completed purchase evidence, review history as observed, agreed return conditions, acceptance outcome; failure incident ID, purchase date, SKU, condition, failure symptom, test log reference, repair diagnosis (unknown if not confirmed), paid/delivery/repair/refund/salvage, actual sale evidence. No private chat IDs or private source material in GitHub. No failure frequency inferred from anecdotes. Track removed listing separately from verified sale; actual realized net price only from confirmed transaction. `loss_stress` reports unrecovered capital and cost to replace for explicit refund/salvage/replacement scenarios, not expected value. Unknown inputs remain null.
+
+## Scan ledger pilot (MW-01)
+See [offline scan ledger contract](market-scan-ledger.md) for local cycle replay, unchanged-listing freshness and aggregate-only daily coverage export. Existing triage CLI and public material event schema remain unchanged. Live acquisition and publication still require acceptance; no automated price promotion.
+
+## Descriptive statistics pilot (MW-02)
+See [market statistics](market-statistics.md) for exact-cohort distributions, sample counts, historical snapshots and matched-listing price changes. Local report only; no verified offers or optimizer promotion.
