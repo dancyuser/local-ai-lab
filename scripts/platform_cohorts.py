@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import re
 import sqlite3
 from collections import defaultdict
 from pathlib import Path
@@ -75,6 +76,28 @@ def quarantine_coverage(db):
         r["reviewed_reports"]=";".join(matches);out.append(r)
     return out
 
+PATTERNS = {"RTX3060":r"\b3060\b","RTX3080":r"\b3080\b","RTX3090":r"\b3090\b","RTX4060Ti":r"\b4060\s*Ti\b","RTX5060Ti":r"\b5060\s*Ti\b","V100":r"\bV100\b","Pascal Tesla":r"\b(?:P100|P40)\b","MI50/MI210":r"\b(?:MI50|MI210)\b","Intel Arc":r"\b(?:B60|B65|B70|A770|B580)\b","R9700":r"\bR9700\b","Xeon":r"\bXeon\b","EPYC":r"\bEPYC\b","Threadripper":r"\bThreadripper\b"}
+def discovery_queue(db):
+    # Exact original URL is a discovery key, not proof that the tests are duplicates.
+    grouped=defaultdict(list)
+    for row in db.execute("SELECT original_url,metadata FROM discovery_results"):
+        if row["original_url"]:grouped[row["original_url"]].append(json.loads(row["metadata"]))
+    out=[]
+    for url,group in grouped.items():
+        tags=set()
+        for d in group:
+            blob=str(d.get("gpus",""))+" "+str(d.get("cpu",""))
+            tags.update(k for k,v in PATTERNS.items() if re.search(v,blob,re.I))
+        if not tags:continue
+        out.append({"original_url":url,"discovery_rows":len(group),"candidate_tags":"; ".join(sorted(tags)),
+                    "gpus":"; ".join(sorted({str(d.get("gpus")) for d in group if d.get("gpus")})),
+                    "cpus":"; ".join(sorted({str(d.get("cpu")) for d in group if d.get("cpu")})),
+                    "models":"; ".join(sorted({str(d.get("model")) for d in group if d.get("model")})),
+                    "checked_by_aggregator_rows":sum(str(d.get("source_checked_by_rigbase","")).lower()=="yes" for d in group),
+                    "reported_power_rows":sum(bool(d.get("power_w_measured")) for d in group),
+                    "primary_status":"not independently reviewed"})
+    return sorted(out,key=lambda x:(-len(x["candidate_tags"].split("; ")),-x["discovery_rows"],x["original_url"]))
+
 def run(db_path,out):
     out.mkdir(parents=True,exist_ok=True)
     with sqlite3.connect(f"file:{db_path.resolve()}?mode=ro",uri=True) as db:
@@ -92,7 +115,9 @@ def run(db_path,out):
         write_csv(out/"quarantine_review_status.csv",covered,["source_id","source_path","revision","blob_sha","reason","review_status","reviewed_reports"])
         long=[r for r in rows if r["actual_tokens"] is not None and r["actual_tokens"]>=32768 and r["metric"] in ("decode","prefill","ttft","prefill_estimate","native_decode") and r["status"] in ("reported","complete") and r["evidence_class"] in ("A","B","C")]
         write_csv(out/"platform_long_context.csv",sorted(long,key=lambda r:(-r["actual_tokens"],r["source_id"],r["workload"],r["metric"])),list(rows[0]))
-        summary={"platform_metric_rows":len(rows),"exact_build_basalt_metrics":len(selected),
+        queue=discovery_queue(db)
+        write_csv(out/"primary_source_queue.csv",queue,["original_url","discovery_rows","candidate_tags","gpus","cpus","models","checked_by_aggregator_rows","reported_power_rows","primary_status"])
+        summary={"priority_discovery_links":len(queue),"platform_metric_rows":len(rows),"exact_build_basalt_metrics":len(selected),
                  "exact_build_basalt_cohorts":len(summaries),"complete_platform_metric_rows":len(variants),
                  "long_context_metric_rows":len(long),"quarantine_raw":len(covered),
                  "quarantine_with_related_review":sum(x["review_status"]!="unresolved" for x in covered),
