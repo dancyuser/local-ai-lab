@@ -1,0 +1,316 @@
+{
+  "schema": 1,
+  "updated": "2026-12-14",
+  "region_priority": [
+    "spb",
+    "lenoblast",
+    "other_rf"
+  ],
+  "initial_budget_rub": 100000,
+  "primary_gpu_count": 2,
+  "preferred_modeled_ac_w": 700,
+  "upper_modeled_ac_w": 850,
+  "baseline_days": 7,
+  "min_distinct_comparables": 5,
+  "discount_bps": 1500,
+  "price_drop_bps": 1000,
+  "targets": [
+    {
+      "id": "3060-12",
+      "category": "gpu",
+      "hardware_ids": [
+        "H10"
+      ],
+      "query": "RTX 3060 12GB",
+      "priority": 1
+    },
+    {
+      "id": "3090-24",
+      "category": "gpu",
+      "hardware_ids": [
+        "H01"
+      ],
+      "query": "RTX 3090 24GB (not Ti)",
+      "priority": 1
+    },
+    {
+      "id": "4060ti-16",
+      "category": "gpu",
+      "hardware_ids": [
+        "H28"
+      ],
+      "query": "RTX 4060 Ti 16GB",
+      "priority": 2
+    },
+    {
+      "id": "5060ti-16",
+      "category": "gpu",
+      "hardware_ids": [
+        "H02"
+      ],
+      "query": "RTX 5060 Ti 16GB",
+      "priority": 2
+    },
+    {
+      "id": "a5000",
+      "category": "gpu",
+      "hardware_ids": [
+        "H18"
+      ],
+      "query": "RTX A5000 24GB",
+      "priority": 2
+    },
+    {
+      "id": "a4000",
+      "category": "gpu",
+      "hardware_ids": [
+        "H29"
+      ],
+      "query": "RTX A4000 16GB",
+      "priority": 2
+    },
+    {
+      "id": "a4500",
+      "category": "gpu",
+      "hardware_ids": [
+        "H30"
+      ],
+      "query": "RTX A4500 20GB",
+      "priority": 2
+    },
+    {
+      "id": "4000-ada",
+      "category": "gpu",
+      "hardware_ids": [
+        "H19"
+      ],
+      "query": "RTX 4000 Ada 20GB (not SFF)",
+      "priority": 2
+    },
+    {
+      "id": "a6000",
+      "category": "gpu",
+      "hardware_ids": [
+        "H15"
+      ],
+      "query": "RTX A6000 48GB",
+      "priority": 3
+    },
+    {
+      "id": "v100-pcie-16",
+      "category": "gpu",
+      "hardware_ids": [
+        "H121"
+      ],
+      "query": "Tesla V100 native PCIe 16GB",
+      "priority": 3
+    },
+    {
+      "id": "v100-pcie-32",
+      "category": "gpu",
+      "hardware_ids": [
+        "H11"
+      ],
+      "query": "Tesla V100 native PCIe 32GB",
+      "priority": 3
+    },
+    {
+      "id": "mr9d",
+      "category": "board",
+      "hardware_ids": [
+        "H112"
+      ],
+      "query": "Machinist X99 MR9D Plus board only",
+      "priority": 1
+    },
+    {
+      "id": "x99-f8",
+      "category": "board",
+      "hardware_ids": [
+        "H52"
+      ],
+      "query": "Huananzhi X99-F8 single socket board only",
+      "priority": 1
+    },
+    {
+      "id": "krpa",
+      "category": "board",
+      "hardware_ids": [
+        "H43"
+      ],
+      "query": "ASUS KRPA-U16 board only",
+      "priority": 2
+    },
+    {
+      "id": "h12ssl",
+      "category": "board",
+      "hardware_ids": [
+        "H12"
+      ],
+      "query": "Supermicro H12SSL-i board only",
+      "priority": 2
+    },
+    {
+      "id": "romed8",
+      "category": "board",
+      "hardware_ids": [
+        "H13"
+      ],
+      "query": "ASRock Rack ROMED8-2T board only",
+      "priority": 2
+    },
+    {
+      "id": "h12d8d",
+      "category": "board",
+      "hardware_ids": [
+        "H42"
+      ],
+      "query": "Huananzhi H12D-8D+BMC board only, exact revision",
+      "priority": 2
+    },
+    {
+      "id": "e5-2699v3",
+      "category": "cpu",
+      "hardware_ids": [
+        "H108"
+      ],
+      "query": "Xeon E5-2699 v3",
+      "priority": 1
+    },
+    {
+      "id": "e5-2696v4",
+      "category": "cpu",
+      "hardware_ids": [
+        "H56"
+      ],
+      "query": "Xeon E5-2696 v4",
+      "priority": 1
+    },
+    {
+      "id": "e5-2673v4",
+      "category": "cpu",
+      "hardware_ids": [
+        "H57"
+      ],
+      "query": "Xeon E5-2673 v4",
+      "priority": 1
+    },
+    {
+      "id": "7302p",
+      "category": "cpu",
+      "hardware_ids": [
+        "H173"
+      ],
+      "query": "EPYC 7302P",
+      "priority": 2
+    },
+    {
+      "id": "7f52",
+      "category": "cpu",
+      "hardware_ids": [
+        "H47"
+      ],
+      "query": "EPYC 7F52",
+      "priority": 2
+    },
+    {
+      "id": "7413",
+      "category": "cpu",
+      "hardware_ids": [
+        "H48"
+      ],
+      "query": "EPYC 7413",
+      "priority": 2
+    },
+    {
+      "id": "rdimm-16-2133",
+      "category": "ram",
+      "hardware_ids": [],
+      "query": "DDR4 ECC RDIMM 16GiB 2133 MT/s",
+      "priority": 1
+    },
+    {
+      "id": "rdimm-32-2400",
+      "category": "ram",
+      "hardware_ids": [
+        "H160"
+      ],
+      "query": "Samsung M393A4K40CB1-CRC 32GiB DDR4-2400 ECC RDIMM",
+      "priority": 1
+    },
+    {
+      "id": "rdimm-32-2666",
+      "category": "ram",
+      "hardware_ids": [],
+      "query": "DDR4 ECC RDIMM 32GiB 2666 MT/s (exact part key)",
+      "priority": 1
+    },
+    {
+      "id": "rdimm-32-3200",
+      "category": "ram",
+      "hardware_ids": [],
+      "query": "DDR4 ECC RDIMM 32GiB 3200 MT/s (exact part key)",
+      "priority": 2
+    },
+    {
+      "id": "kc3000-1",
+      "category": "ssd",
+      "hardware_ids": [
+        "H157"
+      ],
+      "query": "Kingston KC3000 1TB",
+      "priority": 1
+    },
+    {
+      "id": "kc3000-2",
+      "category": "ssd",
+      "hardware_ids": [
+        "H158"
+      ],
+      "query": "Kingston KC3000 2TB",
+      "priority": 1
+    },
+    {
+      "id": "kc3000-4",
+      "category": "ssd",
+      "hardware_ids": [],
+      "query": "Kingston KC3000 4TB",
+      "priority": 2
+    },
+    {
+      "id": "psu-1000",
+      "category": "psu",
+      "hardware_ids": [],
+      "query": "New 850–1200W PSU exact model and revision, prefer independently tested",
+      "priority": 1
+    },
+    {
+      "id": "case",
+      "category": "case",
+      "hardware_ids": [],
+      "query": "Case with documented board/GPU clearance, exact model",
+      "priority": 2
+    },
+    {
+      "id": "cooler",
+      "category": "cooling",
+      "hardware_ids": [],
+      "query": "CPU cooler LGA2011-3 or SP3 exact model and mounting",
+      "priority": 2
+    },
+    {
+      "id": "x99-kit",
+      "category": "bundle",
+      "hardware_ids": [],
+      "query": "Single-socket X99 CPU+board+RAM kit exact components",
+      "priority": 1
+    },
+    {
+      "id": "sp3-kit",
+      "category": "bundle",
+      "hardware_ids": [],
+      "query": "Single-socket SP3 CPU+board+RAM kit exact components",
+      "priority": 2
+    }
+  ]
+}

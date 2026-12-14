@@ -39,3 +39,5 @@ jobs:
 
       - run: python3 scripts/tier2_planning.py --extended --out out/tier2-extended.json
       - run: python3 scripts/benchmark_campaign.py template --out out/tier2-campaign-template.json
+
+      - run: python3 scripts/market_watch.py validate
