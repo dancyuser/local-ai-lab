@@ -325,5 +325,65 @@
     "status": "reviewed_subset",
     "priority": 1,
     "limitations": "Owner/maintainer report. No independent execution. Separate workload, artifacts, runtime profiles and allocated vs filled context; shared campaign may appear in companion repositories."
+  },
+  {
+    "id": "sage-results",
+    "repository": "ElodineOfficial/SAGE",
+    "ref": "59a372201b2024db373aebebec5a24fabed14991",
+    "url": "https://github.com/ElodineOfficial/SAGE/blob/59a372201b2024db373aebebec5a24fabed14991/RESULTS.md",
+    "priority": 1,
+    "status": "reviewed_subset",
+    "license": "not established; numeric facts only",
+    "limitations": "Single host author report; board energy, not AC; source logs not independently inspected."
+  },
+  {
+    "id": "splash-performance",
+    "repository": "incoai/splash",
+    "ref": "2589261feaeb32d6b50e64ae95ca90ea1c9f4e4d",
+    "url": "https://github.com/incoai/splash/blob/2589261feaeb32d6b50e64ae95ca90ea1c9f4e4d/docs/performance.md",
+    "priority": 1,
+    "status": "reviewed_subset",
+    "license": "Apache-2.0 repository; numeric facts only",
+    "limitations": "Maintainer tests, unified memory; no discrete VRAM equivalence, selected prompts."
+  },
+  {
+    "id": "omlx-release-084",
+    "url": "https://github.com/jundot/omlx/releases/tag/v0.8.4",
+    "repository": "jundot/omlx",
+    "ref": "v0.8.4",
+    "status": "reviewed_subset",
+    "priority": 1,
+    "license": "Apache-2.0 repository; numeric facts only",
+    "limitations": "Release note body SHA256; exact model revision and host memory absent. Version comparisons, no wall energy."
+  },
+  {
+    "id": "tech2wild-inkling",
+    "repository": "tonyd2wild/Inkling-2-Mini-W4A16-RTX3090",
+    "ref": "35a8e2fa9327ba08204799241753acb877d12935",
+    "url": "https://github.com/tonyd2wild/Inkling-2-Mini-W4A16-RTX3090/blob/35a8e2fa9327ba08204799241753acb877d12935/README.md",
+    "priority": 1,
+    "status": "reviewed_subset",
+    "license": "not established; numeric facts only",
+    "limitations": "Author report, common Tech2wild lab may share hardware; distinct models and campaigns; no verified wall energy or artifact hash."
+  },
+  {
+    "id": "tech2wild-nanbeige",
+    "repository": "tonyd2wild/Nanbeige4.3-33B-W4A16-2x-RTX-3090",
+    "ref": "b6e842de81f0ff77a6b1040179cdafcffcedeb3f",
+    "url": "https://github.com/tonyd2wild/Nanbeige4.3-33B-W4A16-2x-RTX-3090/blob/b6e842de81f0ff77a6b1040179cdafcffcedeb3f/README.md",
+    "priority": 1,
+    "status": "reviewed_subset",
+    "license": "not established; numeric facts only",
+    "limitations": "Author report, common Tech2wild lab may share hardware; distinct models and campaigns; no verified wall energy or artifact hash."
+  },
+  {
+    "id": "tech2wild-nex",
+    "repository": "tonyd2wild/Nex-N2.5-mini-Int4-Int8Mix-2x-RTX-3090",
+    "ref": "ff23ecacd396d6b6b72a42829db3bf3e3d3a7529",
+    "url": "https://github.com/tonyd2wild/Nex-N2.5-mini-Int4-Int8Mix-2x-RTX-3090/blob/ff23ecacd396d6b6b72a42829db3bf3e3d3a7529/README.md",
+    "priority": 1,
+    "status": "reviewed_subset",
+    "license": "not established; numeric facts only",
+    "limitations": "Author report, common Tech2wild lab may share hardware; distinct models and campaigns; no verified wall energy or artifact hash."
   }
 ]

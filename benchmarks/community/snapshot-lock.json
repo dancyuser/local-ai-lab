@@ -82,6 +82,11 @@
       "path": "volta-and-strata-reviewed-20261214.jsonl",
       "rows": 8,
       "sha256": "f679d2e77bd9eeff5cf73d312ba53c0438fdd8f2c64972694e78bf75f006a363"
+    },
+    {
+      "path": "stage2-reviewed-20261214.jsonl",
+      "rows": 30,
+      "sha256": "ea577b5c696bd7e09dc3dd70fd3326abab5b9f21f0d9ef005370266c24eec038"
     }
   ],
   "minimum_counts": {

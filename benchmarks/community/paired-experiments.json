@@ -264,5 +264,385 @@
     "comparison_kind": "same_rig_observational",
     "variable": "INT4 MTP2 at 64 streams",
     "evidence": "Ninabot same rig, single synthetic measurements; aggregate throughput, not per-stream latency."
+  },
+  {
+    "id": "PAIR-015",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx131072",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_4096"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx262144",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_4096"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "allocated context 131072 to 262144",
+    "evidence": "Same laptop, artifact and build; separate rebooted sessions, 3 medians, same filled prompt. Not hardware effect."
+  },
+  {
+    "id": "PAIR-016",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx131072",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_4096"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx262144",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_4096"
+    },
+    "metric": "prefill",
+    "comparison_kind": "same_rig_observational",
+    "variable": "allocated context 131072 to 262144",
+    "evidence": "Same laptop, artifact and build; separate rebooted sessions, 3 medians, same filled prompt. Not hardware effect."
+  },
+  {
+    "id": "PAIR-017",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx131072",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_32768"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx262144",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_32768"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "allocated context 131072 to 262144",
+    "evidence": "Same laptop, artifact and build; separate rebooted sessions, 3 medians, same filled prompt. Not hardware effect."
+  },
+  {
+    "id": "PAIR-018",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx131072",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_32768"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx262144",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_32768"
+    },
+    "metric": "prefill",
+    "comparison_kind": "same_rig_observational",
+    "variable": "allocated context 131072 to 262144",
+    "evidence": "Same laptop, artifact and build; separate rebooted sessions, 3 medians, same filled prompt. Not hardware effect."
+  },
+  {
+    "id": "PAIR-019",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx131072",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_128000"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx262144",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_128000"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "allocated context 131072 to 262144",
+    "evidence": "Same laptop, artifact and build; separate rebooted sessions, 3 medians, same filled prompt. Not hardware effect."
+  },
+  {
+    "id": "PAIR-020",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx131072",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_128000"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx262144",
+      "blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "workload": "synthetic_128000"
+    },
+    "metric": "prefill",
+    "comparison_kind": "same_rig_observational",
+    "variable": "allocated context 131072 to 262144",
+    "evidence": "Same laptop, artifact and build; separate rebooted sessions, 3 medians, same filled prompt. Not hardware effect."
+  },
+  {
+    "id": "PAIR-021",
+    "before": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M5-Pro-20-core-GPU-Qwen3.6-35B-A3B-llamacpp",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "after": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M5-Pro-20-core-GPU-Qwen3.6-35B-A3B-splash",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "combined engine/draft stack",
+    "evidence": "Same GGUF vendor comparison; not isolated engine effect."
+  },
+  {
+    "id": "PAIR-022",
+    "before": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M3-Max-40-core-GPU-Qwen3.6-35B-A3B-llamacpp",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "after": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M3-Max-40-core-GPU-Qwen3.6-35B-A3B-splash",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "combined engine/draft stack",
+    "evidence": "Same GGUF vendor comparison; not isolated engine effect."
+  },
+  {
+    "id": "PAIR-023",
+    "before": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M5-Pro-20-core-GPU-Qwen3.8-27B-llamacpp",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "after": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M5-Pro-20-core-GPU-Qwen3.8-27B-splash",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "combined engine/draft stack",
+    "evidence": "Same GGUF vendor comparison; not isolated engine effect."
+  },
+  {
+    "id": "PAIR-024",
+    "before": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M5-Pro-20-core-GPU-Qwen3.8-27B-mtp",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "after": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M5-Pro-20-core-GPU-Qwen3.8-27B-splash",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "combined engine/draft stack vs MTP",
+    "evidence": "Same GGUF vendor comparison; not isolated engine effect."
+  },
+  {
+    "id": "PAIR-025",
+    "before": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M3-Max-40-core-GPU-Qwen3.8-27B-llamacpp",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "after": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M3-Max-40-core-GPU-Qwen3.8-27B-splash",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "combined engine/draft stack",
+    "evidence": "Same GGUF vendor comparison; not isolated engine effect."
+  },
+  {
+    "id": "PAIR-026",
+    "before": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M3-Max-40-core-GPU-Qwen3.8-27B-mtp",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "after": {
+      "source": "splash-performance",
+      "path": "docs/performance.md#M3-Max-40-core-GPU-Qwen3.8-27B-splash",
+      "blob_sha": "412eb26abef40d1ed77c5d9a2bbb1e7c53961fff",
+      "workload": "coding"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "combined engine/draft stack vs MTP",
+    "evidence": "Same GGUF vendor comparison; not isolated engine effect."
+  },
+  {
+    "id": "PAIR-027",
+    "before": {
+      "source": "omlx-release-084",
+      "path": "release-459461442#0.8.3",
+      "blob_sha": "sha256:04907d181e5ca1b95aec4d46b3724b6bb9e5f79de17e047cb711655d2ef8cebe",
+      "workload": "4K"
+    },
+    "after": {
+      "source": "omlx-release-084",
+      "path": "release-459461442#0.8.4",
+      "blob_sha": "sha256:04907d181e5ca1b95aec4d46b3724b6bb9e5f79de17e047cb711655d2ef8cebe",
+      "workload": "4K"
+    },
+    "metric": "prefill",
+    "comparison_kind": "same_rig_observational",
+    "variable": "oMLX release upgrade",
+    "evidence": "Same reported M5 Ultra and model family/quant, vendor aggregate; no exact artifact hash."
+  },
+  {
+    "id": "PAIR-028",
+    "before": {
+      "source": "omlx-release-084",
+      "path": "release-459461442#0.8.3",
+      "blob_sha": "sha256:04907d181e5ca1b95aec4d46b3724b6bb9e5f79de17e047cb711655d2ef8cebe",
+      "workload": "128K"
+    },
+    "after": {
+      "source": "omlx-release-084",
+      "path": "release-459461442#0.8.4",
+      "blob_sha": "sha256:04907d181e5ca1b95aec4d46b3724b6bb9e5f79de17e047cb711655d2ef8cebe",
+      "workload": "128K"
+    },
+    "metric": "prefill",
+    "comparison_kind": "same_rig_observational",
+    "variable": "oMLX release upgrade",
+    "evidence": "Same reported M5 Ultra and model family/quant, vendor aggregate; no exact artifact hash."
+  },
+  {
+    "id": "PAIR-029",
+    "before": {
+      "source": "omlx-release-084",
+      "path": "release-459461442#0.8.3",
+      "blob_sha": "sha256:04907d181e5ca1b95aec4d46b3724b6bb9e5f79de17e047cb711655d2ef8cebe",
+      "workload": "coding"
+    },
+    "after": {
+      "source": "omlx-release-084",
+      "path": "release-459461442#0.8.4",
+      "blob_sha": "sha256:04907d181e5ca1b95aec4d46b3724b6bb9e5f79de17e047cb711655d2ef8cebe",
+      "workload": "coding"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "oMLX release upgrade",
+    "evidence": "Same reported M5 Ultra and model family/quant, vendor aggregate; no exact artifact hash."
+  },
+  {
+    "id": "PAIR-030",
+    "before": {
+      "source": "omlx-release-084",
+      "path": "release-459461442#0.8.3",
+      "blob_sha": "sha256:04907d181e5ca1b95aec4d46b3724b6bb9e5f79de17e047cb711655d2ef8cebe",
+      "workload": "128K"
+    },
+    "after": {
+      "source": "omlx-release-084",
+      "path": "release-459461442#0.8.4",
+      "blob_sha": "sha256:04907d181e5ca1b95aec4d46b3724b6bb9e5f79de17e047cb711655d2ef8cebe",
+      "workload": "128K"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "oMLX release upgrade",
+    "evidence": "Same reported M5 Ultra and model family/quant, vendor aggregate; no exact artifact hash."
+  },
+  {
+    "id": "PAIR-031",
+    "before": {
+      "source": "omlx-release-084",
+      "path": "release-459461442#0.8.3",
+      "blob_sha": "sha256:04907d181e5ca1b95aec4d46b3724b6bb9e5f79de17e047cb711655d2ef8cebe",
+      "workload": "concurrency2"
+    },
+    "after": {
+      "source": "omlx-release-084",
+      "path": "release-459461442#0.8.4",
+      "blob_sha": "sha256:04907d181e5ca1b95aec4d46b3724b6bb9e5f79de17e047cb711655d2ef8cebe",
+      "workload": "concurrency2"
+    },
+    "metric": "aggregate_decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "oMLX release upgrade",
+    "evidence": "Same reported M5 Ultra and model family/quant, vendor aggregate; no exact artifact hash."
+  },
+  {
+    "id": "PAIR-032",
+    "before": {
+      "source": "tech2wild-inkling",
+      "path": "README.md#dspark",
+      "blob_sha": "d7dad3e8c05fe8afd3c193f9863874d0e97ac08e",
+      "workload": "six_prompt"
+    },
+    "after": {
+      "source": "tech2wild-inkling",
+      "path": "README.md#dflash2",
+      "blob_sha": "d7dad3e8c05fe8afd3c193f9863874d0e97ac08e",
+      "workload": "six_prompt"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "DSpark to DFlash2 plus patches",
+    "evidence": "Same-session prompt comparison, 48/48 greedy matches; not isolated drafting effect."
+  },
+  {
+    "id": "PAIR-033",
+    "before": {
+      "source": "tech2wild-inkling",
+      "path": "README.md#dspark",
+      "blob_sha": "d7dad3e8c05fe8afd3c193f9863874d0e97ac08e",
+      "workload": "eight_types"
+    },
+    "after": {
+      "source": "tech2wild-inkling",
+      "path": "README.md#dflash2",
+      "blob_sha": "d7dad3e8c05fe8afd3c193f9863874d0e97ac08e",
+      "workload": "eight_types"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "DSpark to DFlash2 plus patches",
+    "evidence": "Same-session prompt comparison, 48/48 greedy matches; not isolated drafting effect."
+  },
+  {
+    "id": "PAIR-034",
+    "before": {
+      "source": "tech2wild-inkling",
+      "path": "README.md#dspark",
+      "blob_sha": "d7dad3e8c05fe8afd3c193f9863874d0e97ac08e",
+      "workload": "six_users"
+    },
+    "after": {
+      "source": "tech2wild-inkling",
+      "path": "README.md#dflash2",
+      "blob_sha": "d7dad3e8c05fe8afd3c193f9863874d0e97ac08e",
+      "workload": "six_users"
+    },
+    "metric": "aggregate_decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "DSpark to DFlash2 plus patches",
+    "evidence": "Same-session prompt comparison, 48/48 greedy matches; not isolated drafting effect."
   }
 ]
