@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 — 2026-12-14
+
+- Begin stage 2: append 30 source-reviewed profiles, 155 metrics and 20 pairs; primary review ledger and exact staged sample bindings; no raw double-counting or purchase approval. Stage 2 remains open.
+
 ## 0.5.0 — 2026-12-14
 
 - Persist full normalized evidence; lock 15 files with SHA-256, version SQLite, enforce full offline regression CI; supersede stale backlog. Register SAGE, MLX, Splash, oMLX and upstream serving documentation. No new numeric ranking rows or purchase approval.
