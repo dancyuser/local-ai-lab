@@ -182,6 +182,20 @@
       "evidence": "https://github.com/christ-pher/bnk/blob/530c54ee72dfd7101d792939aa7076a35ce59a17/README.md",
       "source_ids": [],
       "note": "Native 2x V100 PCIe 32GB at 150W each, EPYC7402/192GB DDR4, CUDA12.8; Qwen4 UD-Q8_K_XL greedy 145, 132 at 123K; Inkling 998K prompt 27 min/27 decode; served vs greedy distinct; one needle not task quality, wall watts unknown. Detailed version/history/raw review pending."
+    },
+    {
+      "url": "https://github.com/L-Forster/open-jet/tree/master/megakernel",
+      "state": "qualitative_subset",
+      "evidence": "https://github.com/L-Forster/open-jet/blob/8b3749860497f64d9a71fd316f1bc884b21c8e44/megakernel/README.md",
+      "source_ids": [],
+      "note": "RTX3090 Qwen3.8 27B Q4_K_M q8 KV, 98,092 prompt: 36.6 vs 95.9 decode, cold prefill 112 vs 76 s; dates, drafts, prompt and background loads differ; selected engine author report, no causal claim."
+    },
+    {
+      "url": "https://github.com/LimeChain/vllm/tree/deepseek-v4-flash-sm86/release/limechain-sm86",
+      "state": "qualitative_subset",
+      "evidence": "https://github.com/LimeChain/vllm/blob/4fd0bd1bf45733a31355d39bf43209c9d6df2e7f/release/limechain-sm86/README.md",
+      "source_ids": [],
+      "note": "8x3090 DeepSeek-V4-Flash-0731 overlay, 468/468 requests incl warmups; C1 E2E 95.52, C8 330.48 aggregate; 128 generated tokens, screening not quality, KV pool 675237 aggregate, far outside project power envelope."
     }
   ]
 }

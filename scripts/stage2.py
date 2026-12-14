@@ -41,6 +41,7 @@ def verify_group(selected,metrics,mode):
     wanted=defaultdict(dict)
     for m in metrics:
         if m["metric"] in COLS and m["actual_tokens"] is not None:
+            if m["metric"] in wanted[m["actual_tokens"]]:raise ValueError("ambiguous metric arm")
             wanted[m["actual_tokens"]][m["metric"]]=m["value"]
     if not wanted or set(wanted)!={r["actual_tokens"] for r in selected}:
         raise ValueError("actual context mismatch")
@@ -79,6 +80,10 @@ def bind_raw(db,bindings):
                 if len(found)!=1:raise ValueError("ambiguous report run")
                 rid=found[0]["id"]
                 metrics=[dict(r) for r in db.execute("SELECT * FROM benchmark_metrics WHERE run_id=?",(rid,))]
+                # A multi-arm report shares one run ID. Bind only the explicitly named workload arm.
+                prefix=g.get("workload_prefix")
+                if prefix:
+                    metrics=[m for m in metrics if m["workload"].startswith(prefix)]
                 metrics_checked+=verify_group(selected,metrics,mode);matched+=len(selected)
             elif mode!="metadata_only" or g["run_path"] is not None:
                 raise ValueError("invalid binding mode")

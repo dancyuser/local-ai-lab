@@ -18,12 +18,12 @@ class Stage2Test(unittest.TestCase):
         self.assertEqual(result["priority_links"],81)
         self.assertEqual(result["raw_files"],64)
         self.assertEqual(result["raw_samples"],826)
-        self.assertEqual(result["bound_files"],10)
-        self.assertEqual(result["bound_samples"],283)
-        self.assertEqual(result["aggregate_members"],80)
-        self.assertEqual(result["metadata_only_samples"],203)
+        self.assertEqual(result["bound_files"],16)
+        self.assertEqual(result["bound_samples"],338)
+        self.assertEqual(result["aggregate_members"],116)
+        self.assertEqual(result["metadata_only_samples"],222)
         self.assertEqual(result["raw_promoted_to_benchmark_runs"],0)
-        self.assertEqual(result["primary_states"],{"numeric_subset":9,"qualitative_subset":8,"blocked":6,"pending":58})
+        self.assertEqual(result["primary_states"],{"numeric_subset":9,"qualitative_subset":10,"blocked":6,"pending":56})
     def test_tampered_identity(self):
         b=stage2.load("raw-bindings-stage2.json")["bindings"]
         b[0]["blob_sha"]="invalid"

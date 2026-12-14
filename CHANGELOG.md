@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3 — 2026-12-14
+
+- Review two more primary READMEs; bind six additional Strata files (36 aggregate members, 19 metadata-only). Add read-only inventory/telemetry, memory lower-bound calculator and native runtime benchmark pilot. No physical qualification or purchase approval.
+
 ## 0.5.2 — 2026-12-14 (pilot)
 
 - Review four additional primary README subsets; bind four additional Strata files (27 aggregate members, 9 metadata-only). No additional independent runs. Add local smoke harness and full-basket planning estimates; no physical test or purchase approval.

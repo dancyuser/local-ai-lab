@@ -1057,6 +1057,118 @@
           "notes": "Exact report identity, variable output 150–220 tokens and missing staged TTFT; not full metric reconciliation."
         }
       ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-01-community-2x-titan-rtx/results.json",
+      "blob_sha": "2eecb96fd6472e7feb586474ea37506c0a9d659f",
+      "reviewed_readme": "docs/bench-results/2026-10-01-community-2x-titan-rtx/README.md",
+      "readme_blob_sha": "1671c3ac75a54272946b37b0d9cfe4811ae1b0a3",
+      "groups": [
+        {
+          "label": "IQ3_S; TITAN RTX x2; ctx262144; nonstream TTFT estimate",
+          "sample_indices": null,
+          "expected_samples": 9,
+          "mode": "metadata_only",
+          "run_path": null,
+          "notes": "Actual tokens differ from target; cache count missing, TTFT inferred by author."
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-04-community-v100-rtx4070-split/auto-4070first/results.json",
+      "blob_sha": "0f63d7b483c8de731e7e70dd18abbe98ddc562cc",
+      "reviewed_readme": "docs/bench-results/2026-10-04-community-v100-rtx4070-split/README.md",
+      "readme_blob_sha": "273a454c7e2a0772add33cfaebc0e23e5b28df0a",
+      "groups": [
+        {
+          "label": "IQ2_XS; 4070 first K11; ctx131072",
+          "sample_indices": null,
+          "expected_samples": 9,
+          "mode": "median_by_actual_tokens",
+          "run_path": "docs/bench-results/2026-10-04-community-v100-rtx4070-split/README.md",
+          "notes": "Exact source arm and workload prefix; not a new independent experiment.",
+          "workload_prefix": "4070first_"
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-04-community-v100-rtx4070-split/auto-v100first/results.json",
+      "blob_sha": "aca8331c810b8375b5e5a5874b6dfdbcbcbb2cc7",
+      "reviewed_readme": "docs/bench-results/2026-10-04-community-v100-rtx4070-split/README.md",
+      "readme_blob_sha": "273a454c7e2a0772add33cfaebc0e23e5b28df0a",
+      "groups": [
+        {
+          "label": "IQ2_XS; V100 first K39; ctx131072",
+          "sample_indices": null,
+          "expected_samples": 9,
+          "mode": "median_by_actual_tokens",
+          "run_path": "docs/bench-results/2026-10-04-community-v100-rtx4070-split/README.md",
+          "notes": "Exact source arm and workload prefix; not a new independent experiment.",
+          "workload_prefix": "v100first_"
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-05-community-2x-rtx-4060ti/prod/results.json",
+      "blob_sha": "b8d05f048edaa26dcbc8289b7c306d7c1b115d9a",
+      "reviewed_readme": "docs/bench-results/2026-10-05-community-2x-rtx-4060ti/README.md",
+      "readme_blob_sha": "1c7931c376dbc54279ff304444c284250c716e38",
+      "groups": [
+        {
+          "label": "UD-IQ4_XS; Italian draft vocab; ctx131072",
+          "sample_indices": null,
+          "expected_samples": 9,
+          "mode": "median_by_actual_tokens",
+          "run_path": "docs/bench-results/2026-10-05-community-2x-rtx-4060ti/README.md",
+          "notes": "Exact source arm and workload prefix; not a new independent experiment.",
+          "workload_prefix": "prod_"
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-05-community-2x-rtx-4060ti/stock/results.json",
+      "blob_sha": "d6778aae2a356f8e9574b09f67644b599f6aebf7",
+      "reviewed_readme": "docs/bench-results/2026-10-05-community-2x-rtx-4060ti/README.md",
+      "readme_blob_sha": "1c7931c376dbc54279ff304444c284250c716e38",
+      "groups": [
+        {
+          "label": "UD-IQ4_XS; stock draft vocab; ctx131072",
+          "sample_indices": null,
+          "expected_samples": 9,
+          "mode": "median_by_actual_tokens",
+          "run_path": "docs/bench-results/2026-10-05-community-2x-rtx-4060ti/README.md",
+          "notes": "Exact source arm and workload prefix; not a new independent experiment.",
+          "workload_prefix": "stock_"
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-07-community-v100-p100-helper/results.json",
+      "blob_sha": "3f55977d6b1cad1512aff88efbd62ac446cfc41e",
+      "reviewed_readme": "docs/bench-results/2026-10-07-community-v100-p100-helper/README.md",
+      "readme_blob_sha": "e0690d47521e764f14f732e9f7e47a069af3fad5",
+      "groups": [
+        {
+          "label": "IQ3_XXS; V100 primary/P100 helper; ctx262144",
+          "sample_indices": null,
+          "expected_samples": 10,
+          "mode": "metadata_only",
+          "run_path": null,
+          "notes": "44011 decode median discrepancy (raw 74.2 vs source text about 73, normalized 74.2; verify raw/README), unequal repetition at 119731; no strict promotion."
+        }
+      ]
     }
   ]
 }

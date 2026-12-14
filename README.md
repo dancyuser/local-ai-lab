@@ -62,3 +62,5 @@
 - [Stage 2 qualification: first incremental pass](docs/stage2-qualification-2026-12-14.md)
 
 - [Stage 2 follow-up, local harness and BOM planning](docs/stage2-lab-bom-2026-12-14.md)
+
+- [Local lab v2: inventory, memory feasibility, native runtime benchmark](docs/lab-v2-2026-12-14.md)
