@@ -91,9 +91,11 @@
     "vram_gib": 32,
     "status": "experimental",
     "source_ids": [
-      "S26"
+      "S26",
+      "S289"
     ],
-    "notes": "Do not conflate with SXM2"
+    "notes": "Do not conflate with SXM2",
+    "nominal_gpu_w": 250
   },
   {
     "id": "H12",
@@ -154,7 +156,9 @@
     "source_ids": [
       "S50"
     ],
-    "status": "candidate"
+    "status": "candidate",
+    "ecc_vram_advertised": true,
+    "reference_slot_width": 2
   },
   {
     "id": "H16",
@@ -186,7 +190,9 @@
       "S64"
     ],
     "status": "candidate",
-    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
+    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification.",
+    "ecc_vram_advertised": true,
+    "reference_slot_width": 2
   },
   {
     "id": "H19",
@@ -194,10 +200,13 @@
     "vram_gib": 20,
     "nominal_gpu_w": 130,
     "source_ids": [
-      "S79"
+      "S79",
+      "S288"
     ],
     "status": "candidate",
-    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification."
+    "notes": "Nameplate capacity only; no price, plateau, or complete-system qualification.",
+    "ecc_vram_advertised": true,
+    "reference_slot_width": 1
   },
   {
     "id": "H20",
@@ -305,9 +314,12 @@
     "vram_gib": 16,
     "nominal_gpu_w": 140,
     "source_ids": [
-      "S118"
+      "S118",
+      "S287"
     ],
-    "status": "candidate"
+    "status": "candidate",
+    "ecc_vram_advertised": true,
+    "reference_slot_width": 1
   },
   {
     "id": "H30",
@@ -317,7 +329,9 @@
     "source_ids": [
       "S116"
     ],
-    "status": "candidate"
+    "status": "candidate",
+    "ecc_vram_advertised": true,
+    "reference_slot_width": 2
   },
   {
     "id": "H31",
