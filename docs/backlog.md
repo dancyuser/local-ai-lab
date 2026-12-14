@@ -34,3 +34,5 @@ Accepted design constraints unchanged: initial 100k RUB, 850W normal/1000W AC ca
 Pilot: `scripts/local_lab.py` and `scripts/bom_plan.py` provide a loopback-only synthetic smoke harness and separate planning estimates. See stage2-lab-bom report. Stage 2 remains open.
 
 Lab v2: read-only inventory and bounded telemetry, explicit per-pool memory calculator, native llama.cpp/Ollama synthetic retrieval pilot. Physical runs, AC meter correlation and large-context validation remain pending.
+
+Lab v3 (pilot): local artifact manifests, conservative dense GQA KV accounting and hypothetical per-pool placement, evidence-scoped optimization matrix, exact llama.cpp token-ID workloads, bounded concurrent waves and read-only telemetry, paired experiment planner/evaluator. Physical runs, raw cache and engine version verification, Strata/Basalt native adapters and full predictor calibration remain open.

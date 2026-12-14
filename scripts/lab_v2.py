@@ -40,8 +40,8 @@ def post(port,path,body):
         conn.close()
         raise
 
-def tokenize(port,prompt):
-    c,r=post(port,"/tokenize",{"content":prompt,"add_special":True,"parse_special":False})
+def tokenize(port,prompt,add_special=True):
+    c,r=post(port,"/tokenize",{"content":prompt,"add_special":add_special,"parse_special":False})
     try:
         ids=json.loads(r.read())["tokens"]
         if not isinstance(ids,list) or any(type(x) is not int or x<0 for x in ids):raise ValueError("bad tokenizer result")
@@ -52,10 +52,13 @@ def rate(n,d,scale=1):
     if type(n) not in (int,float) or type(d) not in (int,float) or not math.isfinite(n) or not math.isfinite(d) or n<0 or d<=0:return None
     return n/d*scale
 
-def adapter(backend,port,model,prompt,window,max_tokens=128,reuse=False):
+def adapter(backend,port,model,prompt,window,max_tokens=128,reuse=False,pretokenized=None):
     if backend not in ("llama.cpp","ollama"):raise ValueError("backend")
     if window<=max_tokens:raise ValueError("window too small")
-    ids=tokenize(port,prompt) if backend=="llama.cpp" else None
+    if pretokenized is not None and backend!="llama.cpp":raise ValueError("token IDs require llama.cpp")
+    ids=(pretokenized if pretokenized is not None else tokenize(port,prompt)) if backend=="llama.cpp" else None
+    if ids is not None and (not ids or any(type(x) is not int or x<0 for x in ids)):
+        raise ValueError("invalid prompt token IDs")
     if ids is not None and len(ids)+max_tokens>window:raise ValueError("tokenized prompt exceeds declared window")
     if ids is None and len(prompt.encode())>window-max_tokens:
         raise ValueError("Ollama conservative byte guard; tokenizer unavailable")

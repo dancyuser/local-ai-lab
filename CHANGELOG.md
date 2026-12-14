@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4 — 2026-12-14 (pilot)
+
+- Add local artifact inspection, conservative memory scenarios, evidence-scoped runtime matrix, exact llama.cpp token-ID retrieval workload, concurrent waves and controlled experiment plan/evaluation. No physical measurement, purchase approval or new-hardware prediction.
+
 ## 0.5.3 — 2026-12-14
 
 - Review two more primary READMEs; bind six additional Strata files (36 aggregate members, 19 metadata-only). Add read-only inventory/telemetry, memory lower-bound calculator and native runtime benchmark pilot. No physical qualification or purchase approval.
