@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-14",
+  "workflow_run": 49257891745,
+  "workflow_commit": "5c37fc2df8880c73495f64ec12805cd95cbd68de",
+  "artifact": {
+    "id": 16736242152,
+    "url": "https://github.com/dancyuser/local-ai-lab/actions/runs/49257891745/artifacts/16736242152",
+    "expires_at": "2027-03-14T09:47:13Z",
+    "bytes": 1806613,
+    "sha256": "663fd6ddd16662e69bbd546f0fa61b53c1f7dd450957f0228625d2d60ab3819e"
+  },
+  "sources": [
+    {
+      "id": "basalt",
+      "expected": 433,
+      "downloaded": 433,
+      "normalized": 433,
+      "metrics": 4692,
+      "quarantine": 0,
+      "snapshot": "basalt-d32cac97a3cb-3f2d5209d7e7f74b.jsonl",
+      "sha256": "3f2d5209d7e7f74bd2c2ec1c0d73eed7eb9e492cd62cad6ace167ab275ebcc9b"
+    },
+    {
+      "id": "strata",
+      "expected": 149,
+      "downloaded": 149,
+      "normalized": 85,
+      "reviewed_readme_reports": 2,
+      "metrics": 3454,
+      "quarantine": 64,
+      "snapshot": "strata-68d642db54d4-f69599d2b55f5720.jsonl",
+      "sha256": "f69599d2b55f572039285df0055363472997fb731104aeedfbabaf8411ab4c8a"
+    },
+    {
+      "id": "rigbase",
+      "expected": 1126,
+      "downloaded": 1126,
+      "discovery_only": 1126,
+      "quarantine": 0,
+      "snapshot": "rigbase-ddef36723b2560b0.jsonl",
+      "sha256": "ddef36723b2560b071793b37df34f7033fc340d764dbb38ddc4803807fe7f5bc"
+    },
+    {
+      "id": "llm-speed",
+      "expected": 214,
+      "downloaded": 214,
+      "normalized_summary_only": 214,
+      "metrics": 214,
+      "quarantine": 0,
+      "snapshot": "llm-speed-f6110310e213722d.jsonl",
+      "sha256": "f6110310e213722d00812fae8f91a6a0f44e8a4bb1fa61c19b814a9b1a4949b2"
+    }
+  ],
+  "totals": {
+    "downloaded": 1922,
+    "run_records": 734,
+    "metric_records": 8360,
+    "discovery_records": 1126,
+    "quarantine_records": 64,
+    "request_failure_or_truncation_records": 277,
+    "paired_comparisons": 6,
+    "legacy_benchmarks": 132,
+    "market_observations": 415,
+    "verified_boms": 0
+  },
+  "checks": {
+    "github_actions": "success",
+    "downloaded_artifact_sqlite_integrity": "ok",
+    "foreign_key_violations": 0
+  },
+  "limitations": [
+    "Full data in the GitHub Actions artifact, not committed wholesale; artifact expires. Seed JSONL and source pins persist in Git.",
+    "734 system records do not mean 734 unique physical computers. 214 llm-speed summaries have no structured hardware topology.",
+    "RigBase retained as discovery, not independent measurements. 64 heterogeneous Strata files downloaded and quarantined pending parser/manual review.",
+    "No full BOM or wall-energy task ranking qualified."
+  ]
+}
