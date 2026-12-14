@@ -68,3 +68,5 @@
 - [Lab v3: artifact inspection, optimization matrix, controlled experiments](docs/lab-v3-2026-12-14.md)
 
 - [Performance prediction pilot: feature ledger, roofline, grouped validation and native llama-bench](docs/performance-prediction-2026-12-14.md)
+
+- [BOM optimizer v1 and upstream integration](docs/bom-optimizer-2026-12-14.md)

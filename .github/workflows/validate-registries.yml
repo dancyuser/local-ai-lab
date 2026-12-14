@@ -24,3 +24,6 @@ jobs:
       - run: python3 scripts/stage2.py
 
       - run: python3 scripts/performance_prediction.py build
+
+      - run: python3 scripts/bom_optimizer.py
+      - run: python3 scripts/hardware_resources.py

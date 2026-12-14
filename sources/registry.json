@@ -2152,5 +2152,54 @@
     "status": "primary_read",
     "reviewed": "2026-12-14",
     "note": "2026-11-26 maintainer release, M5 Ultra throughput, 128K and concurrent aggregate; no independent rerun. Not a claim of latest release."
+  },
+  {
+    "id": "S264",
+    "url": "https://github.com/AlexsJones/llmfit/blob/b836ce8c42be4b80cde55a31d4427f7f677ba517/docs/json-output.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "llmfit CLI codes, GiB vs decimal GB, measured/estimated basis, MoE memory omits KV; output lacks schema version."
+  },
+  {
+    "id": "S265",
+    "url": "https://github.com/AlexsJones/llmfit/blob/b836ce8c42be4b80cde55a31d4427f7f677ba517/llmfit-core/data/hardware/README.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "Discrete profiles retain host VRAM; schema v1 calibration anchors not applied. No arbitrary target host simulation from a profile alone."
+  },
+  {
+    "id": "S266",
+    "url": "https://github.com/ggml-org/llama.cpp/blob/0980447e53de96698b19db261baba9a21d6a3707/gguf-py/gguf/gguf_reader.py",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "MIT upstream GGUFReader readonly memmap; tensor n_elements/n_bytes/type/data_offset. Optional local installed package, no automatic install."
+  },
+  {
+    "id": "S267",
+    "url": "https://github.com/astra-sim/GenZ-LLM-Analyzer/blob/bc2df484b9cf2d1cd9ea6c881afab3ac980a2a07/README.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "ECHELON model profiler and hardware efficiency, distributed batched step; no validated consumer hybrid profile."
+  },
+  {
+    "id": "S268",
+    "url": "https://github.com/microsoft/vidur/blob/abae7f63aa857300f5cdc6f5e0d27860cd24721b/README.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "Listed A100/H100/A40 profiles; 4K except listed Llama3 16K; requires custom profiling for new model/device."
+  },
+  {
+    "id": "S269",
+    "url": "https://github.com/hahnyuan/llm-viewer/blob/1893e4b5705de4cec267562fdce5f6e5b9229ba2/README.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "Layer roofline theoretical performance, not measured; no verified hybrid Strata placement."
+  },
+  {
+    "id": "S270",
+    "url": "https://github.com/astra-sim/GenZ-LLM-Analyzer/blob/bc2df484b9cf2d1cd9ea6c881afab3ac980a2a07/Systems/system_configs.py",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "Built-in A100/H100/MI300X/Gaudi/TPU/etc profiles, not our X99/SP3 GPU combinations. Do not substitute a datacenter profile."
   }
 ]

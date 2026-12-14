@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-14",
+  "policy": "Curated historical offers, not checkout quotes. Cross-products are hypotheses, not compatibility approval.",
+  "platforms": [
+    {
+      "id": "MR9D",
+      "board": "H112",
+      "cpu": "H108",
+      "sockets": 1,
+      "ram_gib": 64,
+      "dimm_count": 4,
+      "dimms_mts": null,
+      "offers": [
+        {
+          "id": "AV-164",
+          "qty": 1
+        }
+      ],
+      "allowances": [],
+      "notes": "Unknown RAM type/PCB, bundle; four DIMMs at most four channels."
+    },
+    {
+      "id": "F8D",
+      "board": "H58",
+      "cpu": "H76",
+      "sockets": 2,
+      "ram_gib": 64,
+      "dimm_count": 4,
+      "dimms_mts": null,
+      "offers": [
+        {
+          "id": "AV-192",
+          "qty": 1
+        }
+      ],
+      "allowances": [],
+      "notes": "Dual socket alternate; four DIMMs at most four of eight channels."
+    },
+    {
+      "id": "X99-PARTS",
+      "board": "H52",
+      "cpu": "H57",
+      "sockets": 1,
+      "ram_gib": 64,
+      "dimm_count": 4,
+      "dimms_mts": 2133,
+      "offers": [
+        {
+          "id": "AV-073",
+          "qty": 1
+        },
+        {
+          "id": "AV-211",
+          "qty": 4
+        }
+      ],
+      "allowances": [],
+      "notes": "RDIMM exact seller part, CPU OEM and board revision/UEFI/ECC unverified."
+    },
+    {
+      "id": "X99-BUNDLE",
+      "board": "H52",
+      "cpu": "H56",
+      "sockets": 1,
+      "ram_gib": 64,
+      "dimm_count": 4,
+      "dimms_mts": 2133,
+      "offers": [
+        {
+          "id": "AV-199",
+          "qty": 1
+        }
+      ],
+      "allowances": [],
+      "notes": "Bundle claimed ECC REG; seller deferred, condition unverified."
+    },
+    {
+      "id": "SP3",
+      "board": "H43",
+      "cpu": "H165",
+      "sockets": 1,
+      "ram_gib": 128,
+      "dimm_count": 8,
+      "dimms_mts": 2133,
+      "offers": [
+        {
+          "id": "AV-286",
+          "qty": 1
+        },
+        {
+          "id": "AV-211",
+          "qty": 8
+        }
+      ],
+      "allowances": [
+        "sp3_cooler",
+        "sp3_case"
+      ],
+      "notes": "EEB power connector/chassis, BIOS, CPU SKU and full DIMM compatibility verify."
+    }
+  ],
+  "gpus": [
+    {
+      "id": "3060-PALIT",
+      "hardware_id": "H10",
+      "offer": "AV-225",
+      "backend": "CUDA",
+      "arch": "sm_86",
+      "allowances": []
+    },
+    {
+      "id": "3060-GIGABYTE",
+      "hardware_id": "H10",
+      "offer": "AV-241",
+      "backend": "CUDA",
+      "arch": "sm_86",
+      "allowances": []
+    },
+    {
+      "id": "V100-PCIE",
+      "hardware_id": "H121",
+      "offer": "AV-259",
+      "backend": "CUDA",
+      "arch": "sm_70",
+      "allowances": [
+        "v100_duct_cable"
+      ]
+    },
+    {
+      "id": "4060TI",
+      "hardware_id": "H28",
+      "offer": "AV-346",
+      "backend": "CUDA",
+      "arch": "sm_89",
+      "allowances": []
+    },
+    {
+      "id": "3090",
+      "hardware_id": "H01",
+      "offer": "AV-333",
+      "backend": "CUDA",
+      "arch": "sm_86",
+      "allowances": []
+    },
+    {
+      "id": "5060TI",
+      "hardware_id": "H02",
+      "offer": "RT-013",
+      "backend": "CUDA",
+      "arch": "sm_120",
+      "allowances": []
+    },
+    {
+      "id": "ARC-B60",
+      "hardware_id": "H141",
+      "offer": "AV-383",
+      "backend": "SYCL",
+      "arch": null,
+      "allowances": []
+    }
+  ],
+  "storage": [
+    {
+      "id": "NV3",
+      "observation": "nv3",
+      "capacity_tb": 1,
+      "tbw": 320,
+      "scope": "boot_only_candidate"
+    },
+    {
+      "id": "KC3000",
+      "offer": "RT-006",
+      "capacity_tb": 1,
+      "tbw": 800,
+      "scope": "higher_endurance_candidate"
+    }
+  ],
+  "common_offers": [
+    {
+      "id": "RT-004",
+      "qty": 1
+    }
+  ],
+  "common_allowances": [
+    "shipping_installation",
+    "meter",
+    "misc"
+  ],
+  "power_assumption": {
+    "other_dc_w": [
+      60,
+      120
+    ],
+    "efficiency": [
+      0.88,
+      0.92
+    ],
+    "scope": "CPU TDP + GPU nominal + hypothetical host overhead; not actual peak, PSU transient or wall measurement"
+  },
+  "required_gates": [
+    "seller_stock_condition",
+    "complete_delivered_cost",
+    "board_cpu_bios",
+    "ecc_ram_operation",
+    "pcie_link_gpu_clearance",
+    "ssd_boot_and_endurance",
+    "psu_exact_revision_cables",
+    "gpu_cooling_and_thermals",
+    "electrical_circuit_and_measured_ac",
+    "runtime_artifact_task_quality",
+    "upgrade_population_verified"
+  ]
+}
