@@ -1,0 +1,24 @@
+name: Stage 2 inspection
+on:
+  push:
+    branches: [research/qualification-stage2]
+    paths: [.github/workflows/stage2-inspect.yml]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/community.py build
+      - run: |
+          python3 - <<'PY'
+          import sys,sqlite3,json
+          sys.path.insert(0,'scripts')
+          from platform_cohorts import discovery_queue
+          from qualification import reconcile
+          from platform_cohorts import platform_rows
+          db=sqlite3.connect('out/community.sqlite');db.row_factory=sqlite3.Row
+          for i,q in enumerate(discovery_queue(db),1):print('QUEUE',i,q['original_url'])
+          for q in reconcile(db,list(platform_rows(db))): print('RAW',q['path'],q['samples'],q['reviewed_metrics_matched'])
+          PY
