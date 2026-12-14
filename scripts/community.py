@@ -203,6 +203,47 @@ def github_import(s, dest, latest=False):
     out = snapshot(dest, s["id"]+"-"+ref[:12], rows)
     return {"source":s["id"],"expected":len(files),"downloaded":len(rows),"quarantined":sum("quarantine" in r or (r.get("data") or {}).get("format")=="strata-custom-evidence-v1" for r in rows),"staged_files":sum((r.get("data") or {}).get("format")=="strata-custom-evidence-v1" for r in rows),"failed":failures,"snapshot":str(out)}
 
+def v100_matrix_import(s, dest):
+    import io
+    repo,ref,path=s["repository"],s["ref"],s["path"]
+    raw=fetch(f"https://raw.githubusercontent.com/{repo}/{ref}/{quote(path,safe='/')}")
+    blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+    if blob!=s["blob_sha"]:
+        raise ValueError("matrix blob mismatch")
+    reader=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    required={"model","quant","vllm_version","torch_cuda","gpu","tp","max_model_len","users","mode","mtp","config","tok_s_per_user","tok_s_aggregate","result_path","notes"}
+    if not required <= set(reader.fieldnames or []):raise ValueError("matrix schema")
+    rows=[];seen=set();duplicate=0
+    for i,x in enumerate(reader,2):
+        if x["gpu"]!="V100-32GB" or not x["model"] or not x["result_path"]:
+            raise ValueError("unknown matrix hardware or provenance")
+        sig=digest(x)
+        if sig in seen:
+            duplicate+=1;continue
+        seen.add(sig)
+        tp=number(x["tp"])
+        if tp is not None and (tp not in (1,2,4,8)):raise ValueError("unexpected TP")
+        users=number(x["users"])
+        if not users:raise ValueError("unknown concurrency")
+        notes=x.get("notes","")
+        quality="suspect" if re.search(r"quality\s*=\s*suspect",notes,re.I) else "failed" if re.search(r"quality\s*=\s*fail|exactness\s*=\s*fail",notes,re.I) else "not_independently_verified"
+        d={"format":"reviewed-v1","engine":"vllm","engine_version":x["vllm_version"],
+           "model":x["model"],"quant":x["quant"],"context_tokens":number(x["max_model_len"]),
+           "gpus":[{"name":"Tesla V100 SXM2 32GB","vram_gib":32} for _ in range(int(tp or 0))],
+           "protocol":"v100-matrix; "+x["mode"]+"; users="+x["users"]+"; mtp="+x["mtp"]+"; "+x["config"],
+           "evidence_class":"B","status":"reported" if quality=="not_independently_verified" and tp is not None else "quality_or_topology_unqualified",
+           "original_url":f"https://github.com/{repo}/blob/{ref}/{path}#L{i}",
+           "campaign_id":"v100-matrix:"+x["result_path"],"primary_experiment_id":None,
+           "notes":"8-card SXM2/NVLink lab; TP active subset, host CPU/RAM unknown. "+x["torch_cuda"]+"; "+x["config"]+"; "+x["result_path"]+"; "+quality+". Distinct matrix cell, not independent rig. TTFT cache regimes kept separate. "+notes[:500],
+           "metrics":[]}
+        for col,key,unit in (("tok_s_per_user","per_stream_decode","tok/s"),("tok_s_aggregate","aggregate_decode","tok/s"),("ttft_s","ttft_reported","s"),("ttft_prefix_hit_s","ttft_prefix_hit","s"),("ttft_fa_cold_s","ttft_cold","s"),("memory_gb","reported_memory_gb","GB")):
+            val=number(x.get(col))
+            if val is not None:d["metrics"].append({"workload":"matrix_users_"+x["users"],"metric":key,"value":val,"unit":unit})
+        if not d["metrics"]:continue
+        rows.append({"source":s["id"],"repository":repo,"revision":ref,"path":path+"#row-"+str(i),"blob_sha":sig,"data":d})
+    out=snapshot(dest,s["id"]+"-"+ref[:12],rows)
+    return {"source":s["id"],"expected":reader.line_num-1,"downloaded":len(rows),"exact_duplicate_rows":duplicate,"quarantined":sum(r["data"]["status"]!="reported" for r in rows),"failed":[],"snapshot":str(out),"upstream_blob_sha":blob}
+
 def llmspeed_import(s, dest):
     raw = fetch(s["download"])
     data = json.loads(raw)
@@ -351,7 +392,7 @@ def normalize(db, row):
     scope="descriptive_only" if not (artifact_revision and version and protocol and status=="complete") else "protocol_candidate"
     if evidence in ("D","E"):
         scope="claim_or_estimate"
-    insert(db,"benchmark_runs",(rid,source,path,blob,row["revision"],permalink,sysid,aid,eid,date,protocol,dump(kv) if isinstance(kv,(dict,list)) else kv,number(ctx),think,evidence,status,scope,dump({"provenance":row.get("repository"),"reported_topology":d.get("topology_verified_from_report"),"hardware_verified":False,"notes":d.get("notes"),"legacy_ids":d.get("legacy_ids")})))
+    insert(db,"benchmark_runs",(rid,source,path,blob,row["revision"],permalink,sysid,aid,eid,date,protocol,dump(kv) if isinstance(kv,(dict,list)) else kv,number(ctx),think,evidence,status,scope,dump({"provenance":row.get("repository"),"reported_topology":d.get("topology_verified_from_report"),"hardware_verified":False,"notes":d.get("notes"),"legacy_ids":d.get("legacy_ids"),"campaign_id":d.get("campaign_id"),"primary_experiment_id":d.get("primary_experiment_id")})))
     if d.get("format")=="reviewed-v1":
         for m in d.get("metrics",[]):
             metric(db,rid,m["workload"],m["metric"],m["value"],m.get("unit","tok/s"),m.get("target_tokens"),m.get("actual_tokens"),m.get("cache_state"))
@@ -512,14 +553,14 @@ def report(db_path,out):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--snapshots",type=Path,default=BASE/"snapshots");p.add_argument("--db",type=Path,default=ROOT/"out/community.sqlite");p.add_argument("--out",type=Path,default=ROOT/"out/community")
     sub=p.add_subparsers(dest="cmd",required=True)
-    refresh=sub.add_parser("refresh");refresh.add_argument("--source",choices=["basalt","strata","llm-speed","rigbase","all"],default="all");refresh.add_argument("--latest",action="store_true",help="Resolve a new upstream commit explicitly; old snapshots remain immutable")
+    refresh=sub.add_parser("refresh");refresh.add_argument("--source",choices=["basalt","strata","llm-speed","rigbase","v100-vllm-matrix","all"],default="all");refresh.add_argument("--latest",action="store_true",help="Resolve a new upstream commit explicitly; old snapshots remain immutable")
     sub.add_parser("build");sub.add_parser("report")
     a=p.parse_args()
     if a.cmd=="refresh":
         results=[]
         for s in sources().values():
-            if s["status"]!="adapter" or a.source not in ("all",s["id"]):continue
-            try:results.append(github_import(s,a.snapshots,a.latest) if s.get("kind")=="github_tree" else rigbase_import(s,a.snapshots) if s["id"]=="rigbase" else llmspeed_import(s,a.snapshots))
+            if s["status"] not in ("adapter","matrix_adapter") or a.source not in ("all",s["id"]):continue
+            try:results.append(v100_matrix_import(s,a.snapshots) if s["id"]=="v100-vllm-matrix" else github_import(s,a.snapshots,a.latest) if s.get("kind")=="github_tree" else rigbase_import(s,a.snapshots) if s["id"]=="rigbase" else llmspeed_import(s,a.snapshots))
             except Exception as e:results.append({"source":s["id"],"failed":[{"error_type":type(e).__name__}]})
         print(json.dumps(results,indent=2));a.out.mkdir(parents=True,exist_ok=True);(a.out/"refresh-manifest.json").write_text(json.dumps(results,indent=2)+"\n")
         return 2 if any(x["failed"] for x in results) else 0
