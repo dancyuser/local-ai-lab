@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.7 — 2026-12-14 (compatibility and staged upgrades)
+
+- Evidence-scoped board, slot, memory, power and NVLink checks; directed upgrade graph with historical parts-only cash scenarios and separate retained/replaced components; market aging and possible duplicate audit; Open-NVHS and Llama Builds research intake. No verified physical fit or purchase approval.
+
 ## 0.5.6 — 2026-12-14 (BOM screening)
 
 - Enumerate curated historical offer combinations, explicit hard/unknown gates and planning Pareto frontier, hardware resource provenance, conditional M02 per-pool memory screening, staged upgrade estimates. Add offline llmfit adapter and optional official GGUFReader integration; pin upstream simulator review. No verified price, runtime or purchase approval.

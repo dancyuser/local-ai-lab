@@ -27,3 +27,6 @@ jobs:
 
       - run: python3 scripts/bom_optimizer.py
       - run: python3 scripts/hardware_resources.py
+
+      - run: python3 scripts/market_lifecycle.py
+      - run: python3 scripts/upgrade_graph.py
