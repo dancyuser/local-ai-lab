@@ -125,6 +125,49 @@ def sanitize_custom_strata(data):
             for i,r in enumerate(runs):
                 if isinstance(r,dict) and "config" in r:
                     sample("config_sweep",i,r,actual_tokens=r.get("prompt_tokens"),decode_tps=r.get("decode_tok_s"),prefill_tps=r.get("prefill_tok_s"))
+    # Explicit second-pass families; keep metrics in staging, never auto-promote.
+    if not samples and isinstance(data,list):
+        for i,r in enumerate(data):
+            if not isinstance(r,dict):continue
+            if {"config","task","prompt_tokens_read","decode_tok_s","prompt_tok_s"} <= r.keys():
+                n=number(r.get("prompt_tokens_read"));cache=number(r.get("prompt_tokens_reused"))
+                sample("p40_config",i,r,actual_tokens=n+cache if n is not None and cache is not None else None,read_tokens=n,cached_tokens=cache,output_tokens=r.get("generated_tokens"),decode_tps=r.get("decode_tok_s"),prefill_tps=r.get("prompt_tok_s"),ttft_s=r.get("ttft_s_client"),total_s=r.get("total_s_client"))
+            elif isinstance(r.get("native"),dict) and r.get("valid") is True and "input_tokens" in r:
+                sample("native_valid",i,r,actual_tokens=r.get("input_tokens"),output_tokens=r.get("output_tokens"),decode_tps=r.get("decode_tps"),prefill_tps=r.get("prompt_tps"),ttft_s=r.get("ttft_s"),total_s=r.get("total_s"))
+            elif r.get("counted") is True and isinstance(r.get("timings"),dict) and isinstance(r.get("usage"),dict):
+                t=r["timings"];u=r["usage"]
+                sample("counted_timings",i,r,actual_tokens=u.get("prompt_tokens"),cached_tokens=t.get("cache_n"),output_tokens=u.get("completion_tokens"),decode_tps=t.get("predicted_per_second"),prefill_tps=t.get("prompt_per_second"),ttft_s=r.get("ttft_s"),total_s=r.get("wall_s"))
+    elif not samples and isinstance(data,dict):
+        for i,r in enumerate(data.get("decode_first_requests_before_calibration") or []):
+            if isinstance(r,dict):
+                sample("precalibration",i,r,actual_tokens=r.get("prompt_tokens"),cached_tokens=r.get("reused"),output_tokens=r.get("generated"),decode_tps=r.get("decode_tok_s"),prefill_tps=r.get("prompt_tok_s"))
+        for i,r in enumerate(data.get("cases") or []):
+            if isinstance(r,dict) and "tool_calls_returned" in r:
+                sample("functional_latency",i,r,total_s=r.get("wall_s"))
+        for i,r in enumerate(data.get("runs") or []):
+            if not isinstance(r,dict):continue
+            if {"session","group","decode_tok_s","prefill_tok_s"} <= r.keys():
+                sample("session_ab",i,r,actual_tokens=r.get("prompt_tokens"),cached_tokens=r.get("reused_tokens"),output_tokens=r.get("output_tokens"),decode_tps=r.get("decode_tok_s"),prefill_tps=r.get("prefill_tok_s"),ttft_s=r.get("ttft_s"),total_s=r.get("elapsed_s"))
+            elif r.get("phase")=="measured" and isinstance(r.get("timing"),dict):
+                t=r["timing"];ms=number(t.get("prompt_ms"));n=number(t.get("prompt_read"))
+                sample("prefill_roofline",i,r,actual_tokens=t.get("prompt_tokens"),read_tokens=n,cached_tokens=t.get("reused"),output_tokens=t.get("generated"),prefill_tps=1000*n/ms if ms and n is not None else None,total_s=r.get("wall_s"))
+            elif r.get("complete") is True and "native_prompt_tokens" in r:
+                sample("rope_recall",i,r,actual_tokens=r.get("native_prompt_tokens"),cached_tokens=r.get("native_reused_tokens"),output_tokens=r.get("output_tokens"),decode_tps=r.get("decode_tps"),prefill_tps=r.get("prefill_tps"),ttft_s=r.get("ttft_s"),total_s=r.get("total_request_s"))
+        for k in ("model/summary.json","combined-final/summary.json"):
+            v=data.get(k) or {}
+            for i,r in enumerate(v.get("results") or []):
+                if isinstance(r,dict) and r.get("passed") is True:
+                    sample("component_model_ab",k+":"+str(i),r,actual_tokens=r.get("prompt_tokens"),output_tokens=r.get("actual_outputs"),decode_tps=r.get("TG"),prefill_tps=r.get("PP"),total_s=r.get("request_wall_s"))
+        for k in ("main_ab","control_ab"):
+            for i,r in enumerate(data.get(k) or []):
+                if isinstance(r,dict) and "arm" in r:
+                    sample("split_ab",k+":"+str(i)+":decode",r,decode_tps=r.get("decode"))
+                    for n in ("3500","9000","29000"):
+                        if "pf_"+n in r:sample("split_ab",k+":"+str(i)+":pf_"+n,r,prefill_tps=r["pf_"+n])
+        for i,r in enumerate(data.get("records") or []):
+            if isinstance(r,dict) and r.get("http")==200 and not r.get("error") and "predicted_tps" in r:
+                # TTFT unit is ambiguous in source summary; do not import it.
+                sample("http_record",i,r,actual_tokens=r.get("prompt_tokens"),target_tokens=r.get("target_tokens"),cached_tokens=r.get("reused_tokens"),output_tokens=r.get("completion_tokens"),decode_tps=r.get("predicted_tps"),prefill_tps=r.get("prompt_tps"),total_s=r.get("wall_s"))
     return {"format":"strata-custom-evidence-v1","samples":samples} if samples else None
 
 def sanitize_strata(data):
