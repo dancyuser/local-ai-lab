@@ -7,6 +7,13 @@ import math
 from pathlib import Path
 from model_requirements import digest
 
+def scalar(value):
+    # Reject compound metadata, never copy arbitrary nested input or local paths.
+    if type(value) in (int,float):return value if math.isfinite(value) else None
+    if isinstance(value,str) and len(value)<=64 and all(c.isalnum() or c in '._+- ' for c in value):return value
+    if type(value) is bool:return value
+    return None
+
 def import_rows(data):
     if not isinstance(data,list):raise ValueError("expected list of rows")
     out=[]
@@ -21,11 +28,11 @@ def import_rows(data):
         out.append({"protocol":"llama_bench_microbenchmark","mode":mode,"prompt_tokens_requested":pp,"generation_tokens_requested":tg,
                     "depth_tokens_requested":depth,"avg_ts":avg,"stddev_ts":sd,"unit":"tok/s",
                     "native_prefill_tps":avg if mode=="pp" else None,"native_decode_tps":avg if mode=="tg" else None,
-                    "combined_tps":avg if mode=="pg" else None,"model_size_bytes":x.get("model_size"),
-                    "model_n_params_reported":x.get("model_n_params"),"build_commit":x.get("build_commit"),
-                    "kv_k":x.get("type_k"),"kv_v":x.get("type_v"),"n_gpu_layers":x.get("n_gpu_layers"),
-                    "n_batch":x.get("n_batch"),"n_ubatch":x.get("n_ubatch"),"n_threads":x.get("n_threads"),
-                    "split_mode":x.get("split_mode"),"flash_attn":x.get("flash_attn"),"quality":None,
+                    "combined_tps":avg if mode=="pg" else None,"model_size_bytes":scalar(x.get("model_size")),
+                    "model_n_params_reported":scalar(x.get("model_n_params")),"build_commit":scalar(x.get("build_commit")),
+                    "kv_k":scalar(x.get("type_k")),"kv_v":scalar(x.get("type_v")),"n_gpu_layers":scalar(x.get("n_gpu_layers")),
+                    "n_batch":scalar(x.get("n_batch")),"n_ubatch":scalar(x.get("n_ubatch")),"n_threads":scalar(x.get("n_threads")),
+                    "split_mode":scalar(x.get("split_mode")),"flash_attn":scalar(x.get("flash_attn")),"quality":None,
                     "actual_prompt_tokens":None,"physical_host_id":None,"training_eligible":False})
     return out
 

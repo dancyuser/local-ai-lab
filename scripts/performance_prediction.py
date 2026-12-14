@@ -5,6 +5,7 @@ import json
 import math
 import sqlite3
 from collections import Counter,defaultdict
+from contextlib import closing
 from pathlib import Path
 from statistics import median
 from platform_cohorts import platform_rows,eligible_basalt,COHORT
@@ -40,7 +41,7 @@ def groups(runs,systems):
         if m.get("primary_experiment_id"):keys.append(("experiment",m["primary_experiment_id"]))
         if r["permalink"]:keys.append(("url",canonical(r["permalink"])))
         # A known shared laboratory may report many distinct configurations/campaign paths.
-        if r["source_id"]=="v100-matrix":keys.append(("known_lab","v100-matrix"))
+        if r["source_id"]=="v100-vllm-matrix":keys.append(("known_lab","v100-vllm-matrix"))
         for k in keys:
             if k in seen:merge(r["id"],seen[k])
             else:seen[k]=r["id"]
@@ -89,7 +90,7 @@ def feature_rows(db):
                "context_tokens":p["context_tokens"],"target_tokens":p["target_tokens"],"actual_tokens":p["actual_tokens"],
                "cache_state":p["cache_state"],"workload":p["workload"],"metric":p["metric"],"unit":p["unit"],
                "value":p["value"],"sample_n":p["sample_n"],"evidence_class":p["evidence_class"],"status":p["status"],
-               "comparison_scope":p["comparison_scope"],"raw_bound_members_in_run":bound_ids[p["run_id"]],
+               "comparison_scope":p["comparison_scope"],"output_cap_tokens":None,"task_quality":None,"concurrency_verified":None,"actual_wall_power_w":None,"raw_bound_members_in_run":bound_ids[p["run_id"]],
                "field_blockers":blockers,"training_blockers":strict,"training_eligible":False,
                "basalt_descriptive_eligible":eligible_basalt(p) and positive(p["value"]) and not failures[p["run_id"]]}
 
@@ -166,10 +167,12 @@ def roofline(resources):
 
 def build(dbpath,out):
     out.mkdir(parents=True,exist_ok=True)
-    with sqlite3.connect(dbpath.resolve().as_uri()+"?mode=ro",uri=True) as db:
+    with closing(sqlite3.connect(dbpath.resolve().as_uri()+"?mode=ro",uri=True)) as db:
         rows=list(feature_rows(db))
     if len({r["metric_id"] for r in rows})!=len(rows):raise ValueError("duplicate metric identity")
     baseline=grouped_baseline(rows);context=curves(rows)
+    lab_groups={r["leakage_group"] for r in rows if r["source_id"]=="v100-vllm-matrix"}
+    if len(lab_groups)>1:raise ValueError("known V100 lab split across leakage groups")
     def write(name,data):
         (out/name).write_text(json.dumps(data,indent=2,ensure_ascii=False,allow_nan=False)+"\n",encoding="utf-8")
     with (out/"features.jsonl").open("w",encoding="utf-8") as f:
@@ -178,7 +181,7 @@ def build(dbpath,out):
     # A separately consumable, empty-by-policy training file is deliberate, not a fabricated sample.
     (out/"training.jsonl").write_text("".join(json.dumps(r,allow_nan=False)+"\n" for r in rows if r["training_eligible"]),encoding="utf-8")
     result={"metrics":len(rows),"runs":len({r["run_id"] for r in rows}),"leakage_groups":len({r["leakage_group"] for r in rows}),
-            "training_eligible":sum(r["training_eligible"] for r in rows),"field_blockers":dict(Counter(x for r in rows for x in r["field_blockers"])),
+            "known_v100_lab_groups":len(lab_groups),"training_eligible":sum(r["training_eligible"] for r in rows),"field_blockers":dict(Counter(x for r in rows for x in r["field_blockers"])),
             "training_blockers":dict(Counter(x for r in rows for x in r["training_blockers"])),
             "basalt_screen_rows":sum(r["basalt_descriptive_eligible"] for r in rows),
             "basalt_cohorts":len(baseline),"basalt_states":dict(Counter(r["status"] for r in baseline)),

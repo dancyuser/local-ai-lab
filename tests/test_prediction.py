@@ -16,6 +16,7 @@ class PredictionTest(unittest.TestCase):
             self.assertEqual(s["metrics"],9451)
             self.assertEqual(s["runs"],1073)
             self.assertEqual(s["training_eligible"],0)
+            self.assertEqual(s["known_v100_lab_groups"],1)
             self.assertEqual((out/"training.jsonl").read_text(),"")
             self.assertGreater(s["context_curves"],0)
             self.assertGreater(s["basalt_cohorts"],0)
@@ -26,6 +27,9 @@ class PredictionTest(unittest.TestCase):
         g=p.groups(rows,{})
         self.assertEqual(g["a"],g["c"])
         self.assertNotEqual(g["a"],g["d"])
+    def test_known_lab(self):
+        rows=[{"id":str(i),"system_id":str(i),"source_id":"v100-vllm-matrix","permalink":f"https://example.com/{i}","metadata":"{}"} for i in range(5)]
+        self.assertEqual(len(set(p.groups(rows,{}).values())),1)
     def test_group_baseline(self):
         common={k:"same" for k in p.COHORT}
         rows=[{**common,"basalt_descriptive_eligible":True,"value":v,"leakage_group":g} for g,v in [("a",10),("a",10),("b",10),("c",10)]]
