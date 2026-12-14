@@ -1,0 +1,97 @@
+{
+  "lock_version": 1,
+  "schema_version": 1,
+  "checkpoint": "2026-12-14-qualified-volta",
+  "origin": {
+    "artifact_id": 16741085634,
+    "zip_sha256": "8aa6fbf7e117bcbbea5c52cca5394a2cbf706fbd80fa5b0498c0404c46dc248f",
+    "recovery_run": 49286500274
+  },
+  "files": [
+    {
+      "path": "additional-sources-20261214.jsonl",
+      "rows": 7,
+      "sha256": "39664c02bb729f917ff24b22aa0df8e21a58c461df8723fb07d469d0b00888ba"
+    },
+    {
+      "path": "basalt-d32cac97a3cb-3f2d5209d7e7f74b.jsonl",
+      "rows": 433,
+      "sha256": "3f2d5209d7e7f74bd2c2ec1c0d73eed7eb9e492cd62cad6ace167ab275ebcc9b"
+    },
+    {
+      "path": "basalt-qwen4-20261214-part01.jsonl",
+      "rows": 8,
+      "sha256": "42a619fa5ef8f86a57e9521e95494c76ca51742338eab72c0b74f7f55c6eaeab"
+    },
+    {
+      "path": "basalt-qwen4-20261214-part02.jsonl",
+      "rows": 8,
+      "sha256": "53fff003b07184d7abe674248241cce0df94f9b003b588940c29500e955bd172"
+    },
+    {
+      "path": "llm-speed-f6110310e213722d.jsonl",
+      "rows": 214,
+      "sha256": "f6110310e213722d00812fae8f91a6a0f44e8a4bb1fa61c19b814a9b1a4949b2"
+    },
+    {
+      "path": "priority-primary-reviewed-20261214.jsonl",
+      "rows": 11,
+      "sha256": "385a21e344d6fe19f2ce096a5821248e1a7b2517ed33c101fc961c3d409a4a84"
+    },
+    {
+      "path": "rigbase-ddef36723b2560b0.jsonl",
+      "rows": 1126,
+      "sha256": "ddef36723b2560b071793b37df34f7033fc340d764dbb38ddc4803807fe7f5bc"
+    },
+    {
+      "path": "strata-20261214-seed.jsonl",
+      "rows": 4,
+      "sha256": "4c0c002d37c80d9e497cd60c3c1949774decba94682b1f33713ae7265d07f5a5"
+    },
+    {
+      "path": "strata-68d642db54d4-173a668427fff043.jsonl",
+      "rows": 149,
+      "sha256": "173a668427fff0436998f9864f754ef1112fdca07f03372f326db798b81cc7ce"
+    },
+    {
+      "path": "strata-68d642db54d4-5d25761c993dc76d.jsonl",
+      "rows": 149,
+      "sha256": "5d25761c993dc76d202b9ba68212518300a02b07e5c779445e51219889616d0d"
+    },
+    {
+      "path": "strata-68d642db54d4-f69599d2b55f5720.jsonl",
+      "rows": 149,
+      "sha256": "f69599d2b55f572039285df0055363472997fb731104aeedfbabaf8411ab4c8a"
+    },
+    {
+      "path": "strata-reviewed-20261214.jsonl",
+      "rows": 2,
+      "sha256": "ed7792246f6001353f5edf51528e3732172b762e47f0bcd86296258e015a6ecc"
+    },
+    {
+      "path": "strata-reviewed-platforms-20261214.jsonl",
+      "rows": 7,
+      "sha256": "7f63f9a26dd6b22a8a8002b338eac961d3f17aa0c8f9800c00b0f6d695331271"
+    },
+    {
+      "path": "v100-vllm-matrix-295b5bd547ed-50e288a3bdceab4d.jsonl",
+      "rows": 222,
+      "sha256": "50e288a3bdceab4de4cf54b9e8f3ca577a4131b7536a14625f375cdaa02d4f9d"
+    },
+    {
+      "path": "volta-and-strata-reviewed-20261214.jsonl",
+      "rows": 8,
+      "sha256": "f679d2e77bd9eeff5cf73d312ba53c0438fdd8f2c64972694e78bf75f006a363"
+    }
+  ],
+  "minimum_counts": {
+    "benchmark_sources": 42,
+    "benchmark_runs": 1043,
+    "benchmark_metrics": 9296,
+    "discovery_results": 1126,
+    "staged_custom_samples": 826,
+    "marketplace": 415,
+    "legacy_benchmarks": 132,
+    "paired_experiments": 14
+  }
+}

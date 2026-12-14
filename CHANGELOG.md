@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 — 2026-12-14
+
+- Persist full normalized evidence; lock 15 files with SHA-256, version SQLite, enforce full offline regression CI; supersede stale backlog. Register SAGE, MLX, Splash, oMLX and upstream serving documentation. No new numeric ranking rows or purchase approval.
+
 ## 0.4.17 — 2026-12-12
 
 - Add seven Avito observations, two single-socket X99 motherboard records and technical sources; record D8I memory capacity conflict, TF mixed-generation slots, and optional/uncertain bundle contents. Preserve architecture and purchase status.

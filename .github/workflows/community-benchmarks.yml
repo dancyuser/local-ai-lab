@@ -15,14 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/validate.py
+      - run: python3 scripts/snapshot_lock.py
       - run: python3 -m unittest discover -s tests -v
       - run: python3 scripts/community.py build
+      - run: python3 scripts/snapshot_lock.py --db out/community.sqlite
       - run: python3 scripts/community.py report
       - run: python3 scripts/platform_cohorts.py
       - run: python3 scripts/qualification.py
       - uses: actions/upload-artifact@v4
         with:
-          name: community-seed-analysis
+          name: community-locked-analysis
           path: out/
   refresh:
     if: inputs.full_refresh
@@ -30,6 +32,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - run: python3 scripts/snapshot_lock.py
       - name: Fetch pinned snapshots
         id: fetch
         continue-on-error: true

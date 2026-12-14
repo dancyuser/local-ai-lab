@@ -320,7 +320,9 @@ def rigbase_import(s, dest):
     out=snapshot(dest,"rigbase",rows)
     return {"source":"rigbase","expected":data.line_num-1,"downloaded":len(rows),"quarantined":0,"failed":[],"snapshot":str(out)}
 
+SCHEMA_VERSION = 1
 SCHEMA = """
+PRAGMA user_version=1;
 PRAGMA foreign_keys=ON;
 CREATE TABLE benchmark_sources(id TEXT PRIMARY KEY, url TEXT NOT NULL, status TEXT, license TEXT, metadata TEXT);
 CREATE TABLE memory_configs(id TEXT PRIMARY KEY, ram_gib REAL, ram_gbps REAL, channels INTEGER, speed_mts REAL);
@@ -570,6 +572,9 @@ def build(snapshot_dir, db_path):
 def report(db_path,out):
     out.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(db_path)
+    if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+        db.close()
+        raise ValueError("unsupported database schema; rebuild from snapshots")
     queries={
       "observations":"SELECT * FROM measured_metrics ORDER BY source_id,model,workload,metric,value DESC",
       "gpu_configurations":"SELECT r.id run_id,r.source_id,r.permalink,s.cpu,s.cpu_sockets,s.topology_status,mc.ram_gib,mc.ram_gbps,g.* FROM benchmark_runs r JOIN systems s ON r.system_id=s.id JOIN memory_configs mc ON s.memory_id=mc.id JOIN gpu_devices g ON s.id=g.system_id",
