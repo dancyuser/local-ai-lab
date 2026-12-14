@@ -293,6 +293,99 @@
       "note": "Vendor preview, not controlled backend comparison.",
       "version": null,
       "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R020",
+      "engine_id": "E01",
+      "model_id": null,
+      "feature": "layer_split",
+      "backend": null,
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S71"
+      ],
+      "note": "Unequal layer placement possible; per-backend and exact build restrictions.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R021",
+      "engine_id": "E03",
+      "model_id": null,
+      "feature": "expert_helper",
+      "backend": "CUDA",
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S77"
+      ],
+      "note": "Independent helper cache, not pooled VRAM; validate model and build.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R022",
+      "engine_id": "E04",
+      "model_id": null,
+      "feature": "pipeline_parallel",
+      "backend": null,
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S72",
+        "S73"
+      ],
+      "note": "PP may differ from TP in model and speculation support.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R023",
+      "engine_id": "E04",
+      "model_id": null,
+      "feature": "tensor_parallel",
+      "backend": "CUDA",
+      "arch": "sm_70",
+      "state": "not_offered_in_documented_server",
+      "source_ids": [
+        "S226"
+      ],
+      "note": "Cited upstream CUDA installation minimum sm75; custom Volta forks not covered.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R024",
+      "engine_id": "E01",
+      "model_id": "M02",
+      "feature": "quantized_kv",
+      "backend": "CUDA",
+      "arch": null,
+      "state": "author_report",
+      "source_ids": [
+        "S88",
+        "S89"
+      ],
+      "note": "Long-context experimental configurations; exact formats/artifact/runtime differ, no general qualification.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R025",
+      "engine_id": "E03",
+      "model_id": "M02",
+      "feature": "persistent_kv",
+      "backend": "CUDA",
+      "arch": null,
+      "state": "candidate",
+      "source_ids": [
+        "S20",
+        "S87"
+      ],
+      "note": "Main KV and state/restart correctness must be separated; not verified persistent-cache implementation.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
     }
   ]
 }

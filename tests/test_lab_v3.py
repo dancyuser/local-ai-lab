@@ -9,6 +9,8 @@ import model_requirements as m
 import runtime_matrix as rm
 import controlled_experiments as ce
 import lab_v3 as lab
+import meter_energy as meter
+import native_reports as nr
 
 class V3Test(unittest.TestCase):
     def test_artifact_header_and_duplicate(self):
@@ -36,7 +38,7 @@ class V3Test(unittest.TestCase):
         self.assertIsNone(rows[2]["result"]["runtime_compatible"])
     def test_matrix(self):
         rows=rm.load()
-        self.assertEqual(len(rows),19)
+        self.assertEqual(len(rows),25)
         x=rm.query(rows,"E03","DFlash2","M02","CUDA","sm_70")
         self.assertEqual(x["matches"][0]["state"],"not_offered_in_documented_server")
         self.assertEqual(rm.query(rows,"E03","DFlash2","M02","CUDA","sm_75")["matches"][0]["state"],"documented_conditional")
@@ -58,6 +60,25 @@ class V3Test(unittest.TestCase):
         self.assertEqual(len(r["waves"]),2)
         self.assertEqual(r["waves"][0]["successes"],2)
         self.assertFalse(r["ranking_eligible"])
+    def test_wave_energy(self):
+        r={"schema":3,"waves":[{"repeat":0,"cache_mode_requested":"fresh","request_start_unix_s":1,"request_end_unix_s":3,"rows":[{"success":True},{"success":False}]}]}
+        result=meter.annotate_waves(r,[(0,100),(2,100),(4,100)],2,"meter")
+        self.assertEqual(result["rows"][0]["ac_joules_per_success"],200)
+        self.assertEqual(result["rows"][0]["attempts"],2)
+        r["waves"]*=2
+        with self.assertRaises(ValueError):meter.annotate_waves(r,[(0,100),(4,100)],4,"meter")
+    def test_native_reports(self):
+        row={"label":"tokens-1","request_sha256":"a"*64,"expected_prompt_tokens":100,"engine":{"prompt_tokens":100,"reused":20,"engine_generated":10,"prompt_ms":40,"decode_ms":100},"text":"private"}
+        x=nr.strata([row])["rows"][0]
+        self.assertEqual(x["native_prefill_tps"],2000)
+        self.assertEqual(x["native_decode_tps"],100)
+        self.assertNotIn("text",x)
+        with self.assertRaises(ValueError):nr.strata([row,row])
+        row["engine"].pop("reused")
+        self.assertIsNone(nr.strata([row])["rows"][0]["native_prefill_tps"])
+        b=nr.basalt({"preset":"community-1","decode_tps":50,"configured_context_tokens":61709,"submitter":"private"})
+        self.assertIsNone(b["actual_prompt_tokens"])
+        self.assertNotIn("submitter",b)
     def test_plan_and_gate(self):
         a={k:"fixed" for k in ce.CONTROLS}
         a.update(model_artifact_sha256="a"*64,workload_sha256="b"*64,actual_prompt_tokens=4096,output_cap=128,concurrency=1)
@@ -65,7 +86,7 @@ class V3Test(unittest.TestCase):
         p=ce.plan(a,b,"power_policy")
         self.assertEqual(sorted(x["order"] for x in p["blocks"]),["AB","AB","BA","BA"])
         with self.assertRaises(ValueError):ce.plan(a,{**b,"runtime_build":"different"},"power_policy")
-        rows=[{"block":i,"arm":arm,"plan_sha256":p["plan_sha256"],"controls_sha256":ce.stable(p["conditions"][arm]),"status":"complete","quality":1,"native_decode_tps":10 if arm=="A" else 12} for i in range(4) for arm in ("A","B")]
+        rows=[{"block":b["block"],"arm":arm,"plan_sha256":p["plan_sha256"],"controls_sha256":ce.stable(p["conditions"][arm]),"status":"complete","quality":1,"native_decode_tps":10 if arm=="A" else 12,"actual_prompt_tokens":4096,"start_unix_s":4*b["block"]+2*j,"end_unix_s":4*b["block"]+2*j+1} for b in p["blocks"] for j,arm in enumerate(b["order"])]
         self.assertAlmostEqual(ce.evaluate(p,rows,"native_decode_tps")["median_b_over_a"],1.2)
         rows[0]["quality"]=.1
         self.assertIsNone(ce.evaluate(p,rows,"native_decode_tps")["median_b_over_a"])

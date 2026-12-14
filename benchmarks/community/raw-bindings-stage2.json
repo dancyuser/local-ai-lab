@@ -1169,6 +1169,42 @@
           "notes": "Exact helper configuration; unequal repetitions (single 119731-token request). Headline about 73 tok/s is not per-context median. Keep metadata-only until mixed-mode reconciliation."
         }
       ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-06-community-2x-p100/results.json",
+      "blob_sha": "978bf3d456759700b88e4d31799f1469f4b5c071",
+      "reviewed_readme": "docs/bench-results/2026-10-06-community-2x-p100/README.md",
+      "readme_blob_sha": "ce96ef31b97d4be25f3c29526296dbd07650f350",
+      "groups": [
+        {
+          "label": "IQ3_S; 2x P100 PCIe; ctx128000; fresh 127736; int8",
+          "sample_indices": null,
+          "expected_samples": 3,
+          "mode": "median_by_actual_tokens",
+          "run_path": "docs/bench-results/2026-10-06-community-2x-p100/README.md",
+          "notes": "Pinned report matches medians; fresh prompt, 256 generated, three repeats. Fork/shared pool or frontend overhead must not be generalized."
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-08-community-2x-rtx3080-20gb-ud-q4-k-xl-512k-pool/data/results.json",
+      "blob_sha": "0b456fc9de8794119561f9a7be5fddd75409c750",
+      "reviewed_readme": "docs/bench-results/2026-10-08-community-2x-rtx3080-20gb-ud-q4-k-xl-512k-pool/README.md",
+      "readme_blob_sha": "ede6e4e5db0c91b491e4cbf3ff7cce5d2cdf2998",
+      "groups": [
+        {
+          "label": "UD-Q4_K_XL; 2x3080 20GB; fork repro/w7; ctx262144; shared pool524288",
+          "sample_indices": null,
+          "expected_samples": 15,
+          "mode": "median_by_actual_tokens",
+          "run_path": "docs/bench-results/2026-10-08-community-2x-rtx3080-20gb-ud-q4-k-xl-512k-pool/README.md",
+          "notes": "Pinned report matches medians; fresh prompt, 256 generated, three repeats. Fork/shared pool or frontend overhead must not be generalized."
+        }
+      ]
     }
   ]
 }

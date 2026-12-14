@@ -28,6 +28,7 @@ def plan(a,b,factor,pairs=4,seed=42):
     if factor=="quantization":allowed.add("model_artifact_sha256")
     if factor=="actual_prompt_tokens":allowed.add("workload_sha256")
     if factor not in diff or not diff<=allowed:raise ValueError("uncontrolled factor change")
+    if any(type(c[k]) is not int or c[k]<=0 for c in (a,b) for k in ("actual_prompt_tokens","output_cap","concurrency")):raise ValueError("invalid numeric controls")
     if not 4<=pairs<=30 or pairs%2:raise ValueError("even paired blocks 4..30")
     orders=["AB"]*(pairs//2)+["BA"]*(pairs//2)
     random.Random(seed).shuffle(orders)
@@ -49,8 +50,19 @@ def evaluate(p,rows,metric,quality_floor=.9):
         if r["controls_sha256"]!=stable(p["conditions"][k[1]]):raise ValueError("control hash mismatch")
         actual[k]=r
     if set(actual)!=expected:raise ValueError("incomplete blocks")
+    previous_end=None
+    for block in p["blocks"]:
+        for arm in block["order"]:
+            r=actual[(block["block"],arm)]
+            start,end=r.get("start_unix_s"),r.get("end_unix_s")
+            if any(type(v) not in (int,float) or not math.isfinite(v) for v in (start,end)) or start>=end or (previous_end is not None and start<previous_end):
+                raise ValueError("actual execution order or timestamps invalid")
+            previous_end=end
     for k,r in actual.items():
         v=r.get(metric);q=r.get("quality")
+        if r.get("actual_prompt_tokens")!=p["conditions"][k[1]]["actual_prompt_tokens"]:
+            failures.append(list(k))
+            continue
         if r.get("status")!="complete" or type(q) not in (int,float) or not math.isfinite(q) or not quality_floor<=q<=1 or type(v) not in (int,float) or not math.isfinite(v) or v<=0:
             failures.append(list(k))
     ratios=[] if failures else [actual[(i,"B")][metric]/actual[(i,"A")][metric] for i in range(p["pairs"])]

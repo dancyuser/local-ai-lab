@@ -49,9 +49,31 @@ def annotate(report,samples,max_gap,meter_id):
             "all_intervals_covered":bool(rows) and all(r["ac_energy"] is not None for r in rows),
             "ranking_eligible":False}
 
+def annotate_waves(report,samples,max_gap,meter_id):
+    if report.get("schema")!=3 or "waves" not in report:raise ValueError("v3 waves required")
+    rows=[]
+    previous_end=None
+    for wave in report["waves"]:
+        start,end=wave["request_start_unix_s"],wave["request_end_unix_s"]
+        if previous_end is not None and start<previous_end:raise ValueError("overlapping waves")
+        previous_end=end
+        successes=sum(r.get("success") is True for r in wave["rows"])
+        row={"repeat":wave["repeat"],"cache_mode_requested":wave["cache_mode_requested"],
+             "successes":successes,"attempts":len(wave["rows"]),"ac_energy":None,"ac_joules_per_success":None}
+        try:
+            energy=integrate(samples,start,end,max_gap)
+            row["ac_energy"]=energy
+            if successes:row["ac_joules_per_success"]=energy["estimated_ac_joules_from_meter"]/successes
+        except (TypeError,ValueError) as exc:row["error"]=str(exc)
+        rows.append(row)
+    return {"schema":2,"meter_id_declared":meter_id,"rows":rows,
+            "all_intervals_covered":bool(rows) and all(r["ac_energy"] is not None for r in rows),
+            "energy_scope":"wave_including_failed_attempts","ranking_eligible":False}
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--report",type=Path,required=True)
+    p.add_argument("--waves",action="store_true",help="v3: integrate entire concurrent wave, never individual overlapping requests")
     p.add_argument("--meter-csv",type=Path,required=True,help="unix_s,wall_w; same synchronized clock")
     p.add_argument("--meter-id",required=True,help="non-identifying make/model or local label")
     p.add_argument("--max-gap",type=float,required=True)
@@ -60,7 +82,7 @@ if __name__=="__main__":
     report=json.loads(a.report.read_text(encoding="utf-8"))
     with a.meter_csv.open(encoding="utf-8",newline="") as f:
         samples=[(float(r["unix_s"]),float(r["wall_w"])) for r in csv.DictReader(f)]
-    result=annotate(report,samples,a.max_gap,a.meter_id)
+    result=annotate_waves(report,samples,a.max_gap,a.meter_id) if a.waves else annotate(report,samples,a.max_gap,a.meter_id)
     a.out.parent.mkdir(parents=True,exist_ok=True)
     with a.out.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,allow_nan=False)
     raise SystemExit(0 if result["all_intervals_covered"] else 1)

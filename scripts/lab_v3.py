@@ -3,6 +3,7 @@ No installs, server starts, hardware changes, or automatic publication.
 """
 import argparse
 import hashlib
+import http.client
 import json
 import threading
 import time
@@ -38,12 +39,17 @@ def run(port,model,engine,manifest,config_hash,target,window,repeats,concurrency
         inputs=[exact_tokens(lambda s,b:lab_v2.tokenize(port,s,b),target,f"{i}-{j}") for j in range(concurrency)]
         for reuse in (False,True):
             samples=[]
+            telemetry_errors=[]
             stop=threading.Event()
             def monitor():
                 while not stop.is_set():
-                    s=hw.sample()
-                    s["unix_s"]=time.time()
-                    samples.append(s)
+                    try:
+                        s=hw.sample()
+                        s["unix_s"]=time.time()
+                        samples.append(s)
+                    except (OSError,ValueError,TypeError) as e:
+                        telemetry_errors.append(type(e).__name__)
+                        break
                     if len(samples)>=3600:break
                     stop.wait(interval)
             worker=threading.Thread(target=monitor)
@@ -57,7 +63,7 @@ def run(port,model,engine,manifest,config_hash,target,window,repeats,concurrency
                 try:
                     row=lab_v2.adapter("llama.cpp",port,model,"",window,reuse=reuse,pretokenized=ids)
                     return {**base,**row,"status":"complete","request_end_unix_s":time.time()}
-                except (OSError,ValueError,TypeError,KeyError) as e:
+                except (OSError,ValueError,TypeError,KeyError,http.client.HTTPException) as e:
                     return {**base,"status":"failed","success":False,"error_type":type(e).__name__,"request_end_unix_s":time.time()}
             try:
                 with ThreadPoolExecutor(max_workers=concurrency) as pool:
@@ -71,7 +77,7 @@ def run(port,model,engine,manifest,config_hash,target,window,repeats,concurrency
             waves.append({"repeat":i,"cache_mode_requested":"repeat" if reuse else "fresh","concurrency_requested":concurrency,
                           "request_start_unix_s":start,"request_end_unix_s":end,"total_s":elapsed,"rows":rows,
                           "aggregate_client_tps":sum(r["completion_tokens"] for r in rows)/elapsed if known and elapsed>0 else None,
-                          "successes":sum(r["success"] for r in rows),"telemetry":samples,
+                          "successes":sum(r["success"] for r in rows),"telemetry":samples,"telemetry_errors":telemetry_errors,
                           "ac_energy":None,"energy_attribution":"wave_only_do_not_sum_overlapping_requests"})
     return {"schema":3,"kind":"exact_token_id_synthetic_retrieval","backend":"llama.cpp",
             "model_declared":model,"engine_declared":engine,"artifact_manifest":manifest,"config_sha256":config_hash,
