@@ -48,7 +48,9 @@ def snapshot(dest, label, rows):
     dest.mkdir(parents=True, exist_ok=True)
     body = "".join(dump(r) + "\n" for r in rows)
     path = dest / (label + "-" + hashlib.sha256(body.encode()).hexdigest()[:16] + ".jsonl")
-    if not path.exists():
+    if path.exists():
+        if path.read_text(encoding="utf-8") != body: raise ValueError("snapshot collision")
+    else:
         with path.open("x", encoding="utf-8") as f:
             f.write(body)
     return path
@@ -105,8 +107,12 @@ def sanitize_strata(data):
         return out
     return None
 
-def github_import(s, dest):
+def github_import(s, dest, latest=False):
     repo, ref = s["repository"], s["ref"]
+    if latest:
+        head = json.loads(fetch(f"https://api.github.com/repos/{repo}/commits/main"))
+        ref = head["sha"]
+        if not re.fullmatch(r"[0-9a-f]{40}", ref): raise ValueError("invalid upstream commit")
     tree = json.loads(fetch(f"https://api.github.com/repos/{repo}/git/trees/{ref}?recursive=1"))
     if tree.get("truncated"):
         raise ValueError("incomplete upstream tree")
@@ -166,12 +172,11 @@ CREATE TABLE quarantine(source_id TEXT, source_path TEXT, revision TEXT, blob_sh
 CREATE TABLE marketplace(id TEXT PRIMARY KEY, price_rub REAL, observed TEXT, budget_eligible INTEGER, decision TEXT, metadata TEXT);
 CREATE TABLE market_gpu_links(market_id TEXT REFERENCES marketplace(id), hardware_id TEXT, PRIMARY KEY(market_id,hardware_id));
 CREATE TABLE gpu_aliases(name TEXT, vram_gib REAL, hardware_id TEXT, PRIMARY KEY(name,vram_gib));
+CREATE TABLE legacy_benchmarks(id TEXT PRIMARY KEY, metadata TEXT NOT NULL);
 CREATE TABLE system_boms(system_id TEXT REFERENCES systems(id), total_rub REAL CHECK(total_rub>0), verified INTEGER CHECK(verified IN(0,1)), evidence TEXT, PRIMARY KEY(system_id,evidence));
 CREATE VIEW measured_metrics AS SELECT r.id run_id,r.source_id,r.permalink,r.protocol,r.evidence_class,r.status,r.comparison_scope,r.context_tokens,r.kv,r.thinking,s.cpu,s.topology_status,mc.ram_gib,mc.ram_gbps,a.name model,a.quant,e.name engine,e.version engine_version,e.commit_sha,m.workload,m.metric,m.value,m.unit,m.sample_n,m.low,m.high,m.target_tokens,m.actual_tokens,m.cache_state FROM benchmark_runs r JOIN systems s ON r.system_id=s.id JOIN memory_configs mc ON s.memory_id=mc.id JOIN model_artifacts a ON r.model_id=a.id JOIN engine_builds e ON r.engine_id=e.id JOIN benchmark_metrics m ON r.id=m.run_id;
-CREATE VIEW gpu_price_scenarios AS SELECT r.id run_id, a.hardware_id, p.id market_id,p.price_rub,p.observed,p.budget_eligible,p.decision,m.value decode_tps,1000*m.value/p.price_rub gpu_only_tps_per_1000_rub FROM benchmark_runs r JOIN gpu_devices g ON g.system_id=r.system_id JOIN gpu_aliases a ON a.name=g.name AND a.vram_gib=g.vram_gib JOIN market_gpu_links l ON l.hardware_id=a.hardware_id JOIN marketplace p ON p.id=l.market_id JOIN benchmark_metrics m ON m.run_id=r.id WHERE r.topology_status IS NULL;
+CREATE VIEW gpu_price_scenarios AS SELECT r.id run_id, a.hardware_id, p.id market_id,p.price_rub,p.observed,p.budget_eligible,p.decision,m.value decode_tps,1000*m.value/p.price_rub gpu_only_tps_per_1000_rub FROM benchmark_runs r JOIN gpu_devices g ON g.system_id=r.system_id JOIN gpu_aliases a ON a.name=g.name AND a.vram_gib=g.vram_gib JOIN market_gpu_links l ON l.hardware_id=a.hardware_id JOIN marketplace p ON p.id=l.market_id JOIN benchmark_metrics m ON m.run_id=r.id WHERE (SELECT COUNT(*) FROM gpu_devices g2 WHERE g2.system_id=r.system_id)=1 AND (SELECT topology_status FROM systems s WHERE s.id=r.system_id)='reported' AND p.price_rub>0 AND m.metric='decode' AND m.workload IN ('short_chat','community_aggregate') AND r.status='reported';
 """
-# Replace intentionally explicit view with a single-device-only scenario, no automatic multi-GPU aggregation.
-SCHEMA = SCHEMA.replace("WHERE r.topology_status IS NULL;", """WHERE (SELECT COUNT(*) FROM gpu_devices g2 WHERE g2.system_id=r.system_id)=1 AND (SELECT topology_status FROM systems s WHERE s.id=r.system_id)='reported' AND p.price_rub>0 AND p.decision='conditional' AND m.metric='decode' AND m.workload IN ('short_chat','community_aggregate') AND r.status='reported';""")
 ALIASES = [("RTX 3060",12,"H10"),("NVIDIA GeForce RTX 3060",12,"H10"),("RTX 3090",24,"H01"),("NVIDIA GeForce RTX 3090",24,"H01"),("RTX 5060 Ti",16,"H02"),("NVIDIA GeForce RTX 5060 Ti",16,"H02"),("RTX 5070 Ti",16,"H26"),("RTX PRO 4000 Blackwell",24,"H21"),("Intel Arc Pro B60",24,"H141"),("Intel Arc Pro B65",32,"H142"),("Intel Arc Pro B70",32,"H143")]
 
 def insert(db, table, values, ignore=False):
@@ -290,7 +295,7 @@ def build(snapshot_dir, db_path):
             for line in f.read_text(encoding="utf-8").splitlines():
                 if line.strip():rows.append(json.loads(line))
         # Prefer explicitly reviewed topology over automatic metadata for same source blob.
-        rows.sort(key=lambda r:not bool((r.get("data") or {}).get("topology_verified_from_report")))
+        rows.sort(key=lambda r:(not bool((r.get("data") or {}).get("topology_verified_from_report")), -len(dump(r.get("data") or {}))))
         for r in rows:
             key=(r["source"],r["path"],r["blob_sha"])
             if r["source"] not in catalog:raise ValueError("unregistered source")
@@ -300,16 +305,19 @@ def build(snapshot_dir, db_path):
         hardware_ids={r["id"] for r in read_json(ROOT/"hardware/registry.json")}
         for a in ALIASES:
             if a[2] in hardware_ids:insert(db,"gpu_aliases",a)
+        for r in read_json(ROOT/"benchmarks/registry.json"):
+            insert(db,"legacy_benchmarks",(r["id"],dump(r)))
+        reviewed_market = {"AV-241":"H10","AV-260":"H10","AV-259":"H121","RT-001":"H10","RT-002":"H02","RT-013":"H02"}
         for p in read_json(ROOT/"marketplace/registry.json"):
             insert(db,"marketplace",(p["id"],number(p.get("price_rub")),p.get("observed"),int(p.get("budget_eligible") is True),p.get("decision"),dump(pick(p,"source_type availability price_basis condition"))))
             # Reject bundled listings and missing/ambiguous GPU mappings; manual review still required.
             hs=p.get("hardware_ids") or []
-            if len(hs)==1 and p.get("gpu_included") is not False and not p.get("archive_evidence") is None:
+            if len(hs)==1 and reviewed_market.get(p["id"])==hs[0] and p.get("gpu_included") is not False:
                 insert(db,"market_gpu_links",(p["id"],hs[0]))
         db.commit()
         if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok" or db.execute("PRAGMA foreign_key_check").fetchone():
             raise ValueError("database integrity error")
-        counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("benchmark_sources","systems","benchmark_runs","benchmark_metrics","benchmark_failures","quarantine","marketplace")}
+        counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("benchmark_sources","systems","benchmark_runs","benchmark_metrics","benchmark_failures","quarantine","marketplace","legacy_benchmarks")}
     finally:db.close()
     tmp.replace(db_path)
     return counts
@@ -336,14 +344,14 @@ def report(db_path,out):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--snapshots",type=Path,default=BASE/"snapshots");p.add_argument("--db",type=Path,default=ROOT/"out/community.sqlite");p.add_argument("--out",type=Path,default=ROOT/"out/community")
     sub=p.add_subparsers(dest="cmd",required=True)
-    refresh=sub.add_parser("refresh");refresh.add_argument("--source",choices=["basalt","strata","llm-speed","all"],default="all")
+    refresh=sub.add_parser("refresh");refresh.add_argument("--source",choices=["basalt","strata","llm-speed","all"],default="all");refresh.add_argument("--latest",action="store_true",help="Resolve a new upstream commit explicitly; old snapshots remain immutable")
     sub.add_parser("build");sub.add_parser("report")
     a=p.parse_args()
     if a.cmd=="refresh":
         results=[]
         for s in sources().values():
             if s["status"]!="adapter" or a.source not in ("all",s["id"]):continue
-            try:results.append(github_import(s,a.snapshots) if s.get("kind")=="github_tree" else llmspeed_import(s,a.snapshots))
+            try:results.append(github_import(s,a.snapshots,a.latest) if s.get("kind")=="github_tree" else llmspeed_import(s,a.snapshots))
             except Exception as e:results.append({"source":s["id"],"failed":[{"error_type":type(e).__name__}]})
         print(json.dumps(results,indent=2));a.out.mkdir(parents=True,exist_ok=True);(a.out/"refresh-manifest.json").write_text(json.dumps(results,indent=2)+"\n")
         return 2 if any(x["failed"] for x in results) else 0
