@@ -1,7 +1,5 @@
 name: Community benchmark pipeline
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
     inputs:
       full_refresh:
@@ -25,7 +23,7 @@ jobs:
           name: community-seed-analysis
           path: out/
   refresh:
-    if: github.event_name == 'workflow_dispatch' && inputs.full_refresh
+    if: inputs.full_refresh
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
