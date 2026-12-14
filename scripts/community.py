@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""Community evidence pipeline. Python 3.10+, standard library; never executes upstream code."""
+import argparse, concurrent.futures, csv, hashlib, json, math, re, sqlite3, sys
+from pathlib import Path
+from urllib.request import Request, urlopen
+from urllib.parse import quote
+from collections import Counter
+from statistics import median
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "benchmarks/community"
+CATALOG = BASE / "sources.json"
+LIMIT = 32 * 1024 * 1024
+
+def dump(obj):
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+
+def digest(obj):
+    return hashlib.sha256(dump(obj).encode()).hexdigest()
+
+def number(v):
+    if isinstance(v, bool):
+        return None
+    try:
+        v = float(v)
+        return v if math.isfinite(v) and v >= 0 else None
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+def pick(obj, fields):
+    return {k: obj[k] for k in fields.split() if k in obj and obj[k] is not None}
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def sources():
+    return {s["id"]: s for s in read_json(CATALOG)}
+
+def fetch(url):
+    # Only called with explicit catalog endpoints or fixed GitHub hosts.
+    with urlopen(Request(url, headers={"User-Agent": "local-ai-lab-community/1"}), timeout=45) as response:
+        raw = response.read(LIMIT + 1)
+    if len(raw) > LIMIT:
+        raise ValueError("response too large")
+    return raw
+
+def snapshot(dest, label, rows):
+    dest.mkdir(parents=True, exist_ok=True)
+    body = "".join(dump(r) + "\n" for r in rows)
+    path = dest / (label + "-" + hashlib.sha256(body.encode()).hexdigest()[:16] + ".jsonl")
+    if not path.exists():
+        with path.open("x", encoding="utf-8") as f:
+            f.write(body)
+    return path
+
+def sanitize_basal(data):
+    obj = pick(data, "date commit engine_version preset model ram_gib cpu ram_gbps os quant kv prefill_16k_tps prefill_64k_tps decode_tps decode_conv_tps decode_struct_tps decode_prose_tps accept_conv_pct accept_struct_pct accept_prose_pct draft_len_conv draft_len_struct draft_len_prose")
+    obj["gpus"] = [pick(g, "name vram_gib power_w pcie h2d_gbps") for g in data["gpus"]]
+    match = re.search(r"(?:^|\s)--max-context\s+(\d+)(?:\s|$)", data.get("engine_args", ""))
+    if match:
+        obj["configured_context_tokens"] = int(match.group(1))
+    return obj
+
+def summary_fields(x):
+    result = {}
+    for k in "decode_tps prompt_tps ttft_s prompt_tokens reused_tokens generated_tokens target_tokens cache_hit_pct".split():
+        v = x.get(k)
+        if isinstance(v, dict):
+            result[k] = {a: v[a] for a in ("median","min","max","n") if number(v.get(a)) is not None}
+        elif number(v) is not None:
+            result[k] = v
+    return result
+
+def sanitize_strata(data):
+    if isinstance(data, dict) and isinstance(data.get("machine"), dict) and isinstance(data.get("results"), dict):
+        m = data["machine"]
+        machine = pick(m, "gpu gpu_vram_mib gpu_driver cpu cpu_cores cpu_threads ram_gib os storage strata_version strata_commit engine_version model quant context parallel_slots")
+        machine["gpu_detail"] = [pick(g, "pcie power_limit_w") for g in m.get("gpu_detail", [])]
+        machine["engine_info"] = pick(m.get("engine_info") or {}, "kv drafting expert_slots experts kv_resident expert_cache_mib spec mtp_max prefill_cap")
+        results = {}
+        for k, v in data["results"].items():
+            if not isinstance(v, dict):
+                continue
+            if k == "prompts":
+                results[k] = {n: summary_fields(z) for n, z in v.items() if isinstance(z, dict)}
+            else:
+                results[k] = summary_fields(v)
+                # Keep failure status, not private prompt/output/error text.
+                requests = v.get("requests", [])
+                results[k]["failed_requests"] = sum(1 for r in requests if isinstance(r, dict) and r.get("ok") is False)
+        return {"schema": data.get("schema"), "tool": data.get("tool"), "date": data.get("date"),
+                "params": pick(data.get("params") or {}, "runs think"), "machine": machine, "results": results}
+    if isinstance(data, dict) and data.get("format") == "strata-standard-benchmark":
+        h, s, m, c = (data.get(k) or {} for k in ("hardware","software","model","configuration"))
+        out = {"format": data["format"], "schema_version": data.get("schema_version"), "protocol": pick(data.get("protocol") or {}, "id git_commit profile corpus_sha256"),
+               "run": pick(data.get("run") or {}, "id started_at status"), "hardware": pick(h, "cpu ram_bytes storage"),
+               "software": pick(s, "os strata_commit engine_version build_kind"), "model": pick(m, "id revision source_revision quantization tokenizer_revision"),
+               "configuration": pick(c, "context_tokens server_capacity kv_cache"), "requests": []}
+        out["hardware"]["gpus"] = [pick(g, "name memory_bytes memory_kind power_limit_w") for g in h.get("gpus", [])]
+        for r in data.get("requests", []):
+            q = pick(r, "id phase case_id repetition status finish_reason concurrency")
+            for k, fields in (("tokens","input_tokens cached_tokens read_tokens output_tokens decode_tokens"),("timings","ttft_s total_s prompt_s decode_s first_answer_s"),("metrics","prompt_tps decode_tps")):
+                q[k] = pick(r.get(k) or {}, fields)
+            out["requests"].append(q)
+        return out
+    return None
+
+def github_import(s, dest):
+    repo, ref = s["repository"], s["ref"]
+    tree = json.loads(fetch(f"https://api.github.com/repos/{repo}/git/trees/{ref}?recursive=1"))
+    if tree.get("truncated"):
+        raise ValueError("incomplete upstream tree")
+    files = sorted((x for x in tree["tree"] if x.get("type") == "blob" and x["path"].startswith(s["prefix"]) and x["path"].endswith(s["suffix"])), key=lambda x:x["path"])
+    if not files:
+        raise ValueError("empty source tree")
+    def one(x):
+        path = x["path"]
+        raw = fetch(f"https://raw.githubusercontent.com/{repo}/{ref}/{quote(path, safe='/')}")
+        blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        if blob != x["sha"]:
+            raise ValueError("Git blob digest mismatch")
+        data = json.loads(raw)
+        clean = sanitize_basal(data) if s["id"] == "basalt" else sanitize_strata(data)
+        row = {"source":s["id"],"repository":repo,"revision":ref,"path":path,"blob_sha":blob}
+        if clean is None:
+            row["quarantine"] = "unsupported upstream schema"
+        else:
+            row["data"] = clean
+        return row
+    rows, failures = [], []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
+        for x, fut in zip(files, (list(executor.submit(one, x) for x in files))):
+            try:
+                rows.append(fut.result())
+            except Exception as e:
+                failures.append({"path":x["path"],"error_type":type(e).__name__})
+    out = snapshot(dest, s["id"]+"-"+ref[:12], rows)
+    return {"source":s["id"],"expected":len(files),"downloaded":len(rows),"quarantined":sum("quarantine" in r for r in rows),"failed":failures,"snapshot":str(out)}
+
+def llmspeed_import(s, dest):
+    raw = fetch(s["download"])
+    data = json.loads(raw)
+    if not isinstance(data, list):
+        raise ValueError("bulk data is not an array")
+    rows = []
+    for d in data:
+        if not isinstance(d, dict) or not d.get("id"):
+            raise ValueError("missing source ID")
+        fields = pick(d, "id permalink top_model_name top_backend top_workload accelerator_summary top_decode_tps received_at suite_version")
+        rows.append({"source":s["id"],"revision":hashlib.sha256(raw).hexdigest(),"path":str(d["id"]),"blob_sha":digest(fields),"data":fields})
+    out = snapshot(dest,s["id"],rows)
+    return {"source":s["id"],"expected":len(data),"downloaded":len(rows),"quarantined":0,"failed":[],"snapshot":str(out)}
+
+SCHEMA = """
+PRAGMA foreign_keys=ON;
+CREATE TABLE benchmark_sources(id TEXT PRIMARY KEY, url TEXT NOT NULL, status TEXT, license TEXT, metadata TEXT);
+CREATE TABLE memory_configs(id TEXT PRIMARY KEY, ram_gib REAL, ram_gbps REAL, channels INTEGER, speed_mts REAL);
+CREATE TABLE systems(id TEXT PRIMARY KEY, cpu TEXT, cpu_sockets INTEGER, os TEXT, storage TEXT, memory_id TEXT REFERENCES memory_configs(id), topology_status TEXT, metadata TEXT);
+CREATE TABLE gpu_devices(system_id TEXT REFERENCES systems(id), ordinal INTEGER, name TEXT, vram_gib REAL, power_limit_w REAL, pcie TEXT, h2d_gbps REAL, numa INTEGER, PRIMARY KEY(system_id,ordinal));
+CREATE TABLE model_artifacts(id TEXT PRIMARY KEY, name TEXT, quant TEXT, revision TEXT, source_scope TEXT);
+CREATE TABLE engine_builds(id TEXT PRIMARY KEY, name TEXT, version TEXT, commit_sha TEXT, backend TEXT);
+CREATE TABLE benchmark_runs(id TEXT PRIMARY KEY, source_id TEXT REFERENCES benchmark_sources(id), source_path TEXT, blob_sha TEXT, revision TEXT, permalink TEXT, system_id TEXT REFERENCES systems(id), model_id TEXT REFERENCES model_artifacts(id), engine_id TEXT REFERENCES engine_builds(id), measured_at TEXT, protocol TEXT, kv TEXT, context_tokens INTEGER, thinking TEXT, evidence_class TEXT, status TEXT, comparison_scope TEXT, metadata TEXT);
+CREATE TABLE benchmark_metrics(run_id TEXT REFERENCES benchmark_runs(id), workload TEXT, metric TEXT, value REAL CHECK(value>=0), unit TEXT, sample_n INTEGER, low REAL, high REAL, target_tokens INTEGER, actual_tokens INTEGER, cache_state TEXT, PRIMARY KEY(run_id,workload,metric));
+CREATE TABLE benchmark_failures(run_id TEXT REFERENCES benchmark_runs(id), workload TEXT, status TEXT, count INTEGER);
+CREATE TABLE quarantine(source_id TEXT, source_path TEXT, revision TEXT, blob_sha TEXT, reason TEXT);
+CREATE TABLE marketplace(id TEXT PRIMARY KEY, price_rub REAL, observed TEXT, budget_eligible INTEGER, decision TEXT, metadata TEXT);
+CREATE TABLE market_gpu_links(market_id TEXT REFERENCES marketplace(id), hardware_id TEXT, PRIMARY KEY(market_id,hardware_id));
+CREATE TABLE gpu_aliases(name TEXT, vram_gib REAL, hardware_id TEXT, PRIMARY KEY(name,vram_gib));
+CREATE TABLE system_boms(system_id TEXT REFERENCES systems(id), total_rub REAL CHECK(total_rub>0), verified INTEGER CHECK(verified IN(0,1)), evidence TEXT, PRIMARY KEY(system_id,evidence));
+CREATE VIEW measured_metrics AS SELECT r.id run_id,r.source_id,r.permalink,r.protocol,r.evidence_class,r.status,r.comparison_scope,r.context_tokens,r.kv,r.thinking,s.cpu,s.topology_status,mc.ram_gib,mc.ram_gbps,a.name model,a.quant,e.name engine,e.version engine_version,e.commit_sha,m.workload,m.metric,m.value,m.unit,m.sample_n,m.low,m.high,m.target_tokens,m.actual_tokens,m.cache_state FROM benchmark_runs r JOIN systems s ON r.system_id=s.id JOIN memory_configs mc ON s.memory_id=mc.id JOIN model_artifacts a ON r.model_id=a.id JOIN engine_builds e ON r.engine_id=e.id JOIN benchmark_metrics m ON r.id=m.run_id;
+CREATE VIEW gpu_price_scenarios AS SELECT r.id run_id, a.hardware_id, p.id market_id,p.price_rub,p.observed,p.budget_eligible,p.decision,m.value decode_tps,1000*m.value/p.price_rub gpu_only_tps_per_1000_rub FROM benchmark_runs r JOIN gpu_devices g ON g.system_id=r.system_id JOIN gpu_aliases a ON a.name=g.name AND a.vram_gib=g.vram_gib JOIN market_gpu_links l ON l.hardware_id=a.hardware_id JOIN marketplace p ON p.id=l.market_id JOIN benchmark_metrics m ON m.run_id=r.id WHERE r.topology_status IS NULL;
+"""
+# Replace intentionally explicit view with a single-device-only scenario, no automatic multi-GPU aggregation.
+SCHEMA = SCHEMA.replace("WHERE r.topology_status IS NULL;", """WHERE (SELECT COUNT(*) FROM gpu_devices g2 WHERE g2.system_id=r.system_id)=1 AND (SELECT topology_status FROM systems s WHERE s.id=r.system_id)='reported' AND p.price_rub>0 AND p.decision='conditional' AND m.metric='decode' AND m.workload IN ('short_chat','community_aggregate') AND r.status='reported';""")
+ALIASES = [("RTX 3060",12,"H10"),("NVIDIA GeForce RTX 3060",12,"H10"),("RTX 3090",24,"H01"),("NVIDIA GeForce RTX 3090",24,"H01"),("RTX 5060 Ti",16,"H02"),("NVIDIA GeForce RTX 5060 Ti",16,"H02"),("RTX 5070 Ti",16,"H26"),("RTX PRO 4000 Blackwell",24,"H21"),("Intel Arc Pro B60",24,"H141"),("Intel Arc Pro B65",32,"H142"),("Intel Arc Pro B70",32,"H143")]
+
+def insert(db, table, values, ignore=False):
+    db.execute("INSERT "+("OR IGNORE " if ignore else "")+"INTO "+table+" VALUES ("+",".join("?" for _ in values)+")", values)
+
+def metric(db, rid, workload, key, v, unit="tok/s", target=None, actual=None, cache=None):
+    n = lo = hi = None
+    if isinstance(v, dict):
+        n, lo, hi = number(v.get("n")), number(v.get("min")), number(v.get("max"))
+        v = v.get("median")
+    v = number(v)
+    if v is not None:
+        insert(db,"benchmark_metrics",(rid,workload,key,v,unit,n,lo,hi,number(target),number(actual),cache))
+
+def val(x):
+    return x.get("median") if isinstance(x,dict) else x
+
+def normalize(db, row):
+    source, path, blob = row["source"], row["path"], row["blob_sha"]
+    rid = digest([source,path,blob])
+    if "quarantine" in row:
+        insert(db,"quarantine",(source,path,row["revision"],blob,row["quarantine"]))
+        return False
+    d = row["data"]
+    gpus, cpu, sockets, os, storage, ram, bw, model, quant, artifact_revision, version, commit, protocol, kv, ctx, think = [],None,None,None,None,None,None,None,None,None,None,None,None,None,None,None
+    topology, evidence, status = "unknown","C","reported"
+    permalink = "https://github.com/"+row["repository"]+"/blob/"+row["revision"]+"/"+path if row.get("repository") else sources()[source]["url"]
+    if source == "basalt":
+        gpus = d.get("gpus") or []
+        topology = "reported" if gpus else "unknown"
+        cpu,os,ram,bw = (d.get(k) for k in ("cpu","os","ram_gib","ram_gbps"))
+        model,quant,version,commit,protocol,kv,ctx = (d.get(k) for k in ("model","quant","engine_version","commit","preset","kv","configured_context_tokens"))
+        date=d.get("date")
+        evidence="B" if cpu and version and gpus and quant and kv and protocol else "C"
+    elif source == "strata" and "machine" in d:
+        m=d["machine"]; info=m.get("engine_info") or {}; verified=d.get("topology_verified_from_report") or {}
+        names=m.get("gpu") or []; details=m.get("gpu_detail") or []
+        if isinstance(names,str): names=[names]
+        gpus=verified.get("gpus") or [{"name":name,"vram_gib":number(m.get("gpu_vram_mib"))/1024 if len(names)==1 and number(m.get("gpu_vram_mib")) is not None else None,**({"pcie":details[i].get("pcie"),"power_w":details[i].get("power_limit_w")} if i<len(details) else {})} for i,name in enumerate(names)]
+        topology="reported" if verified.get("gpus") or (len(names)==1 and not re.search(r"(?:2x|3x|4x|dual|triple|even3|split|helper)",path,re.I)) else "partial"
+        cpu,os,storage,ram=(m.get(k) for k in ("cpu","os","storage","ram_gib"));sockets=verified.get("cpu_sockets")
+        model=verified.get("model") or m.get("model"); quant=verified.get("quant") or m.get("quant")
+        version,commit=m.get("engine_version"),m.get("strata_commit")
+        kv,ctx,think=info.get("kv"),m.get("context"),str((d.get("params") or {}).get("think"))
+        protocol="strata-legacy-"+str(d.get("schema"));date=d.get("date");evidence="B" if cpu and model and gpus and d.get("results") else "C"
+    elif source=="strata" and d.get("format")=="strata-standard-benchmark":
+        h,s,m,c,p,r=(d.get(k) or {} for k in ("hardware","software","model","configuration","protocol","run"))
+        gpus=[{"name":g.get("name"),"vram_gib":number(g.get("memory_bytes"))/2**30 if number(g.get("memory_bytes")) is not None else None,"power_w":g.get("power_limit_w")} for g in h.get("gpus",[])]
+        topology="reported" if gpus else "unknown";cpu=h.get("cpu");storage=h.get("storage");ram=number(h.get("ram_bytes"));ram=ram/2**30 if ram is not None else None
+        os=dump(s.get("os")) if s.get("os") else None;version=s.get("engine_version");commit=s.get("strata_commit")
+        model=m.get("id");quant=m.get("quantization");artifact_revision=m.get("revision");kv=c.get("kv_cache");ctx=c.get("context_tokens")
+        protocol=p.get("id");date=r.get("started_at");status=r.get("status") or "unknown";evidence="B" if status=="complete" else "C"
+    elif source=="llm-speed":
+        model,version,protocol,date=d.get("top_model_name"),None,d.get("suite_version"),d.get("received_at")
+        engine=d.get("top_backend");status="summary_only"
+        # No parsing of free-form accelerator summaries into hardware specs.
+        if isinstance(d.get("permalink"),str) and d["permalink"].startswith("https://llm-speed.com/"):
+            permalink=d["permalink"]
+    else:
+        insert(db,"quarantine",(source,path,row["revision"],blob,"unsupported normalized schema"))
+        return False
+    memid=digest([ram,bw,None,None]);insert(db,"memory_configs",(memid,number(ram),number(bw),None,None),True)
+    # A reported configuration signature is not a physical machine identity.
+    # Missing identifiers stay distinct per source path.
+    sysid=digest([source,path,cpu,sockets,os,storage,memid,gpus,topology])
+    insert(db,"systems",(sysid,cpu,sockets,os,storage,memid,topology,dump({"configuration_signature":digest([cpu,sockets,os,storage,memid,gpus]),"accelerator_summary":d.get("accelerator_summary")})),True)
+    for i,g in enumerate(gpus):
+        insert(db,"gpu_devices",(sysid,i,g.get("name"),number(g.get("vram_gib")),number(g.get("power_w")),g.get("pcie"),number(g.get("h2d_gbps")),g.get("numa")),True)
+    aid=digest([source,model,quant,artifact_revision]);insert(db,"model_artifacts",(aid,model,quant,artifact_revision,source),True)
+    ename=source if source!="llm-speed" else engine
+    eid=digest([ename,version,commit]);insert(db,"engine_builds",(eid,ename,version,commit,None),True)
+    # No strict cross-engine ranking without artifact hashes, matching workload and exact versions.
+    scope="descriptive_only" if not (artifact_revision and version and protocol and status=="complete") else "protocol_candidate"
+    insert(db,"benchmark_runs",(rid,source,path,blob,row["revision"],permalink,sysid,aid,eid,date,protocol,dump(kv) if isinstance(kv,(dict,list)) else kv,number(ctx),think,evidence,status,scope,dump({"provenance":row.get("repository"),"reported_topology":d.get("topology_verified_from_report"),"hardware_verified":False})))
+    if source=="basalt":
+        for k,w in [("prefill_16k_tps","prefill_16k"),("prefill_64k_tps","prefill_64k"),("decode_tps","community_aggregate"),("decode_conv_tps","conversation"),("decode_struct_tps","structured"),("decode_prose_tps","prose")]:
+            metric(db,rid,w,"prefill" if k.startswith("prefill") else "decode",d.get(k),target=16384 if "16k" in w else 65536 if "64k" in w else None)
+        for w,k in [("conversation","conv"),("structured","struct"),("prose","prose")]:
+            metric(db,rid,w,"draft_acceptance",d.get("accept_"+k+"_pct"),"percent")
+            metric(db,rid,w,"draft_length",d.get("draft_len_"+k),"tokens")
+    elif source=="strata" and "machine" in d:
+        res=d["results"]
+        cases=[("short_chat",res.get("chat") or {})]+[(f"prompt_{k}",v) for k,v in (res.get("prompts") or {}).items()]+[("agent_"+k,v) for k,v in res.items() if "agent" in k and isinstance(v,dict)]
+        for name,v in cases:
+            for k,key,unit in [("decode_tps","decode","tok/s"),("prompt_tps","prefill","tok/s"),("ttft_s","ttft","s"),("cache_hit_pct","cache_hit","percent")]:
+                metric(db,rid,name,key,v.get(k),unit,target=v.get("target_tokens"),actual=val(v.get("prompt_tokens")),cache="fresh" if val(v.get("reused_tokens"))==0 else None)
+            if v.get("failed_requests"):
+                insert(db,"benchmark_failures",(rid,name,"failed",v["failed_requests"]))
+    elif source=="strata":
+        for i,r in enumerate(d.get("requests",[])):
+            if r.get("phase")=="warmup":
+                continue
+            w=str(r.get("case_id") or "request")+"#"+str(i)
+            st=r.get("status")
+            if st not in ("completed","truncated"):
+                insert(db,"benchmark_failures",(rid,w,str(st),1));continue
+            # Truncation is recorded explicitly, never counted as task success.
+            if st=="truncated":insert(db,"benchmark_failures",(rid,w,"truncated",1))
+            for k,key,unit,obj in [("decode_tps","decode","tok/s","metrics"),("prompt_tps","prefill","tok/s","metrics"),("ttft_s","ttft","s","timings"),("total_s","latency","s","timings")]:
+                metric(db,rid,w,key,(r.get(obj) or {}).get(k),unit,actual=(r.get("tokens") or {}).get("input_tokens"),cache="fresh" if (r.get("tokens") or {}).get("cached_tokens")==0 else None)
+    else:
+        metric(db,rid,str(d.get("top_workload") or "unknown"),"decode",d.get("top_decode_tps"))
+    return True
+
+def build(snapshot_dir, db_path):
+    db_path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=db_path.with_suffix(".tmp")
+    if tmp.exists(): tmp.unlink()
+    db=sqlite3.connect(tmp)
+    try:
+        db.executescript(SCHEMA)
+        catalog=sources()
+        for s in catalog.values():insert(db,"benchmark_sources",(s["id"],s["url"],s["status"],s.get("license"),dump(s)))
+        seen=set();rows=[]
+        for f in sorted(snapshot_dir.glob("*.jsonl")):
+            for line in f.read_text(encoding="utf-8").splitlines():
+                if line.strip():rows.append(json.loads(line))
+        # Prefer explicitly reviewed topology over automatic metadata for same source blob.
+        rows.sort(key=lambda r:not bool((r.get("data") or {}).get("topology_verified_from_report")))
+        for r in rows:
+            key=(r["source"],r["path"],r["blob_sha"])
+            if r["source"] not in catalog:raise ValueError("unregistered source")
+            if key in seen:continue
+            seen.add(key)
+            normalize(db,r)
+        hardware_ids={r["id"] for r in read_json(ROOT/"hardware/registry.json")}
+        for a in ALIASES:
+            if a[2] in hardware_ids:insert(db,"gpu_aliases",a)
+        for p in read_json(ROOT/"marketplace/registry.json"):
+            insert(db,"marketplace",(p["id"],number(p.get("price_rub")),p.get("observed"),int(p.get("budget_eligible") is True),p.get("decision"),dump(pick(p,"source_type availability price_basis condition"))))
+            # Reject bundled listings and missing/ambiguous GPU mappings; manual review still required.
+            hs=p.get("hardware_ids") or []
+            if len(hs)==1 and p.get("gpu_included") is not False and not p.get("archive_evidence") is None:
+                insert(db,"market_gpu_links",(p["id"],hs[0]))
+        db.commit()
+        if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok" or db.execute("PRAGMA foreign_key_check").fetchone():
+            raise ValueError("database integrity error")
+        counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("benchmark_sources","systems","benchmark_runs","benchmark_metrics","benchmark_failures","quarantine","marketplace")}
+    finally:db.close()
+    tmp.replace(db_path)
+    return counts
+
+def report(db_path,out):
+    out.mkdir(parents=True,exist_ok=True)
+    db=sqlite3.connect(db_path)
+    queries={
+      "observations":"SELECT * FROM measured_metrics ORDER BY source_id,model,workload,metric,value DESC",
+      "gpu_configurations":"SELECT r.id run_id,r.source_id,r.permalink,s.cpu,s.cpu_sockets,s.topology_status,mc.ram_gib,mc.ram_gbps,g.* FROM benchmark_runs r JOIN systems s ON r.system_id=s.id JOIN memory_configs mc ON s.memory_id=mc.id JOIN gpu_devices g ON s.id=g.system_id",
+      "cohorts":"SELECT source_id,protocol,model,quant,engine_version,commit_sha,kv,context_tokens,workload,metric,COUNT(*) n,MIN(value) min_value,MAX(value) max_value FROM measured_metrics WHERE status IN ('reported','complete') GROUP BY source_id,protocol,model,quant,engine_version,commit_sha,kv,context_tokens,workload,metric",
+      "gpu_price_scenarios":"SELECT * FROM gpu_price_scenarios",
+      "failures":"SELECT * FROM benchmark_failures",
+      "quarantine":"SELECT * FROM quarantine",
+      "missingness":"SELECT source_id,COUNT(*) metric_rows,SUM(ram_gib IS NULL) missing_ram,SUM(ram_gbps IS NULL) missing_ram_bw,SUM(actual_tokens IS NULL) missing_actual_context,SUM(quant IS NULL) missing_quant FROM measured_metrics GROUP BY source_id"
+    }
+    for name,sql in queries.items():
+        cur=db.execute(sql)
+        with (out/(name+".csv")).open("w",encoding="utf-8",newline="") as f:
+            w=csv.writer(f);w.writerow([x[0] for x in cur.description]);w.writerows(cur)
+    summary={"runs":dict(db.execute("SELECT source_id,COUNT(*) FROM benchmark_runs GROUP BY source_id")),"metrics":db.execute("SELECT COUNT(*) FROM benchmark_metrics").fetchone()[0],"verified_boms":db.execute("SELECT COUNT(*) FROM system_boms WHERE verified=1").fetchone()[0],"verified_market_observations":db.execute("SELECT COUNT(*) FROM marketplace WHERE budget_eligible=1").fetchone()[0],"ranking_status":{"gpu_only":"historical scenarios; not full system ROI","full_bom":"blocked until verified BOM","energy":"blocked until measured wall energy and successful tasks","agent_quality":"blocked until comparable task outcomes","upgrade":"blocked until paired verified configurations and costs","long_context":"filter actual_tokens, not allocated context"}}
+    (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8");db.close();return summary
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--snapshots",type=Path,default=BASE/"snapshots");p.add_argument("--db",type=Path,default=ROOT/"out/community.sqlite");p.add_argument("--out",type=Path,default=ROOT/"out/community")
+    sub=p.add_subparsers(dest="cmd",required=True)
+    refresh=sub.add_parser("refresh");refresh.add_argument("--source",choices=["basalt","strata","llm-speed","all"],default="all")
+    sub.add_parser("build");sub.add_parser("report")
+    a=p.parse_args()
+    if a.cmd=="refresh":
+        results=[]
+        for s in sources().values():
+            if s["status"]!="adapter" or a.source not in ("all",s["id"]):continue
+            try:results.append(github_import(s,a.snapshots) if s.get("kind")=="github_tree" else llmspeed_import(s,a.snapshots))
+            except Exception as e:results.append({"source":s["id"],"failed":[{"error_type":type(e).__name__}]})
+        print(json.dumps(results,indent=2));a.out.mkdir(parents=True,exist_ok=True);(a.out/"refresh-manifest.json").write_text(json.dumps(results,indent=2)+"\n")
+        return 2 if any(x["failed"] for x in results) else 0
+    if a.cmd=="build":print(json.dumps(build(a.snapshots,a.db),indent=2))
+    if a.cmd=="report":print(json.dumps(report(a.db,a.out),indent=2))
+    return 0
+if __name__=="__main__":sys.exit(main())
