@@ -1,0 +1,391 @@
+{
+  "schema": 1,
+  "date": "2026-12-14",
+  "policy": "Evidence lookup only; wildcard fields denote documented scope not universal support. No row is locally validated.",
+  "rows": [
+    {
+      "id": "R001",
+      "engine_id": "E03",
+      "model_id": "M02",
+      "feature": "DFlash2",
+      "backend": "CUDA",
+      "arch": "sm_70",
+      "state": "not_offered_in_documented_server",
+      "source_ids": [
+        "S20"
+      ],
+      "note": "Strata Qwen4 DFlash2 server excludes pre-Turing; not a claim about all kernels or future builds.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R002",
+      "engine_id": "E03",
+      "model_id": "M02",
+      "feature": "DFlash2",
+      "backend": "CUDA",
+      "arch": "sm_75+",
+      "state": "documented_conditional",
+      "source_ids": [
+        "S20"
+      ],
+      "note": "Compatible Qwen4 draft pack, build features and exact model required; per-device smoke test.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R003",
+      "engine_id": "E03",
+      "model_id": "M02",
+      "feature": "DFlash2",
+      "backend": "HIP",
+      "arch": null,
+      "state": "not_offered_in_documented_server",
+      "source_ids": [
+        "S20"
+      ],
+      "note": "Qwen4 server UI/config path only.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R004",
+      "engine_id": "E03",
+      "model_id": "M02",
+      "feature": "DFlash2",
+      "backend": "Metal",
+      "arch": null,
+      "state": "not_offered_in_documented_server",
+      "source_ids": [
+        "S20"
+      ],
+      "note": "Qwen4 server UI/config path only.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R005",
+      "engine_id": "E03",
+      "model_id": "M02",
+      "feature": "DFlash2",
+      "backend": "SYCL",
+      "arch": null,
+      "state": "not_offered_in_documented_server",
+      "source_ids": [
+        "S20"
+      ],
+      "note": "Qwen4 server UI/config path only.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R006",
+      "engine_id": "E03",
+      "model_id": "M02",
+      "feature": "MTP",
+      "backend": "CUDA",
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S20"
+      ],
+      "note": "Model MTP artifact and runtime build must match.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R007",
+      "engine_id": "E03",
+      "model_id": "M02",
+      "feature": "quantized_kv",
+      "backend": "CUDA",
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S20",
+        "S86"
+      ],
+      "note": "Main KV fp16/int8/fp8/k8v4/q4_0; state, metadata, quality separate.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R008",
+      "engine_id": "E03",
+      "model_id": "M02",
+      "feature": "layer_split",
+      "backend": "CUDA",
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S20"
+      ],
+      "note": "Actual per-card layer balance, memory and topology required.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R009",
+      "engine_id": "E03",
+      "model_id": "M02",
+      "feature": "ssd_ple",
+      "backend": "CUDA",
+      "arch": null,
+      "state": "candidate",
+      "source_ids": [
+        "S02",
+        "S20"
+      ],
+      "note": "External table placement separate from KV; exact artifact and I/O validate.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R010",
+      "engine_id": "E08",
+      "model_id": null,
+      "feature": "DFlash2",
+      "backend": "CUDA",
+      "arch": "sm_120",
+      "state": "author_report",
+      "source_ids": [
+        "S251"
+      ],
+      "note": "Basalt 0.7.2 external test RTX5060Ti; exact pack needed.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R011",
+      "engine_id": "E09",
+      "model_id": "M06",
+      "feature": "expert_streaming",
+      "backend": null,
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S24"
+      ],
+      "note": "GPU/RAM/SSD expert placement, runtime and artifact restrictions.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R012",
+      "engine_id": "E10",
+      "model_id": "M06",
+      "feature": "expert_deferral",
+      "backend": "CUDA",
+      "arch": null,
+      "state": "author_report",
+      "source_ids": [
+        "S26"
+      ],
+      "note": "Approximate computation; quality regression must be tested.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R013",
+      "engine_id": "E04",
+      "model_id": null,
+      "feature": "tensor_parallel",
+      "backend": null,
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S259"
+      ],
+      "note": "Release/device/topology specific; no general P2P guarantee.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R014",
+      "engine_id": "E04",
+      "model_id": null,
+      "feature": "speculative_decoding",
+      "backend": null,
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S259"
+      ],
+      "note": "Exact target/draft and backend prerequisites.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R015",
+      "engine_id": "E05",
+      "model_id": null,
+      "feature": "speculative_decoding",
+      "backend": null,
+      "arch": null,
+      "state": "candidate",
+      "source_ids": [
+        "S260"
+      ],
+      "note": "Specific implementation/version must be established.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R016",
+      "engine_id": "E12",
+      "model_id": null,
+      "feature": "quantized_kv",
+      "backend": "Metal",
+      "arch": null,
+      "state": "candidate",
+      "source_ids": [
+        "S254",
+        "S255"
+      ],
+      "note": "Exact runtime quant/cache support unresolved.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R017",
+      "engine_id": "E13",
+      "model_id": null,
+      "feature": "DFlash2",
+      "backend": "Metal",
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S256",
+        "S257"
+      ],
+      "note": "Apple M3+ per cited release; specific model pack and SoC required.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R018",
+      "engine_id": "E14",
+      "model_id": null,
+      "feature": "persistent_kv",
+      "backend": "Metal",
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S258",
+        "S262",
+        "S263"
+      ],
+      "note": "Hot memory/cold SSD, cache identity and restart tests.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R019",
+      "engine_id": "E02",
+      "model_id": null,
+      "feature": "unified_memory",
+      "backend": "Metal",
+      "arch": null,
+      "state": "candidate",
+      "source_ids": [
+        "S261"
+      ],
+      "note": "Vendor preview, not controlled backend comparison.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R020",
+      "engine_id": "E01",
+      "model_id": null,
+      "feature": "layer_split",
+      "backend": null,
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S71"
+      ],
+      "note": "Unequal layer placement possible; per-backend and exact build restrictions.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R021",
+      "engine_id": "E03",
+      "model_id": null,
+      "feature": "expert_helper",
+      "backend": "CUDA",
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S77"
+      ],
+      "note": "Independent helper cache, not pooled VRAM; validate model and build.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R022",
+      "engine_id": "E04",
+      "model_id": null,
+      "feature": "pipeline_parallel",
+      "backend": null,
+      "arch": null,
+      "state": "documented_conditional",
+      "source_ids": [
+        "S72",
+        "S73"
+      ],
+      "note": "PP may differ from TP in model and speculation support.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R023",
+      "engine_id": "E04",
+      "model_id": null,
+      "feature": "tensor_parallel",
+      "backend": "CUDA",
+      "arch": "sm_70",
+      "state": "not_offered_in_documented_server",
+      "source_ids": [
+        "S226"
+      ],
+      "note": "Cited upstream CUDA installation minimum sm75; custom Volta forks not covered.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R024",
+      "engine_id": "E01",
+      "model_id": "M02",
+      "feature": "quantized_kv",
+      "backend": "CUDA",
+      "arch": null,
+      "state": "author_report",
+      "source_ids": [
+        "S88",
+        "S89"
+      ],
+      "note": "Long-context experimental configurations; exact formats/artifact/runtime differ, no general qualification.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    },
+    {
+      "id": "R025",
+      "engine_id": "E03",
+      "model_id": "M02",
+      "feature": "persistent_kv",
+      "backend": "CUDA",
+      "arch": null,
+      "state": "candidate",
+      "source_ids": [
+        "S20",
+        "S87"
+      ],
+      "note": "Main KV and state/restart correctness must be separated; not verified persistent-cache implementation.",
+      "version": null,
+      "scope": "dated_source_not_current_runtime_certification"
+    }
+  ]
+}

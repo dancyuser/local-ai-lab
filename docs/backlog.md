@@ -9,7 +9,7 @@ Historical work remains in Git history and dated reports. This is the current qu
 
 ## P0 — step 2: qualification (in progress)
 - Primary ledger covers all 81 priority URLs: 9 numeric-subset, 10 qualitative-subset, 6 blocked, 56 pending. 19 inspected subsets (including 7 prior), not complete source audits. Review 62 blocked/pending links and complete partial extraction; HTTP prefix is not review.
-- Sixteen of 64 raw files (338/826 staged requests) bound to explicit configurations; 116 aggregate members verified, 222 metadata-only. All staged requests remain excluded from independent benchmark/ranking counts; finish remaining exact bindings and quality review.
+- Eighteen of 64 raw files (356/826 staged requests) bound to explicit configurations; 134 aggregate members verified, 222 metadata-only. All staged requests remain excluded from independent benchmark/ranking counts; finish remaining exact bindings and quality review.
 - Cross-source dedup: URL/campaign candidates require experiment identity, not just shared link. Preserve provenance of all representations.
 - Selected SAGE/Splash/oMLX v0.8.4 measurements normalized as author-reported descriptive campaigns; finish additional release/cache/SSD data, exact artifacts and quality. No board-power to wall-power conversion; Apple unified memory separate. See stage2 report.
 - Resolve Basalt actual context and missing Strata quant; distinguish cached/fresh and allocation/actual/effective context. Review exact Qwen4 artifacts, DFlash/MTP and engine compatibility.
@@ -34,3 +34,5 @@ Accepted design constraints unchanged: initial 100k RUB, 850W normal/1000W AC ca
 Pilot: `scripts/local_lab.py` and `scripts/bom_plan.py` provide a loopback-only synthetic smoke harness and separate planning estimates. See stage2-lab-bom report. Stage 2 remains open.
 
 Lab v2: read-only inventory and bounded telemetry, explicit per-pool memory calculator, native llama.cpp/Ollama synthetic retrieval pilot. Physical runs, AC meter correlation and large-context validation remain pending.
+
+Lab v3 (pilot): local artifact manifests, conservative dense GQA KV accounting and hypothetical per-pool placement, evidence-scoped optimization matrix, exact llama.cpp token-ID workloads, bounded concurrent waves and read-only telemetry, paired experiment planner/evaluator. Physical runs, raw cache and engine version verification, Strata/Basalt live runtime adapters and full predictor calibration remain open.
