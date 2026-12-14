@@ -28,3 +28,7 @@
 
 ## Avito procurement P0
 - Track queries in avito-watchlist.json; verify PSB, board revision/lane map, RAM channel population, GPU health, SSD SMART, complete delivered cost and power/thermal qualification. No 1–2TiB RAM requirement; benchmark 128 vs 256GiB before expansion.
+
+## Qwen4 GPU comparison 2026-12-14
+- P0: reproduce 32K speed and actual 128/256/512/1024Ki filled results separately with 3060 12GB; compare 64/128GiB host and Gen3 vs Gen4. Record same artifact, draft/KV, quality, wall power, peak memory and I/O.
+- P1: native V100 16GB qualification (SKU, cooling, power, legacy CUDA); RTX3080 10GB / 5060 8GB alternatives; RTX5060Ti Basalt conditional test against 3090, llama.cpp and Strata. See [external report](gpu-tier-list-qwen4-2026-12-14.md); author tier not production readiness.
