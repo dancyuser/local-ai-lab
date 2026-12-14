@@ -154,6 +154,34 @@
       "evidence": "https://github.com/riceharvest/b70-qwen38-cookbook",
       "source_ids": [],
       "note": "Exact page unavailable through attempted connector/web retrieval; retry required; no numeric claim."
+    },
+    {
+      "url": "https://github.com/tonyd2wild/Qwen3.8-27B-DFLASH2-AutoRound-W4A16-2x3090",
+      "state": "qualitative_subset",
+      "evidence": "https://github.com/tonyd2wild/Qwen3.8-27B-DFLASH2-AutoRound-W4A16-2x3090/blob/bfa25155b9704b0496ecec783f5aa49f949bec43/README.md",
+      "source_ids": [],
+      "note": "Same host W4A16: DFlash2/MTP4 agent decode 101.1/77.8, prose 91.2/94.4, aggregate ~181/~180; memory utilization and images differ, context allocation 131072/262144; overlaps companion lab, not independently normalized."
+    },
+    {
+      "url": "https://github.com/tonyd2wild/MiniCPM-V-4.7-35B-A3B-2x-RTX-3090",
+      "state": "qualitative_subset",
+      "evidence": "https://github.com/tonyd2wild/MiniCPM-V-4.7-35B-A3B-2x-RTX-3090/blob/d7200454b6a350cf7751188cc3c7531304b10d5f/README.md",
+      "source_ids": [],
+      "note": "TP2 NVLink, int4, nightly fe4df3d, 40 real prompts median c1 173.6 plain vs 356.0 DSpark7; mixed c6 aggregate 340/657; auto-grade 96.3/93.2; KV pool not filled context; raw files and cross-campaign IDs pending."
+    },
+    {
+      "url": "https://github.com/tonyd2wild/Ling-3.2-air-W4A16-4x-RTX-3090",
+      "state": "qualitative_subset",
+      "evidence": "https://github.com/tonyd2wild/Ling-3.2-air-W4A16-4x-RTX-3090/blob/54f086f067808ef621212765056151fd00fa82ee/README.md",
+      "source_ids": [],
+      "note": "TP4 two NVLink pairs, 4x240W caps, one 700-token short answer 117.9 tok/s, warm TTFT .29s; configured 262144 vs pool 229321, no filled-context proof, no wall watts, no MTP-off comparison."
+    },
+    {
+      "url": "https://github.com/christ-pher/bnk",
+      "state": "qualitative_subset",
+      "evidence": "https://github.com/christ-pher/bnk/blob/530c54ee72dfd7101d792939aa7076a35ce59a17/README.md",
+      "source_ids": [],
+      "note": "Native 2x V100 PCIe 32GB at 150W each, EPYC7402/192GB DDR4, CUDA12.8; Qwen4 UD-Q8_K_XL greedy 145, 132 at 123K; Inkling 998K prompt 27 min/27 decode; served vs greedy distinct; one needle not task quality, wall watts unknown. Detailed version/history/raw review pending."
     }
   ]
 }

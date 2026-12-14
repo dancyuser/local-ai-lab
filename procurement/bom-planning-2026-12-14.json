@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-14",
+  "policy": "Historical observations + explicit hypothetical allowances. Not purchase quotes. Fit and inventory not confirmed.",
+  "observations": {
+    "nv3": {
+      "rub": 15990,
+      "kind": "retailer_index_regular_price",
+      "url": "https://www.citilink.ru/product/nakopitel-ssd-kingston-pcie-4-0-x4-1tb-snv3s-1000g-nv3-m-2-2280-2054925/",
+      "note": "Retrieved Dec 14; club 15700 excluded, local checkout unknown; 320 TBW, boot-only candidate."
+    },
+    "case": {
+      "rub": 9099,
+      "kind": "third_party_price_history_2026-12-06",
+      "url": "https://pcstonks.com/catalog/17894-korpus-montech-air-903-max-belyj",
+      "note": "White model, includes fans, fit unknown; not suitable assumed for SP3."
+    }
+  },
+  "allowances": {
+    "shipping_installation": [
+      2000,
+      5000
+    ],
+    "meter": [
+      1500,
+      3000
+    ],
+    "misc": [
+      1000,
+      3000
+    ],
+    "v100_duct_cable": [
+      3000,
+      7000
+    ],
+    "sp3_cooler": [
+      5000,
+      10000
+    ],
+    "sp3_case": [
+      15000,
+      35000
+    ]
+  },
+  "variants": [
+    {
+      "id": "MR9D-3060-64",
+      "market_ids": [
+        "AV-164",
+        "AV-241",
+        "RT-004"
+      ],
+      "note": "Budget fallback, two x16+x4 reported; not endgame compliant, RAM type/board revision unknown."
+    },
+    {
+      "id": "F8D-3060-64",
+      "market_ids": [
+        "AV-192",
+        "AV-241",
+        "RT-004"
+      ],
+      "note": "Dual socket, fit and power conditional; 4 DIMMs at most four populated channels; alternate not approved."
+    }
+  ]
+}

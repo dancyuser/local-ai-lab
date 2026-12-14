@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 — 2026-12-14 (pilot)
+
+- Review four additional primary README subsets; bind four additional Strata files (27 aggregate members, 9 metadata-only). No additional independent runs. Add local smoke harness and full-basket planning estimates; no physical test or purchase approval.
+
 ## 0.5.1 — 2026-12-14
 
 - Begin stage 2: append 30 source-reviewed profiles, 155 metrics and 20 pairs; primary review ledger and exact staged sample bindings; no raw double-counting or purchase approval. Stage 2 remains open.
