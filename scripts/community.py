@@ -157,6 +157,25 @@ def llmspeed_import(s, dest):
     out = snapshot(dest,s["id"],rows)
     return {"source":s["id"],"expected":len(data),"downloaded":len(rows),"quarantined":0,"failed":[],"snapshot":str(out)}
 
+def rigbase_import(s, dest):
+    import io
+    raw=fetch(s["download"])
+    data=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    if not {"source","model","tps","gpus"} <= set(data.fieldnames or []):
+        raise ValueError("unexpected RigBase CSV schema")
+    rows=[]
+    revision=hashlib.sha256(raw).hexdigest()
+    for d in data:
+        fields=pick(d,"build_slug page_url gpus vram_gb cpu ram power model quant engine tps spec_decode prefill_tps prefill_tokens prefill_metric prefill_source ttft_s_measured ttft_prompt_tokens context status source_checked_by_rigbase source power_w_measured power_kind")
+        # Preserve original link and row hash; don't treat aggregated data as a second independent test.
+        if not str(fields.get("source","")).startswith(("https://","http://")):
+            continue
+        key=digest(fields)
+        rows.append({"source":"rigbase","revision":revision,"path":key,"blob_sha":key,"data":fields})
+    if not rows: raise ValueError("no linked RigBase rows")
+    out=snapshot(dest,"rigbase",rows)
+    return {"source":"rigbase","expected":data.line_num-1,"downloaded":len(rows),"quarantined":0,"failed":[],"snapshot":str(out)}
+
 SCHEMA = """
 PRAGMA foreign_keys=ON;
 CREATE TABLE benchmark_sources(id TEXT PRIMARY KEY, url TEXT NOT NULL, status TEXT, license TEXT, metadata TEXT);
@@ -173,6 +192,7 @@ CREATE TABLE marketplace(id TEXT PRIMARY KEY, price_rub REAL, observed TEXT, bud
 CREATE TABLE market_gpu_links(market_id TEXT REFERENCES marketplace(id), hardware_id TEXT, PRIMARY KEY(market_id,hardware_id));
 CREATE TABLE gpu_aliases(name TEXT, vram_gib REAL, hardware_id TEXT, PRIMARY KEY(name,vram_gib));
 CREATE TABLE legacy_benchmarks(id TEXT PRIMARY KEY, metadata TEXT NOT NULL);
+CREATE TABLE discovery_results(id TEXT PRIMARY KEY, source_id TEXT REFERENCES benchmark_sources(id), original_url TEXT, metadata TEXT);
 CREATE TABLE system_boms(system_id TEXT REFERENCES systems(id), total_rub REAL CHECK(total_rub>0), verified INTEGER CHECK(verified IN(0,1)), evidence TEXT, PRIMARY KEY(system_id,evidence));
 CREATE VIEW measured_metrics AS SELECT r.id run_id,r.source_id,r.permalink,r.protocol,r.evidence_class,r.status,r.comparison_scope,r.context_tokens,r.kv,r.thinking,s.cpu,s.topology_status,mc.ram_gib,mc.ram_gbps,a.name model,a.quant,e.name engine,e.version engine_version,e.commit_sha,m.workload,m.metric,m.value,m.unit,m.sample_n,m.low,m.high,m.target_tokens,m.actual_tokens,m.cache_state FROM benchmark_runs r JOIN systems s ON r.system_id=s.id JOIN memory_configs mc ON s.memory_id=mc.id JOIN model_artifacts a ON r.model_id=a.id JOIN engine_builds e ON r.engine_id=e.id JOIN benchmark_metrics m ON r.id=m.run_id;
 CREATE VIEW gpu_price_scenarios AS SELECT r.id run_id, a.hardware_id, p.id market_id,p.price_rub,p.observed,p.budget_eligible,p.decision,m.value decode_tps,1000*m.value/p.price_rub gpu_only_tps_per_1000_rub FROM benchmark_runs r JOIN gpu_devices g ON g.system_id=r.system_id JOIN gpu_aliases a ON a.name=g.name AND a.vram_gib=g.vram_gib JOIN market_gpu_links l ON l.hardware_id=a.hardware_id JOIN marketplace p ON p.id=l.market_id JOIN benchmark_metrics m ON m.run_id=r.id WHERE (SELECT COUNT(*) FROM gpu_devices g2 WHERE g2.system_id=r.system_id)=1 AND (SELECT topology_status FROM systems s WHERE s.id=r.system_id)='reported' AND p.price_rub>0 AND m.metric='decode' AND m.workload IN ('short_chat','community_aggregate') AND r.status='reported';
@@ -201,6 +221,9 @@ def normalize(db, row):
         insert(db,"quarantine",(source,path,row["revision"],blob,row["quarantine"]))
         return False
     d = row["data"]
+    if source=="rigbase":
+        insert(db,"discovery_results",(rid,source,d.get("source"),dump(d)),True)
+        return False
     gpus, cpu, sockets, os, storage, ram, bw, model, quant, artifact_revision, version, commit, protocol, kv, ctx, think = [],None,None,None,None,None,None,None,None,None,None,None,None,None,None,None
     topology, evidence, status = "unknown","C","reported"
     permalink = "https://github.com/"+row["repository"]+"/blob/"+row["revision"]+"/"+path if row.get("repository") else sources()[source]["url"]
@@ -317,7 +340,7 @@ def build(snapshot_dir, db_path):
         db.commit()
         if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok" or db.execute("PRAGMA foreign_key_check").fetchone():
             raise ValueError("database integrity error")
-        counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("benchmark_sources","systems","benchmark_runs","benchmark_metrics","benchmark_failures","quarantine","marketplace","legacy_benchmarks")}
+        counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("benchmark_sources","systems","benchmark_runs","benchmark_metrics","benchmark_failures","quarantine","marketplace","legacy_benchmarks","discovery_results")}
     finally:db.close()
     tmp.replace(db_path)
     return counts
@@ -332,26 +355,27 @@ def report(db_path,out):
       "gpu_price_scenarios":"SELECT * FROM gpu_price_scenarios",
       "failures":"SELECT * FROM benchmark_failures",
       "quarantine":"SELECT * FROM quarantine",
+      "discovery_results":"SELECT * FROM discovery_results",
       "missingness":"SELECT source_id,COUNT(*) metric_rows,SUM(ram_gib IS NULL) missing_ram,SUM(ram_gbps IS NULL) missing_ram_bw,SUM(actual_tokens IS NULL) missing_actual_context,SUM(quant IS NULL) missing_quant FROM measured_metrics GROUP BY source_id"
     }
     for name,sql in queries.items():
         cur=db.execute(sql)
         with (out/(name+".csv")).open("w",encoding="utf-8",newline="") as f:
             w=csv.writer(f);w.writerow([x[0] for x in cur.description]);w.writerows(cur)
-    summary={"runs":dict(db.execute("SELECT source_id,COUNT(*) FROM benchmark_runs GROUP BY source_id")),"metrics":db.execute("SELECT COUNT(*) FROM benchmark_metrics").fetchone()[0],"verified_boms":db.execute("SELECT COUNT(*) FROM system_boms WHERE verified=1").fetchone()[0],"verified_market_observations":db.execute("SELECT COUNT(*) FROM marketplace WHERE budget_eligible=1").fetchone()[0],"ranking_status":{"gpu_only":"historical scenarios; not full system ROI","full_bom":"blocked until verified BOM","energy":"blocked until measured wall energy and successful tasks","agent_quality":"blocked until comparable task outcomes","upgrade":"blocked until paired verified configurations and costs","long_context":"filter actual_tokens, not allocated context"}}
+    summary={"runs":dict(db.execute("SELECT source_id,COUNT(*) FROM benchmark_runs GROUP BY source_id")),"metrics":db.execute("SELECT COUNT(*) FROM benchmark_metrics").fetchone()[0],"verified_boms":db.execute("SELECT COUNT(*) FROM system_boms WHERE verified=1").fetchone()[0],"verified_market_observations":db.execute("SELECT COUNT(*) FROM marketplace WHERE budget_eligible=1").fetchone()[0],"discovery_rows":db.execute("SELECT COUNT(*) FROM discovery_results").fetchone()[0],"ranking_status":{"gpu_only":"historical scenarios; not full system ROI","full_bom":"blocked until verified BOM","energy":"blocked until measured wall energy and successful tasks","agent_quality":"blocked until comparable task outcomes","upgrade":"blocked until paired verified configurations and costs","long_context":"filter actual_tokens, not allocated context"}}
     (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8");db.close();return summary
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--snapshots",type=Path,default=BASE/"snapshots");p.add_argument("--db",type=Path,default=ROOT/"out/community.sqlite");p.add_argument("--out",type=Path,default=ROOT/"out/community")
     sub=p.add_subparsers(dest="cmd",required=True)
-    refresh=sub.add_parser("refresh");refresh.add_argument("--source",choices=["basalt","strata","llm-speed","all"],default="all");refresh.add_argument("--latest",action="store_true",help="Resolve a new upstream commit explicitly; old snapshots remain immutable")
+    refresh=sub.add_parser("refresh");refresh.add_argument("--source",choices=["basalt","strata","llm-speed","rigbase","all"],default="all");refresh.add_argument("--latest",action="store_true",help="Resolve a new upstream commit explicitly; old snapshots remain immutable")
     sub.add_parser("build");sub.add_parser("report")
     a=p.parse_args()
     if a.cmd=="refresh":
         results=[]
         for s in sources().values():
             if s["status"]!="adapter" or a.source not in ("all",s["id"]):continue
-            try:results.append(github_import(s,a.snapshots,a.latest) if s.get("kind")=="github_tree" else llmspeed_import(s,a.snapshots))
+            try:results.append(github_import(s,a.snapshots,a.latest) if s.get("kind")=="github_tree" else rigbase_import(s,a.snapshots) if s["id"]=="rigbase" else llmspeed_import(s,a.snapshots))
             except Exception as e:results.append({"source":s["id"],"failed":[{"error_type":type(e).__name__}]})
         print(json.dumps(results,indent=2));a.out.mkdir(parents=True,exist_ok=True);(a.out/"refresh-manifest.json").write_text(json.dumps(results,indent=2)+"\n")
         return 2 if any(x["failed"] for x in results) else 0
