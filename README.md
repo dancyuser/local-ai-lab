@@ -53,3 +53,5 @@
 - [Community benchmark pipeline](benchmarks/community/README.md) — normalized SQLite, reproducible source snapshots, import and analytics.
 
 - [Community platform analysis and second intake](docs/community-platform-review-2026-12-14.md) — 802 run records, 8,605 metric rows, staged custom reports and comparable-build cohorts.
+
+- [Volta and benchmark qualification, forecasting, BOM audit](docs/volta-qualification-2026-12-14.md) — [third intake manifest](benchmarks/community/qualification-intake-2026-12-14.json), 9,296 metrics; 826 staged samples; six numeric priority-source reviews; no purchase-ready BOM.
