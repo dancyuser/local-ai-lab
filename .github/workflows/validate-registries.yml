@@ -30,3 +30,5 @@ jobs:
 
       - run: python3 scripts/market_lifecycle.py
       - run: python3 scripts/upgrade_graph.py
+
+      - run: python3 scripts/lifecycle_optimizer.py

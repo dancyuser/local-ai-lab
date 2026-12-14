@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.8 — 2026-12-14 (lifecycle pilot)
+
+- Track historical acquired lots, conservative bundle retirement and hypothetical net resale receipts. Re-optimize upgrade DAG with resale and required Tier2 waypoint; distinguish gross outlay, net capital cost and monthly cash flow with delayed sales. Optional strict modeled AC ceiling. No confirmed sale price, physical fit or full TCO.
+
 ## 0.5.7 — 2026-12-14 (compatibility and staged upgrades)
 
 - Evidence-scoped board, slot, memory, power and NVLink checks; directed upgrade graph with historical parts-only cash scenarios and separate retained/replaced components; market aging and possible duplicate audit; Open-NVHS and Llama Builds research intake. No verified physical fit or purchase approval.

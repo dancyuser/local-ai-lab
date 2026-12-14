@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-14",
+  "basis": "Hypothetical net fraction of historical acquisition quote, after all selling fees/expenses; not measured resale probability or forecast. No appreciation modeled.",
+  "scenarios": [
+    {
+      "id": "no_sale",
+      "net_recovery_bps": {
+        "gpu": 0,
+        "ram": 0,
+        "storage": 0,
+        "platform": 0,
+        "case": 0
+      }
+    },
+    {
+      "id": "uniform_50",
+      "net_recovery_bps": {
+        "gpu": 5000,
+        "ram": 5000,
+        "storage": 5000,
+        "platform": 5000,
+        "case": 5000
+      }
+    },
+    {
+      "id": "uniform_70",
+      "net_recovery_bps": {
+        "gpu": 7000,
+        "ram": 7000,
+        "storage": 7000,
+        "platform": 7000,
+        "case": 7000
+      }
+    },
+    {
+      "id": "uniform_85",
+      "net_recovery_bps": {
+        "gpu": 8500,
+        "ram": 8500,
+        "storage": 8500,
+        "platform": 8500,
+        "case": 8500
+      }
+    },
+    {
+      "id": "differentiated_example",
+      "net_recovery_bps": {
+        "gpu": 7000,
+        "ram": 6000,
+        "storage": 4000,
+        "platform": 5000,
+        "case": 3500
+      }
+    }
+  ],
+  "rules": [
+    "No sale credit before replacement.",
+    "No resale credit for retained components or unpriced allowances.",
+    "Initial bundle with no component-level cost: credit only after all its constituents retired; previously removed parts must be retained until complete bundle is sold.",
+    "No terminal liquidation in net acquisition cost; still-owned working station is not a sale.",
+    "Same scenario rates applied to direct and staged paths. No time-dependent market depreciation without evidence.",
+    "Monthly cash-flow model buys before proceeds, uses explicit saving amount and delay; never borrows."
+  ],
+  "actual_sale_observations": [],
+  "verified_resale_prices": 0
+}
