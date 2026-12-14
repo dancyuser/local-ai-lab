@@ -78,7 +78,12 @@
     "name": "RTX 3060 12GB",
     "vram_gib": 12,
     "status": "candidate",
-    "memory_bandwidth_gbs": 360
+    "memory_bandwidth_gbs": 360,
+    "nominal_gpu_w": 170,
+    "source_ids": [
+      "S80",
+      "S108"
+    ]
   },
   {
     "id": "H11",
@@ -2071,5 +2076,22 @@
       "S251"
     ],
     "notes": "Exact external test GPU class, board vendor unspecified; benchmark does not prove project fit."
+  },
+  {
+    "id": "H173",
+    "name": "EPYC 7302P",
+    "type": "cpu",
+    "socket": "SP3",
+    "cores": 16,
+    "tdp_w": 155,
+    "memory_channels": 8,
+    "memory_bandwidth_gbs": 204.8,
+    "pcie_gen": 4,
+    "pcie_lanes": 128,
+    "source_ids": [
+      "S101"
+    ],
+    "status": "candidate",
+    "notes": "Rated CPU capability, not installed DIMM bandwidth or verified seller unit."
   }
 ]

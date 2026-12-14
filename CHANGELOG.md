@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.6 — 2026-12-14 (BOM screening)
+
+- Enumerate curated historical offer combinations, explicit hard/unknown gates and planning Pareto frontier, hardware resource provenance, conditional M02 per-pool memory screening, staged upgrade estimates. Add offline llmfit adapter and optional official GGUFReader integration; pin upstream simulator review. No verified price, runtime or purchase approval.
+
 ## 0.5.5 — 2026-12-14 (prediction pilot)
 
 - Export evidence-scoped feature ledger with explicit blockers, group-aware empirical screening, conditional resource roofline, hybrid main-KV and MoE weight arithmetic, offline llama-bench adapter; review three additional primary issue subsets. No calibrated new-host prediction or purchase approval.
