@@ -20,3 +20,5 @@ jobs:
       - run: python3 scripts/platform_cohorts.py
 
       - run: python3 scripts/qualification.py
+
+      - run: python3 scripts/stage2.py

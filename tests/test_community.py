@@ -17,7 +17,7 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(d.execute("pragma foreign_key_check").fetchall(),[])
             self.assertEqual(d.execute("select count(*) from benchmark_runs where evidence_class='A'").fetchone()[0],0)
             self.assertEqual(d.execute("select count(*) from marketplace where budget_eligible=1").fetchone()[0],0)
-            self.assertEqual(d.execute("select count(*) from paired_deltas").fetchone()[0],14)
+            self.assertEqual(d.execute("select count(*) from paired_deltas").fetchone()[0],34)
             self.assertEqual(d.execute("select count(*) from measured_metrics where source_id=\'weights-wonders\'").fetchone()[0],107)
             self.assertEqual(d.execute("select count(*) from measured_metrics where source_id=\'openllmtest\'").fetchone()[0],25)
             self.assertEqual(d.execute("select count(*) from benchmark_runs where source_id=\'weights-wonders\' and status=\'failed_recall\'").fetchone()[0],1)

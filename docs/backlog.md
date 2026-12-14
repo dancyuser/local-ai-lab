@@ -7,11 +7,11 @@ Historical work remains in Git history and dated reports. This is the current qu
 - PR #6–#8: normalized community evidence, full intake (1043 runs/9296 metrics, 1126 discovery rows), 14 reviewed pairs, 64 custom Strata files staged/826 samples, 222 Volta matrix rows, 81 links triaged, seven manually reviewed (six numeric), bounded forecast and three candidate BOMs. None imply verified purchase.
 - Step 1: frozen normalized input corpus recovered and locked, full offline replay/regression CI, SQLite schema v1, source review S252–S263; see stabilization documentation.
 
-## P0 — step 2: qualification
-- Review 74 remaining priority links (81 less seven inspected); preserve primary paths, exact artifacts, hardware, cache and protocol. HTTP prefix is not review.
-- Bind all 64 custom Strata files to exact configuration, actual context and quality; 14 have numeric overlap, not independent experiments. Preserve staged exclusion until evidence passes.
+## P0 — step 2: qualification (in progress)
+- Primary ledger covers all 81 priority URLs: 9 numeric-subset, 4 qualitative-subset, 6 blocked, 62 pending. 13 inspected subsets (including 7 prior), not complete source audits. Review 68 blocked/pending links and complete partial extraction; HTTP prefix is not review.
+- Six of 64 raw files (247/826 staged requests) bound to explicit configurations; 53 aggregate members verified, 194 metadata-only. All staged requests remain excluded from independent benchmark/ranking counts; finish remaining exact bindings and quality review.
 - Cross-source dedup: URL/campaign candidates require experiment identity, not just shared link. Preserve provenance of all representations.
-- Extract SAGE/Splash/oMLX measurements as separate author-reported campaigns; qualify release pairs, no board-power to wall-power conversion; MLX unified-memory platform is separate.
+- Selected SAGE/Splash/oMLX v0.8.4 measurements normalized as author-reported descriptive campaigns; finish additional release/cache/SSD data, exact artifacts and quality. No board-power to wall-power conversion; Apple unified memory separate. See stage2 report.
 - Resolve Basalt actual context and missing Strata quant; distinguish cached/fresh and allocation/actual/effective context. Review exact Qwen4 artifacts, DFlash/MTP and engine compatibility.
 
 ## P0 — hardware, market and own trials

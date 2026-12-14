@@ -1,0 +1,990 @@
+{
+  "version": 1,
+  "bindings": [
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-04-community-mi50/results.json",
+      "blob_sha": "0dbce62febd5f1f7a6ac9e9bceb5db77f51f3d33",
+      "reviewed_readme": "docs/bench-results/2026-10-04-community-mi50/README.md",
+      "readme_blob_sha": "f1336a64b95870ef59eb801bb306bd6b2fd9a9a2",
+      "groups": [
+        {
+          "label": "IQ2_XS; ctx131072; int8 streamed",
+          "sample_indices": null,
+          "run_path": "docs/bench-results/2026-10-04-community-mi50/README.md",
+          "expected_samples": 9,
+          "mode": "median_by_actual_tokens"
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/results.json",
+      "blob_sha": "2f115c6248d8a9bad6c00cfda482e95f58dcdd69",
+      "reviewed_readme": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md",
+      "readme_blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "groups": [
+        {
+          "label": "IQ3_S; ctx131072; int8",
+          "sample_indices": null,
+          "run_path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx131072",
+          "expected_samples": 9,
+          "mode": "median_by_actual_tokens"
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/context-262144/results.json",
+      "blob_sha": "729ab2f23dd1118de14094888ce0eb651e373725",
+      "reviewed_readme": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md",
+      "readme_blob_sha": "6e45074d4e237143ebe1745d3c16a15ad842f334",
+      "groups": [
+        {
+          "label": "IQ3_S; ctx262144; int8",
+          "sample_indices": null,
+          "run_path": "docs/bench-results/2026-10-04-community-rtx-4090-laptop/README.md#ctx262144",
+          "expected_samples": 12,
+          "mode": "median_by_actual_tokens"
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-06-community-rtx5070ti-5900x/results.json",
+      "blob_sha": "1e4349ff1f312e7ea155ff6d642d967ab62b0410",
+      "reviewed_readme": "docs/bench-results/2026-10-06-community-rtx5070ti-5900x/README.md",
+      "readme_blob_sha": "01bf990368f0a073f8d641fd38381d25c9aa625a",
+      "groups": [
+        {
+          "label": "1/model/iq2_xs",
+          "sample_indices": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "run_path": "docs/bench-results/2026-10-06-community-rtx5070ti-5900x/README.md#IQ2_XS",
+          "expected_samples": 6,
+          "mode": "median_by_actual_tokens",
+          "notes": "Original session/group/label retained; do not combine baseline sessions or unreviewed arms."
+        },
+        {
+          "label": "1/model/iq3_xxs",
+          "sample_indices": [
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ],
+          "run_path": "docs/bench-results/2026-10-06-community-rtx5070ti-5900x/README.md#IQ3_XXS",
+          "expected_samples": 6,
+          "mode": "median_by_actual_tokens",
+          "notes": "Original session/group/label retained; do not combine baseline sessions or unreviewed arms."
+        },
+        {
+          "label": "1/model/iq3_s",
+          "sample_indices": [
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17"
+          ],
+          "run_path": "docs/bench-results/2026-10-06-community-rtx5070ti-5900x/README.md#IQ3_S",
+          "expected_samples": 6,
+          "mode": "median_by_actual_tokens",
+          "notes": "Original session/group/label retained; do not combine baseline sessions or unreviewed arms."
+        },
+        {
+          "label": "1/ab/C",
+          "sample_indices": [
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "30",
+            "31",
+            "32",
+            "33",
+            "34",
+            "35"
+          ],
+          "run_path": null,
+          "expected_samples": 12,
+          "mode": "metadata_only",
+          "notes": "Original session/group/label retained; do not combine baseline sessions or unreviewed arms."
+        },
+        {
+          "label": "1/ab/A",
+          "sample_indices": [
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "54",
+            "55",
+            "56",
+            "57",
+            "58",
+            "59",
+            "66",
+            "67",
+            "68",
+            "69",
+            "70",
+            "71",
+            "72",
+            "73",
+            "74",
+            "75",
+            "76",
+            "77",
+            "90",
+            "91",
+            "92",
+            "93",
+            "94",
+            "95"
+          ],
+          "run_path": null,
+          "expected_samples": 36,
+          "mode": "metadata_only",
+          "notes": "Original session/group/label retained; do not combine baseline sessions or unreviewed arms."
+        },
+        {
+          "label": "1/ab/D",
+          "sample_indices": [
+            "42",
+            "43",
+            "44",
+            "45",
+            "46",
+            "47"
+          ],
+          "run_path": null,
+          "expected_samples": 6,
+          "mode": "metadata_only",
+          "notes": "Original session/group/label retained; do not combine baseline sessions or unreviewed arms."
+        },
+        {
+          "label": "1/ab/E",
+          "sample_indices": [
+            "48",
+            "49",
+            "50",
+            "51",
+            "52",
+            "53"
+          ],
+          "run_path": null,
+          "expected_samples": 6,
+          "mode": "metadata_only",
+          "notes": "Original session/group/label retained; do not combine baseline sessions or unreviewed arms."
+        },
+        {
+          "label": "1/ab/F",
+          "sample_indices": [
+            "60",
+            "61",
+            "62",
+            "63",
+            "64",
+            "65"
+          ],
+          "run_path": null,
+          "expected_samples": 6,
+          "mode": "metadata_only",
+          "notes": "Original session/group/label retained; do not combine baseline sessions or unreviewed arms."
+        },
+        {
+          "label": "1/ab/B",
+          "sample_indices": [
+            "78",
+            "79",
+            "80",
+            "81",
+            "82",
+            "83",
+            "84",
+            "85",
+            "86",
+            "87",
+            "88",
+            "89"
+          ],
+          "run_path": null,
+          "expected_samples": 12,
+          "mode": "metadata_only",
+          "notes": "Original session/group/label retained; do not combine baseline sessions or unreviewed arms."
+        },
+        {
+          "label": "2/ab/F",
+          "sample_indices": [
+            "96",
+            "97",
+            "98",
+            "99",
+            "100",
+            "101"
+          ],
+          "run_path": null,
+          "expected_samples": 6,
+          "mode": "metadata_only",
+          "notes": "Original session/group/label retained; do not combine baseline sessions or unreviewed arms."
+        },
+        {
+          "label": "2/ab/A",
+          "sample_indices": [
+            "102",
+            "103",
+            "104",
+            "105",
+            "106",
+            "107"
+          ],
+          "run_path": null,
+          "expected_samples": 6,
+          "mode": "metadata_only",
+          "notes": "Original session/group/label retained; do not combine baseline sessions or unreviewed arms."
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-12-06-community-qwen4-trunk40-split-2gpu/results.json",
+      "blob_sha": "86b0c484f1e43b9ba99f7441d4855d96e5d7de1e",
+      "reviewed_readme": "docs/bench-results/2026-12-06-community-qwen4-trunk40-split-2gpu/README.md",
+      "readme_blob_sha": "85e5f573765441690ec1ba58dec7606b860ea444",
+      "groups": [
+        {
+          "label": "single_mmap",
+          "sample_indices": [
+            "0"
+          ],
+          "run_path": "docs/bench-results/2026-12-06-community-qwen4-trunk40-split-2gpu/README.md#single_mmap",
+          "expected_samples": 1,
+          "mode": "single_request"
+        },
+        {
+          "label": "trunk_2048",
+          "sample_indices": [
+            "1"
+          ],
+          "run_path": "docs/bench-results/2026-12-06-community-qwen4-trunk40-split-2gpu/README.md#trunk_2048",
+          "expected_samples": 1,
+          "mode": "single_request"
+        },
+        {
+          "label": "trunk_4096",
+          "sample_indices": [
+            "2"
+          ],
+          "run_path": "docs/bench-results/2026-12-06-community-qwen4-trunk40-split-2gpu/README.md#trunk_4096",
+          "expected_samples": 1,
+          "mode": "single_request"
+        },
+        {
+          "label": "ad_pack",
+          "sample_indices": [
+            "3"
+          ],
+          "run_path": "docs/bench-results/2026-12-06-community-qwen4-trunk40-split-2gpu/README.md#ad_pack",
+          "expected_samples": 1,
+          "mode": "single_request"
+        },
+        {
+          "label": "trunk_131k",
+          "sample_indices": [
+            "4"
+          ],
+          "run_path": "docs/bench-results/2026-12-06-community-qwen4-trunk40-split-2gpu/README.md#trunk_131k",
+          "expected_samples": 1,
+          "mode": "single_request"
+        }
+      ]
+    },
+    {
+      "source": "strata",
+      "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+      "source_path": "docs/bench-results/2026-10-05-community-e5-2673v3-rtx-4060ti/results.json",
+      "blob_sha": "8cc67f2bf09fc1ee4fa018f807de6f0e1b27eca2",
+      "reviewed_readme": "docs/bench-results/2026-10-05-community-e5-2673v3-rtx-4060ti/README.md",
+      "readme_blob_sha": "2213258a4b6cef8379b8bb891ebf2af3e20da016",
+      "groups": [
+        {
+          "label": "Q2_0/0.1.39 path/a",
+          "sample_indices": [
+            "0/0",
+            "0/1",
+            "0/2",
+            "0/3",
+            "0/4",
+            "0/5",
+            "0/6",
+            "0/7"
+          ],
+          "run_path": null,
+          "expected_samples": 8,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "0/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "0/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "0/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "0/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "0/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "0/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "0/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "0/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            }
+          }
+        },
+        {
+          "label": "Q2_0/0.1.39 path/b",
+          "sample_indices": [
+            "1/0",
+            "1/1",
+            "1/2",
+            "1/3",
+            "1/4",
+            "1/5",
+            "1/6",
+            "1/7"
+          ],
+          "run_path": null,
+          "expected_samples": 8,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "1/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "1/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "1/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "1/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "1/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "1/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "1/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "1/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            }
+          }
+        },
+        {
+          "label": "Q2_0/0.1.39 path/c",
+          "sample_indices": [
+            "2/0",
+            "2/1",
+            "2/2",
+            "2/3",
+            "2/4",
+            "2/5",
+            "2/6",
+            "2/7",
+            "2/8",
+            "2/9"
+          ],
+          "run_path": null,
+          "expected_samples": 10,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "2/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "2/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "2/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "2/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "2/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "2/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "2/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "2/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "2/8": {
+              "actual_tokens": 3454,
+              "cached_tokens": 0
+            },
+            "2/9": {
+              "actual_tokens": 3453,
+              "cached_tokens": 0
+            }
+          }
+        },
+        {
+          "label": "Q2_0/improved/a",
+          "sample_indices": [
+            "3/0",
+            "3/1",
+            "3/2",
+            "3/3",
+            "3/4",
+            "3/5",
+            "3/6",
+            "3/7"
+          ],
+          "run_path": null,
+          "expected_samples": 8,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "3/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "3/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "3/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "3/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "3/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "3/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "3/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "3/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            }
+          }
+        },
+        {
+          "label": "Q2_0/improved/b",
+          "sample_indices": [
+            "4/0",
+            "4/1",
+            "4/2",
+            "4/3",
+            "4/4",
+            "4/5",
+            "4/6",
+            "4/7"
+          ],
+          "run_path": null,
+          "expected_samples": 8,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "4/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "4/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "4/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "4/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "4/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "4/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "4/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "4/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            }
+          }
+        },
+        {
+          "label": "Q2_0/improved/c",
+          "sample_indices": [
+            "5/0",
+            "5/1",
+            "5/2",
+            "5/3",
+            "5/4",
+            "5/5",
+            "5/6",
+            "5/7",
+            "5/8",
+            "5/9"
+          ],
+          "run_path": null,
+          "expected_samples": 10,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "5/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "5/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "5/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "5/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "5/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "5/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "5/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "5/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "5/8": {
+              "actual_tokens": 3454,
+              "cached_tokens": 0
+            },
+            "5/9": {
+              "actual_tokens": 3454,
+              "cached_tokens": 0
+            }
+          }
+        },
+        {
+          "label": "IQ3_S/0.1.39 path/a",
+          "sample_indices": [
+            "6/0",
+            "6/1",
+            "6/2",
+            "6/3",
+            "6/4",
+            "6/5",
+            "6/6",
+            "6/7"
+          ],
+          "run_path": null,
+          "expected_samples": 8,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "6/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "6/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "6/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "6/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "6/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "6/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "6/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "6/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            }
+          }
+        },
+        {
+          "label": "IQ3_S/0.1.39 path/b",
+          "sample_indices": [
+            "7/0",
+            "7/1",
+            "7/2",
+            "7/3",
+            "7/4",
+            "7/5",
+            "7/6",
+            "7/7"
+          ],
+          "run_path": null,
+          "expected_samples": 8,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "7/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "7/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "7/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "7/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "7/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "7/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "7/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "7/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            }
+          }
+        },
+        {
+          "label": "IQ3_S/0.1.39 path/c",
+          "sample_indices": [
+            "8/0",
+            "8/1",
+            "8/2",
+            "8/3",
+            "8/4",
+            "8/5",
+            "8/6",
+            "8/7",
+            "8/8",
+            "8/9"
+          ],
+          "run_path": null,
+          "expected_samples": 10,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "8/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "8/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "8/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "8/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "8/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "8/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "8/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "8/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "8/8": {
+              "actual_tokens": 3454,
+              "cached_tokens": 0
+            },
+            "8/9": {
+              "actual_tokens": 3453,
+              "cached_tokens": 0
+            }
+          }
+        },
+        {
+          "label": "IQ3_S/improved/a",
+          "sample_indices": [
+            "9/0",
+            "9/1",
+            "9/2",
+            "9/3",
+            "9/4",
+            "9/5",
+            "9/6",
+            "9/7"
+          ],
+          "run_path": null,
+          "expected_samples": 8,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "9/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "9/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "9/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "9/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "9/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "9/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "9/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "9/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            }
+          }
+        },
+        {
+          "label": "IQ3_S/improved/b",
+          "sample_indices": [
+            "10/0",
+            "10/1",
+            "10/2",
+            "10/3",
+            "10/4",
+            "10/5",
+            "10/6",
+            "10/7"
+          ],
+          "run_path": null,
+          "expected_samples": 8,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "10/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "10/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "10/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "10/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "10/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "10/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "10/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "10/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            }
+          }
+        },
+        {
+          "label": "IQ3_S/improved/c",
+          "sample_indices": [
+            "11/0",
+            "11/1",
+            "11/2",
+            "11/3",
+            "11/4",
+            "11/5",
+            "11/6",
+            "11/7",
+            "11/8",
+            "11/9"
+          ],
+          "run_path": null,
+          "expected_samples": 10,
+          "mode": "metadata_only",
+          "notes": "Exact original model/arm/round; mixed prompt tasks. Prior Q2_0 headline already imported; no new independent measurement.",
+          "sample_metadata": {
+            "11/0": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "11/1": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "11/2": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "11/3": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "11/4": {
+              "actual_tokens": 26,
+              "cached_tokens": 0
+            },
+            "11/5": {
+              "actual_tokens": 287,
+              "cached_tokens": 0
+            },
+            "11/6": {
+              "actual_tokens": 110,
+              "cached_tokens": 0
+            },
+            "11/7": {
+              "actual_tokens": 29,
+              "cached_tokens": 0
+            },
+            "11/8": {
+              "actual_tokens": 3454,
+              "cached_tokens": 0
+            },
+            "11/9": {
+              "actual_tokens": 3453,
+              "cached_tokens": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

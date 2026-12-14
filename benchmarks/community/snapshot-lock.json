@@ -82,16 +82,21 @@
       "path": "volta-and-strata-reviewed-20261214.jsonl",
       "rows": 8,
       "sha256": "f679d2e77bd9eeff5cf73d312ba53c0438fdd8f2c64972694e78bf75f006a363"
+    },
+    {
+      "path": "stage2-reviewed-20261214.jsonl",
+      "rows": 30,
+      "sha256": "ea577b5c696bd7e09dc3dd70fd3326abab5b9f21f0d9ef005370266c24eec038"
     }
   ],
   "minimum_counts": {
-    "benchmark_sources": 42,
-    "benchmark_runs": 1043,
-    "benchmark_metrics": 9296,
+    "benchmark_sources": 48,
+    "benchmark_runs": 1073,
+    "benchmark_metrics": 9451,
     "discovery_results": 1126,
     "staged_custom_samples": 826,
     "marketplace": 415,
     "legacy_benchmarks": 132,
-    "paired_experiments": 14
+    "paired_experiments": 34
   }
 }

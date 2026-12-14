@@ -58,3 +58,5 @@
 
 - [Roadmap step 1: durable full-corpus replay and schema contract](docs/data-stabilization-2026-12-14.md)
 - [SAGE, MLX, Splash, oMLX and serving runtime review](docs/unified-memory-and-sage-2026-12-14.md)
+
+- [Stage 2 qualification: first incremental pass](docs/stage2-qualification-2026-12-14.md)
