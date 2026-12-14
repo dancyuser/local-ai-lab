@@ -291,7 +291,7 @@ def normalize(db, row):
     scope="descriptive_only" if not (artifact_revision and version and protocol and status=="complete") else "protocol_candidate"
     if evidence in ("D","E"):
         scope="claim_or_estimate"
-    insert(db,"benchmark_runs",(rid,source,path,blob,row["revision"],permalink,sysid,aid,eid,date,protocol,dump(kv) if isinstance(kv,(dict,list)) else kv,number(ctx),think,evidence,status,scope,dump({"provenance":row.get("repository"),"reported_topology":d.get("topology_verified_from_report"),"hardware_verified":False})))
+    insert(db,"benchmark_runs",(rid,source,path,blob,row["revision"],permalink,sysid,aid,eid,date,protocol,dump(kv) if isinstance(kv,(dict,list)) else kv,number(ctx),think,evidence,status,scope,dump({"provenance":row.get("repository"),"reported_topology":d.get("topology_verified_from_report"),"hardware_verified":False,"notes":d.get("notes"),"legacy_ids":d.get("legacy_ids")})))
     if d.get("format")=="reviewed-v1":
         for m in d.get("metrics",[]):
             metric(db,rid,m["workload"],m["metric"],m["value"],m.get("unit","tok/s"),m.get("target_tokens"),m.get("actual_tokens"),m.get("cache_state"))
@@ -327,6 +327,37 @@ def normalize(db, row):
         metric(db,rid,str(d.get("top_workload") or "unknown"),"decode",d.get("top_decode_tps"))
     return True
 
+def legacy_pdf_rows():
+    """Project existing S251 evidence into the relational index without changing the registry.
+    One run per original test configuration, not one run per metric.
+    """
+    data = read_json(ROOT/"benchmarks/registry.json")
+    hardware = {x["id"]:x for x in read_json(ROOT/"hardware/registry.json")}
+    groups = {}
+    for r in data:
+        if "S251" not in r.get("source_ids",[]) or r.get("model_id")!="M12":
+            continue
+        key = {k:v for k,v in r.items() if k not in ("id","metric","value","unit","actual_context_tokens")}
+        groups.setdefault(digest(key), []).append(r)
+    for rs in groups.values():
+        r=rs[0]; h=hardware[r["hardware_id"]]
+        ids=[x["id"] for x in rs]
+        failed=r.get("hidden_codes_found")==0 and r.get("hidden_codes_total",0)>0
+        d={"format":"reviewed-v1","engine":{"E01":"llama.cpp","E03":"strata","E08":"basalt"}[r["engine_id"]],
+           "engine_version":r.get("engine_version"),"engine_commit":r.get("engine_build"),
+           "model":"Qwen4-35B-A3B","quant":r.get("quant"),"artifact_revision":r.get("artifact_id"),
+           "kv":r.get("kv_quant"),"context_tokens":r.get("configured_context_tokens"),"cpu":r.get("cpu"),
+           "ram_gib":r.get("ram_gb_reported"),"os":r.get("os"),
+           "gpus":[{"name":h["name"],"vram_gib":h.get("vram_gib"),"pcie":r.get("pcie_link_under_load")}],
+           "date":None,"protocol":"WW-Qwen4-test-sheet; "+r["scenario"]+"; draft="+str(r.get("drafting")),
+           "evidence_class":"B","status":"failed_recall" if failed else "reported",
+           "original_url":"https://weightsandwonders.com/static/files/gpu-tier-list-qwen-4-35b-test-sheet.pdf",
+           "legacy_ids":ids,"notes":"Source page "+str(r.get("source_page"))+"; reported host RAM units; no measured wall power. Artifact ID is project-local, not a verified upstream revision.",
+           "metrics":[{"workload":r["scenario"],"metric":x["metric"],"value":x["value"],"unit":x["unit"],"actual_tokens":x.get("actual_context_tokens")} for x in rs]}
+        if failed:
+            d["failures"]=[{"workload":r["scenario"],"status":"failed_recall","count":1}]
+        yield {"source":"weights-wonders","path":"benchmarks/registry.json#"+",".join(ids),"revision":digest(data),"blob_sha":digest(rs),"data":d}
+
 def build(snapshot_dir, db_path):
     db_path.parent.mkdir(parents=True,exist_ok=True)
     tmp=db_path.with_suffix(".tmp")
@@ -340,6 +371,8 @@ def build(snapshot_dir, db_path):
         for f in sorted(snapshot_dir.glob("*.jsonl")):
             for line in f.read_text(encoding="utf-8").splitlines():
                 if line.strip():rows.append(json.loads(line))
+        if 'weights-wonders' in catalog:
+            rows.extend(legacy_pdf_rows())
         # Prefer explicitly reviewed topology over automatic metadata for same source blob.
         rows.sort(key=lambda r:(not bool((r.get("data") or {}).get("topology_verified_from_report")), -len(dump(r.get("data") or {}))))
         for r in rows:
