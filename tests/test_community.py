@@ -1,0 +1,45 @@
+import importlib.util, json, sqlite3, tempfile, unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+spec=importlib.util.spec_from_file_location("community",ROOT/"scripts/community.py")
+c=importlib.util.module_from_spec(spec);spec.loader.exec_module(c)
+
+class Pipeline(unittest.TestCase):
+    def test_seed_database(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t); dbp=root/"community.sqlite"
+            counts=c.build(c.BASE/"snapshots",dbp)
+            self.assertGreaterEqual(counts["benchmark_runs"],20)
+            self.assertGreater(counts["benchmark_metrics"],60)
+            self.assertGreaterEqual(counts["legacy_benchmarks"],132)
+            self.assertGreaterEqual(counts["marketplace"],415)
+            d=sqlite3.connect(dbp)
+            self.assertEqual(d.execute("pragma foreign_key_check").fetchall(),[])
+            self.assertEqual(d.execute("select count(*) from benchmark_runs where evidence_class='A'").fetchone()[0],0)
+            self.assertEqual(d.execute("select count(*) from marketplace where budget_eligible=1").fetchone()[0],0)
+            self.assertEqual(d.execute("select count(*) from gpu_devices g join benchmark_runs r on g.system_id=r.system_id where r.source_path like '%bench-even3%'").fetchone()[0],3)
+            self.assertEqual(d.execute("select count(*) from gpu_devices g join benchmark_runs r on g.system_id=r.system_id where r.source_path like '%bench-dualpg500%'").fetchone()[0],2)
+            self.assertEqual(d.execute("select count(*) from measured_metrics where source_id='basalt' and actual_tokens is not null").fetchone()[0],0)
+            d.close()
+            summary=c.report(dbp,root/"report")
+            self.assertEqual(summary["verified_boms"],0)
+            self.assertTrue((root/"report/observations.csv").is_file())
+            self.assertEqual(c.build(c.BASE/"snapshots",dbp),counts)
+    def test_schema_and_redaction(self):
+        raw={"submitter":"name","notes":"private","engine_args":"--max-context 66661 --api-key xyz","gpus":[{"name":"RTX 5060 Ti","vram_gib":16,"serial":"secret"}],"decode_tps":10}
+        clean=c.sanitize_basal(raw)
+        self.assertEqual(clean["configured_context_tokens"],66661)
+        self.assertNotIn("xyz",c.dump(clean))
+        self.assertNotIn("serial",c.dump(clean))
+        self.assertIsNone(c.sanitize_strata([{"custom":"schema"}]))
+        self.assertIsNone(c.number(float("nan")))
+        self.assertIsNone(c.number(-1))
+        self.assertIsNone(c.number(True))
+    def test_snapshot_idempotent(self):
+        with tempfile.TemporaryDirectory() as t:
+            dest=Path(t); a=c.snapshot(dest,"seed",[{"a":1}]); b=c.snapshot(dest,"seed",[{"a":1}])
+            self.assertEqual(a,b)
+            self.assertEqual(len(list(dest.glob("*.jsonl"))),1)
+            self.assertNotEqual(a,c.snapshot(dest,"seed",[{"a":2}]))
+
+if __name__=="__main__":unittest.main()
