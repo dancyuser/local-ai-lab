@@ -18,3 +18,17 @@ Retain native V100 PCIe 32GB as a candidate and investigate custom Volta stacks 
 `procurement/bom-candidates-2026-12-14.json` checks candidate observed subtotal against the canonical marketplace registry. No missing item is silently zero-priced; all quotes remain unverified. The verified-BOM register stays empty until exact stock, tested condition, revision, ECC operation, lanes, cooler, case, independent PSU evidence and delivered cost are confirmed.
 
 The pinned matrix importer verifies the original Git blob; raw logs are not redistributed. Each matrix row preserves precision, runtime, active TP, concurrency, patch and quality scope. It is not a claim that all rows are independent or reproduced here.
+
+## Priority primary-source review
+
+The full queue is triaged by HTTP access and provenance. A retrieved prefix or a numeric keyword is not evidence qualification. The manually inspected queue subset includes the following primary repositories/articles:
+
+- [Tech2wild Qwen4 on 2x3090](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090): four serving profiles, 240W per card, NVLink, mixed dense/expert quantization; FP8 KV pool 910176 is aggregate allocation, not a single filled prompt. Cached agent batch performance can diverge from uncached benchmark speed.
+- [Tech2wild Flash-Next 4x3090](https://github.com/tonyd2wild/Qwen38-Flash-Next-4x3090): 96GB aggregate VRAM, 31GB reported host RAM, tuned 303079-token pool, approximate 155K prefill 2249 tok/s; six-agent throughput 317 tok/s. Not a power-qualified endgame for this project.
+- [Tech2wild SGLang vs vLLM](https://github.com/tonyd2wild/Qwen3.8-27B-SGLang-vs-vLLM-2x3090): same box but differing AWQ/AutoRound checkpoints and drafters, hence combined stack comparison. Structured prompts favor DSpark while many prose/code prompts favor DFlash2; no engine-only causal claim.
+- [R9700 + 9070 XT](https://github.com/kr4ckhe4d/local-llm-benchmarks/blob/main/r9700%2Brx9070.md): measured CPU root link x8/x8; Qwen4 layer split 105.8 short and 71.3 at approx 124K filled, tensor split 100.2/64.9. Exact token count not assigned to approximate depth.
+- [R9700 kernel tuning](https://github.com/mininmaxim/vllm/blob/esdmax-r9700-fp8/summary.md): 26.5 single-stream without MTP; 55 with MTP; 188 aggregate eight requests. Microbenchmark cache bias corrected by author. Roofline estimate excluded as measurement.
+- [Puget R9700 TP2 correction](https://www.pugetsystems.com/labs/articles/amd-radeon-ai-pro-r9700-dual-gpu-ai-inference-performance/): September 4 correction reports stock FP8 15.88 single-user and 156.21 aggregate eight-user; tuned MTP 62.75/320.23. Original VM failure retracted. Host PCIe generation claim conflicts with WRX80; omit actual negotiated link.
+- [Arcane B70](https://github.com/steveseguin/b70-optimization-lab): qualitative review of engine support and lossless/balanced/speed quality modes; no numeric row imported in this pass.
+
+The first six sources contribute 11 distinct profiles/63 metrics, not 11 independent machines. Source links to RigBase are provenance links only. Companion-repository campaigns are not automatically independent. Other queue entries still require protocol and raw evidence review.
