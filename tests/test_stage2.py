@@ -23,7 +23,7 @@ class Stage2Test(unittest.TestCase):
         self.assertEqual(result["aggregate_members"],134)
         self.assertEqual(result["metadata_only_samples"],222)
         self.assertEqual(result["raw_promoted_to_benchmark_runs"],0)
-        self.assertEqual(result["primary_states"],{"numeric_subset":9,"qualitative_subset":10,"blocked":6,"pending":56})
+        self.assertEqual(result["primary_states"],{"numeric_subset":9,"qualitative_subset":13,"blocked":6,"pending":53})
     def test_tampered_identity(self):
         b=stage2.load("raw-bindings-stage2.json")["bindings"]
         b[0]["blob_sha"]="invalid"

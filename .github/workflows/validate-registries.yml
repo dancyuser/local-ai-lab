@@ -22,3 +22,5 @@ jobs:
       - run: python3 scripts/qualification.py
 
       - run: python3 scripts/stage2.py
+
+      - run: python3 scripts/performance_prediction.py build
