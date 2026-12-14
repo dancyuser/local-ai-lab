@@ -95,7 +95,11 @@
       "1",
       "2"
     ],
-    "status": "unresolved"
+    "status": "test",
+    "source_ids": [
+      "S251"
+    ],
+    "notes": "Basalt 0.7.2 c696074aa1 external test on RTX 5060 Ti 16GB; NVFP4-specific pack with DFlash 2 default. Upstream provenance, license, source/install review and local reproduction pending; not baseline."
   },
   {
     "id": "E09",
