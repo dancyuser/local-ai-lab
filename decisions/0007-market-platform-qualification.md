@@ -23,3 +23,5 @@ Standalone RAM evidence: AV-210 5,990 per 16GiB DDR4-2133 (brand and stock confl
 - Linux lspci -tv / lspci -vv negotiated width under load, all target GPUs enumerated, nvidia-smi topo -m, Above 4G and MMIO, NVMe coexistence. Test peer access where supported; not required for every runtime.
 - MemTest86, full channel population/STREAM per NUMA node, CPU/GPU combined stress and VRM temperatures, wall power AC idle and sustained under 1000W cap; verify case spacing, fans, connector ratings and circuit before adding load.
 - Obtain fresh delivered price, inventory, return conditions and test evidence; no unprotected prepayment; compare net upgrade loss, full endgame cost. Do not change accepted tiers or approve a purchase before evidence.
+
+**Supersession (2026-12-14):** [ADR 0008](0008-tier2-first.md) supersedes the three-GPU expansion requirement. MR9D and KRPA can be permanent two-GPU candidates if the two-link, ECC, storage, thermal, runtime and price gates are qualified. Prior market observations unchanged.

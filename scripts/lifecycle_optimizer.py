@@ -87,7 +87,7 @@ def schedule(initial_high,steps,initial_cash,monthly_savings,delay=1,max_months=
     return {"status":"scenario_affordable_known_costs_only","months_to_target":month,"cash_at_target_rub":cash,"pending_resale_at_target_rub":sum(pending.values()),"events":events,
             "scope":"Fixed path, greedy earliest whole purchase, no borrowing; hypothetical sale receipts delayed, no missing costs or operating expenses included."}
 
-def optimize(base_id,rates,budget=100000,ac_upper=None,graph=None,monthly_savings=30000,sale_delay=1):
+def optimize(base_id,rates,budget=100000,ac_upper=None,graph=None,monthly_savings=30000,sale_delay=1,include_target_paths=False):
     validate_rates(rates)
     if ac_upper is not None and (type(ac_upper) is not int or ac_upper<=0):raise ValueError("AC ceiling")
     data=read(INPUT);plan=read(PLAN);market={x["id"]:x for x in read("marketplace/registry.json")}
@@ -135,12 +135,18 @@ def optimize(base_id,rates,budget=100000,ac_upper=None,graph=None,monthly_saving
                 "verified_resale_rub":None,"full_tco_rub":None,"purchase_ready":False}
     goals={}
     all_labels=[(nodes[s],lots,visited,entry) for s,ls in labels.items() for (lots,visited),entry in ls.items()]
-    for tier in (2,3):
-        for scope in ("same_platform","allow_migration","sp3_destination")+(("h12_destination",) if graph.get("max_gpus",2)>2 else ()):
+    for tier in ((2,) if graph.get("tier2_only") else (2,3)):
+        for scope in ("same_platform","allow_migration","sp3_destination")+(("h12_destination",) if graph.get("include_h12",graph.get("max_gpus",2)>2) else ()):
             goals[f"tier{tier}_{scope}"]=result([x for x in all_labels if x[0][f"tier{tier}_capacity_target"] and (scope=="allow_migration" or (scope=="same_platform" and x[0]["platform"]==start[0]) or (scope=="sp3_destination" and x[0]["platform"]=="SP3") or (scope=="h12_destination" and x[0]["platform"]=="H12"))])
-    goals["tier3_via_any_tier2"]=result([x for x in all_labels if x[0]["tier3_capacity_target"] and x[2]])
+    if not graph.get("tier2_only"):goals["tier3_via_any_tier2"]=result([x for x in all_labels if x[0]["tier3_capacity_target"] and x[2]])
+    targets={}
+    if include_target_paths:
+        by_state=defaultdict(list)
+        for x in all_labels:
+            if x[0]["tier2_capacity_target"]:by_state[state(x[0])].append(x)
+        targets={str(k):result(v) for k,v in sorted(by_state.items())}
     return {"base_id":base_id,"rates":rates,"modeled_ac_upper_w":ac_upper,"initial_cash_rub":budget,"monthly_savings_rub":monthly_savings,"sale_delay_months":sale_delay,
-            "labels":len(all_labels),"goals":goals,"scope":"Minimize net historical high known capital cost then gross and replacements; globally optimal only within bounded existing DAG and specified static rates. Cash flow post-evaluated, not time-optimal; no confirmed resale or performance."}
+            "labels":len(all_labels),"goals":goals,"tier2_target_paths":list(targets.values()),"scope":"Minimize net historical high known capital cost then gross and replacements; globally optimal only within bounded existing DAG and specified static rates. Cash flow post-evaluated, not time-optimal; no confirmed resale or performance."}
 
 def reprice_path(base_id,path,rates,budget=100000):
     """Re-evaluate exact old route for apples-to-apples comparison, independent of reoptimization."""

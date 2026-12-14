@@ -48,7 +48,7 @@
       1,
       1
     ],
-    "platform_policy": "ADR-0002; target same board/CPU through Tier 3",
+    "platform_policy": "ADR-0008; target same board/CPU through Tier 2, migration only if justified",
     "gpu_ecosystem": "NVIDIA CUDA Linux primary; mixed generations conditional",
     "power_policy": "ADR 0004; plateau + cooling + AC qualification",
     "acquisition": "incremental add or replace/resell after measured bottleneck",
@@ -58,10 +58,10 @@
   },
   {
     "id": "2",
-    "name": "Expanded population",
+    "name": "Primary two-GPU production target",
     "vram_gib": [
       24,
-      96
+      48
     ],
     "wall_w_target": 850,
     "ram_gib": [
@@ -76,16 +76,24 @@
       2,
       2
     ],
-    "platform_policy": "ADR-0002",
+    "platform_policy": "ADR-0008; two GPU connections, single socket; more slots optional",
     "gpu_ecosystem": "NVIDIA CUDA Linux primary; mixed generations conditional",
     "power_policy": "ADR 0004; plateau + cooling + AC qualification",
     "acquisition": "incremental add or replace/resell after measured bottleneck",
     "single_session_context_target_tokens": 524288,
-    "context_qualification": "ADR 0005, proposed; not verified capacity"
+    "context_qualification": "ADR 0005, proposed; not verified capacity",
+    "vram_gib_stretch": [
+      48,
+      96
+    ],
+    "wall_w_preferred": 700,
+    "wall_w_hard_ceiling": 1000,
+    "single_session_context_min_target_tokens": 262144,
+    "project_role": "primary"
   },
   {
     "id": "3",
-    "name": "Endgame under AC cap",
+    "name": "Optional bottleneck-driven expansion",
     "vram_gib": [
       48,
       96
@@ -96,27 +104,28 @@
       256
     ],
     "ssd_tb": [
-      8,
+      2,
       16
     ],
     "gpu_count": [
-      1,
+      2,
       4
     ],
-    "platform_policy": "ADR-0002; capacities are targets not validated BOM; higher VRAM optional if power and cost permit",
+    "platform_policy": "ADR-0008; only after measured bottleneck; may be unreachable or unnecessary",
     "vram_gib_stretch": [
       96,
       192
     ],
     "wall_w_hard_ceiling": 1000,
-    "notes": "48–96 GiB provisional planning band, not verified; stretch only after real full-system power and cost validation. Physical slots are not simultaneous GPU population.",
+    "notes": "48–96 GiB provisional planning band, not verified; stretch only after real full-system power and cost validation. Physical slots are not simultaneous GPU population. Historical 8–16TB Tier3 target retained only for legacy scenario reproducibility, not a requirement.",
     "gpu_ecosystem": "NVIDIA CUDA Linux primary; mixed generations conditional",
     "power_policy": "ADR 0004; plateau + cooling + AC qualification",
     "acquisition": "incremental add or replace/resell after measured bottleneck",
     "single_session_context_target_tokens": 1048576,
     "context_qualification": "ADR 0005, proposed; not verified capacity",
     "ram_optional_gib": 512,
-    "ram_policy": "ADR 0006; no 1–2TiB requirement"
+    "ram_policy": "ADR 0006; no 1–2TiB requirement",
+    "project_role": "optional"
   },
   {
     "id": "X",

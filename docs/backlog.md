@@ -8,7 +8,7 @@ Historical work remains in Git history and dated reports. This is the current qu
 - Step 1: frozen normalized input corpus recovered and locked, full offline replay/regression CI, SQLite schema v1, source review S252–S263; see stabilization documentation.
 
 ## P0 — step 2: qualification (in progress)
-- Primary ledger covers all 81 priority URLs: 9 numeric-subset, 13 qualitative-subset, 6 blocked, 53 pending. 22 inspected subsets (including 7 prior), not complete source audits. Review 59 blocked/pending links and complete partial extraction; HTTP prefix is not review.
+- Primary ledger covers all 81 priority URLs: 9 numeric-subset, 14 qualitative-subset, 6 blocked, 52 pending. 23 inspected subsets (including 7 prior), not complete source audits. Review 58 blocked/pending links and complete partial extraction; HTTP prefix is not review.
 - Eighteen of 64 raw files (356/826 staged requests) bound to explicit configurations; 134 aggregate members verified, 222 metadata-only. All staged requests remain excluded from independent benchmark/ranking counts; finish remaining exact bindings and quality review.
 - Cross-source dedup: URL/campaign candidates require experiment identity, not just shared link. Preserve provenance of all representations.
 - Selected SAGE/Splash/oMLX v0.8.4 measurements normalized as author-reported descriptive campaigns; finish additional release/cache/SSD data, exact artifacts and quality. No board-power to wall-power conversion; Apple unified memory separate. See stage2 report.
@@ -29,7 +29,7 @@ Historical work remains in Git history and dated reports. This is the current qu
 8. Staged upgrade planning and resale accounting.
 9. Generated UI/dashboard from canonical data, not a second source of truth.
 
-Accepted design constraints unchanged: initial 100k RUB, 850W normal/1000W AC cap, one GPU first, scalable base preferred, 64–128GiB initial / 256GiB planned, no purchase approval. ADR 0007 remains proposed.
+Accepted design constraints unchanged: initial 100k RUB, 850W normal/1000W AC cap, one GPU first, scalable base preferred, 64–128GiB initial / 128–256GiB Tier 2, no purchase approval. ADR 0008 is accepted; ADR 0007 remains proposed except superseded expansion requirement.
 
 Pilot: `scripts/local_lab.py` and `scripts/bom_plan.py` provide a loopback-only synthetic smoke harness and separate planning estimates. See stage2-lab-bom report. Stage 2 remains open.
 
@@ -46,3 +46,8 @@ Compatibility v0.5.7: four reference boards, PCIe population and conditional ele
 Lifecycle v0.5.8: resale-aware DAG labels retain acquisition lot identity and bundle remainder, with conservative zero/50/70/85% net recovery scenarios. Global cheapest modeled path through any Tier2 state (within existing bounded graph), liquidity simulation with delayed proceeds, optional modeled AC screen. Actual completed-sale history, remaining useful life, operating costs, broader hardware graph and physical measurements still needed.
 
 Multi-GPU v0.5.9: optional expanded graph with H12SSL-i migration and explicit assumed cap profile; ROMED8-2T reference only until a complete priced offer is qualified. Separate nominal and assumed power. nvbandwidth import for later physical qualification. Cash/time joint optimization and actual sales, AC and topology measurements still pending.
+
+## Current priority — Tier 2 first (ADR 0008)
+- P0: exactly two GPUs, 24–48GiB initial target aggregate, 128–256GiB RAM, 2–4TB storage; 700W preferred and 850W upper modeled screen; 1000W project ceiling remains separate. Retain X99 and KRPA as possible permanent platforms; H12 expansion not mandatory. Three/four GPU research optional.
+- P0: compare same artifact and filled context, fresh prefill/TTFT, sustained decode, quality, placement, actual AC; no assumed GPU performance ranking. Qualify exact source pair reports, then own device tests. Capy Flash thread/ISA/miss-split case reviewed, not independent normalized runs.
+- Use tier2_planning.py as primary planning report. Legacy upgrade_graph/lifecycle/multigpu commands preserve historical experiments, not roadmap commitments. Full sale history, price confirmation, physically qualified BOM and joint cost/time optimization remain open.

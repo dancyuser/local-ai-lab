@@ -9,7 +9,9 @@ from pathlib import Path
 from bom_optimizer import enumerate_boms,read,INPUT,PLAN
 from hardware_compatibility import evaluate,bridge_check
 ROOT=Path(__file__).resolve().parents[1]
-def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_profile="nominal",screen_upper=None):
+def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_profile="nominal",screen_upper=None,include_h12=False,tier2_only=False):
+    if tier2_only and max_gpus!=2:raise ValueError("Tier2 primary graph requires exactly two GPU maximum")
+    h12_enabled=include_h12 or max_gpus>2
     if type(max_gpus) is not int or not 1<=max_gpus<=4:raise ValueError("max_gpus 1..4")
     if screen_upper is not None and (type(screen_upper) is not int or screen_upper<=0):raise ValueError("scenario AC ceiling")
     multi=read("procurement/multigpu-scenarios-2026-12-14.json")
@@ -17,7 +19,7 @@ def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_p
     data=read(INPUT);plan=read(PLAN);compat=read("compatibility/boards-2026-12-14.json")
     hw={r["id"]:r for r in read("hardware/registry.json")};market={r["id"]:r for r in read("marketplace/registry.json")}
     platforms={r["id"]:r for r in data["platforms"]};gpus={r["id"]:r for r in data["gpus"]}
-    if max_gpus>2:platforms["H12"]=multi["migration"]
+    if h12_enabled:platforms["H12"]=multi["migration"]
     base=next(r for r in enumerate_boms(budget)["candidates"] if r["id"]==base_id)
     if base["sockets"]!=1:raise ValueError("single socket policy")
     # State: platform, GPU offer multiset, RAM GiB, DIMM count, storage TB, original storage SKU or replacement.
@@ -51,7 +53,7 @@ def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_p
         if screen_upper is not None and (c["scenario_ac_w"] is None or c["scenario_ac_w"][1]>screen_upper):c["hard_blocks"].append("scenario_upper_ac_screen")
         if not allow_alternate_backend and any(g["backend"]!="CUDA" for g in devices):c["hard_blocks"].append("cuda_primary_policy")
         pools=[hw[g["hardware_id"]]["vram_gib"] for g in devices]
-        tier2=len(ids)==2 and 24<=sum(pools)<=96 and 128<=ram<=256 and 2<=ssd<=4
+        tier2=len(ids)==2 and 24<=sum(pools)<=(48 if tier2_only else 96) and 128<=ram<=256 and 2<=ssd<=4
         tier3=1<=len(ids)<=max_gpus and 48<=sum(pools)<=96 and ram==256 and 8<=ssd<=16
         return {"platform":platform,"gpu_offers":list(ids),"vram_pools_gib":pools,"aggregate_vram_capacity_gib":sum(pools),
                 "ram_gib":ram,"dimm_count":dimms,"storage_tb":ssd,"storage_layout":storage,
@@ -98,7 +100,7 @@ def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_p
                 cost=price("AV-211",8);yield edge((platform,ids,256,16,ssd,storage),"add_matching_ram_256",cost,cost,{"AV-211":8},[],["additional_eight_modules_not_confirmed","matching_part_revision_rank_and_2dpc_clock","delivery_and_ecc_test"])
         if ssd==1:
             cost=price("RT-006");yield edge((platform,ids,ram,dimms,2,storage+"+KC3000"),"add_ssd_1tb",cost,cost,{"RT-006":1},[],["port_adapter_heatsink_and_delivery","boot_and_lane_sharing"])
-        if ssd in (1,2):
+        if not tier2_only and ssd in (1,2):
             cost=price("RT-010",2);yield edge((platform,ids,ram,dimms,8,"2xKC3000-4TB"),"replace_storage_8tb",cost,cost,{"RT-010":2},["storage"],["two_units_stock","ports_adapters_heatsinks_and_migration"])
         if platform not in ("SP3","H12"):
             # A conservative platform migration: no RAM/case/cooler transfer assumed; retain GPU and SSD only.
@@ -108,7 +110,7 @@ def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_p
             ranges=[plan["allowances"][k] for k in ("sp3_cooler","sp3_case")]
             yield edge(("SP3",ids,target,q,ssd,storage),"migrate_sp3",cost+sum(x[0] for x in ranges),cost+sum(x[1] for x in ranges),
                        {"AV-286":1,rid:q},["board_cpu","ram","case","cooler"],["delivery","psu_reuse_and_case_fit","gpu_and_ssd_revalidation"])
-        if max_gpus>2 and platform!="H12":
+        if h12_enabled and platform!="H12":
             target=max(128,ram);rid="AV-211" if target==128 else "AV-310"
             cost=price("AV-292")+price(rid,8)
             yield edge(("H12",ids,target,8,ssd,storage),"migrate_h12",cost,cost,{"AV-292":1,rid:8},["board_cpu","ram","case","cooler","psu"],["bundle_condition_and_exact_contents","delivery","multi_gpu_chassis_riser_and_cable_fit","gpu_and_ssd_revalidation"])
@@ -137,14 +139,14 @@ def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_p
                 "cumulative_initial_plus_known_parts_range_rub":[base[k]+sum(e["known_parts_cost_range_rub"][i] for e in seq) for i,k in enumerate(("cost_low_rub","cost_high_rub"))],
                 "replaced_group_events":best[end][1],"full_lifecycle_cost_rub":None,"purchase_ready":False}
     goals={}
-    for tier in (2,3):
-        for scope in ("same_platform","allow_migration","sp3_destination")+(("h12_destination",) if max_gpus>2 else ()):
+    for tier in ((2,) if tier2_only else (2,3)):
+        for scope in ("same_platform","allow_migration","sp3_destination")+(("h12_destination",) if h12_enabled else ()):
             options=[s for s,n in seen.items() if n[f"tier{tier}_capacity_target"] and not n["compatibility"]["hard_blocks"] and (scope=="allow_migration" or (scope=="same_platform" and s[0]==start[0]) or (scope=="sp3_destination" and s[0]=="SP3") or (scope=="h12_destination" and s[0]=="H12"))]
             goals[f"tier{tier}_{scope}"]=path(min(options,key=lambda s:(best[s],s))) if options else None
     # Explicit staged route from the selected cheapest Tier2 state, not the global direct Tier3 path.
     # Reuse graph edges and shortest path with existing node identity; no double-count of starting capital.
     tier2=goals["tier2_same_platform"]
-    if tier2:
+    if tier2 and not tier2_only:
         target=tier2["target"]
         anchor=(target["platform"],tuple(target["gpu_offers"]),target["ram_gib"],target["dimm_count"],target["storage_tb"],target["storage_layout"])
         staged_best={anchor:(0,0)};staged_prev={};sq=[(0,0,anchor)]
@@ -164,7 +166,7 @@ def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_p
             seq.reverse();seq=tier2["steps"]+seq
             goals["tier3_via_selected_tier2"]={"target":node(end),"steps":seq,"incremental_known_parts_range_rub":[sum(e["known_parts_cost_range_rub"][i] for e in seq) for i in (0,1)],"initial_planning_range_rub":tier2["initial_planning_range_rub"],"cumulative_initial_plus_known_parts_range_rub":[base[k]+sum(e["known_parts_cost_range_rub"][i] for e in seq) for i,k in enumerate(("cost_low_rub","cost_high_rub"))],"replaced_group_events":sum(len(e["replaced_component_groups"]) for e in seq),"full_lifecycle_cost_rub":None,"purchase_ready":False}
         else:goals["tier3_via_selected_tier2"]=None
-    return {"base_id":base_id,"max_gpus":max_gpus,"power_profile":power_profile,"screen_upper_w":screen_upper,"allow_alternate_backend":allow_alternate_backend,"base_planning_eligible":base["planning_eligible"],"start":node(start),
+    return {"base_id":base_id,"max_gpus":max_gpus,"include_h12":h12_enabled,"tier2_only":tier2_only,"power_profile":power_profile,"screen_upper_w":screen_upper,"allow_alternate_backend":allow_alternate_backend,"base_planning_eligible":base["planning_eligible"],"start":node(start),
             "nodes":list(seen.values()),"edges":all_edges,"goals":goals,
             "summary":{"reachable_nodes":len(seen),"evaluated_edges":len(all_edges),"blocked_edges":sum(bool(e["hard_blocks"]) for e in all_edges),"verified_paths":0},
             "scope":"Bounded configured GPU count, CUDA default, historical known-parts high-cost minimization then replacement count. Direct target and route via selected Tier2 differ. Capacity targets only, not speed, context or verified fit. No resale, no omitted cost assigned zero."}
