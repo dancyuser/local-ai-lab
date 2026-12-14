@@ -17,6 +17,7 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(d.execute("pragma foreign_key_check").fetchall(),[])
             self.assertEqual(d.execute("select count(*) from benchmark_runs where evidence_class='A'").fetchone()[0],0)
             self.assertEqual(d.execute("select count(*) from marketplace where budget_eligible=1").fetchone()[0],0)
+            self.assertEqual(d.execute("select count(*) from paired_deltas").fetchone()[0],6)
             self.assertEqual(d.execute("select count(*) from gpu_devices g join benchmark_runs r on g.system_id=r.system_id where r.source_path like '%bench-even3%'").fetchone()[0],3)
             self.assertEqual(d.execute("select count(*) from gpu_devices g join benchmark_runs r on g.system_id=r.system_id where r.source_path like '%bench-dualpg500%'").fetchone()[0],2)
             self.assertEqual(d.execute("select count(*) from measured_metrics where source_id='basalt' and actual_tokens is not null").fetchone()[0],0)
@@ -35,6 +36,16 @@ class Pipeline(unittest.TestCase):
         self.assertIsNone(c.number(float("nan")))
         self.assertIsNone(c.number(-1))
         self.assertIsNone(c.number(True))
+    def test_legacy_null_gpu_detail_and_agent(self):
+        data={"schema":1,"machine":{"gpu":["MI50"],"gpu_detail":None,"storage":["NVMe"]},"results":{"chat":{"requests":None},"agent":{"turn_decode_tps":{"median":50},"hit_pct":70,"last_turn_prompt_tokens":{"median":12000}}}}
+        clean=c.sanitize_strata(data)
+        self.assertEqual(clean["machine"]["gpu_detail"],[])
+        self.assertEqual(clean["results"]["agent"]["decode_tps"]["median"],50)
+        with sqlite3.connect(":memory:") as db:
+            db.execute("create table test(value text)")
+            c.insert(db,"test",(["NVMe"],))
+            self.assertEqual(json.loads(db.execute("select value from test").fetchone()[0]),["NVMe"])
+
     def test_snapshot_idempotent(self):
         with tempfile.TemporaryDirectory() as t:
             dest=Path(t); a=c.snapshot(dest,"seed",[{"a":1}]); b=c.snapshot(dest,"seed",[{"a":1}])
