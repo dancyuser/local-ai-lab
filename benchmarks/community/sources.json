@@ -30,9 +30,11 @@
   {
     "id": "rigbase",
     "priority": 0,
-    "url": "https://huggingface.co/datasets/rigbase/rigbase-local-llm-benchmarks",
-    "status": "schema_and_license_review",
-    "limitations": "Direct dataset not accessible during intake; validate provenance and overlap."
+    "url": "https://getrigbase.com/data/",
+    "status": "adapter",
+    "limitations": "CSV schema documented; direct download unavailable in chat. Imported into discovery only, not independent benchmark rows. Verify primary source before promotion.",
+    "download": "https://getrigbase.com/data/builds.csv",
+    "license": "CC BY 4.0 (compilation), retain original source URL"
   },
   {
     "id": "openllmtest",
@@ -46,7 +48,9 @@
     "priority": 0,
     "url": "https://www.localmaxxing.com/en",
     "status": "schema_and_license_review",
-    "limitations": "API docs and data redistribution terms need verification; website MIT statement insufficient."
+    "limitations": "GET endpoint documented, limit/offset pagination; code MIT does not establish data redistribution license. Review terms before mass ingestion.",
+    "api": "https://www.localmaxxing.com/api/speed-tests",
+    "api_docs": "https://www.localmaxxing.com/en/api-docs"
   },
   {
     "id": "llm-speed",
