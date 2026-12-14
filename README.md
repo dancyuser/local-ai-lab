@@ -82,3 +82,5 @@
 - [Two-GPU planning and evidence coverage](docs/tier2-first-2026-12-14.md)
 
 - [Tier 2 qualification: professional GPU and workload campaign](docs/tier2-qualification-2026-12-14.md)
+
+- [Public runtime research: single GPU and Turing alternatives](docs/public-runtime-review-2026-12-14.md)

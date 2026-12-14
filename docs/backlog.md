@@ -53,3 +53,5 @@ Multi-GPU v0.5.9: optional expanded graph with H12SSL-i migration and explicit a
 - Use tier2_planning.py as primary planning report. Legacy upgrade_graph/lifecycle/multigpu commands preserve historical experiments, not roadmap commitments. Full sale history, price confirmation, physically qualified BOM and joint cost/time optimization remain open.
 
 Tier2 qualification v0.6.1: professional GPU offer extension and 4TB alternative, 225W 3090 sensitivity, explicit per-pair test campaign and offline report validation. No approved hardware or real runs. Same-capacity swaps after Tier2, fresh price checks, exact artifact/runtime binding, genuine 256/512Ki tests and controlled power curves remain open.
+
+Public runtime review: S290–S298, prioritize exact artifact A/B for qwen4_fast vs Strata on one RTX3090; Turing single-device fork and modified 2080 Ti remain experimental; NInfer upstream support must not be conflated with forks. No new normalized runs or hardware decisions.

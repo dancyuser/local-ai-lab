@@ -2334,5 +2334,68 @@
     "note": "V100 native PCIe 16/32GB, 250W; distinct from SXM. No priced native 32GB offer qualified.",
     "status": "primary_read",
     "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S290",
+    "url": "https://github.com/chenwainuo/qwen4_fast/blob/d0e0fcf5b2a9223b30fd09f659c98610007fe9f5/README.md",
+    "note": "Apache-2.0; Ampere+ and Metal, single GPU Qwen4 research engine; author benchmarks include 8–48 GB, long-task and needle claims; no dual-GPU validation.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S291",
+    "url": "https://github.com/chenwainuo/qwen4_fast/blob/d0e0fcf5b2a9223b30fd09f659c98610007fe9f5/benchmarks/a2a_rtx3090_longtasks/qwen4_summary.json",
+    "note": "Author RTX3090 350W cap long-task summary: 21698 prompt/9995 output, 24.47493s, TTFT3.99159, prefill5435.9, decode487.91, syntax5/5, model tests21/21, hidden5/5. DAG task length stop, hidden4/5. HumanEval151/164; decode vs pure-gen wall quotient differs.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S292",
+    "url": "https://github.com/chenwainuo/qwen4_fast/blob/d0e0fcf5b2a9223b30fd09f659c98610007fe9f5/benchmarks/a2a_rtx3090_longtasks/strata_summary.json",
+    "note": "Same reported prompt hash prefixes/lengths, Strata arm: refactor21698/10006, 33.41924s, TTFT4.50147, prefill4820.2, decode345.98, same test counts. DAG task length stop, hidden4/5. HumanEval151/164. No independent repetitions.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S293",
+    "url": "https://github.com/chenwainuo/qwen4_fast/blob/d0e0fcf5b2a9223b30fd09f659c98610007fe9f5/benchmarks/a2a_rtx3090_longtasks/hw_info.txt",
+    "note": "RTX3090 24GiB, 350W board limit, driver595.104.02, CUDA12.8; current link Gen1 x16 in snapshot, not load link; 224 logical CPUs and two NUMA nodes.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S294",
+    "url": "https://github.com/chenwainuo/qwen4_fast/blob/d0e0fcf5b2a9223b30fd09f659c98610007fe9f5/benchmarks/a2a_rtx3090_longtasks/qwen4_shard1_sha256.txt",
+    "note": "Only first of two GGUF shards digest reviewed; not complete artifact/draft identity. No full manifest.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S295",
+    "url": "https://github.com/santarinto/qwen4-fast-sm75/blob/cfe59d142e83ec66a0d1e1cd3dfa1b74514f2bfb/README.md",
+    "note": "Apache-2.0 Turing fork, single Quadro RTX6000 measured; inherited upstream benchmarks not Turing evidence; 2 GPU references llama.cpp, engine multi-GPU pending. Length-matched prompts differ in token IDs; research status.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S296",
+    "url": "https://github.com/Neroued/ninfer/blob/10fed7e83b7c219f5c94af41de441cf2ad24c608/README.md",
+    "note": "Apache-2.0; CUDA13.4 development, named RTX5090/DGX Spark presets. Reported concurrency, draft and NIAH; verify exact build/architecture, no automatic support of 3090 or V100.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S297",
+    "url": "https://github.com/tirex999/2x2080ti-nvlink-44gb/blob/ba4005166ccac5c118bcc8e8a4a27e73a66247de/README.md",
+    "note": "Author 2x modified 22GiB RTX2080Ti NVLink, dual Xeon8358/16 channels; C4 Russian short prompt, 90.86/96.18 aggregate tok/s, 512 output/client, not C1 decode. License unconfirmed, no code/data copied.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S298",
+    "url": "https://github.com/ilfarpro/basalt-ada/blob/0645787dabf45ef20904a30e22c9c5de04a03e84/README.md",
+    "note": "MIT; Ada experimental fork, CUDA13; candidate only, no comparative result qualified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
   }
 ]
