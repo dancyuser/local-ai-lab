@@ -1,0 +1,49 @@
+# Community benchmark evidence pipeline
+
+## Scope and reproducibility
+
+Canonical legacy JSON registries remain unchanged. This is a separate append-only observation layer; SQLite and CSV are derived, never the source of truth. Snapshot JSONL files store upstream repository, immutable commit, original path and Git blob SHA, plus allowlisted facts. The full refresh verifies the original Git blob SHA before sanitizing; seed snapshots use the SHA returned by the GitHub connector (not locally recomputed). Historical source revisions are preserved; same source/path/blob deduplicates. Independent submissions remain distinct; a system signature is not a physical machine ID. RigBase is discovery-only to avoid double-counting source observations; source URLs are retained.
+
+At initial intake (2026-12-14): Basalt pinned tree contains 433 JSON files across 11 models, 153 Qwen4. Strata pinned tree contains 149 results.json files across multiple incompatible protocols, plus README-only reports. Initial checked-in sample: 16 Basalt Qwen4 files and 6 Strata reports (4 legacy results and 2 reviewed READMEs). Not a complete corpus. Full import requires the refresh command. Unsupported Strata schema files go to quarantine with path/hash, not fabricated results. Files with missing data stay null. Bulk llm-speed data is summary-only; signature verification and detailed data not implemented. RigBase compilation attribution: RigBase (getrigbase.com), CC BY 4.0; each row retains its original source URL. llm-speed (https://llm-speed.com/data), CC BY 4.0. Basalt and Strata source repository MIT licenses; links are retained; data facts only, no prompt text or raw log redistribution. The remaining catalog entries require source/terms/schema review or manual primary evidence extraction.
+
+## CLI (Python 3.10+, no additional packages)
+
+```sh
+python3 scripts/community.py build
+python3 scripts/community.py report
+python3 -m unittest discover -s tests
+python3 scripts/validate.py
+# Full pinned import; no source programs are executed, only data is downloaded.
+python3 scripts/community.py refresh --source all
+python3 scripts/community.py build
+python3 scripts/community.py report
+# Explicitly advance the two GitHub source revisions; keep old snapshots.
+python3 scripts/community.py refresh --source basalt --latest
+```
+
+Global options before subcommand: --snapshots PATH, --db PATH, --out PATH. Refresh writes immutable content-addressed snapshots and a manifest with expected/downloaded/failed/quarantined counts. Nonzero exit on failed downloads; review the manifest even on partial success. Never call an incomplete refresh a full corpus. For a refresh outside the repo choose a separate snapshot directory, copy reviewed seed snapshots into it first if historical continuity is needed. GitHub workflow produces a downloadable artifact; no automated push or overwrite to main.
+
+## Data design
+
+benchmark_sources, systems, gpu_devices, memory_configs, model_artifacts, engine_builds, benchmark_runs, benchmark_metrics, benchmark_failures, quarantine, discovery_results, marketplace, market_gpu_links, gpu_aliases, system_boms, legacy_benchmarks. Hardware and market IDs remain in their original registries. Only a small reviewed set of historical GPU-only market scenarios is linked; full BOM rows require separate verified purchase evidence.
+
+Source evidence class A: exact artifact, protocol, raw request data, repetitions, relevant environment and reproducibility review. B: detailed externally reported measurements; C: partial community data; D: claims; E: estimates. No automatic A from JSON alone. All current seeds B/C. D/E are excluded from measured cohort and cost views. A/B/C never imply independent reproduction. Basalt headline decode is the token-weighted aggregate of separate fixtures; individual fixture metrics separate. Basalt 16K/64K are target lengths; actual lengths not inferred. Strata allocated context and actual prompt counts are distinct. Standard Strata per-request truncated responses are preserved separately from successful task results. GPU power limits not wall power. Unknown per-GPU VRAM remains null. For 2/3 Tesla runs machine.gpu only reports primary GPU, so README-derived topology overrides it explicitly. All other multi-card hints require verification.
+
+## Analysis outputs
+
+- observations.csv: separate engine, model, quant, protocol, version, KV, actual context and workload
+- gpu_configurations.csv: GPU inventory, CPU, RAM, bandwidth, topology
+- cohorts.csv: descriptive within-protocol distributions; null or unmatched fields do not prove comparability
+- gpu_price_scenarios.csv: historical asking-price / single-card decode ratio, explicitly NOT full BOM or confirmed stock
+- failures.csv, quarantine.csv, missingness.csv, discovery_results.csv
+- summary.json: evidence gaps and gates for full-system ROI, energy, task quality, upgrade and context
+
+Use SQLite joins to compare platform cohorts; do not combine different versions, artifact variants, fixtures or cached/fresh prompts in one causal estimate. Use within-rig A/B comparisons first. Only compare task energy when wall joules and task success measured; energy at GPU power limit is not measured energy. Full configuration price requires all BOM components incl. cooling, cables, case, delivery, etc. 850 W AC goal / 1000 W AC ceiling and 100k RUB start are unchanged. No pricing or energy estimate promoted to measurement.
+
+## Extending the source catalog
+
+For unstructured sources, add a reviewed-v1 JSONL row with source registered in sources.json; path + immutable upstream revision/hash (for non-Git sources use original URL and captured content SHA-256), original_url, format, engine/version, model/quant/revision, protocol, date, GPU list, CPU/RAM, context_tokens, evidence_class, status, and metrics as {workload, metric, value, unit, target_tokens, actual_tokens, cache_state}. Unknown fields null. Include failures with workload/status/count. The two checked-in README examples demonstrate the format. Do not execute downloaded shell scripts or copy user prompts/output, login IDs, private paths or credentials. Review source and reuse terms before adding any new automated adapter. No blanket crawler for Reddit or GitHub Discussions.
+
+## Research backlog
+
+P0: execute full pinned refresh and verify manifest; resolve custom Strata schemas with report-specific metadata; RigBase original-source promotion and deduplication; documented LocalMaxxing GET API pagination and data reuse terms; openllmtest v1.1/v1.2 parser with data license review. P1: b70-bench issue schema, llama.cpp discussions with immutable comment provenance, PolyStrata non-overlap, KTransformers and ik_llama reports. P2: verified full-system BOMs, controlled CPU/RAM/PCIe/power sweeps, task-level quality & wall-joule measurements, causal/forecast models only after holdout validation. Do not treat coverage as complete.
