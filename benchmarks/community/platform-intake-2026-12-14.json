@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-14",
+  "prior_intake": "benchmarks/community/intake-2026-12-14.json",
+  "workflow_run": 49261619040,
+  "workflow_commit": "3778e6c2878318c8e51cc293ad0ec71f134f1357",
+  "artifact": {
+    "id": 16738592023,
+    "url": "https://github.com/dancyuser/local-ai-lab/actions/runs/49261619040/artifacts/16738592023",
+    "expires_at": "2027-03-14T10:07:55Z",
+    "bytes": 2271396,
+    "sha256": "87c0828982e4638c79a224244561f41e66ec61a09081edcdd322d8bdddffa7ef"
+  },
+  "strata": {
+    "revision": "68d642db54d4e41054f74ff09d9d173dbcaa446d",
+    "expected": 149,
+    "downloaded": 149,
+    "failed": 0,
+    "raw_excluded": 64,
+    "staged_files": 50,
+    "unsupported_files": 14,
+    "staged_samples": 542,
+    "related_readme_files": 9,
+    "snapshot": "strata-68d642db54d4-173a668427fff043.jsonl",
+    "sha256": "173a668427fff0436998f9864f754ef1112fdca07f03372f326db798b81cc7ce"
+  },
+  "totals": {
+    "benchmark_sources": 31,
+    "run_records": 802,
+    "metric_records": 8605,
+    "new_reviewed_reports": 14,
+    "new_metrics": 138,
+    "legacy_projected_runs": 54,
+    "legacy_projected_metrics": 107,
+    "legacy_records": 132,
+    "market_observations": 415,
+    "discovery_records": 1126,
+    "priority_links": 81,
+    "paired_comparisons": 14,
+    "request_failure_or_truncation_records": 278,
+    "actual_long_context_metric_rows": 108,
+    "exact_build_basalt_metrics": 768,
+    "exact_build_basalt_cohorts": 624,
+    "complete_platform_metric_rows": 750
+  },
+  "verification": {
+    "prior_snapshot_sha256": "all four matched",
+    "github_actions": "success",
+    "downloaded_zip_sha256": "matched",
+    "sqlite_integrity": "ok",
+    "foreign_key_violations": 0
+  },
+  "limitations": [
+    "Raw staging does not qualify runs for performance ranking.",
+    "No verified BOM, seller price or wall energy evidence. Bulk snapshots retained in ZIP, not Git."
+  ]
+}

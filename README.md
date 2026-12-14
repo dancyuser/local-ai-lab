@@ -51,3 +51,5 @@
 - [Qwen4 35B-A3B external GPU benchmark review 2026-12-14](docs/gpu-tier-list-qwen4-2026-12-14.md)
 
 - [Community benchmark pipeline](benchmarks/community/README.md) — normalized SQLite, reproducible source snapshots, import and analytics.
+
+- [Community platform analysis and second intake](docs/community-platform-review-2026-12-14.md) — 802 run records, 8,605 metric rows, staged custom reports and comparable-build cohorts.

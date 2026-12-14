@@ -17,12 +17,20 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(d.execute("pragma foreign_key_check").fetchall(),[])
             self.assertEqual(d.execute("select count(*) from benchmark_runs where evidence_class='A'").fetchone()[0],0)
             self.assertEqual(d.execute("select count(*) from marketplace where budget_eligible=1").fetchone()[0],0)
-            self.assertEqual(d.execute("select count(*) from paired_deltas").fetchone()[0],6)
+            self.assertEqual(d.execute("select count(*) from paired_deltas").fetchone()[0],14)
+            self.assertEqual(d.execute("select count(*) from measured_metrics where source_id=\'weights-wonders\'").fetchone()[0],107)
+            self.assertEqual(d.execute("select count(*) from measured_metrics where source_id=\'openllmtest\'").fetchone()[0],25)
+            self.assertEqual(d.execute("select count(*) from benchmark_runs where source_id=\'weights-wonders\' and status=\'failed_recall\'").fetchone()[0],1)
             self.assertEqual(d.execute("select count(*) from gpu_devices g join benchmark_runs r on g.system_id=r.system_id where r.source_path like '%bench-even3%'").fetchone()[0],3)
             self.assertEqual(d.execute("select count(*) from gpu_devices g join benchmark_runs r on g.system_id=r.system_id where r.source_path like '%bench-dualpg500%'").fetchone()[0],2)
             self.assertEqual(d.execute("select count(*) from measured_metrics where source_id='basalt' and actual_tokens is not null").fetchone()[0],0)
             d.close()
             summary=c.report(dbp,root/"report")
+            ps=importlib.util.spec_from_file_location("platform_cohorts",ROOT/"scripts/platform_cohorts.py")
+            platform=importlib.util.module_from_spec(ps);ps.loader.exec_module(platform)
+            result=platform.run(dbp,root/"report")
+            self.assertGreater(result["long_context_metric_rows"],30)
+            self.assertTrue((root/"report/platform_observations.csv").is_file())
             self.assertEqual(summary["verified_boms"],0)
             self.assertTrue((root/"report/observations.csv").is_file())
             self.assertEqual(c.build(c.BASE/"snapshots",dbp),counts)
@@ -45,6 +53,21 @@ class Pipeline(unittest.TestCase):
             db.execute("create table test(value text)")
             c.insert(db,"test",(["NVMe"],))
             self.assertEqual(json.loads(db.execute("select value from test").fetchone()[0]),["NVMe"])
+
+    def test_custom_staging_no_output_text(self):
+        raw=[{"label":"warmup","engine":{"decode_tok_s":1},"usage":{"prompt_tokens":1}},{"label":"sample","text":"private","engine":{"decode_tok_s":40,"prompt_tokens":1000,"reused":100,"prompt_ms":100},"usage":{"prompt_tokens":1000,"completion_tokens":128},"client_ttft_s":0.2}]
+        result=c.sanitize_strata(raw)
+        self.assertEqual(result["format"],"strata-custom-evidence-v1")
+        self.assertEqual(len(result["samples"]),1)
+        self.assertEqual(result["samples"][0]["prefill_tps"],9000)
+        self.assertEqual(result["samples"][0]["actual_tokens"],1000)
+        self.assertNotIn("private",c.dump(result))
+        with sqlite3.connect(":memory:") as db:
+            db.executescript(c.SCHEMA)
+            c.insert(db,"benchmark_sources",("strata","https://example.org","adapter",None,"{}"))
+            c.normalize(db,{"source":"strata","path":"x","blob_sha":"y","revision":"z","data":result})
+            self.assertEqual(db.execute("select count(*) from staged_custom_samples").fetchone()[0],1)
+            self.assertEqual(db.execute("select count(*) from benchmark_runs").fetchone()[0],0)
 
     def test_snapshot_idempotent(self):
         with tempfile.TemporaryDirectory() as t:

@@ -112,5 +112,157 @@
     "comparison_kind": "reported_controlled_pair",
     "variable": "layer split",
     "evidence": "same rig, 300 generated tokens; decode noisy; no quality assessment"
+  },
+  {
+    "id": "PAIR-007",
+    "before": {
+      "source": "openllmtest",
+      "path": "benchmarks/inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-off-a284a2.json",
+      "blob_sha": "7658c8ceb99716c0e8dfdf68a09e0cdb39fa0048",
+      "workload": "fresh_120496_off"
+    },
+    "after": {
+      "source": "openllmtest",
+      "path": "benchmarks/inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-mtp-8cfe2a.json",
+      "blob_sha": "a95b228e359e0a483c3bcb43e957d4ae954b4d54",
+      "workload": "fresh_120496_mtp"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "speculative mode off -> MTP",
+    "evidence": "Same host, model artifact, prompt hash, context allocation, three repetitions. Draft mode/window changes together; client usage-based decode."
+  },
+  {
+    "id": "PAIR-008",
+    "before": {
+      "source": "openllmtest",
+      "path": "benchmarks/inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-off-a284a2.json",
+      "blob_sha": "7658c8ceb99716c0e8dfdf68a09e0cdb39fa0048",
+      "workload": "fresh_120496_off"
+    },
+    "after": {
+      "source": "openllmtest",
+      "path": "benchmarks/inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-dflash2-b370db.json",
+      "blob_sha": "c4dd28fa38eca2361ff5497fee92048ab32de45f",
+      "workload": "fresh_120496_dflash2"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "speculative mode off -> DFlash2",
+    "evidence": "Same host, artifact, prompt hash and 240000 allocation; three repetitions; client decode."
+  },
+  {
+    "id": "PAIR-009",
+    "before": {
+      "source": "openllmtest",
+      "path": "benchmarks/inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-mtp-8cfe2a.json",
+      "blob_sha": "a95b228e359e0a483c3bcb43e957d4ae954b4d54",
+      "workload": "fresh_120496_mtp"
+    },
+    "after": {
+      "source": "openllmtest",
+      "path": "benchmarks/inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-max-120000-abc042.json",
+      "blob_sha": "af9808b76d93712d88aaf4d02955f83de0797d01",
+      "workload": "fresh_120496_mtp"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "MTP allocated context 240000 -> 491520",
+    "evidence": "Same host and prompt; configured capacity changes, not actual fill; settings not all independently controlled."
+  },
+  {
+    "id": "PAIR-010",
+    "before": {
+      "source": "openllmtest",
+      "path": "benchmarks/inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-max-120000-abc042.json",
+      "blob_sha": "af9808b76d93712d88aaf4d02955f83de0797d01",
+      "workload": "fresh_120496_mtp"
+    },
+    "after": {
+      "source": "openllmtest",
+      "path": "benchmarks/inference-speed/qwen4-35b-a3b/results/2026-12-08-tensornom4d-qwen4-35b-a3b-basalt-max-250000-be1db8.json",
+      "blob_sha": "73601418058632445c11fd6210e865c360882ba9",
+      "workload": "fresh_255321_mtp"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "MTP actual prompt 120496 -> 255321",
+    "evidence": "Same host and allocated context, different prompt lengths/hashes; descriptive, not isolated length effect."
+  },
+  {
+    "id": "PAIR-011",
+    "before": {
+      "source": "intel-arc-pro",
+      "path": "tensor-parallel-27b.md",
+      "blob_sha": "cc80f571603abf99c83a5d7d1d5d3a5489f90791",
+      "workload": "no_mtp_1"
+    },
+    "after": {
+      "source": "intel-arc-pro",
+      "path": "tensor-parallel-27b.md",
+      "blob_sha": "cc80f571603abf99c83a5d7d1d5d3a5489f90791",
+      "workload": "mtp2_1"
+    },
+    "metric": "aggregate_decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "INT4 MTP2 at 1 streams",
+    "evidence": "Ninabot same rig, single synthetic measurements; aggregate throughput, not per-stream latency."
+  },
+  {
+    "id": "PAIR-012",
+    "before": {
+      "source": "intel-arc-pro",
+      "path": "tensor-parallel-27b.md",
+      "blob_sha": "cc80f571603abf99c83a5d7d1d5d3a5489f90791",
+      "workload": "no_mtp_16"
+    },
+    "after": {
+      "source": "intel-arc-pro",
+      "path": "tensor-parallel-27b.md",
+      "blob_sha": "cc80f571603abf99c83a5d7d1d5d3a5489f90791",
+      "workload": "mtp2_16"
+    },
+    "metric": "aggregate_decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "INT4 MTP2 at 16 streams",
+    "evidence": "Ninabot same rig, single synthetic measurements; aggregate throughput, not per-stream latency."
+  },
+  {
+    "id": "PAIR-013",
+    "before": {
+      "source": "intel-arc-pro",
+      "path": "tensor-parallel-27b.md",
+      "blob_sha": "cc80f571603abf99c83a5d7d1d5d3a5489f90791",
+      "workload": "no_mtp_32"
+    },
+    "after": {
+      "source": "intel-arc-pro",
+      "path": "tensor-parallel-27b.md",
+      "blob_sha": "cc80f571603abf99c83a5d7d1d5d3a5489f90791",
+      "workload": "mtp2_32"
+    },
+    "metric": "aggregate_decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "INT4 MTP2 at 32 streams",
+    "evidence": "Ninabot same rig, single synthetic measurements; aggregate throughput, not per-stream latency."
+  },
+  {
+    "id": "PAIR-014",
+    "before": {
+      "source": "intel-arc-pro",
+      "path": "tensor-parallel-27b.md",
+      "blob_sha": "cc80f571603abf99c83a5d7d1d5d3a5489f90791",
+      "workload": "no_mtp_64"
+    },
+    "after": {
+      "source": "intel-arc-pro",
+      "path": "tensor-parallel-27b.md",
+      "blob_sha": "cc80f571603abf99c83a5d7d1d5d3a5489f90791",
+      "workload": "mtp2_64"
+    },
+    "metric": "aggregate_decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "INT4 MTP2 at 64 streams",
+    "evidence": "Ninabot same rig, single synthetic measurements; aggregate throughput, not per-stream latency."
   }
 ]

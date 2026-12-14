@@ -40,8 +40,8 @@
     "id": "openllmtest",
     "priority": 0,
     "url": "https://github.com/openllmtest/llm-community-benchmarks",
-    "status": "schema_and_license_review",
-    "limitations": "Protocol 1.0 excluded; 1.1 vs 1.2 separate; data license not verified."
+    "status": "reviewed_subset",
+    "limitations": "Five v1.2 Basalt reports manually reviewed, exact prompt hash and native/client timings in original. v1.0 excluded; data redistribution license unverified; no bulk raw redistribution."
   },
   {
     "id": "localmaxxing",
@@ -149,14 +149,17 @@
     "id": "b70-bench",
     "priority": 1,
     "url": "https://github.com/riceharvest/b70-bench/blob/main/RESULTS.md",
-    "status": "schema_and_license_review",
-    "limitations": "Fixed 7B/27B/MoE test, SYCL vs Vulkan and deep context; result issue schema not yet verified."
+    "status": "reviewed_subset",
+    "limitations": "One submitted Vulkan quick result at intake. No SYCL comparison, missing CPU/RAM.",
+    "license": "MIT repository"
   },
   {
     "id": "intel-arc-pro",
     "priority": 1,
     "url": "https://github.com/ninabot-ch/intel-arc-pro-benchmarks",
-    "status": "manual_review"
+    "status": "reviewed_subset",
+    "license": "CC BY 4.0 data, Ninabot Sàrl; MIT code",
+    "limitations": "TP4 INT4 single-run concurrency measurements; shared host and local patch; do not infer full-system power."
   },
   {
     "id": "ktransformers",
@@ -217,5 +220,12 @@
     "priority": 2,
     "url": "https://www.localscore.ai/",
     "status": "discovery_only"
+  },
+  {
+    "id": "weights-wonders",
+    "priority": 0,
+    "url": "https://weightsandwonders.com/static/files/gpu-tier-list-qwen-4-35b-test-sheet.pdf",
+    "status": "legacy_adapter",
+    "limitations": "S251 existing 107 metrics only; not new independent observations; direct PDF inaccessible previously; user supplied original."
   }
 ]
