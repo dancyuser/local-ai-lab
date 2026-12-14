@@ -6,7 +6,6 @@ on:
     branches: [main]
 permissions:
   contents: read
-  actions: read
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -19,43 +18,3 @@ jobs:
       - run: python3 scripts/platform_cohorts.py
 
       - run: python3 scripts/qualification.py
-      - name: Restore second intake
-        if: github.event_name == 'pull_request' && github.head_ref == 'research/qualification-v100-forecast-20261214' && github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/download-artifact@v4
-        with:
-          name: community-platform-cohorts
-          run-id: 49261619040
-          github-token: ${{ github.token }}
-          path: out/previous-intake
-      - name: Qualify complete corpus
-        if: github.event_name == 'pull_request' && github.head_ref == 'research/qualification-v100-forecast-20261214' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          mkdir -p out/import-snapshots
-          python3 - <<'PY'
-          import json, hashlib, shutil
-          from pathlib import Path
-          a=json.loads(Path("benchmarks/community/intake-2026-12-14.json").read_text())
-          b=json.loads(Path("benchmarks/community/platform-intake-2026-12-14.json").read_text())
-          p=Path("out/previous-intake/import-snapshots")
-          for r in a["sources"]+[b["strata"]]:
-              assert hashlib.sha256((p/r["snapshot"]).read_bytes()).hexdigest()==r["sha256"],r
-          for f in p.glob("*.jsonl"):shutil.copy2(f,"out/import-snapshots")
-          for f in Path("benchmarks/community/snapshots").glob("*.jsonl"):shutil.copy2(f,"out/import-snapshots")
-          PY
-          python3 scripts/community.py --snapshots out/import-snapshots refresh --source strata
-          cp out/community/refresh-manifest.json out/strata-refresh.json
-          python3 scripts/community.py --snapshots out/import-snapshots refresh --source v100-vllm-matrix
-          cp out/community/refresh-manifest.json out/v100-refresh.json
-          python3 scripts/community.py --snapshots out/import-snapshots build
-          python3 scripts/community.py report
-          python3 scripts/platform_cohorts.py
-          python3 scripts/qualification.py --probe
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request' && github.head_ref == 'research/qualification-v100-forecast-20261214' && github.event.pull_request.head.repo.full_name == github.repository
-        with:
-          name: community-qualified-volta
-          path: |
-            out/community.sqlite
-            out/community/
-            out/import-snapshots/
-            out/*-refresh.json
