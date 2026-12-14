@@ -8,36 +8,65 @@ permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            check: validate
+            checkout-path: .
+          - os: windows-latest
+            check: validate-windows
+            checkout-path: 'local ai lab данные #%25'
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.checkout-path }}
+    env:
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/validate.py
-      - run: python3 scripts/snapshot_lock.py
-      - run: python3 -m unittest discover -s tests -v
-      - run: python3 scripts/community.py build
-      - run: python3 scripts/snapshot_lock.py --db out/community.sqlite
-      - run: python3 scripts/community.py report
-      - run: python3 scripts/platform_cohorts.py
+        with:
+          path: ${{ matrix.checkout-path }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Exercise Windows paths in the test suite
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tempPath = Join-Path $env:RUNNER_TEMP 'sqlite данные #%25'
+          New-Item -ItemType Directory -Path $tempPath -Force | Out-Null
+          "TEMP=$tempPath" >> $env:GITHUB_ENV
+          "TMP=$tempPath" >> $env:GITHUB_ENV
+      - run: python scripts/validate.py
+      - run: python scripts/snapshot_lock.py
+      - run: python -m unittest discover -s tests -v
+      - run: python scripts/community.py build
+      - run: python scripts/snapshot_lock.py --db out/community.sqlite
+      - run: python scripts/community.py report
+      - run: python scripts/platform_cohorts.py
 
-      - run: python3 scripts/qualification.py
+      - run: python scripts/qualification.py
 
-      - run: python3 scripts/stage2.py
+      - run: python scripts/stage2.py
 
-      - run: python3 scripts/performance_prediction.py build
+      - run: python scripts/performance_prediction.py build
 
-      - run: python3 scripts/bom_optimizer.py
-      - run: python3 scripts/hardware_resources.py
+      - run: python scripts/bom_optimizer.py
+      - run: python scripts/hardware_resources.py
 
-      - run: python3 scripts/market_lifecycle.py
-      - run: python3 scripts/upgrade_graph.py
+      - run: python scripts/market_lifecycle.py
+      - run: python scripts/upgrade_graph.py
 
-      - run: python3 scripts/lifecycle_optimizer.py
+      - run: python scripts/lifecycle_optimizer.py
 
-      - run: python3 scripts/multigpu_planning.py
+      - run: python scripts/multigpu_planning.py
 
-      - run: python3 scripts/tier2_planning.py
+      - run: python scripts/tier2_planning.py
 
-      - run: python3 scripts/tier2_planning.py --extended --out out/tier2-extended.json
-      - run: python3 scripts/benchmark_campaign.py template --out out/tier2-campaign-template.json
+      - run: python scripts/tier2_planning.py --extended --out out/tier2-extended.json
+      - run: python scripts/benchmark_campaign.py template --out out/tier2-campaign-template.json
 
-      - run: python3 scripts/market_watch.py validate
+      - run: python scripts/market_watch.py validate
