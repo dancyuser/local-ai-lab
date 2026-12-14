@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 — 2026-12-14 (public runtime source review)
+
+- Pin and review five public upstream repositories; compare RTX3090 long-task summary arms and preserve failures/metric discrepancies. Turing and alternative runtimes remain conditional, no normalized benchmark promotion or purchase qualification.
+
 ## 0.6.1 — 2026-12-14 (Tier 2 qualification)
 
 - Extend primary two-GPU scenarios with archived professional GPU quotes, 4TB storage alternative and 225W RTX3090 sensitivity; preserve prior historical runs. Add configuration-level campaign planner and offline raw-report/meter reconciliation, with strict evidence abstention. No physical tests or new verified prices.
