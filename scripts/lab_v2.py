@@ -131,12 +131,13 @@ def run(backend,port,model,engine,artifact_sha,config_sha,lines,window,repeats,a
     for i in range(repeats):
         prompt=corpus(lines,i)
         for mode in ("fresh_requested","repeat_requested"):
-            base={"repeat":i,"cache_mode_requested":mode,"prompt_sha256":hashlib.sha256(prompt.encode()).hexdigest()}
+            base={"repeat":i,"cache_mode_requested":mode,"prompt_sha256":hashlib.sha256(prompt.encode()).hexdigest(),
+                  "request_start_unix_s":time.time()}
             try:
                 row=adapter(backend,port,model,prompt,window,reuse=mode=="repeat_requested")
-                rows.append({**base,"status":"complete",**row})
+                rows.append({**base,"request_end_unix_s":time.time(),"status":"complete",**row})
             except (OSError,ValueError,KeyError,TypeError,http.client.HTTPException) as e:
-                rows.append({**base,"status":"failed","error_type":type(e).__name__,"success":False})
+                rows.append({**base,"request_end_unix_s":time.time(),"status":"failed","error_type":type(e).__name__,"success":False})
     return {"schema":2,"kind":"synthetic_retrieval_pilot_raw_prompt","backend":backend,"model_declared":model,
             "engine_declared":engine,"artifact_sha256_declared":artifact_sha,"config_sha256_declared":config_sha,
             "window_tokens_declared":window,"distractor_lines":lines,"rows":rows,

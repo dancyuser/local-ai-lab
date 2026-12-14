@@ -1166,7 +1166,7 @@
           "expected_samples": 10,
           "mode": "metadata_only",
           "run_path": null,
-          "notes": "44011 decode median discrepancy (raw 74.2 vs source text about 73, normalized 74.2; verify raw/README), unequal repetition at 119731; no strict promotion."
+          "notes": "Exact helper configuration; unequal repetitions (single 119731-token request). Headline about 73 tok/s is not per-context median. Keep metadata-only until mixed-mode reconciliation."
         }
       ]
     }

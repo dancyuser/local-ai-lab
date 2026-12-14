@@ -68,6 +68,41 @@ def linux_cpu():
     except OSError:
         return {}
 
+def read_value(path):
+    try:return path.read_text().strip()
+    except OSError:return None
+
+def linux_devices(root=Path("/sys")):
+    disks=[]
+    for p in sorted((root/"block").glob("*")):
+        if not (p/"device").exists():continue
+        sectors=number(read_value(p/"size"))
+        disks.append({"model":read_value(p/"device/model"),"size_bytes":int(sectors)*512 if sectors is not None else None,
+                      "rotational":number(read_value(p/"queue/rotational"))})
+    gpus=[]
+    for p in sorted((root/"class/drm").glob("card[0-9]*")):
+        if not p.name[4:].isdigit():continue
+        d=p/"device"
+        vendor=read_value(d/"vendor")
+        if vendor not in ("0x1002","0x8086"):continue
+        gpus.append({"vendor_pci_id":vendor,"device_pci_id":read_value(d/"device"),
+                     "vram_bytes":number(read_value(d/"mem_info_vram_total")),
+                     "vram_used_bytes":number(read_value(d/"mem_info_vram_used")),
+                     "gpu_busy_percent":number(read_value(d/"gpu_busy_percent")),
+                     "pcie_current_speed":read_value(d/"current_link_speed"),
+                     "pcie_current_width":number(read_value(d/"current_link_width"))})
+    numa=[p for p in (root/"devices/system/node").glob("node[0-9]*") if p.name[4:].isdigit()]
+    return {"disks":disks,"amd_intel_drm":gpus,"numa_nodes":len(numa) if numa else None}
+
+def windows_memory():
+    raw=command(["powershell.exe","-NoProfile","-NonInteractive","-Command",
+                 "Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize,FreePhysicalMemory | ConvertTo-Json -Compress"])
+    if raw is None:return None
+    try:
+        d=json.loads(raw)
+        return {k:int(d[k])*1024 for k in ("TotalVisibleMemorySize","FreePhysicalMemory")}
+    except (TypeError,ValueError,KeyError):return None
+
 def windows_snapshot():
     # Fixed read-only WMI projection; excludes serial numbers, hostname and usernames.
     script=("$ErrorActionPreference='Stop'; "
@@ -91,12 +126,14 @@ def inventory():
             "logical_cpus":os.cpu_count(),"cpu":linux_cpu() if system=="Linux" else None,
             "memory_bytes":linux_memory() if system=="Linux" else None,
             "windows_cim":win,"nvidia_gpus":gpu_query(GPU_FIELDS),
+            "linux_devices":linux_devices() if system=="Linux" else None,
             "ram_channels":None,"ecc_enabled":None,"ssd_smart":None,"numa_topology":None,
             "note":"Board power not AC. PCIe current link may be idle. DIMM width not proof of active ECC. Null means not measured."}
 
 def sample():
     return {"monotonic_s":time.monotonic(),"nvidia_gpus":gpu_query(SENSOR_FIELDS),
-            "memory_bytes":linux_memory() if platform.system()=="Linux" else None,
+            "memory_bytes":linux_memory() if platform.system()=="Linux" else windows_memory() if platform.system()=="Windows" else None,
+            "linux_drm":linux_devices()["amd_intel_drm"] if platform.system()=="Linux" else None,
             "wall_w":None}
 
 def collect(seconds,interval):

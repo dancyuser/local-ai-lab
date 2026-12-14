@@ -6,6 +6,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import hardware_inventory as hw
 import memory_feasibility as mem
 import lab_v2 as lab
+import meter_energy as meter
 
 class LabV2Test(unittest.TestCase):
     def test_gpu_query(self):
@@ -61,6 +62,21 @@ class LabV2Test(unittest.TestCase):
             x=lab.adapter("ollama",11434,"test","test",256)
         self.assertIsNone(x["native_prefill_tps"])
         self.assertFalse(x["success"])
+    def test_energy_brackets_and_gaps(self):
+        samples=[(0,100),(2,200),(4,100)]
+        self.assertEqual(meter.integrate(samples,1,3,2)["estimated_ac_joules_from_meter"],350)
+        with self.assertRaises(ValueError):meter.integrate(samples,-1,2,2)
+        with self.assertRaises(ValueError):meter.integrate(samples,1,3,1)
+        with self.assertRaises(ValueError):meter.integrate([(0,100),(0,120)],0,1,2)
+    def test_energy_no_false_success(self):
+        report={"rows":[{"repeat":0,"request_start_unix_s":1,"request_end_unix_s":3,"success":False}]}
+        r=meter.annotate(report,[(0,100),(2,100),(4,100)],2,"meter")
+        self.assertTrue(r["all_intervals_covered"])
+        self.assertFalse(r["rows"][0]["success"])
+        self.assertFalse(r["ranking_eligible"])
+    def test_windows_memory(self):
+        with patch.object(hw,"command",return_value='{"TotalVisibleMemorySize":1024,"FreePhysicalMemory":512}'):
+            self.assertEqual(hw.windows_memory()["FreePhysicalMemory"],524288)
     def test_incomplete_stream(self):
         with patch.object(lab,"post",return_value=(MagicMock(),[b'{"response":"text"}\n'])):
             with self.assertRaises(ValueError):lab.adapter("ollama",11434,"test","test",256)
