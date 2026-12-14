@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-14",
+  "scope": "Historical quote and hypothetical power profiles. No actual purchase or cap changes.",
+  "migration": {
+    "id": "H12",
+    "board": "H12",
+    "cpu": "H173",
+    "sockets": 1,
+    "ram_gib": 128,
+    "dimm_count": 8,
+    "dimms_mts": 2133,
+    "offer": "AV-292",
+    "psu_rated_dc_w": 1200,
+    "notes": "135000 includes board, 7302P, tower cooler, PF1 1200W and Chenbro chassis; no RAM credited. Seller archive, exact bundle/fit/cables unverified."
+  },
+  "profiles": {
+    "nominal": {},
+    "assumed_caps": {
+      "H10": 120,
+      "H121": 150,
+      "H28": 140,
+      "H01": 250,
+      "H02": 150
+    }
+  },
+  "max_gpus_by_platform": {
+    "MR9D": 2,
+    "X99-PARTS": 2,
+    "X99-BUNDLE": 2,
+    "SP3": 2,
+    "H12": 4
+  },
+  "unpriced_platforms": [
+    {
+      "hardware_id": "H13",
+      "offers": [
+        "AV-022",
+        "AV-303",
+        "AV-304"
+      ],
+      "note": "AV-022 price unknown; AV-303 board+CPU subquote 105000 is not complete system; AV-304 bundle noncomparable. No synthetic complete quote."
+    }
+  ],
+  "power_profile_basis": "Engineering sensitivity assumptions only, not observed cap support or measured plateau. Existing power scenario uses CPU TDP and 60–120W other DC, efficiency 88–92%; no dynamic load/transient validation."
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.9 — 2026-12-14 (multi-GPU power scenarios)
+
+- Add H12SSL-i historical migration bundle and ROMED8-2T reference topology; optional four-GPU upgrade DAG and assumed per-GPU power ceilings, integrated with resale-aware lifecycle search. Add offline nvbandwidth adapter. No power setting or real hardware test performed.
+
 ## 0.5.8 — 2026-12-14 (lifecycle pilot)
 
 - Track historical acquired lots, conservative bundle retirement and hypothetical net resale receipts. Re-optimize upgrade DAG with resale and required Tier2 waypoint; distinguish gross outlay, net capital cost and monthly cash flow with delayed sales. Optional strict modeled AC ceiling. No confirmed sale price, physical fit or full TCO.

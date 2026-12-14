@@ -150,6 +150,90 @@
         "oculink_gen3_x4_count": 6,
         "adapter_and_boot_verified": false
       }
+    },
+    {
+      "id": "H12",
+      "socket": "SP3",
+      "sockets": 1,
+      "dimm_slots": 8,
+      "ram_max_gib": 2048,
+      "channels": 8,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": 5,
+      "pcie_options_reported": [
+        {
+          "gen": 4,
+          "width": 16,
+          "count": 5,
+          "scope": "vendor advertised x16; GPU occupancy/clearance not verified"
+        },
+        {
+          "gen": 4,
+          "width": 8,
+          "count": 2,
+          "scope": "additional reference x8; not counted toward full x16 slots"
+        }
+      ],
+      "storage_reference": {
+        "m2_connectors": 2,
+        "m2_lengths_mm": [
+          80,
+          110
+        ],
+        "slimsas_x8_hybrid": "8 SATA or 2 NVMe",
+        "adapter_and_boot_verified": false
+      },
+      "source_ids": [
+        "S46"
+      ],
+      "notes": "ATX, EPYC 7002/7003, ECC RDIMM; actual GPU fit, chassis, firmware, lane negotiation and simultaneous storage unknown."
+    },
+    {
+      "id": "H13",
+      "socket": "SP3",
+      "sockets": 1,
+      "dimm_slots": 8,
+      "ram_max_gib": null,
+      "channels": 8,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": 7,
+      "pcie_options_reported": [
+        {
+          "gen": 4,
+          "width": 16,
+          "count": 6,
+          "scope": "six other x16 slots in vendor reference"
+        },
+        {
+          "slot": "SLOT2",
+          "gen": 4,
+          "width": 16,
+          "count": 1,
+          "scope": "exclusive jumper mode, trades storage resources"
+        },
+        {
+          "slot": "SLOT2",
+          "gen": 4,
+          "width": 8,
+          "count": 1,
+          "scope": "alternative x8 + M.2 + miniSAS HD, not additional slot"
+        }
+      ],
+      "storage_reference": {
+        "m2_connectors": 2,
+        "oculink_gen4_x4_count": 2,
+        "slot2_modes": [
+          "x16",
+          "x8_plus_m2_and_minisas",
+          "disabled_plus_2_oculink_m2_minisas"
+        ],
+        "adapter_and_boot_verified": false
+      },
+      "source_ids": [
+        "S47",
+        "S143"
+      ],
+      "notes": "ATX, 8 DIMM 1DPC; exact jumper state, slot fit and validated population unknown. Reference only, no complete priced migration."
     }
   ],
   "psu": {

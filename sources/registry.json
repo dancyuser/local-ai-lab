@@ -630,14 +630,14 @@
   {
     "id": "S46",
     "url": "https://www.supermicro.com/en/products/motherboard/H12SSL-i",
-    "note": "5 x16 + 2 x8 PCIe Gen4, eight DIMMs, 2 M.2",
+    "note": "5 x16 + 2 x8 PCIe Gen4, eight DIMMs, 2 M.2 Rechecked Dec14: ATX, 2TB ECC RDIMM, 8 DIMMs, 2 M.2 2280/22110, SlimSAS x8 8 SATA or 2 NVMe.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
   },
   {
     "id": "S47",
     "url": "https://www.asrockrack.com/general/productdetail.asp?Model=ROMED8-2T",
-    "note": "7 x16 Gen4 advertised; SLOT2 shares storage resources via jumpers",
+    "note": "7 x16 Gen4 advertised; SLOT2 shares storage resources via jumpers Rechecked Dec14: SLOT2 x16 or x8 + M.2 + miniSAS HD or disabled + 2 OCuLink + M.2 + miniSAS HD; mutually exclusive jumper modes.",
     "status": "primary_read",
     "reviewed": "2026-12-12"
   },
@@ -2277,6 +2277,41 @@
     "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ng0nia/4x_3090_local_ai_workstation/",
     "status": "identified",
     "note": "Original FJALLBO link located; complete component/price verification and AC evidence pending. Do not duplicate secondary build.",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S282",
+    "url": "https://github.com/NVIDIA/nvbandwidth/blob/96b7eede230ed274be8ece738234d464c2a79d4b/json_output.cpp",
+    "note": "Native JSON matrix uses positive decimal strings or N/A, testcase status/error and description; device strings contain hostname, do not publish them.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S283",
+    "url": "https://github.com/NVIDIA/nvbandwidth/blob/96b7eede230ed274be8ece738234d464c2a79d4b/CMakeLists.txt",
+    "note": "Pinned supported CUDA arch list excludes sm70 with CUDA >=13, includes sm70 on older supported toolkit paths.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S284",
+    "url": "https://github.com/NVIDIA/nvbandwidth/blob/96b7eede230ed274be8ece738234d464c2a79d4b/README.md",
+    "note": "JSON output, explicit test names and buffer size; reuse native transfer test rather than duplicate. No execution performed.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S285",
+    "url": "https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md",
+    "note": "Collective algorithm bandwidth vs normalized bus bandwidth; not direct link throughput; adapter pending.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S286",
+    "url": "https://github.com/UoB-HPC/BabelStream",
+    "note": "Existing STREAM-family memory bandwidth benchmark; candidate, no results or integration yet.",
+    "status": "identified",
     "reviewed": "2026-12-14"
   }
 ]
