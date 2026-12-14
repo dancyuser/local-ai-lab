@@ -255,5 +255,49 @@
       "2",
       "3"
     ]
+  },
+  {
+    "id": "M12",
+    "name": "Qwen4-35B-A3B (Weights & Wonders Q4 test artifacts)",
+    "total_b": 35,
+    "active_b": 3,
+    "architecture": "MoE",
+    "source_ids": [
+      "S251"
+    ],
+    "artifacts": [
+      {
+        "id": "WW-GGUF-742bc191",
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "742bc191",
+        "quant": "UD-Q4_K_XL",
+        "model_gb": 24.72,
+        "ngram_gb": 11.52,
+        "model_sha256_prefix": "c70ce391c1a6bb46",
+        "ngram_sha256_prefix": "419b93856e79a6f2"
+      },
+      {
+        "id": "WW-GGUF-3260a77d",
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "3260a77d",
+        "quant": "UD-Q4_K_XL",
+        "model_gb": 24.72,
+        "ngram_gb": 11.52,
+        "model_sha256_prefix": "df7f699db92f4950",
+        "ngram_sha256_prefix": "419b93856e79a6f2"
+      },
+      {
+        "id": "WW-BASALT-NVFP4",
+        "repo": "jesdga/Qwen4-35B-A3B-Basalt",
+        "quant": "NVFP4",
+        "download_gb": 34.4,
+        "sha256": null
+      }
+    ],
+    "tier": [
+      "1",
+      "2"
+    ],
+    "notes": "Distinct artifacts from GSQ-RCO M02. Hash prefixes as printed, not full verified artifact hashes. Basalt pack and GGUF not equivalent numerical quantization."
   }
 ]
