@@ -1,44 +1,32 @@
-# Backlog
+# Research backlog — current checkpoint 2026-12-14
 
-- P0: identify existing device specifications and execute baseline tests.
-- P0: resolve exact Qwen4 files and runtime compatibility on 16, 20, 24 GiB.
-- P0: verify the five historical listings and collect comparable prices for GPU, RAM, PSU and NVMe.
-- P1: compare Nemotron and Nanbeige with common task harness; measure reasoning tokens and latency.
-- P1: index applicable inference optimization entries for Ampere, Turing and Blackwell; preserve upstream references.
-- P1: resolve remaining X URLs and Spellbreaker.
-- P1: verify hardware support before buying modified CMP or SXM2.
-- P2: machine-readable estimates, build BOMs, cost history, and automated validation.
-- P2: optional generated dashboard (not a second source of truth).
+Historical work remains in Git history and dated reports. This is the current queue, superseding earlier progress statements.
 
-## 2026-12-12 priorities
-- P0: compare Strata DFlash2 vs llama.cpp on the same artifact and prompt set, including Russian and long context; verify actual context, cold/warm cache, acceptance and wall power.
-- P0: Magnitude 12/24GiB streaming; measure SSD random read and RAM pressure. Compare DSX 2x3090 and 2xV100 PCIe, including quality with expert deferral off.
-- P1: price survey of 12GiB Ampere and V100 PCIe 32GiB; compare power and upgrade loss.
-- P1: resolve Q4X/QFNX/Q38X, Spellbreaker, UME, Pixel-LLM and remaining X IDs.
-- P1: defensive dataset sample review and license gate; no full download yet.
+## Completed
+- PR #1–#5: market/archive observations, retail fit gates and S251 external PDF.
+- PR #6–#8: normalized community evidence, full intake (1043 runs/9296 metrics, 1126 discovery rows), 14 reviewed pairs, 64 custom Strata files staged/826 samples, 222 Volta matrix rows, 81 links triaged, seven manually reviewed (six numeric), bounded forecast and three candidate BOMs. None imply verified purchase.
+- Step 1: frozen normalized input corpus recovered and locked, full offline replay/regression CI, SQLite schema v1, source review S252–S263; see stabilization documentation.
 
-## Endgame-first P0
-- Compare SP3 H12SSL-i / ROMED8-2T, WRX80, dual X99 and alternatives on used-market prices, BIOS, electrical lane maps, GPU spacing, DIMM QVL, storage sharing, idle/loaded host power and full staged BOM. Quantify stranded cost and achievable endgame within cap.
+## P0 — step 2: qualification
+- Review 74 remaining priority links (81 less seven inspected); preserve primary paths, exact artifacts, hardware, cache and protocol. HTTP prefix is not review.
+- Bind all 64 custom Strata files to exact configuration, actual context and quality; 14 have numeric overlap, not independent experiments. Preserve staged exclusion until evidence passes.
+- Cross-source dedup: URL/campaign candidates require experiment identity, not just shared link. Preserve provenance of all representations.
+- Extract SAGE/Splash/oMLX measurements as separate author-reported campaigns; qualify release pairs, no board-power to wall-power conversion; MLX unified-memory platform is separate.
+- Resolve Basalt actual context and missing Strata quant; distinguish cached/fresh and allocation/actual/effective context. Review exact Qwen4 artifacts, DFlash/MTP and engine compatibility.
 
-## Plateau-first P0
-- Measure available circuit and host cooling budget; select low-power single-socket platform and verify stock/reset PSU envelope. Run paired prefill/decode/task benchmarks on 3090, 5060Ti and mixed pairs; test third GPU as helper or separate service. Compare professional 24/32GB cards by actual performance, resale and used price. Validate thermal soak and noise.
+## P0 — hardware, market and own trials
+- Inventory existing devices and run baseline tests; build sanitized Russian-language audit tasks, quality/evidence recall, citation accuracy, actual 32/128/256/512/1024Ki, cold/warm/restart, wall energy and TTFT.
+- Verify SP3 H12SSL-i / ROMED8-2T, WRX80 and X99 candidate board revisions/lanes/BIOS/PSB/ECC, RAM/SSD, GPU spacing, cooler and full delivered cost. Reconfirm seller history, availability/returns, SMART and PSU independent tests. No verified BOM yet.
+- Compare 3060 12GB, 5060 Ti 16GB, 3090, native V100 PCIe 16/32GB and alternate Intel/AMD paths; same artifact/host controls. Measure 64/128/256GiB and channels/STREAM, PCIe width/gen, SSD IO, NUMA, power cap plateau, thermal soak and noise. Circuit validation before load.
+- Evaluate SSD weight/PLE/Engram offload separately from persistent KV, write endurance, cold/warm restore, cache correctness and effective context. No production adoption of SAGE or Apple architecture.
 
-## Long context P0
-- Local tokenizer corpus inventory; benchmark sanitized Russian multi-document audit tasks at 256/512/1024Ki and smaller controls. Compare full-context, retrieval plus long context and exhaustive evidence ledger; validate memory and power plateau at actual fill. Test Strata/llama.cpp Qwen4 and host RAM KV prototypes.
+## Next roadmap steps
+3. Extend adapters (LocalMaxxing, OpenLLMTest, Intel and AMD, licensing/schema gates); resolve remaining optimization links and defensive dataset license/sample review.
+4. Build controlled hardware predictor; current grouped median and bounded context interpolation are exploratory, no unseen-GPU extrapolation.
+5. Verify market prices and lifecycle cost; 415 historical records, zero verified.
+6. Optimize complete BOM under compatibility/energy/budget/expansion hard gates; zero purchase-ready.
+7. Own task-level benchmarks, quality and wall joules; compare Nemotron/Nanbeige and other candidates.
+8. Staged upgrade planning and resale accounting.
+9. Generated UI/dashboard from canonical data, not a second source of truth.
 
-## Avito procurement P0
-- Track queries in avito-watchlist.json; verify PSB, board revision/lane map, RAM channel population, GPU health, SSD SMART, complete delivered cost and power/thermal qualification. No 1–2TiB RAM requirement; benchmark 128 vs 256GiB before expansion.
-
-## Qwen4 GPU comparison 2026-12-14
-- P0: reproduce 32K speed and actual 128/256/512/1024Ki filled results separately with 3060 12GB; compare 64/128GiB host and Gen3 vs Gen4. Record same artifact, draft/KV, quality, wall power, peak memory and I/O.
-- P1: native V100 16GB qualification (SKU, cooling, power, legacy CUDA); RTX3080 10GB / 5060 8GB alternatives; RTX5060Ti Basalt conditional test against 3090, llama.cpp and Strata. See [external report](gpu-tier-list-qwen4-2026-12-14.md); author tier not production readiness.
-
-## Community benchmark pipeline — 2026-12-14
-- Implemented: independent append-only evidence layer, four source adapters, reviewed manual intake, normalized DB, CSV outputs, conservative source-level dedup and price-scenario linkage. See [implementation and gates](../benchmarks/community/README.md).
-- P0: complete bulk refresh and review manifest; curate unsupported sources, resolve artifact identities, topology and source duplicates. Test CPU/RAM/PCIe matched cohorts, not uncontrolled headline speeds.
-- P1: verified full BOM and wall energy/task outcomes before ROI or energy rankings; no automatic changes to ADRs.
-
-## Community platform review — second pass
-- Completed: 14 reviewed reports, 107 legacy metric projections, 14 total pairs, exact-build Basalt cohorts, 81 candidate primary links and six custom Strata numeric staging layouts. Full original corpus reverified; Strata pinned refresh 149/149; 8,605 metric rows and 542 staged samples. See [review](community-platform-review-2026-12-14.md).
-- P0: bind metadata and deduplicate 50 staged Strata files against source READMEs (9/64 raw files have related README review); parse remaining 14; qualify 81 original links by exact artifact/runtime/hardware.
-- P0: staged full BOMs with verified listings, ECC and PCIe lane maps; same-artifact RAM/PCIe and actual context sweeps. No change to accepted architecture decisions. P1: license/schema gates for other automated sources and independently reproducible useful-task/energy measurements.
+Accepted design constraints unchanged: initial 100k RUB, 850W normal/1000W AC cap, one GPU first, scalable base preferred, 64–128GiB initial / 256GiB planned, no purchase approval. ADR 0007 remains proposed.

@@ -168,5 +168,34 @@
     ],
     "status": "test",
     "notes": "Approximate, changes computation; compare quality against non-deferred baseline"
+  },
+  {
+    "id": "O14",
+    "name": "SAGE thermal duty-cycle pacing",
+    "source_ids": [
+      "S252",
+      "S253"
+    ],
+    "tier": [
+      "X"
+    ],
+    "status": "test",
+    "notes": "Read-only sensor pacing, author board W only; slower throughput, not validated wall-energy plateau or safety interlock."
+  },
+  {
+    "id": "O15",
+    "name": "Persistent tiered KV / prefix cache and SSD write budget",
+    "source_ids": [
+      "S257",
+      "S258",
+      "S261",
+      "S262",
+      "S263"
+    ],
+    "tier": [
+      "X"
+    ],
+    "status": "test",
+    "notes": "Separate cache reuse from weight/PLE offload; test cold/warm/restart, exact artifact identity, writes, correctness and tail latency."
   }
 ]

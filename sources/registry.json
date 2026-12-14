@@ -2068,5 +2068,89 @@
     "status": "primary_read",
     "reviewed": "2026-12-14",
     "note": "Weights & Wonders independent external test sheet supplied as PDF; tests 5–11 Dec 2026; 16 pages; direct public URL inaccessible at review; local supplied copy SHA256 d2e9affea59994b6fc42f8c54e64557cdb8e4dd0d7d7e08f7b8feeb74543eb4d. One PC per card, mostly single runs; not independently reproduced by this project. US sold-price summaries author-reported, not Russian offers."
+  },
+  {
+    "id": "S252",
+    "url": "https://github.com/ElodineOfficial/SAGE/blob/59a372201b2024db373aebebec5a24fabed14991/README.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "Author research concept; no license established; pacing, split, storage tier, prefetch and speculation. No code adoption."
+  },
+  {
+    "id": "S253",
+    "url": "https://github.com/ElodineOfficial/SAGE/blob/59a372201b2024db373aebebec5a24fabed14991/RESULTS.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "Single RX 9070 XT desktop, author-reported board power and thermal experiments; no wall-power measurements, no reproduced runs."
+  },
+  {
+    "id": "S254",
+    "url": "https://github.com/ml-explore/mlx/blob/30cf178bb981dfe50d6a24ac9def412f16c1bce2/README.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "MIT; unified memory on Apple silicon, Linux CUDA and CPU packages; no cross-backend performance equivalence."
+  },
+  {
+    "id": "S255",
+    "url": "https://github.com/ml-explore/mlx-lm/blob/ba37bdb78c9990b248a22a3b9994eb30722ace08/README.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "MIT; text generation, quantization, distributed inference, rotating KV and prompt caching."
+  },
+  {
+    "id": "S256",
+    "url": "https://github.com/incoai/splash/blob/2589261feaeb32d6b50e64ae95ca90ea1c9f4e4d/README.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "Apache-2.0; Metal inference, DFlash2, batching, memory planning; Apple M3+ app, not Linux baseline."
+  },
+  {
+    "id": "S257",
+    "url": "https://github.com/incoai/splash/blob/2589261feaeb32d6b50e64ae95ca90ea1c9f4e4d/docs/performance.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "Vendor tests; distinguish package and same-GGUF comparisons, context capacity, storage IO and cached TTFT."
+  },
+  {
+    "id": "S258",
+    "url": "https://github.com/jundot/omlx/blob/d1fe085c990079a069573c0ea1e92b5176420a3a/README.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "Apache-2.0; Apple Silicon inference, continuous batching, persistent memory/SSD KV caching; native kernel status matters."
+  },
+  {
+    "id": "S259",
+    "url": "https://github.com/vllm-project/vllm/blob/b57554f3f2200b09ac5a00859cbe6499ae58d7bf/README.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "Apache-2.0; serving, paged attention, chunked prefill, multiple hardware backends, parallelism and speculative decoding; exact release/SKU compatibility needs validation."
+  },
+  {
+    "id": "S260",
+    "url": "https://github.com/sgl-project/sglang/blob/4ab3db3b570f1eaaff2910297dcd109fd0a6b03b/README.md",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "Apache-2.0; agent-serving framework; platform support listed including Arc Pro and Apple; feature parity not established."
+  },
+  {
+    "id": "S261",
+    "url": "https://ollama.com/blog/mlx",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "2026-03-30 vendor preview; Qwen3.5-35B-A3B NVFP4 vs GGUF Q4_K_M is not a controlled backend-only comparison."
+  },
+  {
+    "id": "S262",
+    "url": "https://github.com/jundot/omlx/releases/tag/v0.8.3",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "2026-11-22 maintainer release measurements, cache and throughput; each Hy4 row refers to distinct PR, no full hardware metadata."
+  },
+  {
+    "id": "S263",
+    "url": "https://github.com/jundot/omlx/releases/tag/v0.8.4",
+    "status": "primary_read",
+    "reviewed": "2026-12-14",
+    "note": "2026-11-26 maintainer release, M5 Ultra throughput, 128K and concurrent aggregate; no independent rerun. Not a claim of latest release."
   }
 ]

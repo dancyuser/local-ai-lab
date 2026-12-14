@@ -22,7 +22,11 @@
       "1",
       "2"
     ],
-    "status": "candidate"
+    "status": "candidate",
+    "source_ids": [
+      "S261"
+    ],
+    "notes": "Apple MLX preview is a separate platform/backend; compare artifact and cache regimes."
   },
   {
     "id": "E03",
@@ -49,7 +53,11 @@
       "2",
       "3"
     ],
-    "status": "candidate"
+    "status": "candidate",
+    "source_ids": [
+      "S259"
+    ],
+    "notes": "Upstream hardware support does not establish Volta or exact quant/kernel support; keep custom builds distinct."
   },
   {
     "id": "E05",
@@ -60,7 +68,11 @@
       "2",
       "3"
     ],
-    "status": "candidate"
+    "status": "candidate",
+    "source_ids": [
+      "S260"
+    ],
+    "notes": "Serving candidate; compare single-user latency and batch throughput separately; Apple/Intel backends conditional."
   },
   {
     "id": "E06",
@@ -141,5 +153,48 @@
       "X"
     ],
     "status": "watch"
+  },
+  {
+    "id": "E12",
+    "name": "MLX / MLX LM",
+    "url": "https://github.com/ml-explore/mlx-lm",
+    "source_ids": [
+      "S254",
+      "S255"
+    ],
+    "tier": [
+      "X"
+    ],
+    "status": "test",
+    "notes": "Framework and LLM runtime; unified-memory platform comparison; Linux CUDA backend separate, not established parity."
+  },
+  {
+    "id": "E13",
+    "name": "Splash",
+    "url": "https://github.com/incoai/splash",
+    "source_ids": [
+      "S256",
+      "S257"
+    ],
+    "tier": [
+      "X"
+    ],
+    "status": "test",
+    "notes": "Apple Metal, DFlash2; separate platform experiment."
+  },
+  {
+    "id": "E14",
+    "name": "oMLX",
+    "url": "https://github.com/jundot/omlx",
+    "source_ids": [
+      "S258",
+      "S262",
+      "S263"
+    ],
+    "tier": [
+      "X"
+    ],
+    "status": "test",
+    "notes": "Apple unified memory with hot RAM and cold SSD KV tier; separate model/Engram offload; version-specific cache correctness."
   }
 ]
