@@ -84,3 +84,5 @@
 - [Tier 2 qualification: professional GPU and workload campaign](docs/tier2-qualification-2026-12-14.md)
 
 - [Public runtime research: single GPU and Turing alternatives](docs/public-runtime-review-2026-12-14.md)
+
+- [Market Watch and purchase acceptance](docs/market-watch.md)

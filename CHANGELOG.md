@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3 — 2026-12-14 (market intake and procurement risk)
+
+- Add Tier2-first watchlist, strict public listing event ledger, offline deduplication and asking-price screening, manual acceptance checklist, scenario loss calculation and Dot monitoring specification. No live collection or private source publication.
+
 ## 0.6.2 — 2026-12-14 (public runtime source review)
 
 - Pin and review five public upstream repositories; compare RTX3090 long-task summary arms and preserve failures/metric discrepancies. Turing and alternative runtimes remain conditional, no normalized benchmark promotion or purchase qualification.
