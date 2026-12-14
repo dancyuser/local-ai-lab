@@ -47,7 +47,7 @@ def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_p
         c["scenario_ac_w"]=c["nominal_ac_scenario_w"];c["scenario_dc_w"]=c["nominal_dc_scenario_w"]
         c["nominal_ac_scenario_w"]=nominal_ac;c["nominal_dc_scenario_w"]=nominal_dc;c["nominal_hard_blocks"]=nominal_blocks
         c["assumed_gpu_caps_w"]=configured;c["power_profile"]=power_profile;c["psu_rated_dc_w_reference"]=local_compat["psu"]["rated_dc_w"]
-        if len(devices)>multi["max_gpus_by_platform"].get(platform,2):c["hard_blocks"].append("platform_planning_gpu_count_limit")
+        if len(devices)>min(max_gpus,multi["max_gpus_by_platform"].get(platform,2)):c["hard_blocks"].append("platform_planning_gpu_count_limit")
         if screen_upper is not None and (c["scenario_ac_w"] is None or c["scenario_ac_w"][1]>screen_upper):c["hard_blocks"].append("scenario_upper_ac_screen")
         if not allow_alternate_backend and any(g["backend"]!="CUDA" for g in devices):c["hard_blocks"].append("cuda_primary_policy")
         pools=[hw[g["hardware_id"]]["vram_gib"] for g in devices]

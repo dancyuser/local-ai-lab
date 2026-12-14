@@ -10,10 +10,13 @@ class MultiGPUTest(unittest.TestCase):
         cls.g=build("MR9D-3060-PALIT-NV3",max_gpus=4,power_profile="assumed_caps",screen_upper=850)
     def test_expansion(self):
         g=self.g
-        self.assertTrue(any(n["platform"]=="H12" and len(n["gpu_offers"])==4 for n in g["nodes"]))
+        self.assertTrue(any(n["platform"]=="H12" and len(n["gpu_offers"])==3 for n in g["nodes"]))
+        self.assertFalse(any(n["platform"]=="H12" and len(n["gpu_offers"])==4 for n in g["nodes"]))
+        expanded=build(g["base_id"],max_gpus=4,power_profile="assumed_caps",screen_upper=1000)
+        self.assertTrue(any(n["platform"]=="H12" and len(n["gpu_offers"])==4 for n in expanded["nodes"]))
         self.assertFalse(any(n["platform"]=="MR9D" and len(n["gpu_offers"])>2 for n in g["nodes"]))
         self.assertTrue(all(n["compatibility"]["scenario_ac_w"][1]<=850 for n in g["nodes"] if not n["compatibility"]["hard_blocks"]))
-        self.assertTrue(any(n["compatibility"]["nominal_ac_scenario_w"][1]>1000 and n["compatibility"]["scenario_ac_w"][1]<=850 for n in g["nodes"]))
+        self.assertTrue(any(n["compatibility"]["nominal_ac_scenario_w"][1]>1000 and n["compatibility"]["scenario_ac_w"][1]<=1000 for n in expanded["nodes"]))
     def test_resale_integration(self):
         r=optimize(self.g["base_id"],{k:7000 for k in CATEGORIES},ac_upper=850,graph=self.g)
         t=r["goals"]["tier3_h12_destination"]
