@@ -1,5 +1,6 @@
 """Verify immutable normalized evidence and the derived database contract."""
 import argparse, hashlib, json, re, sqlite3
+from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +42,7 @@ def verify(directory, manifest, catalog):
 def check_database(path, manifest):
     if not path.is_file():
         raise ValueError("database missing")
-    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         if db.execute("PRAGMA user_version").fetchone()[0] != manifest["schema_version"]:
             raise ValueError("database schema version mismatch")
         if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or db.execute("PRAGMA foreign_key_check").fetchall():

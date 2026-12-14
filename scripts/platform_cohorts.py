@@ -6,6 +6,7 @@ import json
 import re
 import sqlite3
 from collections import defaultdict
+from contextlib import closing
 from pathlib import Path
 from statistics import median
 
@@ -100,7 +101,7 @@ def discovery_queue(db):
 
 def run(db_path,out):
     out.mkdir(parents=True,exist_ok=True)
-    with sqlite3.connect(f"file:{db_path.resolve()}?mode=ro",uri=True) as db:
+    with closing(sqlite3.connect(db_path.resolve().as_uri()+"?mode=ro",uri=True)) as db:
         rows=list(platform_rows(db))
         if not rows:raise ValueError("empty analytical database")
         write_csv(out/"platform_observations.csv",rows,list(rows[0]))
