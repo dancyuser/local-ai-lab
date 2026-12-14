@@ -5,7 +5,9 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import quote
 from collections import Counter
+from contextlib import closing
 from statistics import median
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "benchmarks/community"
@@ -506,10 +508,15 @@ def legacy_pdf_rows():
 
 def build(snapshot_dir, db_path):
     db_path.parent.mkdir(parents=True,exist_ok=True)
-    tmp=db_path.with_suffix(".tmp")
-    if tmp.exists(): tmp.unlink()
-    db=sqlite3.connect(tmp)
-    try:
+    # Stage on the destination filesystem and close SQLite before publishing.
+    with TemporaryDirectory(prefix=".community-",dir=db_path.parent) as staging:
+        tmp=Path(staging)/"database.sqlite"
+        counts=_build_database(snapshot_dir,tmp)
+        tmp.replace(db_path)
+    return counts
+
+def _build_database(snapshot_dir, path):
+    with closing(sqlite3.connect(path)) as db:
         db.executescript(SCHEMA)
         catalog=sources()
         for s in catalog.values():insert(db,"benchmark_sources",(s["id"],s["url"],s["status"],s.get("license"),dump(s)))
@@ -564,17 +571,10 @@ def build(snapshot_dir, db_path):
         db.commit()
         if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok" or db.execute("PRAGMA foreign_key_check").fetchone():
             raise ValueError("database integrity error")
-        counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("benchmark_sources","systems","benchmark_runs","benchmark_metrics","benchmark_failures","quarantine","marketplace","legacy_benchmarks","discovery_results","paired_experiments","staged_custom_samples")}
-    finally:db.close()
-    tmp.replace(db_path)
-    return counts
+        return {t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("benchmark_sources","systems","benchmark_runs","benchmark_metrics","benchmark_failures","quarantine","marketplace","legacy_benchmarks","discovery_results","paired_experiments","staged_custom_samples")}
 
 def report(db_path,out):
     out.mkdir(parents=True,exist_ok=True)
-    db=sqlite3.connect(db_path)
-    if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
-        db.close()
-        raise ValueError("unsupported database schema; rebuild from snapshots")
     queries={
       "observations":"SELECT * FROM measured_metrics ORDER BY source_id,model,workload,metric,value DESC",
       "gpu_configurations":"SELECT r.id run_id,r.source_id,r.permalink,s.cpu,s.cpu_sockets,s.topology_status,mc.ram_gib,mc.ram_gbps,g.* FROM benchmark_runs r JOIN systems s ON r.system_id=s.id JOIN memory_configs mc ON s.memory_id=mc.id JOIN gpu_devices g ON s.id=g.system_id",
@@ -591,12 +591,18 @@ def report(db_path,out):
       "discovery_results":"SELECT * FROM discovery_results",
       "missingness":"SELECT source_id,COUNT(*) metric_rows,SUM(ram_gib IS NULL) missing_ram,SUM(ram_gbps IS NULL) missing_ram_bw,SUM(actual_tokens IS NULL) missing_actual_context,SUM(quant IS NULL) missing_quant FROM measured_metrics GROUP BY source_id"
     }
-    for name,sql in queries.items():
-        cur=db.execute(sql)
-        with (out/(name+".csv")).open("w",encoding="utf-8",newline="") as f:
-            w=csv.writer(f);w.writerow([x[0] for x in cur.description]);w.writerows(cur)
-    summary={"runs":dict(db.execute("SELECT source_id,COUNT(*) FROM benchmark_runs GROUP BY source_id")),"metrics":db.execute("SELECT COUNT(*) FROM benchmark_metrics").fetchone()[0],"verified_boms":db.execute("SELECT COUNT(*) FROM system_boms WHERE verified=1").fetchone()[0],"verified_market_observations":db.execute("SELECT COUNT(*) FROM marketplace WHERE budget_eligible=1").fetchone()[0],"discovery_rows":db.execute("SELECT COUNT(*) FROM discovery_results").fetchone()[0],"ranking_status":{"gpu_only":"historical scenarios; not full system ROI","full_bom":"blocked until verified BOM","energy":"blocked until measured wall energy and successful tasks","agent_quality":"blocked until comparable task outcomes","upgrade":"blocked until paired verified configurations and costs","long_context":"filter actual_tokens, not allocated context"}}
-    (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8");db.close();return summary
+    with closing(sqlite3.connect(db_path)) as db:
+        if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+            raise ValueError("unsupported database schema; rebuild from snapshots")
+        for name,sql in queries.items():
+            with closing(db.execute(sql)) as rows:
+                with (out/(name+".csv")).open("w",encoding="utf-8",newline="") as f:
+                    writer=csv.writer(f)
+                    writer.writerow([column[0] for column in rows.description])
+                    writer.writerows(rows)
+        summary={"runs":dict(db.execute("SELECT source_id,COUNT(*) FROM benchmark_runs GROUP BY source_id")),"metrics":db.execute("SELECT COUNT(*) FROM benchmark_metrics").fetchone()[0],"verified_boms":db.execute("SELECT COUNT(*) FROM system_boms WHERE verified=1").fetchone()[0],"verified_market_observations":db.execute("SELECT COUNT(*) FROM marketplace WHERE budget_eligible=1").fetchone()[0],"discovery_rows":db.execute("SELECT COUNT(*) FROM discovery_results").fetchone()[0],"ranking_status":{"gpu_only":"historical scenarios; not full system ROI","full_bom":"blocked until verified BOM","energy":"blocked until measured wall energy and successful tasks","agent_quality":"blocked until comparable task outcomes","upgrade":"blocked until paired verified configurations and costs","long_context":"filter actual_tokens, not allocated context"}}
+    (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
+    return summary
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--snapshots",type=Path,default=BASE/"snapshots");p.add_argument("--db",type=Path,default=ROOT/"out/community.sqlite");p.add_argument("--out",type=Path,default=ROOT/"out/community")
