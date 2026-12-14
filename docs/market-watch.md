@@ -26,3 +26,6 @@ Local-only suggested templates: seller key (private), platform, first/last seen,
 
 ## Scan ledger pilot (MW-01)
 See [offline scan ledger contract](market-scan-ledger.md) for local cycle replay, unchanged-listing freshness and aggregate-only daily coverage export. Existing triage CLI and public material event schema remain unchanged. Live acquisition and publication still require acceptance; no automated price promotion.
+
+## Descriptive statistics pilot (MW-02)
+See [market statistics](market-statistics.md) for exact-cohort distributions, sample counts, historical snapshots and matched-listing price changes. Local report only; no verified offers or optimizer promotion.
