@@ -73,6 +73,60 @@ def summary_fields(x):
             result[k] = v
     return result
 
+def sanitize_custom_strata(data):
+    """Recognize request-level numeric layouts without guessing missing hardware or protocol.
+    All output stays in staging, excluded from the performance/price views.
+    """
+    samples=[]
+    def sample(family, index, r, **vals):
+        v={k:number(x) for k,x in vals.items() if number(x) is not None}
+        if not any(k in v for k in ("decode_tps","prefill_tps","ttft_s","total_s")):
+            return
+        finish=r.get("finish_reason",r.get("finish"))
+        if finish in ("stop","length","error","cancelled","abort","timeout"):
+            v["finish_status"]=finish
+        v["schema_family"]=family;v["sample_index"]=str(index)
+        samples.append(v)
+    def engine_request(index,r):
+        if r.get("label")=="warmup" or r.get("measured") is False:return
+        e=r.get("engine");u=r.get("usage")
+        if not isinstance(e,dict) or not isinstance(u,dict):return
+        cache=u.get("prompt_tokens_details") or {}
+        read=number(e.get("prompt_read"))
+        if read is None and number(e.get("prompt_tokens")) is not None and number(e.get("reused")) is not None:
+            read=number(e["prompt_tokens"])-number(e["reused"])
+        ms=number(e.get("prompt_ms"))
+        sample("engine_usage",index,r,actual_tokens=u.get("prompt_tokens"),target_tokens=r.get("expected_prompt_tokens"),read_tokens=read,output_tokens=u.get("completion_tokens"),cached_tokens=cache.get("cached_tokens") if isinstance(cache,dict) else None,decode_tps=e.get("decode_tok_s"),prefill_tps=1000*read/ms if read is not None and read>=0 and ms else None,ttft_s=r.get("client_ttft_s"),total_s=r.get("client_elapsed_s"))
+    def native_request(index,r):
+        if r.get("measured") is not True or r.get("valid") is False:return
+        sample("native_measured",index,r,actual_tokens=r.get("input_tokens"),output_tokens=r.get("output_tokens"),decode_tps=r.get("decode_tps"),prefill_tps=r.get("prompt_tps"),ttft_s=r.get("ttft_s"),total_s=r.get("total_s"))
+    if isinstance(data,list):
+        for i,r in enumerate(data):
+            if not isinstance(r,dict):continue
+            if isinstance(r.get("engine"),dict) and isinstance(r.get("usage"),dict):engine_request(i,r)
+            elif isinstance(r.get("native"),dict) and "measured" in r:native_request(i,r)
+            elif isinstance(r.get("requests"),list):
+                for j,q in enumerate(r["requests"]):
+                    if isinstance(q,dict):
+                        sample("arm_requests",f"{i}/{j}",q,decode_tps=q.get("decode_tps"),prefill_tps=q.get("prefill_tps"),output_tokens=q.get("gen_tokens"),total_s=q.get("wall_s"))
+    elif isinstance(data,dict):
+        runs=data.get("runs")
+        if isinstance(data.get("meta"),dict) and isinstance(runs,list):
+            for i,r in enumerate(runs):
+                if isinstance(r,dict) and r.get("mode")=="nonstream":
+                    sample("meta_nonstream",i,r,actual_tokens=r.get("prompt_tokens_reported"),target_tokens=r.get("target_prompt_tokens"),output_tokens=r.get("completion_tokens_reported"),cached_tokens=r.get("cache_n"),decode_tps=r.get("decode_tok_s"),prefill_tps=r.get("prompt_tok_s"),total_s=r.get("wall_seconds"))
+        elif isinstance(data.get("summary"),dict) and isinstance(runs,dict):
+            for target,rs in runs.items():
+                if not isinstance(rs,list):continue
+                for i,r in enumerate(rs):
+                    if isinstance(r,dict):
+                        sample("summary_runs",f"{target}/{i}",r,actual_tokens=r.get("usage_prompt"),target_tokens=target,output_tokens=r.get("usage_completion"),decode_tps=r.get("gen_tps"),prefill_tps=r.get("prompt_tps"),ttft_s=r.get("ttft_s"),total_s=r.get("total_s"))
+        elif isinstance(data.get("hardware"),dict) and isinstance(data.get("engine"),dict) and isinstance(runs,list):
+            for i,r in enumerate(runs):
+                if isinstance(r,dict) and "config" in r:
+                    sample("config_sweep",i,r,actual_tokens=r.get("prompt_tokens"),decode_tps=r.get("decode_tok_s"),prefill_tps=r.get("prefill_tok_s"))
+    return {"format":"strata-custom-evidence-v1","samples":samples} if samples else None
+
 def sanitize_strata(data):
     if isinstance(data, dict) and isinstance(data.get("machine"), dict) and isinstance(data.get("results"), dict):
         m = data["machine"]
@@ -107,7 +161,7 @@ def sanitize_strata(data):
                 q[k] = pick(r.get(k) or {}, fields)
             out["requests"].append(q)
         return out
-    return None
+    return sanitize_custom_strata(data)
 
 def github_import(s, dest, latest=False):
     repo, ref = s["repository"], s["ref"]
@@ -147,7 +201,7 @@ def github_import(s, dest, latest=False):
             except Exception as e:
                 failures.append({"path":x["path"],"error_type":type(e).__name__})
     out = snapshot(dest, s["id"]+"-"+ref[:12], rows)
-    return {"source":s["id"],"expected":len(files),"downloaded":len(rows),"quarantined":sum("quarantine" in r for r in rows),"failed":failures,"snapshot":str(out)}
+    return {"source":s["id"],"expected":len(files),"downloaded":len(rows),"quarantined":sum("quarantine" in r or (r.get("data") or {}).get("format")=="strata-custom-evidence-v1" for r in rows),"staged_files":sum((r.get("data") or {}).get("format")=="strata-custom-evidence-v1" for r in rows),"failed":failures,"snapshot":str(out)}
 
 def llmspeed_import(s, dest):
     raw = fetch(s["download"])
@@ -194,6 +248,7 @@ CREATE TABLE benchmark_runs(id TEXT PRIMARY KEY, source_id TEXT REFERENCES bench
 CREATE TABLE benchmark_metrics(run_id TEXT REFERENCES benchmark_runs(id), workload TEXT, metric TEXT, value REAL CHECK(value>=0), unit TEXT, sample_n INTEGER, low REAL, high REAL, target_tokens INTEGER, actual_tokens INTEGER, cache_state TEXT, PRIMARY KEY(run_id,workload,metric));
 CREATE TABLE benchmark_failures(run_id TEXT REFERENCES benchmark_runs(id), workload TEXT, status TEXT, count INTEGER);
 CREATE TABLE quarantine(source_id TEXT, source_path TEXT, revision TEXT, blob_sha TEXT, reason TEXT);
+CREATE TABLE staged_custom_samples(source_id TEXT REFERENCES benchmark_sources(id), source_path TEXT, revision TEXT, blob_sha TEXT, sample_index TEXT, schema_family TEXT, actual_tokens REAL, target_tokens REAL, read_tokens REAL, output_tokens REAL, cached_tokens REAL, decode_tps REAL, prefill_tps REAL, ttft_s REAL, total_s REAL, finish_status TEXT, PRIMARY KEY(source_id,source_path,blob_sha,sample_index));
 CREATE TABLE marketplace(id TEXT PRIMARY KEY, price_rub REAL, observed TEXT, budget_eligible INTEGER, decision TEXT, metadata TEXT);
 CREATE TABLE market_gpu_links(market_id TEXT REFERENCES marketplace(id), hardware_id TEXT, PRIMARY KEY(market_id,hardware_id));
 CREATE TABLE gpu_aliases(name TEXT, vram_gib REAL, hardware_id TEXT, PRIMARY KEY(name,vram_gib));
@@ -231,6 +286,11 @@ def normalize(db, row):
         insert(db,"quarantine",(source,path,row["revision"],blob,row["quarantine"]))
         return False
     d = row["data"]
+    if d.get("format")=="strata-custom-evidence-v1":
+        for s in d.get("samples",[]):
+            insert(db,"staged_custom_samples",(source,path,row["revision"],blob,s["sample_index"],s["schema_family"],*(s.get(k) for k in ("actual_tokens","target_tokens","read_tokens","output_tokens","cached_tokens","decode_tps","prefill_tps","ttft_s","total_s","finish_status"))))
+        insert(db,"quarantine",(source,path,row["revision"],blob,"numeric staging only; hardware and protocol not qualified"))
+        return False
     if source=="rigbase" and d.get("format")!="reviewed-v1":
         insert(db,"discovery_results",(rid,source,d.get("source"),dump(d)),True)
         return False
@@ -374,7 +434,7 @@ def build(snapshot_dir, db_path):
         if 'weights-wonders' in catalog:
             rows.extend(legacy_pdf_rows())
         # Prefer explicitly reviewed topology over automatic metadata for same source blob.
-        rows.sort(key=lambda r:(not bool((r.get("data") or {}).get("topology_verified_from_report")), -len(dump(r.get("data") or {}))))
+        rows.sort(key=lambda r:(not bool((r.get("data") or {}).get("topology_verified_from_report")), "quarantine" in r, -len(dump(r.get("data") or {}))))
         for r in rows:
             key=(r["source"],r["path"],r["blob_sha"])
             if r["source"] not in catalog:raise ValueError("unregistered source")
@@ -418,7 +478,7 @@ def build(snapshot_dir, db_path):
         db.commit()
         if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok" or db.execute("PRAGMA foreign_key_check").fetchone():
             raise ValueError("database integrity error")
-        counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("benchmark_sources","systems","benchmark_runs","benchmark_metrics","benchmark_failures","quarantine","marketplace","legacy_benchmarks","discovery_results","paired_experiments")}
+        counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("benchmark_sources","systems","benchmark_runs","benchmark_metrics","benchmark_failures","quarantine","marketplace","legacy_benchmarks","discovery_results","paired_experiments","staged_custom_samples")}
     finally:db.close()
     tmp.replace(db_path)
     return counts
@@ -438,6 +498,7 @@ def report(db_path,out):
       "task_outcomes":"SELECT * FROM measured_metrics WHERE metric IN ('task_success_rate','successful_tasks','task_completion_time','evidence_recall','citation_accuracy','recovery_success') AND evidence_class IN ('A','B') AND status='complete'",
       "failures":"SELECT * FROM benchmark_failures",
       "quarantine":"SELECT * FROM quarantine",
+      "staged_custom_samples":"SELECT * FROM staged_custom_samples",
       "discovery_results":"SELECT * FROM discovery_results",
       "missingness":"SELECT source_id,COUNT(*) metric_rows,SUM(ram_gib IS NULL) missing_ram,SUM(ram_gbps IS NULL) missing_ram_bw,SUM(actual_tokens IS NULL) missing_actual_context,SUM(quant IS NULL) missing_quant FROM measured_metrics GROUP BY source_id"
     }
