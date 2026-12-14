@@ -196,6 +196,27 @@
       "evidence": "https://github.com/LimeChain/vllm/blob/4fd0bd1bf45733a31355d39bf43209c9d6df2e7f/release/limechain-sm86/README.md",
       "source_ids": [],
       "note": "8x3090 DeepSeek-V4-Flash-0731 overlay, 468/468 requests incl warmups; C1 E2E 95.52, C8 330.48 aggregate; 128 generated tokens, screening not quality, KV pool 675237 aggregate, far outside project power envelope."
+    },
+    {
+      "url": "https://github.com/geerlingguy/ai-benchmarks/issues/35",
+      "state": "qualitative_subset",
+      "evidence": "https://github.com/geerlingguy/ai-benchmarks/issues/35",
+      "source_ids": [],
+      "note": "2025 Raspberry Pi CM5 16GB + R9700, Vulkan b61de2b2d: Llama 3.2 3B Q4_K_M pp512 3195.65, tg128 77.54; 13B pp512 10.10, tg128 1.79, anomalous regime needs explanation. Mixed pp+tg not decode; reported power scope unverified."
+    },
+    {
+      "url": "https://github.com/geerlingguy/ai-benchmarks/issues/39",
+      "state": "qualitative_subset",
+      "evidence": "https://github.com/geerlingguy/ai-benchmarks/issues/39#issuecomment-3590332406",
+      "source_ids": [],
+      "note": "2025 3080 Ti Vulkan Pi vs Core Ultra 265K; Llama2 13B Q4_K_M tg128 77.26 vs 76.70, pp512 2347.13 vs 2857.75; desktop gpt-oss OOM at original pp4096. No full artifact/host control, power scope unclear, smaller retry distinct."
+    },
+    {
+      "url": "https://github.com/geerlingguy/ai-benchmarks/issues/40",
+      "state": "qualitative_subset",
+      "evidence": "https://github.com/geerlingguy/ai-benchmarks/issues/40#issuecomment-3619399420",
+      "source_ids": [],
+      "note": "2025 RTX3060 12GB Vulkan Pi vs Core Ultra 265K (different builds 933414c0b/d8c0a7b08): Llama2 13B Q4_K_M tg128 32.79 vs 32.28, pp512 1007.65 vs 1015.72; desktop gpt-oss original long test OOM, reduced test tg128 83.96. Do not suppress failure or infer wall power."
     }
   ]
 }

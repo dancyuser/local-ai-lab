@@ -1,0 +1,19 @@
+{
+  "note": "Hypothetical 8 GB dense decode traffic plus 1 GB KV read per output token, 300 GB/s nominal GPU memory bandwidth, 28 GFLOP/token, 20 TFLOP/s assumed applicable capacity. Not a model or SKU benchmark.",
+  "resources": [
+    {
+      "name": "gpu0_memory",
+      "unit": "byte",
+      "demand_per_output_token": 9000000000,
+      "capacity_per_s": 300000000000,
+      "capacity_basis": "nominal"
+    },
+    {
+      "name": "gpu0_compute",
+      "unit": "flop",
+      "demand_per_output_token": 28000000000,
+      "capacity_per_s": 20000000000000,
+      "capacity_basis": "assumed"
+    }
+  ]
+}

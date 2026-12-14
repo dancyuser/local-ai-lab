@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.5 — 2026-12-14 (prediction pilot)
+
+- Export evidence-scoped feature ledger with explicit blockers, group-aware empirical screening, conditional resource roofline, hybrid main-KV and MoE weight arithmetic, offline llama-bench adapter; review three additional primary issue subsets. No calibrated new-host prediction or purchase approval.
+
 ## 0.5.4 — 2026-12-14 (pilot)
 
 - Add local artifact inspection, conservative memory scenarios, evidence-scoped runtime matrix, exact llama.cpp token-ID retrieval workload, concurrent waves and controlled experiment plan/evaluation. Add offline Strata/Basalt report adapters, wave-level AC integration and two additional exact Strata raw bindings (18 aggregate members). No physical measurement, purchase approval or new-hardware prediction.
