@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-14",
+  "policy": "Historical observed asking prices, not checkout quotes. All candidates fail purchase verification pending stock, compatibility, exact SKU, seller tests, PSU revision/certificate and delivered cost.",
+  "candidates": [
+    {
+      "id": "X99-3060-64",
+      "items": [
+        {
+          "component": "X99-F8 + E5-2673v4 + cooler",
+          "quantity": 1,
+          "unit_rub": 9500,
+          "market_id": "AV-073"
+        },
+        {
+          "component": "16GiB Micron ECC RDIMM",
+          "quantity": 4,
+          "unit_rub": 6999,
+          "market_id": "AV-211"
+        },
+        {
+          "component": "RTX3060 12GB",
+          "quantity": 1,
+          "unit_rub": 26500,
+          "market_id": "AV-241"
+        },
+        {
+          "component": "PSU DeepCool PQ1000G",
+          "quantity": 1,
+          "unit_rub": 11199,
+          "market_id": "RT-004"
+        },
+        {
+          "component": "SSD KC3000 1TB",
+          "quantity": 1,
+          "unit_rub": 24199,
+          "market_id": "RT-006"
+        },
+        {
+          "component": "case/frame",
+          "quantity": 1,
+          "unit_rub": null,
+          "market_id": null
+        },
+        {
+          "component": "shipping and installation",
+          "quantity": 1,
+          "unit_rub": null,
+          "market_id": null
+        },
+        {
+          "component": "wall meter",
+          "quantity": 1,
+          "unit_rub": null,
+          "market_id": null
+        }
+      ]
+    },
+    {
+      "id": "X99-V100-64",
+      "items": [
+        {
+          "component": "X99-F8 + E5-2696v4 + 64GB ECC + cooler",
+          "quantity": 1,
+          "unit_rub": 38000,
+          "market_id": "AV-199"
+        },
+        {
+          "component": "V100 PCIe 16GB",
+          "quantity": 1,
+          "unit_rub": 33999,
+          "market_id": "AV-259"
+        },
+        {
+          "component": "GPU duct/fan and correct power cable",
+          "quantity": 1,
+          "unit_rub": null,
+          "market_id": null
+        },
+        {
+          "component": "PSU DeepCool PQ1000G",
+          "quantity": 1,
+          "unit_rub": 11199,
+          "market_id": "RT-004"
+        },
+        {
+          "component": "SSD KC3000 1TB",
+          "quantity": 1,
+          "unit_rub": 24199,
+          "market_id": "RT-006"
+        },
+        {
+          "component": "case/frame",
+          "quantity": 1,
+          "unit_rub": null,
+          "market_id": null
+        },
+        {
+          "component": "shipping and installation",
+          "quantity": 1,
+          "unit_rub": null,
+          "market_id": null
+        },
+        {
+          "component": "wall meter",
+          "quantity": 1,
+          "unit_rub": null,
+          "market_id": null
+        }
+      ]
+    },
+    {
+      "id": "SP3-3060-128",
+      "items": [
+        {
+          "component": "KRPA-U16 + EPYC7302P",
+          "quantity": 1,
+          "unit_rub": 69500,
+          "market_id": "AV-286"
+        },
+        {
+          "component": "16GiB Micron ECC RDIMM",
+          "quantity": 8,
+          "unit_rub": 6999,
+          "market_id": "AV-211"
+        },
+        {
+          "component": "SP3 cooler",
+          "quantity": 1,
+          "unit_rub": null,
+          "market_id": null
+        },
+        {
+          "component": "RTX3060 12GB",
+          "quantity": 1,
+          "unit_rub": 26500,
+          "market_id": "AV-241"
+        },
+        {
+          "component": "PSU DeepCool PQ1000G",
+          "quantity": 1,
+          "unit_rub": 11199,
+          "market_id": "RT-004"
+        },
+        {
+          "component": "SSD KC3000 1TB",
+          "quantity": 1,
+          "unit_rub": 24199,
+          "market_id": "RT-006"
+        },
+        {
+          "component": "case/frame",
+          "quantity": 1,
+          "unit_rub": null,
+          "market_id": null
+        },
+        {
+          "component": "shipping and installation",
+          "quantity": 1,
+          "unit_rub": null,
+          "market_id": null
+        },
+        {
+          "component": "wall meter",
+          "quantity": 1,
+          "unit_rub": null,
+          "market_id": null
+        }
+      ]
+    }
+  ],
+  "external_builds": [
+    {
+      "source": "https://github.com/sr480/v100/blob/2bd4b3d6db0204d94274288f310fc87514283277/BOM.md",
+      "status": "owner_attested_parts_not_price_verified",
+      "components": [
+        "4x V100 SXM2 16GB",
+        "PLX PEX8748 carrier",
+        "i5-10400",
+        "MSI Z490-A PRO",
+        "32GB DDR4",
+        "512GB NVMe",
+        "FSP HPT2-1650M",
+        "650W host PSU",
+        "2x360mm radiators",
+        "6x Arctic P12 Pro PST",
+        "2020 frame"
+      ],
+      "reported_wall_w": {
+        "loaded_idle": 300,
+        "max": 1000
+      },
+      "notes": "Carrier revision/pinout and purchase prices absent; not a purchase-ready BOM; ECC not established."
+    },
+    {
+      "source": "https://habr.com/ru/articles/1053118/",
+      "status": "historical_author_cost_not_verified",
+      "reported_subtotals_rub": [
+        53000,
+        63000,
+        86000
+      ],
+      "components": [
+        "AM4 B450-A PRO + 5800X or X399-E + 2920X",
+        "64GB 4x16 DDR4",
+        "512GB SSD",
+        "Azerty 1050W",
+        "CMP40HX or V100 16GB"
+      ],
+      "notes": "June 2026 historical prices; excludes small parts, ECC not established, storage below target."
+    }
+  ]
+}

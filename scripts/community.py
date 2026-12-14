@@ -125,6 +125,49 @@ def sanitize_custom_strata(data):
             for i,r in enumerate(runs):
                 if isinstance(r,dict) and "config" in r:
                     sample("config_sweep",i,r,actual_tokens=r.get("prompt_tokens"),decode_tps=r.get("decode_tok_s"),prefill_tps=r.get("prefill_tok_s"))
+    # Explicit second-pass families; keep metrics in staging, never auto-promote.
+    if not samples and isinstance(data,list):
+        for i,r in enumerate(data):
+            if not isinstance(r,dict):continue
+            if {"config","task","prompt_tokens_read","decode_tok_s","prompt_tok_s"} <= r.keys():
+                n=number(r.get("prompt_tokens_read"));cache=number(r.get("prompt_tokens_reused"))
+                sample("p40_config",i,r,actual_tokens=n+cache if n is not None and cache is not None else None,read_tokens=n,cached_tokens=cache,output_tokens=r.get("generated_tokens"),decode_tps=r.get("decode_tok_s"),prefill_tps=r.get("prompt_tok_s"),ttft_s=r.get("ttft_s_client"),total_s=r.get("total_s_client"))
+            elif isinstance(r.get("native"),dict) and r.get("valid") is True and "input_tokens" in r:
+                sample("native_valid",i,r,actual_tokens=r.get("input_tokens"),output_tokens=r.get("output_tokens"),decode_tps=r.get("decode_tps"),prefill_tps=r.get("prompt_tps"),ttft_s=r.get("ttft_s"),total_s=r.get("total_s"))
+            elif r.get("counted") is True and isinstance(r.get("timings"),dict) and isinstance(r.get("usage"),dict):
+                t=r["timings"];u=r["usage"]
+                sample("counted_timings",i,r,actual_tokens=u.get("prompt_tokens"),cached_tokens=t.get("cache_n"),output_tokens=u.get("completion_tokens"),decode_tps=t.get("predicted_per_second"),prefill_tps=t.get("prompt_per_second"),ttft_s=r.get("ttft_s"),total_s=r.get("wall_s"))
+    elif not samples and isinstance(data,dict):
+        for i,r in enumerate(data.get("decode_first_requests_before_calibration") or []):
+            if isinstance(r,dict):
+                sample("precalibration",i,r,actual_tokens=r.get("prompt_tokens"),cached_tokens=r.get("reused"),output_tokens=r.get("generated"),decode_tps=r.get("decode_tok_s"),prefill_tps=r.get("prompt_tok_s"))
+        for i,r in enumerate(data.get("cases") or []):
+            if isinstance(r,dict) and "tool_calls_returned" in r:
+                sample("functional_latency",i,r,total_s=r.get("wall_s"))
+        for i,r in enumerate(data.get("runs") or []):
+            if not isinstance(r,dict):continue
+            if {"session","group","decode_tok_s","prefill_tok_s"} <= r.keys():
+                sample("session_ab",i,r,actual_tokens=r.get("prompt_tokens"),cached_tokens=r.get("reused_tokens"),output_tokens=r.get("output_tokens"),decode_tps=r.get("decode_tok_s"),prefill_tps=r.get("prefill_tok_s"),ttft_s=r.get("ttft_s"),total_s=r.get("elapsed_s"))
+            elif r.get("phase")=="measured" and isinstance(r.get("timing"),dict):
+                t=r["timing"];ms=number(t.get("prompt_ms"));n=number(t.get("prompt_read"))
+                sample("prefill_roofline",i,r,actual_tokens=t.get("prompt_tokens"),read_tokens=n,cached_tokens=t.get("reused"),output_tokens=t.get("generated"),prefill_tps=1000*n/ms if ms and n is not None else None,total_s=r.get("wall_s"))
+            elif r.get("complete") is True and "native_prompt_tokens" in r:
+                sample("rope_recall",i,r,actual_tokens=r.get("native_prompt_tokens"),cached_tokens=r.get("native_reused_tokens"),output_tokens=r.get("output_tokens"),decode_tps=r.get("decode_tps"),prefill_tps=r.get("prefill_tps"),ttft_s=r.get("ttft_s"),total_s=r.get("total_request_s"))
+        for k in ("model/summary.json","combined-final/summary.json"):
+            v=data.get(k) or {}
+            for i,r in enumerate(v.get("results") or []):
+                if isinstance(r,dict) and r.get("passed") is True:
+                    sample("component_model_ab",k+":"+str(i),r,actual_tokens=r.get("prompt_tokens"),output_tokens=r.get("actual_outputs"),decode_tps=r.get("TG"),prefill_tps=r.get("PP"),total_s=r.get("request_wall_s"))
+        for k in ("main_ab","control_ab"):
+            for i,r in enumerate(data.get(k) or []):
+                if isinstance(r,dict) and "arm" in r:
+                    sample("split_ab",k+":"+str(i)+":decode",r,decode_tps=r.get("decode"))
+                    for n in ("3500","9000","29000"):
+                        if "pf_"+n in r:sample("split_ab",k+":"+str(i)+":pf_"+n,r,prefill_tps=r["pf_"+n])
+        for i,r in enumerate(data.get("records") or []):
+            if isinstance(r,dict) and r.get("http")==200 and not r.get("error") and "predicted_tps" in r:
+                # TTFT unit is ambiguous in source summary; do not import it.
+                sample("http_record",i,r,actual_tokens=r.get("prompt_tokens"),target_tokens=r.get("target_tokens"),cached_tokens=r.get("reused_tokens"),output_tokens=r.get("completion_tokens"),decode_tps=r.get("predicted_tps"),prefill_tps=r.get("prompt_tps"),total_s=r.get("wall_s"))
     return {"format":"strata-custom-evidence-v1","samples":samples} if samples else None
 
 def sanitize_strata(data):
@@ -202,6 +245,47 @@ def github_import(s, dest, latest=False):
                 failures.append({"path":x["path"],"error_type":type(e).__name__})
     out = snapshot(dest, s["id"]+"-"+ref[:12], rows)
     return {"source":s["id"],"expected":len(files),"downloaded":len(rows),"quarantined":sum("quarantine" in r or (r.get("data") or {}).get("format")=="strata-custom-evidence-v1" for r in rows),"staged_files":sum((r.get("data") or {}).get("format")=="strata-custom-evidence-v1" for r in rows),"failed":failures,"snapshot":str(out)}
+
+def v100_matrix_import(s, dest):
+    import io
+    repo,ref,path=s["repository"],s["ref"],s["path"]
+    raw=fetch(f"https://raw.githubusercontent.com/{repo}/{ref}/{quote(path,safe='/')}")
+    blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+    if blob!=s["blob_sha"]:
+        raise ValueError("matrix blob mismatch")
+    reader=csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+    required={"model","quant","vllm_version","torch_cuda","gpu","tp","max_model_len","users","mode","mtp","config","tok_s_per_user","tok_s_aggregate","result_path","notes"}
+    if not required <= set(reader.fieldnames or []):raise ValueError("matrix schema")
+    rows=[];seen=set();duplicate=0
+    for i,x in enumerate(reader,2):
+        if x["gpu"]!="V100-32GB" or not x["model"] or not x["result_path"]:
+            raise ValueError("unknown matrix hardware or provenance")
+        sig=digest(x)
+        if sig in seen:
+            duplicate+=1;continue
+        seen.add(sig)
+        tp=number(x["tp"])
+        if tp is not None and (tp not in (1,2,4,8)):raise ValueError("unexpected TP")
+        users=number(x["users"])
+        if not users:raise ValueError("unknown concurrency")
+        notes=x.get("notes","")
+        quality="suspect" if re.search(r"quality\s*=\s*suspect",notes,re.I) else "failed" if re.search(r"quality\s*=\s*fail|exactness\s*=\s*fail",notes,re.I) else "not_independently_verified"
+        d={"format":"reviewed-v1","engine":"vllm","engine_version":x["vllm_version"],
+           "model":x["model"],"quant":x["quant"],"context_tokens":number(x["max_model_len"]),
+           "gpus":[{"name":"Tesla V100 SXM2 32GB","vram_gib":32} for _ in range(int(tp or 0))],
+           "protocol":"v100-matrix; "+x["mode"]+"; users="+x["users"]+"; mtp="+x["mtp"]+"; "+x["config"],
+           "evidence_class":"B","status":"reported" if quality=="not_independently_verified" and tp is not None else "quality_or_topology_unqualified",
+           "original_url":f"https://github.com/{repo}/blob/{ref}/{path}#L{i}",
+           "campaign_id":"v100-matrix:"+x["result_path"],"primary_experiment_id":None,
+           "notes":"8-card SXM2/NVLink lab; TP active subset, host CPU/RAM unknown. "+x["torch_cuda"]+"; "+x["config"]+"; "+x["result_path"]+"; "+quality+". Distinct matrix cell, not independent rig. TTFT cache regimes kept separate. "+notes[:500],
+           "metrics":[]}
+        for col,key,unit in (("tok_s_per_user","per_stream_decode","tok/s"),("tok_s_aggregate","aggregate_decode","tok/s"),("ttft_s","ttft_reported","s"),("ttft_prefix_hit_s","ttft_prefix_hit","s"),("ttft_fa_cold_s","ttft_cold","s"),("memory_gb","reported_memory_gb","GB")):
+            val=number(x.get(col))
+            if val is not None:d["metrics"].append({"workload":"matrix_users_"+x["users"],"metric":key,"value":val,"unit":unit})
+        if not d["metrics"]:continue
+        rows.append({"source":s["id"],"repository":repo,"revision":ref,"path":path+"#row-"+str(i),"blob_sha":sig,"data":d})
+    out=snapshot(dest,s["id"]+"-"+ref[:12],rows)
+    return {"source":s["id"],"expected":reader.line_num-1,"downloaded":len(rows),"exact_duplicate_rows":duplicate,"quarantined":sum(r["data"]["status"]!="reported" for r in rows),"failed":[],"snapshot":str(out),"upstream_blob_sha":blob}
 
 def llmspeed_import(s, dest):
     raw = fetch(s["download"])
@@ -351,7 +435,7 @@ def normalize(db, row):
     scope="descriptive_only" if not (artifact_revision and version and protocol and status=="complete") else "protocol_candidate"
     if evidence in ("D","E"):
         scope="claim_or_estimate"
-    insert(db,"benchmark_runs",(rid,source,path,blob,row["revision"],permalink,sysid,aid,eid,date,protocol,dump(kv) if isinstance(kv,(dict,list)) else kv,number(ctx),think,evidence,status,scope,dump({"provenance":row.get("repository"),"reported_topology":d.get("topology_verified_from_report"),"hardware_verified":False,"notes":d.get("notes"),"legacy_ids":d.get("legacy_ids")})))
+    insert(db,"benchmark_runs",(rid,source,path,blob,row["revision"],permalink,sysid,aid,eid,date,protocol,dump(kv) if isinstance(kv,(dict,list)) else kv,number(ctx),think,evidence,status,scope,dump({"provenance":row.get("repository"),"reported_topology":d.get("topology_verified_from_report"),"hardware_verified":False,"notes":d.get("notes"),"legacy_ids":d.get("legacy_ids"),"campaign_id":d.get("campaign_id"),"primary_experiment_id":d.get("primary_experiment_id")})))
     if d.get("format")=="reviewed-v1":
         for m in d.get("metrics",[]):
             metric(db,rid,m["workload"],m["metric"],m["value"],m.get("unit","tok/s"),m.get("target_tokens"),m.get("actual_tokens"),m.get("cache_state"))
@@ -512,14 +596,14 @@ def report(db_path,out):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--snapshots",type=Path,default=BASE/"snapshots");p.add_argument("--db",type=Path,default=ROOT/"out/community.sqlite");p.add_argument("--out",type=Path,default=ROOT/"out/community")
     sub=p.add_subparsers(dest="cmd",required=True)
-    refresh=sub.add_parser("refresh");refresh.add_argument("--source",choices=["basalt","strata","llm-speed","rigbase","all"],default="all");refresh.add_argument("--latest",action="store_true",help="Resolve a new upstream commit explicitly; old snapshots remain immutable")
+    refresh=sub.add_parser("refresh");refresh.add_argument("--source",choices=["basalt","strata","llm-speed","rigbase","v100-vllm-matrix","all"],default="all");refresh.add_argument("--latest",action="store_true",help="Resolve a new upstream commit explicitly; old snapshots remain immutable")
     sub.add_parser("build");sub.add_parser("report")
     a=p.parse_args()
     if a.cmd=="refresh":
         results=[]
         for s in sources().values():
-            if s["status"]!="adapter" or a.source not in ("all",s["id"]):continue
-            try:results.append(github_import(s,a.snapshots,a.latest) if s.get("kind")=="github_tree" else rigbase_import(s,a.snapshots) if s["id"]=="rigbase" else llmspeed_import(s,a.snapshots))
+            if s["status"] not in ("adapter","matrix_adapter") or a.source not in ("all",s["id"]):continue
+            try:results.append(v100_matrix_import(s,a.snapshots) if s["id"]=="v100-vllm-matrix" else github_import(s,a.snapshots,a.latest) if s.get("kind")=="github_tree" else rigbase_import(s,a.snapshots) if s["id"]=="rigbase" else llmspeed_import(s,a.snapshots))
             except Exception as e:results.append({"source":s["id"],"failed":[{"error_type":type(e).__name__}]})
         print(json.dumps(results,indent=2));a.out.mkdir(parents=True,exist_ok=True);(a.out/"refresh-manifest.json").write_text(json.dumps(results,indent=2)+"\n")
         return 2 if any(x["failed"] for x in results) else 0

@@ -19,6 +19,7 @@ jobs:
       - run: python3 scripts/community.py build
       - run: python3 scripts/community.py report
       - run: python3 scripts/platform_cohorts.py
+      - run: python3 scripts/qualification.py
       - uses: actions/upload-artifact@v4
         with:
           name: community-seed-analysis
@@ -36,6 +37,7 @@ jobs:
       - run: python3 scripts/community.py build
       - run: python3 scripts/community.py report
       - run: python3 scripts/platform_cohorts.py
+      - run: python3 scripts/qualification.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

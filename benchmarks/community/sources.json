@@ -227,5 +227,103 @@
     "url": "https://weightsandwonders.com/static/files/gpu-tier-list-qwen-4-35b-test-sheet.pdf",
     "status": "legacy_adapter",
     "limitations": "S251 existing 107 metrics only; not new independent observations; direct PDF inaccessible previously; user supplied original."
+  },
+  {
+    "id": "v100-vllm-matrix",
+    "url": "https://github.com/KumphanartDansiri/v100-vllm-2026",
+    "repository": "KumphanartDansiri/v100-vllm-2026",
+    "ref": "295b5bd547edb07c9de0b58b7c98aaacfac8ec30",
+    "path": "data/benchmark_matrix.csv",
+    "blob_sha": "03d5dd4150c06c86efafd3751dc84589005bfea6",
+    "status": "matrix_adapter",
+    "license": "not confirmed; numeric facts only; no raw redistribution",
+    "priority": 0,
+    "limitations": "Single 8x V100 SXM2 32GB NVLink host; TP subset per row; custom plugin and quality flags; raw evidence in companion repo, not independently rerun."
+  },
+  {
+    "id": "v100-skinny",
+    "url": "https://github.com/dnv2003/v100-skinny",
+    "repository": "dnv2003/v100-skinny",
+    "ref": "5b589c0dc81223e0ba65bcb3e755874723f8b515",
+    "status": "reviewed_subset",
+    "priority": 0,
+    "limitations": "4x SXM2 16GB TP4; separate checkpoint and engine for 5090 comparison; reported domain cells and one math question only; no native FP4."
+  },
+  {
+    "id": "sr480-v100",
+    "url": "https://github.com/sr480/v100",
+    "repository": "sr480/v100",
+    "ref": "2bd4b3d6db0204d94274288f310fc87514283277",
+    "status": "reviewed_bom",
+    "priority": 0,
+    "limitations": "Four SXM2 16GB with PLX carrier, liquid cooling and dual PSUs; owner wall draw, no full throughput protocol; no verified prices."
+  },
+  {
+    "id": "habr-budget-1053118",
+    "url": "https://habr.com/ru/articles/1053118/",
+    "status": "reviewed_bom",
+    "priority": 0,
+    "limitations": "June author prices; graphs not raw CSV; CPU+RAM changes confounded; ECC not established; incomplete purchase basket."
+  },
+  {
+    "id": "puget-r9700",
+    "url": "https://www.pugetsystems.com/labs/articles/amd-radeon-ai-pro-r9700-dual-gpu-ai-inference-performance/",
+    "status": "reviewed_subset",
+    "priority": 1,
+    "limitations": "Corrected bare-metal September test, GPU power only; host link generation stated as Gen5 despite WRX80 platform; verify actual negotiated link."
+  },
+  {
+    "id": "tech2wild-qwen4",
+    "repository": "tonyd2wild/Qwen4-35B-A3B-RTX3090",
+    "ref": "19450f3cfe41848ab8003343b35eef4c44aeafc2",
+    "url": "https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090",
+    "status": "reviewed_subset",
+    "priority": 1,
+    "limitations": "Owner/maintainer report. No independent execution. Separate workload, artifacts, runtime profiles and allocated vs filled context; shared campaign may appear in companion repositories."
+  },
+  {
+    "id": "tech2wild-flashnext",
+    "repository": "tonyd2wild/Qwen38-Flash-Next-4x3090",
+    "ref": "2d1c12b8b12f654881e3f26f8f2c1d15ef9f274f",
+    "url": "https://github.com/tonyd2wild/Qwen38-Flash-Next-4x3090",
+    "status": "reviewed_subset",
+    "priority": 1,
+    "limitations": "Owner/maintainer report. No independent execution. Separate workload, artifacts, runtime profiles and allocated vs filled context; shared campaign may appear in companion repositories."
+  },
+  {
+    "id": "tech2wild-qwen27",
+    "repository": "tonyd2wild/Qwen3.8-27B-SGLang-vs-vLLM-2x3090",
+    "ref": "0dc0f7c3a059f93d5756c99ba3e17556e572cefd",
+    "url": "https://github.com/tonyd2wild/Qwen3.8-27B-SGLang-vs-vLLM-2x3090",
+    "status": "reviewed_subset",
+    "priority": 1,
+    "limitations": "Owner/maintainer report. No independent execution. Separate workload, artifacts, runtime profiles and allocated vs filled context; shared campaign may appear in companion repositories."
+  },
+  {
+    "id": "kr4ckhe4d-r9700",
+    "repository": "kr4ckhe4d/local-llm-benchmarks",
+    "ref": "7294d41b4ad45d98ec4e1dba005b1b18f8c695ad",
+    "url": "https://github.com/kr4ckhe4d/local-llm-benchmarks",
+    "status": "reviewed_subset",
+    "priority": 1,
+    "limitations": "Owner/maintainer report. No independent execution. Separate workload, artifacts, runtime profiles and allocated vs filled context; shared campaign may appear in companion repositories."
+  },
+  {
+    "id": "mininmaxim-r9700",
+    "repository": "mininmaxim/vllm",
+    "ref": "206ddda05aee85e270435cd3f558029135338d29",
+    "url": "https://github.com/mininmaxim/vllm",
+    "status": "reviewed_subset",
+    "priority": 1,
+    "limitations": "Owner/maintainer report. No independent execution. Separate workload, artifacts, runtime profiles and allocated vs filled context; shared campaign may appear in companion repositories."
+  },
+  {
+    "id": "arcane-b70",
+    "repository": "steveseguin/b70-optimization-lab",
+    "ref": "77419ef1434ebc3e3bc0f7fae073146dc39372dd",
+    "url": "https://github.com/steveseguin/b70-optimization-lab",
+    "status": "reviewed_subset",
+    "priority": 1,
+    "limitations": "Owner/maintainer report. No independent execution. Separate workload, artifacts, runtime profiles and allocated vs filled context; shared campaign may appear in companion repositories."
   }
 ]

@@ -16,3 +16,5 @@ jobs:
       - run: python3 scripts/community.py build
       - run: python3 scripts/community.py report
       - run: python3 scripts/platform_cohorts.py
+
+      - run: python3 scripts/qualification.py
