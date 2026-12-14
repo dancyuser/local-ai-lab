@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.4 — 2026-12-14 (architecture stabilization)
+
+- Align operational docs with ADR 0008; preserve historical backlog and scenarios. Add decision index, agent rules, research checkpoint, eight linked Issues with acceptance criteria and offline cross-registry policy checks. No new market observations, benchmarks or purchase approval.
+
 ## 0.6.3 — 2026-12-14 (market intake and procurement risk)
 
 - Add Tier2-first watchlist, strict public listing event ledger, offline deduplication and asking-price screening, manual acceptance checklist, scenario loss calculation and Dot monitoring specification. No live collection or private source publication.

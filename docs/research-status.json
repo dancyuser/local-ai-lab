@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "checkpoint": "2026-12-14",
+  "baseline_ref": "ffe7c247a7b0fb96e81ba9ab9ddd509e387a6f4f",
+  "status_scope": "Dated checkpoint only; GitHub Issues track live task state. Dependencies gate completion, not parallel starts.",
+  "policy": "decisions/0008-tier2-first.md",
+  "workstreams": [
+    {
+      "id": "MW-01",
+      "issue": 23,
+      "priority": "P0",
+      "domain": "market",
+      "state": "in_progress",
+      "depends_on": [],
+      "evidence": [
+        "docs/market-watch.md",
+        "marketplace/watch/README.md"
+      ],
+      "acceptance": "Two real consecutive scans; separate last-seen and event history; coverage, failures, privacy-safe daily PR; verified hourly schedule."
+    },
+    {
+      "id": "MW-02",
+      "issue": 24,
+      "priority": "P1",
+      "domain": "market",
+      "state": "pending",
+      "depends_on": [
+        "MW-01"
+      ],
+      "evidence": [
+        "scripts/market_watch.py",
+        "procurement/optimizer-inputs-2026-12-14.json"
+      ],
+      "acceptance": "Reproducible exact-SKU aggregates with freshness and sample counts; qualified delivered quotes explicitly promoted to optimizer."
+    },
+    {
+      "id": "EV-01",
+      "issue": 25,
+      "priority": "P0",
+      "domain": "evidence",
+      "state": "in_progress",
+      "depends_on": [],
+      "evidence": [
+        "benchmarks/community/primary-reviews-stage2.json",
+        "benchmarks/community/raw-bindings-stage2.json",
+        "benchmarks/community/snapshot-lock.json"
+      ],
+      "acceptance": "Disposition of all 81 URLs and 64 raw files; explicit unresolved cases, provenance, experiment identity and lock replay."
+    },
+    {
+      "id": "RT-01",
+      "issue": 26,
+      "priority": "P1",
+      "domain": "runtime",
+      "state": "in_progress",
+      "depends_on": [
+        "EV-01",
+        "LAB-01"
+      ],
+      "evidence": [
+        "docs/public-runtime-review-2026-12-14.md",
+        "compatibility/runtime-optimizations.json"
+      ],
+      "acceptance": "Exact artifact/runtime comparisons, separate cache, placement and quality semantics; explicit unsupported cases."
+    },
+    {
+      "id": "LAB-01",
+      "issue": 27,
+      "priority": "P0",
+      "domain": "physical_lab",
+      "state": "blocked",
+      "depends_on": [],
+      "evidence": [
+        "docs/lab-v3-2026-12-14.md",
+        "docs/tier2-qualification-2026-12-14.md"
+      ],
+      "acceptance": "Local inventory, circuit review, reproducible own baseline reports with quality and AC coverage; blocked tests explicit.",
+      "blocker": "Local hardware access, operator participation and electrical qualification required."
+    },
+    {
+      "id": "BOM-01",
+      "issue": 28,
+      "priority": "P0",
+      "domain": "procurement",
+      "state": "in_progress",
+      "depends_on": [
+        "MW-02",
+        "LAB-01",
+        "EV-01",
+        "RT-01"
+      ],
+      "evidence": [
+        "docs/bom-optimizer-2026-12-14.md",
+        "docs/tier2-first-2026-12-14.md",
+        "docs/lifecycle-resale-2026-12-14.md"
+      ],
+      "acceptance": "Complete <=100k pre-purchase candidate or explicit infeasibility, two-GPU path and all hard gates; physical acceptance separate."
+    },
+    {
+      "id": "PRD-01",
+      "issue": 29,
+      "priority": "P1",
+      "domain": "prediction_lifecycle",
+      "state": "in_progress",
+      "depends_on": [
+        "EV-01",
+        "LAB-01",
+        "MW-02"
+      ],
+      "evidence": [
+        "docs/performance-prediction-2026-12-14.md",
+        "docs/lifecycle-resale-2026-12-14.md"
+      ],
+      "acceptance": "Group-held-out calibration and abstention, real energy/resale evidence and joint cost/time model."
+    },
+    {
+      "id": "UI-01",
+      "issue": 30,
+      "priority": "P2",
+      "domain": "reporting",
+      "state": "pending",
+      "depends_on": [
+        "MW-02",
+        "EV-01",
+        "BOM-01"
+      ],
+      "evidence": [
+        "docs/methodology.md"
+      ],
+      "acceptance": "Reproducible derived reports from canonical registries/SQLite; no duplicate truth or private data."
+    }
+  ]
+}
