@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-14",
+  "source_ids": [
+    "S275",
+    "S276",
+    "S277",
+    "S278",
+    "S279",
+    "S281"
+  ],
+  "scope": "Secondary discovery only, no imported independent metrics, no bulk license confirmed.",
+  "methodology": {
+    "reported_rows": 108,
+    "reported_sources": 9,
+    "reported_calibration_rows": 94,
+    "reported_median_gap_pct": 13,
+    "reported_within_25_pct": 78,
+    "independent_holdout_verified": false,
+    "default_context_tokens": 8192,
+    "scope": "short single-user decode estimates, not long context or speculative/batched throughput"
+  },
+  "primary_candidates": [
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/15013",
+      "backend": "CUDA",
+      "state": "primary_review_pending_or_existing_overlap_check",
+      "independent_runs_added": 0
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/10879",
+      "backend": "Vulkan",
+      "state": "primary_review_pending_or_existing_overlap_check",
+      "independent_runs_added": 0
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/15021",
+      "backend": "HIP",
+      "state": "primary_review_pending_or_existing_overlap_check",
+      "independent_runs_added": 0
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+      "backend": "Metal",
+      "state": "primary_review_pending_or_existing_overlap_check",
+      "independent_runs_added": 0
+    },
+    {
+      "url": "https://github.com/XiongjieDai/GPU-Benchmarks-on-LLM-Inference",
+      "backend": "CUDA",
+      "state": "primary_review_pending_or_existing_overlap_check",
+      "independent_runs_added": 0
+    }
+  ],
+  "builds": [
+    {
+      "id": "FJALLBO",
+      "source_id": "S277",
+      "primary_source_id": "S281",
+      "gpu_pools_gib": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "ram_gib_reported": 128,
+      "storage_tb_reported": 2,
+      "platform": "WRX80E-SAGE + 3955WX",
+      "psu_rated_dc_w": 1500,
+      "nominal_gpu_w_sum": 1400,
+      "owner_paid_usd_reported": 4300,
+      "site_estimate_usd": 6486,
+      "site_parts_sum_claim_usd": 6686,
+      "displayed_parts_sum_usd": 6686,
+      "actual_ac_w": null,
+      "verified_bom": false,
+      "notes": "Displayed line items sum 6686; site heading 6486 and another note attributes 6486 to builder while body says 4300. Preserve conflict; no ruble conversion or verified transaction."
+    },
+    {
+      "id": "PHOENIX",
+      "source_id": "S278",
+      "gpu_pools_gib": [
+        12
+      ],
+      "ram_gib_reported": 32,
+      "storage_tb_reported": 1,
+      "platform": "GA-H87M-D3H + i7-4790",
+      "ram_type_reference": "DDR3",
+      "psu_rated_dc_w": 600,
+      "site_estimate_usd": 638,
+      "actual_ac_w": null,
+      "verified_bom": false,
+      "notes": "Original listing memory type corrected by publisher; M.2 adapter/boot and whole system cost not established. Does not meet project 64GiB initial RAM."
+    }
+  ]
+}

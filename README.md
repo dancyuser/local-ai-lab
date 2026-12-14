@@ -70,3 +70,5 @@
 - [Performance prediction pilot: feature ledger, roofline, grouped validation and native llama-bench](docs/performance-prediction-2026-12-14.md)
 
 - [BOM optimizer v1 and upstream integration](docs/bom-optimizer-2026-12-14.md)
+
+- [Compatibility, interconnect and staged upgrade graph](docs/compatibility-upgrades-2026-12-14.md)

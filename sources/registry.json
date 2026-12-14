@@ -2201,5 +2201,82 @@
     "status": "primary_read",
     "reviewed": "2026-12-14",
     "note": "Built-in A100/H100/MI300X/Gaudi/TPU/etc profiles, not our X99/SP3 GPU combinations. Do not substitute a datacenter profile."
+  },
+  {
+    "id": "S271",
+    "url": "https://github.com/xrosslink-labs/Open-NVHS-Bridge/blob/a3f7872925b17df57a462dfa49c0fb497952c7af/README.md",
+    "status": "primary_read",
+    "note": "Rev2A open hardware A100 PCIe bridge, 40.64 mm pitch, 100 GB/s per direction per bridge nominal; GA102 only theoretical. Three bridges for 600 GB/s bidirectional. No measured Rev2A throughput.",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S272",
+    "url": "https://github.com/xrosslink-labs/Open-NVHS-Bridge/blob/a3f7872925b17df57a462dfa49c0fb497952c7af/docs/SIGNAL_INTEGRITY.md",
+    "status": "primary_read",
+    "note": "Rev2A simulated 50 Gb/s, worst COM 5.7/5.3 dB; earlier four-layer prototype author reports 25 worked, 50 failed. Simulation not physical validation.",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S273",
+    "url": "https://github.com/xrosslink-labs/Open-NVHS-Bridge/blob/a3f7872925b17df57a462dfa49c0fb497952c7af/fab/FABRICATION.md",
+    "status": "primary_read",
+    "note": "Specified stackup and via process, CAM review required; do not treat as generic bridge or approved fabrication.",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S274",
+    "url": "https://github.com/xrosslink-labs/Open-NVHS-Bridge/blob/a3f7872925b17df57a462dfa49c0fb497952c7af/NOTICE",
+    "status": "primary_read",
+    "note": "CERN-OHL-S-2.0 hardware, CC-BY-4.0 docs, silkscreen marking obligation; no warranty. No design files copied.",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S275",
+    "url": "https://www.llamabuilds.ai/methodology",
+    "status": "secondary_read",
+    "note": "Updated 2026-10-14; 108 rows/9 sources, 94 single-GPU calibration rows, self-reported median 13% gap and 78% within 25%; independent holdout not established. Short decode, 8K default, fixed offload assumptions, no speculation/batch/prefill predictor.",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S276",
+    "url": "https://www.llamabuilds.ai/benchmarks",
+    "status": "secondary_read",
+    "note": "108 sourced/marked proxy rows; original CUDA/Vulkan/HIP/Apple discussions and historic RunPod reports. Secondary discovery only, no bulk ingestion or license assumption.",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S277",
+    "url": "https://www.llamabuilds.ai/builds/local-ai-workstation-4x-nvidia-3090-ikea",
+    "status": "secondary_read",
+    "note": "FJALLBO 4x3090, WRX80/3955WX, 128 GB, 2 TB, HX1500i; owner ~4300 USD versus site 6486 USD and conflicting parts-sum note. Four 350 W GPUs, no measured AC. Not eligible under project nominal power scenario.",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S278",
+    "url": "https://www.llamabuilds.ai/builds/local-ai-pc-old-gaming-pc-3060-12gb",
+    "status": "secondary_read",
+    "note": "Phoenix i7-4790/H87, 32GB DDR3 (corrected source), 3060, 1TB NVMe, 600W PSU, historical USD estimate 638, no verified long-context or boot path.",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S279",
+    "url": "https://www.llamabuilds.ai/guides/multi-gpu-strata-for-local-ai",
+    "status": "secondary_read",
+    "note": "Mixed same-vendor GPU and expert-helper discussion, cites Strata/Maya primary sources; no transfer of measured performance or mixed-backend support.",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S280",
+    "url": "https://servers.asus.com/products/detail/overview/KRPA-U16",
+    "status": "primary_read",
+    "note": "Manufacturer confirms special PCIe4 x24 split via ASUS butterfly accessory; six onboard OCuLink links, six additional via riser. Not equivalent to ordinary GPU x16 sockets.",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S281",
+    "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ng0nia/4x_3090_local_ai_workstation/",
+    "status": "identified",
+    "note": "Original FJALLBO link located; complete component/price verification and AC evidence pending. Do not duplicate secondary build.",
+    "reviewed": "2026-12-14"
   }
 ]

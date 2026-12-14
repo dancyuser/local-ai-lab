@@ -1,0 +1,147 @@
+{
+  "scope": "Reference specification only; never physical fit approval",
+  "boards": [
+    {
+      "id": "H112",
+      "socket": "LGA2011-3",
+      "sockets": 1,
+      "dimm_slots": 8,
+      "ram_max_gib": 256,
+      "channels": 4,
+      "rdimm_support": null,
+      "ordinary_gpu_slots_max": null,
+      "pcie_options_reported": [
+        {
+          "gen": 3,
+          "width": null,
+          "count": 2,
+          "scope": "retailer physical connectors; simultaneous electrical modes unknown"
+        }
+      ],
+      "source_ids": [
+        "S218"
+      ],
+      "notes": "PCB revision unknown; no verified lane budget or ECC. Do not assume 2x16."
+    },
+    {
+      "id": "H52",
+      "socket": "LGA2011-3",
+      "sockets": 1,
+      "dimm_slots": 8,
+      "ram_max_gib": 256,
+      "channels": 4,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": 2,
+      "pcie_options_reported": [
+        {
+          "gen": 3,
+          "width": 16,
+          "count": 2,
+          "scope": "vendor advertised; simultaneity, NVMe sharing and clearance unverified"
+        },
+        {
+          "gen": 3,
+          "width": 4,
+          "count": 1,
+          "scope": "not counted as full GPU slot"
+        }
+      ],
+      "source_ids": [
+        "S152",
+        "S158"
+      ],
+      "notes": "Exact revision and BIOS unknown. DIMM type and actual ECC require testing."
+    },
+    {
+      "id": "H58",
+      "socket": "LGA2011-3",
+      "sockets": 2,
+      "dimm_slots": 8,
+      "ram_max_gib": 512,
+      "channels": 8,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": 3,
+      "pcie_options_reported": [
+        {
+          "gen": 3,
+          "width": 16,
+          "count": 3,
+          "scope": "dual CPU vendor reference, physical population unverified"
+        },
+        {
+          "gen": 3,
+          "width": 8,
+          "count": 3,
+          "scope": "dual CPU; NUMA and mapping unverified"
+        }
+      ],
+      "source_ids": [
+        "S156",
+        "S157"
+      ],
+      "notes": "Dual socket not approved by default; no inference of eight populated channels."
+    },
+    {
+      "id": "H43",
+      "socket": "SP3",
+      "sockets": 1,
+      "dimm_slots": 16,
+      "ram_max_gib": null,
+      "channels": 8,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": null,
+      "pcie_options_reported": [
+        {
+          "gen": 4,
+          "width": 16,
+          "count": 1,
+          "scope": "special x24 branch via butterfly card only; not ordinary slot"
+        },
+        {
+          "gen": 4,
+          "width": 8,
+          "count": 1,
+          "scope": "same special x24 branch; not independent ordinary GPU socket"
+        }
+      ],
+      "source_ids": [
+        "S139",
+        "S280"
+      ],
+      "notes": "EEB 305x330; mixed PCIe Gen3/4, shared links and riser constraints. Exact ordinary slot map not yet encoded. 2133 DIMM clock/QVL unverified; no proof 16 DIMMs work at selected rate."
+    }
+  ],
+  "psu": {
+    "offer": "RT-004",
+    "rated_dc_w": 1000,
+    "eps_connectors_reported": 2,
+    "pcie_6p2_connectors_reported": 4,
+    "independent_pcie_cables": null,
+    "source_scope": "retailer archive",
+    "notes": "No adapter wiring or independent cable assumptions; validate PSU revision and load/transients."
+  },
+  "bridge": {
+    "id": "OPEN-NVHS-REV2A",
+    "source_ids": [
+      "S271",
+      "S272",
+      "S273",
+      "S274"
+    ],
+    "pitch_mm": 40.64,
+    "lane_gbps": 50,
+    "per_bridge_one_direction_gbs": 100,
+    "a100_full_bridge_count": 3,
+    "evidence": "simulated_only_rev2a",
+    "target": "A100 PCIe",
+    "theoretical_only": [
+      "RTX 3090",
+      "RTX A5000",
+      "RTX A6000"
+    ],
+    "measured_p2p_gbs": null,
+    "price_rub": null,
+    "license": "CERN-OHL-S-2.0",
+    "purchase_ready": false
+  }
+}
