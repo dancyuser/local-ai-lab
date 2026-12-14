@@ -15,3 +15,24 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: python3 scripts/community.py build
       - run: python3 scripts/community.py report
+      - name: Full pinned community intake (initial qualification)
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/community-benchmark-pipeline'
+        id: community_refresh
+        continue-on-error: true
+        run: |
+          mkdir -p out/import-snapshots
+          cp benchmarks/community/snapshots/*.jsonl out/import-snapshots/
+          python3 scripts/community.py --snapshots out/import-snapshots refresh --source all
+      - name: Analyze downloaded data
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/community-benchmark-pipeline'
+        run: |
+          python3 scripts/community.py --snapshots out/import-snapshots build
+          python3 scripts/community.py report
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request' && github.head_ref == 'feature/community-benchmark-pipeline'
+        with:
+          name: community-initial-qualification
+          path: out/
+      - name: Report incomplete network intake
+        if: steps.community_refresh.outcome == 'failure'
+        run: echo 'Network intake incomplete; inspect refresh-manifest.json. Offline validation is independent.'
