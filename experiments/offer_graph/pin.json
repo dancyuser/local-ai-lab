@@ -1,0 +1,10 @@
+{
+  "commit": "611e483f74a3d9ec4943eb3ef5b9266863aa0c4c",
+  "sha256": {
+    "scripts/market_scan.py": "f728e7eb53d2c78b0567ae80ce2c1661ac85aa4fe8d102e974c85a3d80fa1a08",
+    "scripts/market_statistics.py": "087cf91777dc2993273eff7913965a271e98142d3e5064c0ea0faecd5fc304e4",
+    "scripts/market_watch.py": "d24b21a14636a9871fb3f4e2e801858f059623bfaa8a18b205d75d67ecf26be3",
+    "marketplace/watch/targets.json": "d9980abe29703652a24b669c76c1f6d889400b27b8cd3b503b25a568598eb5f5",
+    "hardware/registry.json": "e45a427d4d821b610930ba49a860b84f5768fc0dee560b6ac6ffcd843e6dcd2a"
+  }
+}
