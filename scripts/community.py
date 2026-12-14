@@ -191,9 +191,11 @@ CREATE TABLE quarantine(source_id TEXT, source_path TEXT, revision TEXT, blob_sh
 CREATE TABLE marketplace(id TEXT PRIMARY KEY, price_rub REAL, observed TEXT, budget_eligible INTEGER, decision TEXT, metadata TEXT);
 CREATE TABLE market_gpu_links(market_id TEXT REFERENCES marketplace(id), hardware_id TEXT, PRIMARY KEY(market_id,hardware_id));
 CREATE TABLE gpu_aliases(name TEXT, vram_gib REAL, hardware_id TEXT, PRIMARY KEY(name,vram_gib));
+CREATE TABLE paired_experiments(id TEXT PRIMARY KEY, before_run TEXT REFERENCES benchmark_runs(id), after_run TEXT REFERENCES benchmark_runs(id), before_workload TEXT, after_workload TEXT, metric TEXT, comparison_kind TEXT, variable TEXT, evidence TEXT);
 CREATE TABLE legacy_benchmarks(id TEXT PRIMARY KEY, metadata TEXT NOT NULL);
 CREATE TABLE discovery_results(id TEXT PRIMARY KEY, source_id TEXT REFERENCES benchmark_sources(id), original_url TEXT, metadata TEXT);
 CREATE TABLE system_boms(system_id TEXT REFERENCES systems(id), total_rub REAL CHECK(total_rub>0), verified INTEGER CHECK(verified IN(0,1)), evidence TEXT, PRIMARY KEY(system_id,evidence));
+CREATE VIEW paired_deltas AS SELECT p.id,p.comparison_kind,p.variable,p.evidence,p.before_run,p.after_run,p.metric,a.value before_value,b.value after_value,a.unit,100*(b.value-a.value)/NULLIF(a.value,0) change_pct FROM paired_experiments p JOIN benchmark_metrics a ON a.run_id=p.before_run AND a.workload=p.before_workload AND a.metric=p.metric JOIN benchmark_metrics b ON b.run_id=p.after_run AND b.workload=p.after_workload AND b.metric=p.metric AND a.unit=b.unit;
 CREATE VIEW measured_metrics AS SELECT r.id run_id,r.source_id,r.permalink,r.protocol,r.evidence_class,r.status,r.comparison_scope,r.context_tokens,r.kv,r.thinking,s.cpu,s.topology_status,mc.ram_gib,mc.ram_gbps,a.name model,a.quant,e.name engine,e.version engine_version,e.commit_sha,m.workload,m.metric,m.value,m.unit,m.sample_n,m.low,m.high,m.target_tokens,m.actual_tokens,m.cache_state FROM benchmark_runs r JOIN systems s ON r.system_id=s.id JOIN memory_configs mc ON s.memory_id=mc.id JOIN model_artifacts a ON r.model_id=a.id JOIN engine_builds e ON r.engine_id=e.id JOIN benchmark_metrics m ON r.id=m.run_id;
 CREATE VIEW gpu_price_scenarios AS SELECT r.id run_id, a.hardware_id, p.id market_id,p.price_rub,p.observed,p.budget_eligible,p.decision,m.value decode_tps,1000*m.value/p.price_rub gpu_only_tps_per_1000_rub FROM benchmark_runs r JOIN gpu_devices g ON g.system_id=r.system_id JOIN gpu_aliases a ON a.name=g.name AND a.vram_gib=g.vram_gib JOIN market_gpu_links l ON l.hardware_id=a.hardware_id JOIN marketplace p ON p.id=l.market_id JOIN benchmark_metrics m ON m.run_id=r.id WHERE (SELECT COUNT(*) FROM gpu_devices g2 WHERE g2.system_id=r.system_id)=1 AND (SELECT topology_status FROM systems s WHERE s.id=r.system_id)='reported' AND p.price_rub>0 AND m.metric='decode' AND m.workload IN ('short_chat','community_aggregate') AND r.status='reported' AND r.evidence_class IN ('A','B','C');
 """
@@ -337,7 +339,14 @@ def build(snapshot_dir, db_path):
             if r["source"] not in catalog:raise ValueError("unregistered source")
             if key in seen:continue
             seen.add(key)
-            normalize(db,r)
+            db.execute("SAVEPOINT one_run")
+            try:
+                normalize(db,r)
+                db.execute("RELEASE one_run")
+            except (TypeError,ValueError,KeyError,sqlite3.Error,AttributeError,IndexError) as e:
+                db.execute("ROLLBACK TO one_run")
+                db.execute("RELEASE one_run")
+                insert(db,"quarantine",(r["source"],r["path"],r["revision"],r["blob_sha"],"normalization: "+type(e).__name__))
         hardware_ids={r["id"] for r in read_json(ROOT/"hardware/registry.json")}
         for a in ALIASES:
             if a[2] in hardware_ids:insert(db,"gpu_aliases",a)
@@ -350,10 +359,25 @@ def build(snapshot_dir, db_path):
             hs=p.get("hardware_ids") or []
             if len(hs)==1 and reviewed_market.get(p["id"])==hs[0] and p.get("gpu_included") is not False:
                 insert(db,"market_gpu_links",(p["id"],hs[0]))
+        # Only reviewed pairs are admitted; no causal inference from unmatched rigs.
+        for p in read_json(BASE/"paired-experiments.json"):
+            ids=[]
+            for side in ("before","after"):
+                x=p[side]
+                found=db.execute("SELECT id FROM benchmark_runs WHERE source_id=? AND source_path=? AND blob_sha=?",(x["source"],x["path"],x["blob_sha"])).fetchone()
+                if found is None:break
+                ids.append(found[0])
+            if len(ids)!=2:continue
+            insert(db,"paired_experiments",(p["id"],ids[0],ids[1],p["before"]["workload"],p["after"]["workload"],p["metric"],p["comparison_kind"],p["variable"],p["evidence"]))
+        for b in read_json(BASE/"verified-boms.json"):
+            # BOM records are explicitly reviewed, not computed from asking prices.
+            if not b.get("evidence") or not isinstance(b.get("verified"),bool) or not number(b.get("total_rub")):
+                raise ValueError("invalid BOM record")
+            insert(db,"system_boms",(b["system_id"],number(b["total_rub"]),int(b["verified"]),b["evidence"]))
         db.commit()
         if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok" or db.execute("PRAGMA foreign_key_check").fetchone():
             raise ValueError("database integrity error")
-        counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("benchmark_sources","systems","benchmark_runs","benchmark_metrics","benchmark_failures","quarantine","marketplace","legacy_benchmarks","discovery_results")}
+        counts={t:db.execute("SELECT COUNT(*) FROM "+t).fetchone()[0] for t in ("benchmark_sources","systems","benchmark_runs","benchmark_metrics","benchmark_failures","quarantine","marketplace","legacy_benchmarks","discovery_results","paired_experiments")}
     finally:db.close()
     tmp.replace(db_path)
     return counts
@@ -366,6 +390,11 @@ def report(db_path,out):
       "gpu_configurations":"SELECT r.id run_id,r.source_id,r.permalink,s.cpu,s.cpu_sockets,s.topology_status,mc.ram_gib,mc.ram_gbps,g.* FROM benchmark_runs r JOIN systems s ON r.system_id=s.id JOIN memory_configs mc ON s.memory_id=mc.id JOIN gpu_devices g ON s.id=g.system_id",
       "cohorts":"SELECT source_id,protocol,model,quant,engine_version,commit_sha,kv,context_tokens,workload,metric,COUNT(*) n,MIN(value) min_value,MAX(value) max_value FROM measured_metrics WHERE status IN ('reported','complete') AND evidence_class IN ('A','B','C') GROUP BY source_id,protocol,model,quant,engine_version,commit_sha,kv,context_tokens,workload,metric",
       "gpu_price_scenarios":"SELECT * FROM gpu_price_scenarios",
+      "paired_deltas":"SELECT * FROM paired_deltas ORDER BY comparison_kind,variable,id",
+      "long_context":"SELECT * FROM measured_metrics WHERE actual_tokens>=32768 AND metric IN ('decode','prefill','ttft') AND evidence_class IN ('A','B','C') AND status IN ('reported','complete') ORDER BY actual_tokens DESC",
+      "verified_bom_efficiency":"SELECT r.id run_id,m.workload,m.value decode_tps,b.total_rub,1000*m.value/b.total_rub tps_per_1000_rub,b.evidence FROM benchmark_runs r JOIN system_boms b ON r.system_id=b.system_id AND b.verified=1 JOIN benchmark_metrics m ON r.id=m.run_id WHERE m.metric='decode' AND r.evidence_class IN ('A','B') AND r.comparison_scope='protocol_candidate'",
+      "energy_efficiency":"SELECT r.id run_id,j.workload,j.value wall_joules,t.value successful_tasks,3600000*t.value/j.value tasks_per_kwh FROM benchmark_runs r JOIN benchmark_metrics j ON r.id=j.run_id AND j.metric='wall_joules' AND j.unit='J' JOIN benchmark_metrics t ON r.id=t.run_id AND t.workload=j.workload AND t.metric='successful_tasks' AND t.unit='count' WHERE j.value>0 AND r.evidence_class IN ('A','B') AND r.status='complete'",
+      "task_outcomes":"SELECT * FROM measured_metrics WHERE metric IN ('task_success_rate','successful_tasks','task_completion_time','evidence_recall','citation_accuracy','recovery_success') AND evidence_class IN ('A','B') AND status='complete'",
       "failures":"SELECT * FROM benchmark_failures",
       "quarantine":"SELECT * FROM quarantine",
       "discovery_results":"SELECT * FROM discovery_results",
