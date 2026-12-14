@@ -1,0 +1,116 @@
+[
+  {
+    "id": "PAIR-001",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-04-community-3x-tesla-32gb-qwen4-35b-a3b/bench-dualpg500/results.json",
+      "blob_sha": "9637c655ee9492dab1e8f4e3b73b0436c72b2cf6",
+      "workload": "short_chat"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-04-community-3x-tesla-32gb-qwen4-35b-a3b/bench-even3/results.json",
+      "blob_sha": "a80f2bbdc360bde303df187867f2e96247e72a84",
+      "workload": "short_chat"
+    },
+    "metric": "decode",
+    "comparison_kind": "same_rig_observational",
+    "variable": "2 NUMA-local vs 3 even split",
+    "evidence": "same rig, GPU count and NUMA/split both change; no isolation of causal effect"
+  },
+  {
+    "id": "PAIR-002",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-04-community-3x-tesla-32gb-qwen4-35b-a3b/bench-dualpg500/results.json",
+      "blob_sha": "9637c655ee9492dab1e8f4e3b73b0436c72b2cf6",
+      "workload": "prompt_16K"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-04-community-3x-tesla-32gb-qwen4-35b-a3b/bench-even3/results.json",
+      "blob_sha": "a80f2bbdc360bde303df187867f2e96247e72a84",
+      "workload": "prompt_16K"
+    },
+    "metric": "prefill",
+    "comparison_kind": "same_rig_observational",
+    "variable": "2 NUMA-local vs 3 even split",
+    "evidence": "same rig and 16K target; GPU count and topology change together"
+  },
+  {
+    "id": "PAIR-003",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-05-community-3x-rtx-2080-ti-layer-split/README.md",
+      "blob_sha": "ce2d8267a9b3d1646760489e9087a6955dec3d79",
+      "workload": "auto_12000"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-05-community-3x-rtx-2080-ti-layer-split/README.md",
+      "blob_sha": "ce2d8267a9b3d1646760489e9087a6955dec3d79",
+      "workload": "manual_12000"
+    },
+    "metric": "prefill",
+    "comparison_kind": "reported_controlled_pair",
+    "variable": "layer split",
+    "evidence": "5 order-swapped pairs; client prefill timing; random-word prompts; speed only"
+  },
+  {
+    "id": "PAIR-004",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-05-community-3x-rtx-2080-ti-layer-split/README.md",
+      "blob_sha": "ce2d8267a9b3d1646760489e9087a6955dec3d79",
+      "workload": "auto_30000"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-05-community-3x-rtx-2080-ti-layer-split/README.md",
+      "blob_sha": "ce2d8267a9b3d1646760489e9087a6955dec3d79",
+      "workload": "manual_30000"
+    },
+    "metric": "prefill",
+    "comparison_kind": "reported_controlled_pair",
+    "variable": "layer split",
+    "evidence": "5 order-swapped pairs; client prefill timing; random-word prompts; speed only"
+  },
+  {
+    "id": "PAIR-005",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-05-community-3x-rtx-2080-ti-layer-split/README.md",
+      "blob_sha": "ce2d8267a9b3d1646760489e9087a6955dec3d79",
+      "workload": "auto_100000"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-05-community-3x-rtx-2080-ti-layer-split/README.md",
+      "blob_sha": "ce2d8267a9b3d1646760489e9087a6955dec3d79",
+      "workload": "manual_100000"
+    },
+    "metric": "prefill",
+    "comparison_kind": "reported_controlled_pair",
+    "variable": "layer split",
+    "evidence": "5 order-swapped pairs; client prefill timing; random-word prompts; speed only"
+  },
+  {
+    "id": "PAIR-006",
+    "before": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-05-community-3x-rtx-2080-ti-layer-split/README.md",
+      "blob_sha": "ce2d8267a9b3d1646760489e9087a6955dec3d79",
+      "workload": "auto_decode"
+    },
+    "after": {
+      "source": "strata",
+      "path": "docs/bench-results/2026-12-05-community-3x-rtx-2080-ti-layer-split/README.md",
+      "blob_sha": "ce2d8267a9b3d1646760489e9087a6955dec3d79",
+      "workload": "manual_decode"
+    },
+    "metric": "decode",
+    "comparison_kind": "reported_controlled_pair",
+    "variable": "layer split",
+    "evidence": "same rig, 300 generated tokens; decode noisy; no quality assessment"
+  }
+]
