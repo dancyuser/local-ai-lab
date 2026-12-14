@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 — 2026-12-14 (Tier 2 qualification)
+
+- Extend primary two-GPU scenarios with archived professional GPU quotes, 4TB storage alternative and 225W RTX3090 sensitivity; preserve prior historical runs. Add configuration-level campaign planner and offline raw-report/meter reconciliation, with strict evidence abstention. No physical tests or new verified prices.
+
 ## 0.6.0 — 2026-12-14 (Tier 2 first)
 
 - Adopt exactly two GPUs as the main endpoint; Tier 3 optional. Add resale-aware target-state coverage for two GPUs, H12 as optional priced migration, power screens, per-pool memory scenarios, exact reported pair evidence coverage and a new Capy Flash primary-source review. No performance prediction or verified BOM.

@@ -9,7 +9,13 @@ ALIASES={
 "H28":(16,r"(?:geforce )?rtx 4060\s*ti(?: 16\s*(?:gb|gib))?"),
 "H02":(16,r"(?:geforce )?rtx 5060\s*ti(?: 16\s*(?:gb|gib))?"),
 "H121":(16,r"(?:tesla )?v100[- ]pcie(?:[- ]16\s*(?:gb|gib))?"),
-"H141":(24,r"(?:intel )?arc pro b60(?: 24\s*(?:gb|gib))?")}
+"H141":(24,r"(?:intel )?arc pro b60(?: 24\s*(?:gb|gib))?"),
+"H18":(24,r"rtx a5000(?: 24\s*(?:gb|gib))?"),
+"H29":(16,r"rtx a4000(?: 16\s*(?:gb|gib))?"),
+"H30":(20,r"rtx a4500(?: 20\s*(?:gb|gib))?"),
+"H19":(20,r"rtx 4000 ada(?: generation)?(?: 20\s*(?:gb|gib))?"),
+"H11":(32,r"(?:tesla )?v100[- ]pcie(?:[- ]32\s*(?:gb|gib))?"),
+"H15":(48,r"rtx a6000(?: 48\s*(?:gb|gib))?")}
 def identity(device):
     name=" ".join(str(device.get("name") or "").lower().split()).removeprefix("nvidia ")
     for sku,(cap,pattern) in ALIASES.items():

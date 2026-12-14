@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-14",
+  "scope": "Optional Tier2 historical quote extension. Defer offers are planning-only, no condition/stock confirmation.",
+  "gpus": [
+    {
+      "id": "A4000",
+      "hardware_id": "H29",
+      "offer": "AV-355",
+      "backend": "CUDA",
+      "arch": "sm_86",
+      "allowances": []
+    },
+    {
+      "id": "A4500",
+      "hardware_id": "H30",
+      "offer": "AV-356",
+      "backend": "CUDA",
+      "arch": "sm_86",
+      "allowances": []
+    },
+    {
+      "id": "A5000",
+      "hardware_id": "H18",
+      "offer": "AV-359",
+      "backend": "CUDA",
+      "arch": "sm_86",
+      "allowances": []
+    },
+    {
+      "id": "4000-ADA",
+      "hardware_id": "H19",
+      "offer": "AV-362",
+      "backend": "CUDA",
+      "arch": "sm_89",
+      "allowances": []
+    }
+  ],
+  "excluded": [
+    {
+      "hardware_id": "H18",
+      "offer": "AV-354",
+      "reason": "Contradictory 16/24GB SKU, rejected; no price substitution"
+    },
+    {
+      "hardware_id": "H11",
+      "offer": null,
+      "reason": "No native PCIe 32GB qualified quote; SXM not equivalent"
+    },
+    {
+      "hardware_id": "H15",
+      "offer": null,
+      "reason": "No qualified quote; 48GB single pool outside 24–48GiB pair baseline when added to initial GPU"
+    }
+  ]
+}

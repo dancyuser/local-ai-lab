@@ -80,3 +80,5 @@
 
 - [ADR 0008 — Tier 2 first](decisions/0008-tier2-first.md)
 - [Two-GPU planning and evidence coverage](docs/tier2-first-2026-12-14.md)
+
+- [Tier 2 qualification: professional GPU and workload campaign](docs/tier2-qualification-2026-12-14.md)

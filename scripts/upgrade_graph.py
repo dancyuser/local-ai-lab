@@ -8,8 +8,10 @@ from collections import Counter
 from pathlib import Path
 from bom_optimizer import enumerate_boms,read,INPUT,PLAN
 from hardware_compatibility import evaluate,bridge_check
+from tier2_extensions import gpu_candidates
 ROOT=Path(__file__).resolve().parents[1]
-def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_profile="nominal",screen_upper=None,include_h12=False,tier2_only=False):
+def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_profile="nominal",screen_upper=None,include_h12=False,tier2_only=False,extended=False):
+    if extended and not tier2_only:raise ValueError("extended offers are Tier2-only")
     if tier2_only and max_gpus!=2:raise ValueError("Tier2 primary graph requires exactly two GPU maximum")
     h12_enabled=include_h12 or max_gpus>2
     if type(max_gpus) is not int or not 1<=max_gpus<=4:raise ValueError("max_gpus 1..4")
@@ -18,7 +20,7 @@ def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_p
     caps=multi["profiles"][power_profile]
     data=read(INPUT);plan=read(PLAN);compat=read("compatibility/boards-2026-12-14.json")
     hw={r["id"]:r for r in read("hardware/registry.json")};market={r["id"]:r for r in read("marketplace/registry.json")}
-    platforms={r["id"]:r for r in data["platforms"]};gpus={r["id"]:r for r in data["gpus"]}
+    platforms={r["id"]:r for r in data["platforms"]};gpus=gpu_candidates(data,extended)
     if h12_enabled:platforms["H12"]=multi["migration"]
     base=next(r for r in enumerate_boms(budget)["candidates"] if r["id"]==base_id)
     if base["sockets"]!=1:raise ValueError("single socket policy")
@@ -100,6 +102,8 @@ def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_p
                 cost=price("AV-211",8);yield edge((platform,ids,256,16,ssd,storage),"add_matching_ram_256",cost,cost,{"AV-211":8},[],["additional_eight_modules_not_confirmed","matching_part_revision_rank_and_2dpc_clock","delivery_and_ecc_test"])
         if ssd==1:
             cost=price("RT-006");yield edge((platform,ids,ram,dimms,2,storage+"+KC3000"),"add_ssd_1tb",cost,cost,{"RT-006":1},[],["port_adapter_heatsink_and_delivery","boot_and_lane_sharing"])
+        if tier2_only and extended and ssd in (1,2):
+            cost=price("RT-010");yield edge((platform,ids,ram,dimms,4,"KC3000-4TB"),"replace_storage_4tb",cost,cost,{"RT-010":1},["storage"],["boot_migration_and_endurance_check","delivery_and_heatsink"])
         if not tier2_only and ssd in (1,2):
             cost=price("RT-010",2);yield edge((platform,ids,ram,dimms,8,"2xKC3000-4TB"),"replace_storage_8tb",cost,cost,{"RT-010":2},["storage"],["two_units_stock","ports_adapters_heatsinks_and_migration"])
         if platform not in ("SP3","H12"):
@@ -166,7 +170,7 @@ def build(base_id,budget=100000,allow_alternate_backend=False,max_gpus=2,power_p
             seq.reverse();seq=tier2["steps"]+seq
             goals["tier3_via_selected_tier2"]={"target":node(end),"steps":seq,"incremental_known_parts_range_rub":[sum(e["known_parts_cost_range_rub"][i] for e in seq) for i in (0,1)],"initial_planning_range_rub":tier2["initial_planning_range_rub"],"cumulative_initial_plus_known_parts_range_rub":[base[k]+sum(e["known_parts_cost_range_rub"][i] for e in seq) for i,k in enumerate(("cost_low_rub","cost_high_rub"))],"replaced_group_events":sum(len(e["replaced_component_groups"]) for e in seq),"full_lifecycle_cost_rub":None,"purchase_ready":False}
         else:goals["tier3_via_selected_tier2"]=None
-    return {"base_id":base_id,"max_gpus":max_gpus,"include_h12":h12_enabled,"tier2_only":tier2_only,"power_profile":power_profile,"screen_upper_w":screen_upper,"allow_alternate_backend":allow_alternate_backend,"base_planning_eligible":base["planning_eligible"],"start":node(start),
+    return {"base_id":base_id,"max_gpus":max_gpus,"include_h12":h12_enabled,"tier2_only":tier2_only,"extended":extended,"power_profile":power_profile,"screen_upper_w":screen_upper,"allow_alternate_backend":allow_alternate_backend,"base_planning_eligible":base["planning_eligible"],"start":node(start),
             "nodes":list(seen.values()),"edges":all_edges,"goals":goals,
             "summary":{"reachable_nodes":len(seen),"evaluated_edges":len(all_edges),"blocked_edges":sum(bool(e["hard_blocks"]) for e in all_edges),"verified_paths":0},
             "scope":"Bounded configured GPU count, CUDA default, historical known-parts high-cost minimization then replacement count. Direct target and route via selected Tier2 differ. Capacity targets only, not speed, context or verified fit. No resale, no omitted cost assigned zero."}

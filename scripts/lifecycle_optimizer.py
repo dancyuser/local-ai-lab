@@ -7,6 +7,7 @@ from collections import Counter,defaultdict
 from pathlib import Path
 from bom_optimizer import read,INPUT,PLAN,enumerate_boms
 from upgrade_graph import build
+from tier2_extensions import gpu_candidates
 ROOT=Path(__file__).resolve().parents[1]
 POLICY="procurement/resale-policy-2026-12-14.json"
 CATEGORIES={"gpu","ram","storage","platform","case"}
@@ -91,8 +92,9 @@ def optimize(base_id,rates,budget=100000,ac_upper=None,graph=None,monthly_saving
     validate_rates(rates)
     if ac_upper is not None and (type(ac_upper) is not int or ac_upper<=0):raise ValueError("AC ceiling")
     data=read(INPUT);plan=read(PLAN);market={x["id"]:x for x in read("marketplace/registry.json")}
-    gpus={x["id"]:x for x in data["gpus"]};base=next(x for x in enumerate_boms(budget)["candidates"] if x["id"]==base_id)
+    base=next(x for x in enumerate_boms(budget)["candidates"] if x["id"]==base_id)
     graph=build(base_id,budget) if graph is None else graph
+    gpus=gpu_candidates(data,graph.get("extended",False))
     if graph["base_id"]!=base_id:raise ValueError("graph identity")
     nodes={state(n):n for n in graph["nodes"]};start=state(graph["start"]);edges=defaultdict(list)
     def allowed(n):

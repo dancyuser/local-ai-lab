@@ -2313,5 +2313,26 @@
     "note": "Existing STREAM-family memory bandwidth benchmark; candidate, no results or integration yet.",
     "status": "identified",
     "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S287",
+    "url": "https://www.nvidia.com/en-us/products/workstations/rtx-a4000/",
+    "note": "16GB ECC, active single slot, PCIe4 x16, 140W nameplate.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S288",
+    "url": "https://www.nvidia.com/es-es/products/workstations/rtx-4000/",
+    "note": "Full-size RTX4000 Ada 20GB, 130W; distinct from SFF Ada and RTX PRO 4000.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S289",
+    "url": "https://www.nvidia.com/en-gb/data-center/tesla-v100/",
+    "note": "V100 native PCIe 16/32GB, 250W; distinct from SXM. No priced native 32GB offer qualified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-14"
   }
 ]
