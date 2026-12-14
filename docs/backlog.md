@@ -37,3 +37,8 @@
 - Implemented: independent append-only evidence layer, four source adapters, reviewed manual intake, normalized DB, CSV outputs, conservative source-level dedup and price-scenario linkage. See [implementation and gates](../benchmarks/community/README.md).
 - P0: complete bulk refresh and review manifest; curate unsupported sources, resolve artifact identities, topology and source duplicates. Test CPU/RAM/PCIe matched cohorts, not uncontrolled headline speeds.
 - P1: verified full BOM and wall energy/task outcomes before ROI or energy rankings; no automatic changes to ADRs.
+
+## Community platform review — second pass
+- Completed: 14 reviewed reports, 107 legacy metric projections, 14 total pairs, exact-build Basalt cohorts, 81 candidate primary links and six custom Strata numeric staging layouts. Full original corpus reverified; Strata pinned refresh 149/149; 8,605 metric rows and 542 staged samples. See [review](community-platform-review-2026-12-14.md).
+- P0: bind metadata and deduplicate 50 staged Strata files against source READMEs (9/64 raw files have related README review); parse remaining 14; qualify 81 original links by exact artifact/runtime/hardware.
+- P0: staged full BOMs with verified listings, ECC and PCIe lane maps; same-artifact RAM/PCIe and actual context sweeps. No change to accepted architecture decisions. P1: license/schema gates for other automated sources and independently reproducible useful-task/energy measurements.
