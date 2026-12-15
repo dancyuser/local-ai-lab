@@ -42,3 +42,6 @@ https://huggingface.co/papers/2611.40926 . Author abstract describes 32B-A4B Bas
 ## Disposition
 
 No changes to ADR 0008 or tiers, market registry, locked snapshots, numeric benchmark rankings or optimizer. Research priorities: (1) exact Strata versions and PLE/QAT quality, (2) SoloSpec integration compatibility, (3) DeepSeek disk/host-memory tradeoffs, (4) Youtu multimodal qualification. Use existing lab_v3, benchmark_campaign and controlled_experiments; no new infrastructure. All physical tests remain open. Public links reviewed as of date; mutable pages not immutable artifact pins.
+
+## Follow-up
+See [primary-source follow-up](runtime-evidence-followup-2026-12-15.md): version-specific compatibility, negative MTP result, previously bound mixed-GPU experiment and inconsistent DeepSeek memory estimates. Where estimates differ, retain both with source scope; do not treat earlier introductory figures as verified requirements.

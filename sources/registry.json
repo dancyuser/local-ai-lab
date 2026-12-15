@@ -2398,4 +2398,61 @@
     "status": "primary_read",
     "reviewed": "2026-12-14"
   }
+,
+  {
+    "id": "S-RT-20261215-01",
+    "url": "https://github.com/Niko1221/Strata/issues/9136",
+    "note": "Author report measured Dec 8, posted Dec 10: RX6800, 64GB, HIP q4-lite 0.1.75.0; fresh context ladder and MTP-update negative result; GPU hwmon only, no wall meter or independent replication.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-RT-20261215-02",
+    "url": "https://github.com/Niko1221/Strata/blob/99c01cf004ee0a05b36e8a26722b5b5bb1c3888c/docs/bench-results/2026-12-06-community-qwen4-trunk40-split-2gpu/README.md",
+    "note": "Existing campaign: README blob 85e5f573765441690ec1ba58dec7606b860ea444 matches existing raw binding. 5060Ti+3080; 173.91 tok/s at 3937 prompt and configured 8K; 131K configured row 39.39 tok/s with same short prompt. No new independent run.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-RT-20261215-03",
+    "url": "https://github.com/Niko1221/Strata/blob/99c01cf004ee0a05b36e8a26722b5b5bb1c3888c/docs/SETTINGS.md",
+    "note": "Documented GSQ-RCO opt-in NVIDIA/AMD engine >=0.1.76; embedded draft 576 MiB, Q8 PLE shard; Mac/Arc hidden. No hardware test.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-RT-20261215-04",
+    "url": "https://github.com/NVlabs/SoloSpec/blob/aa145d6dd803230bbb76cb178a88358a56f60d4c/serving/README.md",
+    "note": "Model-specific serving routes, grammar/JSON-schema/tool choice rejection when grammar required in Qwen and DiffusionGemma speculative routes; one-pass Qwen checkpoint pending.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-RT-20261215-05",
+    "url": "https://github.com/NVlabs/SoloSpec/blob/aa145d6dd803230bbb76cb178a88358a56f60d4c/serving/sglang_qwen38/README.md",
+    "note": "Pinned GB200 arm64 NVFP4 recipe, GB300 single demo includes prefill and different output lengths; no Ampere/Volta/GGUF qualification. Pinned adapter and target revisions.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-RT-20261215-06",
+    "url": "https://github.com/NVlabs/SoloSpec/blob/aa145d6dd803230bbb76cb178a88358a56f60d4c/serving/sglang_qwen38_onepass/README.md",
+    "note": "One-pass code available; matching trained adapter/head not released in reviewed revision, one active request, GB200 documented.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-RT-20261215-07",
+    "url": "https://unsloth.ai/docs/models/deepseek-v4.1-flash",
+    "note": "Mutable vendor guide Dec 14; 1214 artifact-specific disk/Engram/KLD tables. Conflicting RAM+VRAM estimates across sections (64/128 GB for IQ1_S, 80/86 vs ~92 GB for two-bit); no verified hardware fit.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-RT-20261215-08",
+    "url": "https://github.com/NVlabs/SoloSpec/blob/aa145d6dd803230bbb76cb178a88358a56f60d4c/README.md",
+    "note": "NVIDIA-original code MIT, patches and weights have separate terms. PyTorch visualization not production speed; sampled same-seed outputs may differ.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  }
 ]
