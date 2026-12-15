@@ -2397,5 +2397,159 @@
     "note": "MIT; Ada experimental fork, CUDA13; candidate only, no comparative result qualified.",
     "status": "primary_read",
     "reviewed": "2026-12-14"
+  },
+  {
+    "id": "S-MKT-20261215-01",
+    "url": "https://www.kns.ru/product/ssd-disk-kingston-kc3000-1tb-skc3000s-1024g/",
+    "note": "Primary commercial catalogue snapshot: Kingston KC3000 1TB SKC3000S/1024G; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-02",
+    "url": "https://www.kns.ru/product/ssd-disk-kingston-kc3000-2tb-skc3000d-2048g/",
+    "note": "Primary commercial catalogue snapshot: Kingston KC3000 2TB SKC3000D/2048G; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-03",
+    "url": "https://www.kns.ru/product/ssd-disk-kingston-kc3000-4tb-skc3000d-4096g/",
+    "note": "Primary commercial catalogue snapshot: Kingston KC3000 4TB SKC3000D/4096G; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-04",
+    "url": "https://www.regard.ru/product/740923/videokarta-nvidia-geforce-rtx-5060-ti-palit-infinity-3-16gb-ne7506t019t1-gb2061s",
+    "note": "Primary commercial catalogue snapshot: Palit RTX 5060 Ti Infinity 3 16GB NE7506T019T1-GB2061S; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-05",
+    "url": "https://www.regard.ru/product/740924/videokarta-nvidia-geforce-rtx-5060-ti-palit-infinity-3-oc-16gb-ne7506ts19t1-gb2061s",
+    "note": "Primary commercial catalogue snapshot: Palit RTX 5060 Ti Infinity 3 OC 16GB NE7506TS19T1-GB2061S; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-06",
+    "url": "https://www.regard.ru/product/479628/blok-pitaniia-1000w-msi-mpg-a1000g-pcie5",
+    "note": "Primary commercial catalogue snapshot: MSI MPG A1000G PCIE5 1000W; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-07",
+    "url": "https://www.kns.ru/product/blok-pitaniya-msi-850w-mag-a850gl-white/",
+    "note": "Primary commercial catalogue snapshot: MSI MAG A850GL White 850W 306-7ZP8A24-CE0; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-08",
+    "url": "https://www.kns.ru/product/blok-pitaniya-msi-850w-mag-a850gl/",
+    "note": "Primary commercial catalogue snapshot: MSI MAG A850GL Black 850W 306-7ZP8A11-CE0; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-09",
+    "url": "https://g-race.ru/product/amd-epyc-7302p-b-u/",
+    "note": "Primary commercial catalogue snapshot: AMD EPYC 7302P; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-10",
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/protsessory/amd-epyc-7302p/",
+    "note": "Primary commercial catalogue snapshot: AMD EPYC 7302P; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-11",
+    "url": "https://compstone.ru/product/modul-pamyati-samsung-m393a4k40cb1-crc-kod-1976714/",
+    "note": "Primary commercial catalogue snapshot: Samsung M393A4K40CB1-CRC 32GB DDR4-2400 ECC RDIMM; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-12",
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/materinskie-platy/supermicro-h12ssl-i/",
+    "note": "Primary commercial catalogue snapshot: Supermicro MBD-H12SSL-i; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-13",
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/materinskie-platy/materinskaya-plata-asrock-romed8-2t/",
+    "note": "Primary commercial catalogue snapshot: ASRock Rack ROMED8-2T; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-14",
+    "url": "https://hyperserver.ru/catalog/hardware/sistemnye-platy/romed8-2t-asrock-rack/",
+    "note": "Primary commercial catalogue snapshot: ASRock Rack ROMED8-2T; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-15",
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/protsessory/protsessory-amd/",
+    "note": "Primary commercial catalogue snapshot: AMD EPYC 7413; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-16",
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/protsessory/protsessor-amd-epyc-7f52/",
+    "note": "Primary commercial catalogue snapshot: AMD EPYC 7F52 100-000000140; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-17",
+    "url": "https://techno-line.store/product/b-u-videokarta-geforce-rtx-3060-12gb-asus-dual-v2-oc-edition-dual-rtx3060-o12g-v2",
+    "note": "Primary commercial catalogue snapshot: ASUS Dual V2 OC RTX 3060 12GB DUAL-RTX3060-O12G-V2; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-18",
+    "url": "https://evens-pc.ru/catalog/komplektuyushhie-dlya-pk/komplektuyushhie-bu/bu-videokartyi/bu-videokarta-geforce-rtx-3090-24gb-palit-gamingpro-ned3090s19sb-132ba",
+    "note": "Primary commercial catalogue snapshot: Palit RTX 3090 GamingPro OC 24GB NED3090S19SB-132BA; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-19",
+    "url": "https://servomarket.ru/catalog/graficheskie_karty_vga_/videokarta_nvidia_tesla_v100_900_2g500_0010_000_32gb_pcie_3_0_300w/",
+    "note": "Primary commercial catalogue snapshot: NVIDIA Tesla V100 native PCIe 32GB 900-2G500-0010-000; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-20",
+    "url": "https://hyperserver.ru/catalog/hardware/video-cards/900-2g500-0000-000-nvidia/",
+    "note": "Primary commercial catalogue snapshot: NVIDIA Tesla V100 native PCIe 16GB 900-2G500-0000-000; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-21",
+    "url": "https://hyperserver.ru/catalog/hardware/video-cards/900-2g500-0010-000-nvidia/",
+    "note": "Primary commercial catalogue snapshot: NVIDIA Tesla V100 native PCIe 32GB 900-2G500-0010-000; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261215-22",
+    "url": "https://hyperserver.ru/catalog/hardware/video-cards/900-5g132-2500-000-nvidia/",
+    "note": "Primary commercial catalogue snapshot: NVIDIA RTX A5000 24GB 900-5G132-2500-000; not proof of checkout, availability, or completed sale.",
+    "status": "primary_read",
+    "reviewed": "2026-12-15"
   }
 ]

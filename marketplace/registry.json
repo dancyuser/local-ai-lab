@@ -8051,5 +8051,569 @@
   {"id":"RT-025","price_rub":null,"hardware_ids":["H158"],"decision":"verify","notes":"M.2 NVMe; check heatsink/clearance and boot; no price captured.","observed":"2026-12-13","source_type":"retailer_web_snapshot","retailer":"DNS","product":"Kingston KC3000 2TB SKC3000D/2048G","category":"ssd","availability":"unverified","source_snapshot_age_days_approx":120,"url":"https://www.dns-shop.ru/product/f6e523df00d4ed20/2000-gb-m2-nvme-nakopitel-kingston-kc3000-skc3000d2048g/","budget_eligible":false,"condition":"new_retail_catalog","city":"unverified","source_ids":["S246"]},
   {"id":"RT-026","price_rub":null,"hardware_ids":["H159"],"decision":"verify","notes":"Alternate-product catalog, not direct SKU page; price unverified; check HMB performance and host support.","observed":"2026-12-13","source_type":"retailer_web_snapshot","retailer":"DNS","product":"Lexar NM790 1TB LNM790X001T-RNNNG","category":"ssd","availability":"unverified","source_snapshot_age_days_approx":4,"url":"https://www.dns-shop.ru/product/analog/d843b8c700d5ed20/1024-gb-m2-nvme-nakopitel-kingston-kc3000-skc3000s1024g/","budget_eligible":false,"condition":"new_retail_catalog","city":"unverified","source_ids":["S247"]},
   {"id":"RT-027","price_rub":null,"hardware_ids":["H160"],"decision":"verify","notes":"Specialist supply catalog; price/condition and matching lot not verified; do not infer per-module price.","observed":"2026-12-13","source_type":"retailer_web_snapshot","retailer":"Rackline","product":"Samsung M393A4K40CB1-CRC 32GB DDR4-2400 ECC RDIMM","category":"ram","availability":"unverified","source_snapshot_age_days_approx":30,"url":"https://rackline.ru/product/32gb-ddr4-ecc-reg-samsung-2400mhz-2rx4/","budget_eligible":false,"condition":"new_retail_catalog","city":"unverified","source_ids":["S248"]},
-  {"id":"RT-028","price_rub":null,"hardware_ids":["H161"],"decision":"verify","notes":"Catalog candidate; check fan current, header limit and non-RGB alternative; price unknown.","observed":"2026-12-13","source_type":"retailer_web_snapshot","retailer":"Regard","product":"Arctic P14 PWM PST ARGB Black","category":"case_fan","availability":"unverified","source_snapshot_age_days_approx":90,"url":"https://www.regard.ru/product/475917/ventiliator-dlia-korpusa-arctic-p14-pwm-pst-argb-black","budget_eligible":false,"condition":"new_retail_catalog","city":"unverified","source_ids":["S249"]}
+  {"id":"RT-028","price_rub":null,"hardware_ids":["H161"],"decision":"verify","notes":"Catalog candidate; check fan current, header limit and non-RGB alternative; price unknown.","observed":"2026-12-13","source_type":"retailer_web_snapshot","retailer":"Regard","product":"Arctic P14 PWM PST ARGB Black","category":"case_fan","availability":"unverified","source_snapshot_age_days_approx":90,"url":"https://www.regard.ru/product/475917/ventiliator-dlia-korpusa-arctic-p14-pwm-pst-argb-black","budget_eligible":false,"condition":"new_retail_catalog","city":"unverified","source_ids":["S249"]},
+  {
+    "id": "MKT-20261215-01",
+    "price_rub": 28957,
+    "hardware_ids": [
+      "H157"
+    ],
+    "decision": "verify",
+    "notes": "Regular catalog price.",
+    "observed": "2026-12-15",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "KNS",
+    "product": "Kingston KC3000 1TB SKC3000S/1024G",
+    "category": "ssd",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://www.kns.ru/product/ssd-disk-kingston-kc3000-1tb-skc3000s-1024g/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261215-01"
+    ],
+    "target_id": "kc3000-1",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-02",
+    "price_rub": 46829,
+    "hardware_ids": [
+      "H158"
+    ],
+    "decision": "verify",
+    "notes": "Displayed price on an out-of-stock card.",
+    "observed": "2026-12-15",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "KNS",
+    "product": "Kingston KC3000 2TB SKC3000D/2048G",
+    "category": "ssd",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://www.kns.ru/product/ssd-disk-kingston-kc3000-2tb-skc3000d-2048g/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261215-02"
+    ],
+    "target_id": "kc3000-2",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-03",
+    "price_rub": 84679,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "Exact 4TB part number, no hardware registry ID assigned.",
+    "observed": "2026-12-15",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "KNS",
+    "product": "Kingston KC3000 4TB SKC3000D/4096G",
+    "category": "ssd",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 1,
+    "url": "https://www.kns.ru/product/ssd-disk-kingston-kc3000-4tb-skc3000d-4096g/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261215-03"
+    ],
+    "target_id": "kc3000-4",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-04",
+    "price_rub": 127990,
+    "hardware_ids": [
+      "H02"
+    ],
+    "decision": "verify",
+    "notes": "Non-OC board SKU; do not pool by retail product identifier.",
+    "observed": "2026-12-15",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "Regard",
+    "product": "Palit RTX 5060 Ti Infinity 3 16GB NE7506T019T1-GB2061S",
+    "category": "gpu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://www.regard.ru/product/740923/videokarta-nvidia-geforce-rtx-5060-ti-palit-infinity-3-16gb-ne7506t019t1-gb2061s",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261215-04"
+    ],
+    "target_id": "5060ti-16",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-05",
+    "price_rub": 123990,
+    "hardware_ids": [
+      "H02"
+    ],
+    "decision": "verify",
+    "notes": "OC SKU distinct from the non-OC card.",
+    "observed": "2026-12-15",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "Regard",
+    "product": "Palit RTX 5060 Ti Infinity 3 OC 16GB NE7506TS19T1-GB2061S",
+    "category": "gpu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://www.regard.ru/product/740924/videokarta-nvidia-geforce-rtx-5060-ti-palit-infinity-3-oc-16gb-ne7506ts19t1-gb2061s",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261215-05"
+    ],
+    "target_id": "5060ti-16",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-06",
+    "price_rub": 13610,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "Exact catalogue model; inclusion does not qualify a PSU recommendation.",
+    "observed": "2026-12-15",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "Regard",
+    "product": "MSI MPG A1000G PCIE5 1000W",
+    "category": "psu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 2,
+    "url": "https://www.regard.ru/product/479628/blok-pitaniia-1000w-msi-mpg-a1000g-pcie5",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261215-06"
+    ],
+    "target_id": "psu-1000",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-07",
+    "price_rub": 11244,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "Non-club price; white SKU.",
+    "observed": "2026-12-15",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "KNS",
+    "product": "MSI MAG A850GL White 850W 306-7ZP8A24-CE0",
+    "category": "psu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 3,
+    "url": "https://www.kns.ru/product/blok-pitaniya-msi-850w-mag-a850gl-white/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261215-07"
+    ],
+    "target_id": "psu-1000",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-08",
+    "price_rub": 10538,
+    "hardware_ids": [],
+    "decision": "verify",
+    "notes": "Black SKU priced but not in stock.",
+    "observed": "2026-12-15",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "KNS",
+    "product": "MSI MAG A850GL Black 850W 306-7ZP8A11-CE0",
+    "category": "psu",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://www.kns.ru/product/blok-pitaniya-msi-850w-mag-a850gl/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261215-08"
+    ],
+    "target_id": "psu-1000",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-09",
+    "price_rub": 10100,
+    "hardware_ids": [
+      "H173"
+    ],
+    "decision": "verify",
+    "notes": "China preorder, estimated 21–28 days; no Russian in-stock claim. Cash price 10,100 RUB, noncash 11,453 RUB; both include VAT 5%. One offer, two payment terms.",
+    "observed": "2026-12-15",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "G.Race",
+    "product": "AMD EPYC 7302P",
+    "category": "cpu",
+    "availability": "unverified",
+    "source_snapshot_age_days_approx": 1,
+    "url": "https://g-race.ru/product/amd-epyc-7302p-b-u/",
+    "budget_eligible": false,
+    "condition": "used",
+    "city": "unverified",
+    "source_ids": [
+      "S-MKT-20261215-09"
+    ],
+    "target_id": "7302p",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-10",
+    "price_rub": 16100,
+    "hardware_ids": [
+      "H173"
+    ],
+    "decision": "verify",
+    "notes": "Published price incl. VAT 22%; not in stock in the reviewed vendor card.",
+    "observed": "2026-12-15",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "ServerFlow",
+    "product": "AMD EPYC 7302P",
+    "category": "cpu",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/protsessory/amd-epyc-7302p/",
+    "budget_eligible": false,
+    "condition": "used",
+    "city": "unverified",
+    "source_ids": [
+      "S-MKT-20261215-10"
+    ],
+    "target_id": "7302p",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-11",
+    "price_rub": 28730,
+    "hardware_ids": [
+      "H160"
+    ],
+    "decision": "verify",
+    "notes": "Availability, lead time and condition require enquiry; no enquiry made.",
+    "observed": "2026-12-15",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "Compstone",
+    "product": "Samsung M393A4K40CB1-CRC 32GB DDR4-2400 ECC RDIMM",
+    "category": "ram",
+    "availability": "unverified",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://compstone.ru/product/modul-pamyati-samsung-m393a4k40cb1-crc-kod-1976714/",
+    "budget_eligible": false,
+    "condition": "unknown",
+    "city": "unverified",
+    "source_ids": [
+      "S-MKT-20261215-11"
+    ],
+    "target_id": "rdimm-32-2400",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-12",
+    "price_rub": 119900,
+    "hardware_ids": [
+      "H12"
+    ],
+    "decision": "verify",
+    "notes": "Board only; listed stock zero in both cities.",
+    "observed": "2026-12-15",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "ServerFlow",
+    "product": "Supermicro MBD-H12SSL-i",
+    "category": "motherboard",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 2,
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/materinskie-platy/supermicro-h12ssl-i/",
+    "budget_eligible": false,
+    "condition": "new",
+    "city": "Moscow / Saint Petersburg",
+    "source_ids": [
+      "S-MKT-20261215-12"
+    ],
+    "target_id": "h12ssl",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-13",
+    "price_rub": 208300,
+    "hardware_ids": [
+      "H13"
+    ],
+    "decision": "verify",
+    "notes": "Zero domestic displayed stock; made available on order; includes VAT 22%.",
+    "observed": "2026-12-15",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "ServerFlow",
+    "product": "ASRock Rack ROMED8-2T",
+    "category": "motherboard",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 3,
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/materinskie-platy/materinskaya-plata-asrock-romed8-2t/",
+    "budget_eligible": false,
+    "condition": "new",
+    "city": "Moscow / Saint Petersburg",
+    "source_ids": [
+      "S-MKT-20261215-13"
+    ],
+    "target_id": "romed8",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-14",
+    "price_rub": 182600,
+    "hardware_ids": [
+      "H13"
+    ],
+    "decision": "verify",
+    "notes": "Catalogue amount with commercial quote option; no confirmed local stock or condition.",
+    "observed": "2026-12-15",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "HyperServer",
+    "product": "ASRock Rack ROMED8-2T",
+    "category": "motherboard",
+    "availability": "unverified",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://hyperserver.ru/catalog/hardware/sistemnye-platy/romed8-2t-asrock-rack/",
+    "budget_eligible": false,
+    "condition": "unknown",
+    "city": "unverified",
+    "source_ids": [
+      "S-MKT-20261215-14"
+    ],
+    "target_id": "romed8",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-15",
+    "price_rub": 69700,
+    "hardware_ids": [
+      "H48"
+    ],
+    "decision": "verify",
+    "notes": "Verified in exact 7413 product block of the current vendor category capture, VAT 22% included. Page indicated two in SPb and Moscow transfer; no checkout.",
+    "observed": "2026-12-15",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "ServerFlow",
+    "product": "AMD EPYC 7413",
+    "category": "cpu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/protsessory/protsessory-amd/",
+    "budget_eligible": false,
+    "condition": "used",
+    "city": "Saint Petersburg",
+    "source_ids": [
+      "S-MKT-20261215-15"
+    ],
+    "target_id": "7413",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-16",
+    "price_rub": 28980,
+    "hardware_ids": [
+      "H47"
+    ],
+    "decision": "verify",
+    "notes": "Week-old capture (approximate); included VAT 22%, two in SPb and zero in Moscow then. Not a current stock claim.",
+    "observed": "2026-12-15",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "ServerFlow",
+    "product": "AMD EPYC 7F52 100-000000140",
+    "category": "cpu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 7,
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/protsessory/protsessor-amd-epyc-7f52/",
+    "budget_eligible": false,
+    "condition": "used",
+    "city": "Saint Petersburg",
+    "source_ids": [
+      "S-MKT-20261215-16"
+    ],
+    "target_id": "7f52",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-17",
+    "price_rub": 37500,
+    "hardware_ids": [
+      "H10"
+    ],
+    "decision": "verify",
+    "notes": "Shop card marks used and available; no physical verification.",
+    "observed": "2026-12-15",
+    "source_type": "used_dealer_web_snapshot",
+    "retailer": "Techno Hub",
+    "product": "ASUS Dual V2 OC RTX 3060 12GB DUAL-RTX3060-O12G-V2",
+    "category": "gpu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://techno-line.store/product/b-u-videokarta-geforce-rtx-3060-12gb-asus-dual-v2-oc-edition-dual-rtx3060-o12g-v2",
+    "budget_eligible": false,
+    "condition": "used",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261215-17"
+    ],
+    "target_id": "3060-12",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-18",
+    "price_rub": 139000,
+    "hardware_ids": [
+      "H01"
+    ],
+    "decision": "verify",
+    "notes": "Used dealer catalogue amount; out of stock.",
+    "observed": "2026-12-15",
+    "source_type": "used_dealer_web_snapshot",
+    "retailer": "EVENS-PC",
+    "product": "Palit RTX 3090 GamingPro OC 24GB NED3090S19SB-132BA",
+    "category": "gpu",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://evens-pc.ru/catalog/komplektuyushhie-dlya-pk/komplektuyushhie-bu/bu-videokartyi/bu-videokarta-geforce-rtx-3090-24gb-palit-gamingpro-ned3090s19sb-132ba",
+    "budget_eligible": false,
+    "condition": "used",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261215-18"
+    ],
+    "target_id": "3090-24",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-19",
+    "price_rub": 104650,
+    "hardware_ids": [
+      "H11"
+    ],
+    "decision": "verify",
+    "notes": "Unit price; card explicitly out of stock, order enquiry option only.",
+    "observed": "2026-12-15",
+    "source_type": "used_dealer_web_snapshot",
+    "retailer": "ServoMarket",
+    "product": "NVIDIA Tesla V100 native PCIe 32GB 900-2G500-0010-000",
+    "category": "gpu",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://servomarket.ru/catalog/graficheskie_karty_vga_/videokarta_nvidia_tesla_v100_900_2g500_0010_000_32gb_pcie_3_0_300w/",
+    "budget_eligible": false,
+    "condition": "used",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261215-19"
+    ],
+    "target_id": "v100-pcie-32",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-20",
+    "price_rub": 66310,
+    "hardware_ids": [
+      "H121"
+    ],
+    "decision": "verify",
+    "notes": "Commercial quote catalogue, domestic stock and condition not stated; not SXM2.",
+    "observed": "2026-12-15",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "HyperServer",
+    "product": "NVIDIA Tesla V100 native PCIe 16GB 900-2G500-0000-000",
+    "category": "gpu",
+    "availability": "unverified",
+    "source_snapshot_age_days_approx": 1,
+    "url": "https://hyperserver.ru/catalog/hardware/video-cards/900-2g500-0000-000-nvidia/",
+    "budget_eligible": false,
+    "condition": "unknown",
+    "city": "unverified",
+    "source_ids": [
+      "S-MKT-20261215-20"
+    ],
+    "target_id": "v100-pcie-16",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-21",
+    "price_rub": 220740,
+    "hardware_ids": [
+      "H11"
+    ],
+    "decision": "verify",
+    "notes": "Commercial quote catalogue, domestic stock and condition not stated.",
+    "observed": "2026-12-15",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "HyperServer",
+    "product": "NVIDIA Tesla V100 native PCIe 32GB 900-2G500-0010-000",
+    "category": "gpu",
+    "availability": "unverified",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://hyperserver.ru/catalog/hardware/video-cards/900-2g500-0010-000-nvidia/",
+    "budget_eligible": false,
+    "condition": "unknown",
+    "city": "unverified",
+    "source_ids": [
+      "S-MKT-20261215-21"
+    ],
+    "target_id": "v100-pcie-32",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  },
+  {
+    "id": "MKT-20261215-22",
+    "price_rub": 580400,
+    "hardware_ids": [
+      "H18"
+    ],
+    "decision": "verify",
+    "notes": "Commercial quote catalogue; condition and domestic stock not stated. Do not use contradictory snippet pricing.",
+    "observed": "2026-12-15",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "HyperServer",
+    "product": "NVIDIA RTX A5000 24GB 900-5G132-2500-000",
+    "category": "gpu",
+    "availability": "unverified",
+    "source_snapshot_age_days_approx": 4,
+    "url": "https://hyperserver.ru/catalog/hardware/video-cards/900-5g132-2500-000-nvidia/",
+    "budget_eligible": false,
+    "condition": "unknown",
+    "city": "unverified",
+    "source_ids": [
+      "S-MKT-20261215-22"
+    ],
+    "target_id": "a5000",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue"
+  }
 ]
