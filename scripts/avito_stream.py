@@ -1,0 +1,314 @@
+"""Durable page and listing queues. No page count or detail count ceiling."""
+import hashlib
+import json
+import re
+import time
+from html import escape
+from urllib.parse import urlsplit
+
+import avito_hourly as a
+
+ROOT = "/tovary_dlya_kompyutera/komplektuyuschie"
+GENERAL = ROOT+"-ASgBAgICAUTGB~pm"
+CATEGORIES = {
+    "gpu": (ROOT+"/videokarty-ASgBAgICAkTGB~pm7gmmZw","ASgBAgICA0TGB~pm7gmmZ6T~F7K5mwM"),
+    "cpu": (ROOT+"/protsessory-ASgBAgICAkTGB~pm7gniZw","ASgBAgICA0TGB~pm7gniZ6T~F7K5mwM"),
+    "board": (ROOT+"/materinskie_platy-ASgBAgICAkTGB~pm7gnOZw","ASgBAgICA0TGB~pm7gnOZ_KKDqSClAE"),
+    "ram": (ROOT+"/operativnaya_pamyat-ASgBAgICAkTGB~pm7gnYZw","ASgBAgICA0TGB~pm7gnYZ6T~F7K5mwM"),
+    "ssd": ("/tovary_dlya_kompyutera/komplektuyushie/zhyostkie_diski/ssd-ASgBAgICA0TGB~pm7gmwZ9LpE7LK6xE",
+            "ASgBAgICBETGB~pm7gmwZ9LpE7LK6xGk_heyuZsD"),
+    "bundle": (GENERAL,None),
+}
+
+
+def grade(count):
+    if count is None:
+        return "нет данных"
+    if count==0:
+        return "без отзывов"
+    return ("сомнительно" if count<5 else "приемлемо" if count<10 else
+            "содержательно" if count<100 else "проверенный")
+
+
+def screen(x):
+    x["review_grade"] = grade(x.get("reviews"))
+    x["city"] = urlsplit(x["url"]).path.split("/")[1]
+    reason = None
+    if x.get("rating") is None:
+        reason = "рейтинг неизвестен"
+    elif x["rating"]<4.7:
+        reason = "рейтинг ниже 4,7"
+    elif x["city"]!="sankt-peterburg" and x.get("delivery") is not True:
+        reason = "нет Авито Доставки" if x.get("delivery") is False else "доставка не подтверждена"
+    x["seller_issue"] = reason
+    return reason
+
+
+def query(g, nationwide):
+    path,token = CATEGORIES.get(g.get("category"),(GENERAL,None))
+    filters = dict(g.get("filters",{}),localPriority=0,cd=1,f=token)
+    if nationwide:
+        filters["d"]=1
+    return dict(g,url="https://www.avito.ru/"+("rossiya" if nationwide else "sankt-peterburg")+path,
+                filters=filters,city_slug=None)
+
+
+def setup(db):
+    db.executescript("""
+    CREATE TABLE IF NOT EXISTS pages(run INTEGER,target TEXT,page INTEGER,at TEXT,config TEXT,
+        missing TEXT,rows_json TEXT,PRIMARY KEY(run,target,page));
+    CREATE TABLE IF NOT EXISTS crawl(target TEXT,rf INTEGER,next INTEGER,head REAL DEFAULT 0,
+        touched REAL DEFAULT 0,signature TEXT,PRIMARY KEY(target,rf));
+    CREATE TABLE IF NOT EXISTS inbox(id TEXT PRIMARY KEY,raw TEXT,at TEXT,source TEXT,
+        matched INTEGER,checked REAL DEFAULT 0,failed INTEGER DEFAULT 0);
+    CREATE INDEX IF NOT EXISTS inbox_age ON inbox(checked,failed);
+
+    CREATE TABLE IF NOT EXISTS inspections(run INTEGER,id TEXT,data TEXT,PRIMARY KEY(run,id));
+    """)
+
+
+def classify(raw, groups, detail=None):
+    basic = a.card(raw,{"city_slug":None})
+    if not basic or (basic["price"] or 0)>150000:
+        return
+    title = basic["title"]
+    permitted = [g for g in groups if g.get("title_pattern") and
+                 (basic["mixed"] or not any(w.lower() in title.lower() for w in g.get("exclude",[])))]
+    matches = [g for g in permitted if re.search(g["title_pattern"],title,re.I)]
+    if not matches and detail:
+        attrs = detail.get("attributes") or ""
+        matches = [g for g in permitted if re.search(g["title_pattern"],attrs,re.I)]
+        if not matches:
+            from avito_quality import lines
+            prices = list(lines(detail.get("description") or ""))
+            matches = [g for g in permitted if any(re.search(g["title_pattern"],line,re.I) for line,_,_ in prices)]
+    # Specific model before broader families. Keep secondary matches for auditing.
+    matches.sort(key=lambda g:(g["id"].endswith("-other"),g["category"]!="bundle"))
+    g = matches[0] if matches else {}
+    basic.update(target=g.get("id"),category=g.get("category"),pattern=g.get("title_pattern"),
+                 aliases=[m["id"] for m in matches],bounds={"pmax":150000},stream=True)
+    return basic
+
+
+def remember(db,run,x,stamp):
+    if not x.get("target"):
+        return
+    db.execute("DELETE FROM seen WHERE run=? AND id=?",(run,x["id"]))
+    db.execute("INSERT INTO seen VALUES(?,?,?,?,?,?)",(run,x["target"],x["id"],stamp,x["price"],a.dump(x)))
+
+
+def enqueue(db,run,raw,groups,source,stamp):
+    item = classify(raw,groups)
+    if not item:
+        return
+    lid = item["id"]
+    prev = db.execute("SELECT * FROM inbox WHERE id=?",(lid,)).fetchone()
+    old = json.loads(prev["raw"]) if prev else {}
+    same = all(raw.get(k)==old.get(k) for k in ("price","title"))
+    if prev and same and prev["at"][:10]==stamp[:10] and raw.get("delivery") is None and old.get("delivery") is not None:
+        raw = dict(raw,delivery=old["delivery"],delivery_source=old.get("delivery_source"))
+        item.update(delivery=raw["delivery"],delivery_source=raw.get("delivery_source"))
+    db.execute("""INSERT INTO inbox(id,raw,at,source,matched,checked,failed) VALUES(?,?,?,?,?,?,?)
+        ON CONFLICT(id) DO UPDATE SET raw=excluded.raw,at=excluded.at,source=excluded.source,
+        matched=excluded.matched,checked=excluded.checked,failed=excluded.failed""",
+        (lid,a.dump(raw),stamp,source,int(bool(item["target"])),prev["checked"] if same and prev else 0,
+         prev["failed"] if same and prev else 0))
+    if run is not None and not db.execute("SELECT 1 FROM details WHERE id=? AND run=?",(lid,run)).fetchone():
+        remember(db,run,item,stamp)
+
+
+def visit(db,run,groups,job,browser,info):
+    raw = json.loads(job["raw"])
+    lid = job["id"]
+    info["attempted"]+=1
+    try:
+        detail = browser.read(raw["url"],True)
+    except ValueError as exc:
+        info["errors"][lid]=str(exc)
+        db.execute("UPDATE inbox SET failed=?,checked=strftime('%s','now')-82800 WHERE id=?",(run,lid))
+        return
+    if detail.get("currentPrice"):
+        raw["price"]=detail["currentPrice"]
+    if detail.get("currentTitle"):
+        raw["title"]=detail["currentTitle"]
+    stamp = a.now()
+    db.execute("INSERT OR REPLACE INTO details VALUES(?,?,?,?)",(run,lid,stamp,a.dump(detail)))
+    db.execute("UPDATE inbox SET checked=?,failed=0 WHERE id=?",(time.time(),lid))
+    info["saved"]+=1
+    item = classify(raw,groups,detail)
+    db.execute("DELETE FROM seen WHERE run=? AND id=?",(run,lid))
+    if item:
+        item.update({k:v for k,v in detail.items() if v is not None and k in ("delivery","reviews","rating","author")})
+        if detail.get("delivery") is not None:
+            item["delivery_source"]="карточка"
+        screen(item)
+        if not detail.get("currentPrice") and job["at"][:10]!=stamp[:10]:
+            item["price"]=None
+        remember(db,run,item,stamp)
+        db.execute("INSERT OR REPLACE INTO inspections VALUES(?,?,?)",(run,lid,a.dump(item)))
+
+
+def page(db,run,cfg,groups,job,deep,browser,log):
+    key,rf = job["target"],job["rf"]
+    group = next(g for g in groups if g["id"]==key)
+    g = query(group,rf)
+    n = job["next"] if deep else 1
+    url = a.search(cfg,g,n)
+    stat = log.setdefault(key,dict(pages=0,cards=0,broken=0,rejected=0))
+    stat["url"]=url
+    column = "touched" if deep else "head"
+    try:
+        rows = browser.read(url)
+    except ValueError as exc:
+        stat["error"]=str(exc)
+        db.execute(f"UPDATE crawl SET {column}=? WHERE target=? AND rf=?",(time.time(),key,rf))
+        return
+    missing = set(getattr(browser,"missing",[]))
+    if missing:
+        stat["unverified"]=sorted(set(stat.get("unverified",[]))|missing)
+    stamp = a.now()
+    rows = [dict(r,url=(r.get("url") or "").split("?")[0].split("#")[0]) for r in rows]
+    if rf and "d" not in missing and "p" not in missing:
+        for raw in rows:
+            if raw.get("delivery") is None:
+                raw.update(delivery=True,delivery_source="d=1")
+    db.execute("INSERT OR REPLACE INTO pages VALUES(?,?,?,?,?,?,?)",
+               (run,key,-n if rf else n,stamp,a.dump(g),a.dump(sorted(missing)),a.dump(rows)))
+    stat["pages"]+=1
+    stat["cards"]+=len(rows)
+    stat["rf" if rf else "spb"]=n
+    signature=hashlib.sha256(a.dump(sorted(r["url"] for r in rows)).encode()).hexdigest()
+    repeated = deep and signature==job["signature"]
+    if "p" in missing or repeated:
+        stat["error"]="page redirected or repeated"
+    else:
+        for raw in rows:
+            try:
+                enqueue(db,run,raw,groups,key,stamp)
+            except ValueError:
+                stat["broken"]+=1
+    more = rows and not repeated and "p" not in missing and getattr(browser,"next_page",None) is not False
+    if deep or not job["next"]:
+        db.execute("UPDATE crawl SET next=?,signature=? WHERE target=? AND rf=?",
+                   (n+1 if more else 0,signature,key,rf))
+    db.execute(f"UPDATE crawl SET {column}=? WHERE target=? AND rf=?",(time.time(),key,rf))
+
+
+def collect(db,run,cfg,browser,log,seconds=3300):
+    # Freeze dependencies together at startup, including lazy report imports.
+    import avito_daily
+    from avito_audit import save
+    setup(db)
+    groups = [g for g in cfg["groups"] if g.get("enabled",True)]
+    with db:
+        db.execute("INSERT OR REPLACE INTO plans VALUES(?,?)",(run,a.dump(dict(cfg,groups=groups))))
+        db.execute("DELETE FROM pages WHERE run<?",(run-24,))
+        db.executemany("INSERT OR IGNORE INTO crawl(target,rf,next) VALUES(?,?,0)",
+                       ((g["id"],rf) for g in groups for rf in (0,1)))
+        db.execute("DELETE FROM crawl WHERE target NOT IN (SELECT json_extract(value,'$.id') FROM json_each(?))",
+                   (a.dump(groups),))
+    info = log.setdefault("_details",dict(saved=0,attempted=0,errors={}))
+    deadline = time.monotonic()+seconds
+    tick=0
+    while time.monotonic()<deadline:
+        head = db.execute("""SELECT c.* FROM crawl c WHERE head<? ORDER BY
+              (SELECT max(t.head) FROM crawl t WHERE t.target=c.target),head,rowid LIMIT 1""",
+              (time.time()-3450,)).fetchone()
+        deep = db.execute("SELECT * FROM crawl WHERE next>1 AND touched<? ORDER BY touched,rowid LIMIT 1",
+                          (time.time()-5,)).fetchone()
+        listing = db.execute("""SELECT * FROM inbox WHERE checked<? AND failed<>?
+            AND NOT EXISTS(SELECT 1 FROM details d WHERE d.id=inbox.id AND d.run=?)
+            ORDER BY CASE WHEN ? THEN matched ELSE 0 END DESC,checked,rowid LIMIT 1""",
+            (time.time()-86400,run,run,tick%8!=3)).fetchone()
+        if not (head or deep or listing):
+            break
+        # Do not hold a SQLite write transaction while waiting for Chrome.
+        with db:
+            if listing and (tick%8 in (1,3,7) or not (head or deep)):
+                visit(db,run,groups,listing,browser,info)
+            elif deep and (tick%8==6 or not head):
+                page(db,run,cfg,groups,deep,True,browser,log)
+            else:
+                page(db,run,cfg,groups,head,False,browser,log)
+            tick+=1
+            info["pending"]=db.execute("SELECT count(*) FROM inbox WHERE checked<?",(time.time()-86400,)).fetchone()[0]
+            info["pages_pending"]=db.execute("SELECT count(*) FROM crawl WHERE next>1").fetchone()[0]
+            db.execute("UPDATE scans SET coverage=? WHERE run=?",(a.dump(log),run))
+        if (tick==1 or tick%10==0) and db.execute("PRAGMA database_list").fetchone()[2]:
+            try:
+                save(db,run,a.write)
+                dashboard(db,run,list(a.snapshot(db,run)),a.write)
+            except (ImportError,OSError,ValueError,KeyError) as exc:
+                log["_report"] = {"error":str(exc)[:300]}
+    return "partial" if (info.get("pending") or info.get("pages_pending") or info["errors"] or
+        any(not log.get(g["id"],{}).get("pages") for g in groups) or
+        any(v.get("error") or v.get("broken") or v.get("unverified") for v in log.values())) else "ok"
+
+
+def delivery_ids(db,run):
+    """Only when this specific search retained d=1. Never infer from location."""
+    ids=set()
+    for page in db.execute("SELECT config,missing,rows_json FROM pages WHERE run=? AND page<0",(run,)):
+        if set(json.loads(page["missing"])) & {"d","p"}:
+            continue
+        if json.loads(page["config"]).get("filters",{}).get("d")!=1:
+            continue
+        for x in json.loads(page["rows_json"]):
+            if x.get("delivery") is not False:
+                ids.add(x["url"].rsplit("_",1)[-1])
+    return ids
+
+
+def market_level(x):
+    if x.get("seller_issue") or not x.get("price") or x["price"]>150000:
+        return "вне отбора"
+    from avito_quality import listing_kind
+    if (x.get("stream") and not x.get("aliases")) or listing_kind(x) or x["reason"] in ("проверить техническое состояние",
+        "упаковка, дефект или запчасти","плата с процессором в описании",
+        "модель в характеристиках расходится с названием"):
+        return "отдельная проверка"
+    if any(o["memory_verified"] for o in x["offers"]):
+        return "проверено по тексту"
+    return "цена объявления"
+
+
+def dashboard(db,run,items,write):
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='inbox'").fetchone():
+        return
+    count,waiting = db.execute("SELECT count(*),sum(checked=0 OR failed>0) FROM inbox").fetchone()
+    pages = db.execute("SELECT count(*) FROM crawl WHERE next>1").fetchone()[0]
+    unique = {x["id"]:x for x in items}
+    accepted = [x for x in unique.values() if x["level"] in ("цена объявления","проверено по тексту")]
+    out = [f"""<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+    <title>Предложения и продавцы</title><style>body{{font:16px/1.5 system-ui;margin:3%;color:#123144;background:#f2f5f7}}
+    td,th{{text-align:left;padding:10px;vertical-align:top;border-bottom:1px solid #dae1e3}}
+    table{{width:100%;background:white;border-collapse:collapse}}a{{color:#006769}}
+    input,select{{font:inherit;padding:7px;margin-bottom:12px}}section{{overflow:auto}}</style>
+    <a href="index.html">Сводка</a> · <a href="coverage.html">Поиски</a> · <a href="kits.html">Комплекты</a>
+    <h1>Предложения и продавцы · цикл {run}</h1>
+    <p>В очереди за всё время {count} ID, ещё не прочитано {waiting or 0}. Поисков с продолжением {pages}.</p>
+    <p>Отбор по рейтингу от 4,7 и доставке · {len(accepted)} из {len(unique)} уникальных совпадений.
+    Цена объявления может относиться к другой комплектации. Оценка по отзывам не гарантирует надёжность.</p>
+    <select id="view"><option value="yes">Прошли отбор</option><option value="">Все</option>
+    <option value="no">Требуют проверки или исключены</option></select>
+    <input id="find" placeholder="Город, модель, отзывы"><b id="total"></b>
+    <section><table><thead><tr><th>Группа и товар<th>Город и доставка<th>Рейтинг / отзывы<th>На обложке, ₽<th>Оценка</tr></thead><tbody>"""]
+    for x in sorted(unique.values(),key=lambda i:(i["target"],i["price"] or 10**9)):
+        a.canonical(x["url"])
+        label = "да" if x.get("delivery") else "нет" if x.get("delivery") is False else "неизвестно"
+        text = x.get("seller_issue") or x["reason"]
+        out.append(f"""<tr data-pass="{'yes' if x['level'] in ('цена объявления','проверено по тексту') else 'no'}">
+        <td>{escape(x['target'])}<br><a href="{escape(x['url'])}">{escape(x['title'])}</a>
+        <td>{escape(x['city'])}<br>Доставка · {label} {escape(x.get('delivery_source') or '')}
+        <td>{x.get('rating') or '—'} / {x.get('reviews') if x.get('reviews') is not None else '—'}
+        <br>{escape(x['review_grade'])}<td>{x['price'] or '—'}<td>{escape(x['level'])}<br>{escape(text)}</tr>""")
+    out.append("""</tbody></table></section><script>function filter(){
+    let n=0
+    for(const r of document.querySelectorAll('tr[data-pass]')){
+      r.hidden=!r.dataset.pass.includes(document.querySelector('#view').value)||
+      !r.textContent.toLowerCase().includes(document.querySelector('#find').value.toLowerCase().trim())
+      if(!r.hidden)n++
+    }
+    document.querySelector('#total').textContent=' Показано '+n
+    }document.addEventListener('input',filter);filter()</script></html>""")
+    write("market.html","".join(out))

@@ -67,7 +67,7 @@ def ingest(db,run,card,price_matches):
     import avito_hourly as a
     found = {}
     for page in db.execute("SELECT * FROM pages WHERE run=? ORDER BY at", (run,)):
-        if set(json.loads(page["missing"])) - {"s","q","pmin","pmax"}:
+        if set(json.loads(page["missing"])) - {"s","q","pmin","pmax","d","f","cd","localPriority"}:
             continue
         group = json.loads(page["config"])
         bounds = dict(parse_qsl(urlsplit(a.search(cfg,group,page["page"])).query))
@@ -88,6 +88,14 @@ def ingest(db,run,card,price_matches):
                 sources.append(page["target"])
             found[lid] = dict(item,**hints,sources=sources,at=page["at"],target="kit",category="bundle",
                               conflict=bool(previous and (previous.get("conflict") or previous["price"]!=item["price"])))
+    if cfg.get("stream"):
+        for record in db.execute("SELECT i.data,d.at FROM inspections i JOIN details d USING(run,id) WHERE i.run=?",(run,)):
+            item = json.loads(record[0])
+            hints = parts(item["title"])
+            if hints and item.get("price"):
+                old = found.get(item["id"],{})
+                found[item["id"]] = dict(item,**hints,sources=old.get("sources",item["aliases"]),
+                    at=record[1],target="kit",category="bundle",conflict=old.get("conflict",False))
     for x in a.snapshot(db,run):
         if x["id"] in found or x["stale"] or not x.get("price") or x["price"]>150000:
             continue
@@ -99,8 +107,15 @@ def ingest(db,run,card,price_matches):
         else:
             continue
         if hints:
-            item = {k:x.get(k) for k in ("title","url","price","id","author","rating","reviews","at")}
+            item = {k:x.get(k) for k in ("title","url","price","id","author","rating","reviews","at","delivery")}
             found[x["id"]] = dict(item,**hints,sources=[x["target"]],target="kit",category="bundle",conflict=False)
+    if cfg.get("stream"):
+        from avito_stream import delivery_ids
+        shipped=delivery_ids(db,run)
+        for item in found.values():
+            item["stream"]=True
+            if item.get("delivery") is None and item["id"] in shipped:
+                item.update(delivery=True,delivery_source="d=1")
     with db:
         if db.execute("SELECT 1 FROM pages WHERE run=?", (run,)).fetchone():
             db.execute("DELETE FROM kits WHERE run=?", (run,))
@@ -124,7 +139,13 @@ def snapshot(db,run):
         prior = json.loads(row[3] or "{}")
         desc = normalize(detail.get("description"))
         whole = False
-        if SIGNAL.search(desc):
+        from avito_stream import screen
+        if row[1] and row[1]>=x["at"]:
+            x.update({k:detail[k] for k in ("rating","reviews","delivery") if detail.get(k) is not None})
+        issue = screen(x)
+        if issue and x.get("stream"):
+            reason = issue
+        elif SIGNAL.search(desc):
             reason = "есть признаки неисправности"
         elif x["conflict"] or x["variable"]:
             reason = "варианты или разные цены"
@@ -158,7 +179,7 @@ def render(kits):
         out.append(f"""<tr><td>{e(x["family"])}<td><a href="{e(x['url'])}" rel="noreferrer">{e(x['title'])}</a>
             <br><small>Платформа {e(x['board'])} · CPU {e(x['cpu'])} · ОЗУ {e(x['memory'])}
             {' · кулер' if x['cooler'] else ''}</small>
-            <details><summary>Автор и описание</summary>{e(x.get('author'))} · отзывов {e(x.get('reviews'))}
+            <details><summary>Автор и описание</summary>{e(x.get('author'))} · отзывов {e(x.get('reviews'))} · {e(x.get('review_grade'))} · {e(x.get('city'))}
             <pre>{e(x['detail'].get('attributes'))}
 
 {e(x['detail'].get('description'))}</pre></details>

@@ -10,7 +10,7 @@ const url = "https://www.avito.ru/sankt-peterburg?q=test"
 function makePage(text="", button=false, cards=false) {
   return {
     title:"Авито", body:{innerText:text},
-    querySelector:()=>cards ? {} : null,
+    querySelector:sel=>cards && !sel.includes("pagination") ? {} : null,
     querySelectorAll:sel=>button && sel.startsWith("button") ? [{
       innerText:"Пройти проверку", getAttribute:()=>null, getBoundingClientRect:()=>({width:30,height:10})
     }] : []

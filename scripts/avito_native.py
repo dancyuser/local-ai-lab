@@ -83,6 +83,7 @@ class Extension:
             if not (data.get("description") or data.get("attributes")):
                 raise ValueError("missing description and specifications")
             return metrics(data)
+        self.next_page = reply.get("nextPage")
         actual = dict(parse_qsl(final.query))
         self.missing = [k for k,v in parse_qsl(urlsplit(url).query) if actual.get(k) != v]
         self.final_path = final.path

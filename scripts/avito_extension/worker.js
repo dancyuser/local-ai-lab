@@ -31,7 +31,20 @@ function inspectPage(detail) {
   )).some(visible)
   const manual = !ready && (button || challenge)
   const empty = /ничего не найдено|не нашли ни одного объявления|по вашему запросу нет объявлений/i.test(text)
-  return {url:location.href, manual, blocked:blocked && !ready, ready, empty,
+  let nextPage = null
+  if (ready && !detail) {
+    const current = Number(new URL(location.href).searchParams.get("p") || 1)
+    const nav = document.querySelector('[data-marker="pagination-button/nextPage"],[data-marker="pagination-button/next"]')
+    const links = Array.from(document.querySelectorAll('a[href]'))
+    for (const link of links) {
+      if (link.origin !== location.origin) continue
+      if (Number(new URL(link.href).searchParams.get("p")) === current+1 &&
+          (link.closest('[data-marker*="pagination"],nav') || link.rel==="next" ||
+           /следующ/i.test(link.getAttribute("aria-label") || ""))) nextPage = current+1
+    }
+    if (!nextPage && nav) nextPage = nav.disabled || nav.getAttribute("aria-disabled")==="true" ? false : current+1
+  }
+  return {url:location.href, nextPage, manual, blocked:blocked && !ready, ready, empty,
     signal:button?"button":challenge?"captcha":blocked?"restriction":"other"}
 }
 

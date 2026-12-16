@@ -155,7 +155,7 @@ def render(data):
                 a.canonical(x["url"])
                 out.append(f"""<div class="card"><a href="{e(x["url"])}" rel="noreferrer">{e(x["title"])}</a>
                   · {money(x['price'])} в выдаче · {e(x["reason"])}
-                  <br><small>Автор {e(x.get("author"))} · Рейтинг {e(x.get("rating"))} · Отзывов {e(x.get("reviews"))}
+                  <br><small>Автор {e(x.get("author"))} · Рейтинг {e(x.get("rating"))} · Отзывов {e(x.get("reviews"))} · {e(x["review_grade"])} · {e(x["city"])} · {e(x.get("seller_issue") or "")}
                   · Упоминание количества {e(x.get("quantity_hint"))} · {e(x.get("published"))}</small>""")
                 for offer in x["offers"]:
                     out.append(f'<br><strong>{money(offer["price"])}</strong> · {e(offer["source"])} · {e(offer["evidence"])}')

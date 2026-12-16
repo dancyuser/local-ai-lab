@@ -13,6 +13,8 @@ def replay(db, run, current, apply=False):
     if not plan:
         raise ValueError("No retained search plan")
     original = json.loads(plan[0])
+    if original.get("stream"):
+        raise ValueError("Stream searches already classify each ID across all groups")
     groups = {g["id"]:g for g in current["groups"]}
     stats = {}
     pages = db.execute("SELECT * FROM pages WHERE run=? ORDER BY at", (run,)).fetchall()

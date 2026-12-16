@@ -67,7 +67,7 @@ def package(path, files, meta):
 def build(db, day, scans, root, provisional):
     policy = a.policy()
     batch = {}
-    public = {k:[] for k in ("coverage","observations","offers","lots","positions")}
+    public = {k:[] for k in ("coverage","observations","offers","lots","positions","market")}
     private = {k:[] for k in ("questions","pending","excluded","errors")}
     reasons = Counter()
     seen_positions = set()
@@ -110,13 +110,19 @@ def build(db, day, scans, root, provisional):
             if x.get("price") and x["price"]<=150000:
                 public["observations"].append(dict(base,cover_rub=x["price"],condition=x["condition"],
                     reviews=x.get("reviews"),rating=x.get("rating"),quantity_hint=x.get("quantity_hint"),
+                    review_grade=x["review_grade"],city=x["city"],delivery=x.get("delivery"),seller_issue=x["seller_issue"],
                     detail_at=x.get("detail_at"),priced=bool(offers)))
+            if x.get("level") in ("цена объявления","проверено по тексту"):
+                public["market"].append(dict(base,level=x["level"],cover_rub=x["price"],city=x["city"],
+                    delivery=x.get("delivery"),rating=x.get("rating"),reviews=x.get("reviews"),grade=x["review_grade"]))
             for offer in offers:
                 public["offers"].append(dict(base,price_rub=offer["price"],source=offer["source"],
                                               detail_at=x["detail_at"]))
-            if not offers or len(offers)!=len(x["offers"]):
+            if x.get("stream") and x["seller_issue"] and not x.get("detail_at"):
+                question(x,"нужно описание",x["target"])
+            elif not offers or len(offers)!=len(x["offers"]):
                 question(x,x["reason"] if not x["offers"] else "не подтверждена память",x["target"])
-            positions = catalogue(x)
+            positions = [] if x.get("stream") and x["seller_issue"] else catalogue(x)
             if offers and any(p.get("terms") for p in positions):
                 question(x,"особые условия цены",x["target"])
             if offers and len(models(normalize(x["title"])))>max(1,len(positions)):
@@ -132,8 +138,14 @@ def build(db, day, scans, root, provisional):
                 row = a.staging_row(x,policy)
                 if row:
                     batch[x["id"]] = row
+        if plan and json.loads(plan[0]).get("stream"):
+            for row in db.execute("SELECT i.data,d.at,d.data FROM inspections i JOIN details d USING(run,id) WHERE i.run=?",(run,)):
+                value = json.loads(row[0])
+                if not value.get("target"):
+                    question(dict(value,detail=json.loads(row[2]),at=row[1],detail_at=row[1]),"нет совпадения с целями","other")
         for x in kits.snapshot(db,run):
-            public["lots"].append(dict(run=run,id=x["id"],family=x["family"],sources=x["sources"],
+            public["lots"].append(dict(run=run,id=x["id"],family=x["family"],sources=x["sources"],city=x.get("city"),
+                rating=x.get("rating"),reviews=x.get("reviews"),grade=x.get("review_grade"),delivery=x.get("delivery"),
                 observed_at=x["at"],cover_rub=x["price"],whole=x["whole"],detail_at=x["detail_at"]))
             if not x["whole"]:
                 question(x,x["reason"],"kit")
@@ -157,6 +169,7 @@ def build(db, day, scans, root, provisional):
                         reason = "не разобран заголовок или URL"
                     private["errors"].append(dict(run=run,target=page["target"],reason=reason,
                         title=clean(raw.get("title")),price=clean(raw.get("price"))))
+    public["market"] = list({(r["run"],r["id"]):r for r in public["market"]}.values())
     public["batch"] = [validate(x,policy) for x in batch.values()]
     meta = dict(schema=1,day=str(day),timezone="Europe/Moscow",basis="scan_start",provisional=provisional,
                 generated_at=a.now(),runs=[dict(run=s["run"],started=s["started"],status=s["status"]) for s in scans])

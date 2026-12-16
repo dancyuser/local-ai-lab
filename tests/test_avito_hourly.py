@@ -31,6 +31,7 @@ class Hourly(unittest.TestCase):
         enabled = {g["id"] for g in self.cfg["groups"] if g["enabled"]}
         self.assertTrue({g["id"] for g in a.policy()["targets"] if g["category"] in
                          ("board","ram","cpu","bundle")} <= enabled)
+        self.cfg["stream"]=False  # Exercise bounded legacy collector unless a stream test opts in.
         self.g = self.cfg["groups"][0]
         self.cfg["groups"] = [self.g]
 
@@ -332,3 +333,75 @@ class Hourly(unittest.TestCase):
         x = dict(id="123456",category="board",target="tyan-s8030",title="Tyan S8030",url="",detail_at=a.now(),
                  description="При покупке с процом цена материнки будет 60000\nВерсия с 10гбит, ее цена 83000 рублей (в резерве)")
         self.assertEqual([r["price"] for r in a.catalogue(x)],[60000,83000])
+
+    def test_stream_threshold_and_reviews(self):
+        import avito_stream as s
+        self.assertEqual([s.grade(n) for n in [None,0,1,4,5,9,10,99,100,123]],
+            ["нет данных","без отзывов","сомнительно","сомнительно","приемлемо","приемлемо",
+             "содержательно","содержательно","проверенный","проверенный"])
+        x=dict(url="https://www.avito.ru/moskva/gpu/item_123456",rating=4.7,reviews=1)
+        self.assertTrue(s.screen(x))
+        self.assertIsNone(s.screen(dict(x,delivery=True)))
+        self.assertIsNone(s.screen(dict(x,url=x["url"].replace("moskva","sankt-peterburg"))))
+        for score in [4.6,None]:
+            self.assertTrue(s.screen(dict(x,delivery=True,rating=score)))
+        for category,(path,token) in s.CATEGORIES.items():
+            for rf in (False,True):
+                g=s.query(dict(self.g,category=category),rf)
+                u=urlsplit(a.search(self.cfg,g,6))
+                self.assertEqual(u.path,("/rossiya" if rf else "/sankt-peterburg")+path)
+                args=parse_qs(u.query)
+                self.assertEqual("d" in args,rf)
+                self.assertEqual(args.get("f",[None])[0],token)
+                self.assertEqual(args["p"],["6"])
+
+    def test_stream_all_pages_details_and_cross_matches(self):
+        import avito_stream as s
+        self.cfg.update(stream=True)
+        self.cfg["groups"].append(dict(self.g,id="7302p",category="cpu",query="EPYC",title_pattern="7302p"))
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        class Pages(Source):
+            missing=[]
+            calls=[]
+            detail_ids=[]
+            def read(self,url,detail=False):
+                if detail:
+                    self.detail_ids.append(a.canonical(url))
+                    return dict(description="EPYC 7302P",rating=4.7,reviews=4)
+                page=int(parse_qs(urlsplit(url).query).get("p",[1])[0])
+                self.calls.append(page)
+                self.next_page=page+1 if page<7 else False
+                raw=super().read(url)[0]
+                return [dict(raw,title="AMD EPYC 7302P" if i else "Без модели",
+                    url=raw["url"].replace("sankt-peterburg","moskva").replace("123456",str(100000+page*10+i)))
+                    for i in range(10)]
+        browser=Pages()
+        import itertools
+        with patch.object(s.time,"time",side_effect=itertools.count(200000,6)):
+            s.collect(self.db,1,self.cfg,browser,{},seconds=3)
+        self.assertEqual(max(browser.calls),7)
+        self.assertEqual(len(browser.detail_ids),70)
+        self.assertEqual(len(set(browser.detail_ids)),70)
+        rows=list(a.snapshot(self.db,1))
+        self.assertEqual(len(rows),63)
+        self.assertTrue(all(x["target"]=="7302p" and x["delivery"] and x["rating"]==4.7 for x in rows))
+        self.assertEqual(self.db.execute("select count(*) from inspections").fetchone()[0],70)
+
+    def test_persistent_backlog_after_interrupt(self):
+        import avito_stream as s
+        self.cfg.update(stream=True)
+        class Pause(Source):
+            next_page=False
+            def read(self,url,detail=False):
+                if detail:
+                    raise a.Blocked("pause")
+                return super().read(url)
+        for run in [1,2]:
+            self.db.execute("INSERT INTO scans VALUES(?,?,'running','{}')",(run,a.now()))
+        with self.assertRaises(a.Blocked):
+            s.collect(self.db,1,self.cfg,Pause(),{},seconds=1)
+        self.assertEqual(self.db.execute("select count(*) from inbox where checked=0").fetchone()[0],1)
+        browser=Source()
+        browser.next_page=False
+        s.collect(self.db,2,self.cfg,browser,{},seconds=1)
+        self.assertEqual(self.db.execute("select count(*) from details where run=2").fetchone()[0],1)

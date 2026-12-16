@@ -69,7 +69,7 @@ def metrics(row):
                 row["reviews"] = part.strip()
     m = re.fullmatch(r"(\d[\s\d]*)\s*(?:отзыв(?:а|ов)?)?", row.get("reviews") or "", re.I)
     row["reviews"] = int("".join(m[1].split())) if m else None
-    rating = (row.get("rating") or "").replace(",", ".")
+    rating = str(row.get("rating") or "").strip().replace(",", ".")
     row["rating"] = float(rating) if re.fullmatch(r"[0-5](?:\.\d+)?", rating) and float(rating) <= 5 else None
     return row
 
@@ -186,7 +186,7 @@ def eligible(candidate):
 def collect(db, run, cfg, browser, log, on_page=None):
     active = [g for g in cfg["groups"] if g.get("enabled", True)]
     with db:
-        db.execute("INSERT OR REPLACE INTO plans VALUES(?,?)", (run,dump(dict(cfg,groups=active))))
+        db.execute("INSERT OR REPLACE INTO plans VALUES(?,?)", (run,dump(dict(cfg,groups=active,stream=False))))
     db.execute('''CREATE TABLE IF NOT EXISTS pages(
         run INTEGER,target TEXT,page INTEGER,at TEXT,config TEXT,missing TEXT,rows_json TEXT,
         PRIMARY KEY(run,target,page))''')
@@ -313,6 +313,9 @@ def price_matches(price, filters):
 
 
 def snapshot(db, run):
+    from avito_stream import screen,market_level,delivery_ids
+    plan = db.execute("SELECT config FROM plans WHERE run=?",(run,)).fetchone()
+    shipped = delivery_ids(db,run) if plan and json.loads(plan[0]).get("stream") else set()
     defaults = json.loads((HERE.parent/"marketplace/watch/avito.example.json").read_text(encoding="utf8"))
     patterns = {g["id"]:g.get("title_pattern") for g in defaults["groups"]}
     categories = {g["id"]:g.get("category") for g in defaults["groups"]}
@@ -338,13 +341,23 @@ def snapshot(db, run):
         item.setdefault("pattern", patterns.get(item["target"]))
         item.setdefault("category", categories.get(item["target"]))
         item.setdefault("bounds", {"pmax":150000})
+        if item.get("delivery") is None and item["id"] in shipped:
+            item.update(delivery=True,delivery_source="d=1")
+        if stale:
+            item["delivery"] = json.loads(r["data"]).get("delivery")
+        if detail.get("delivery") is not None and not stale:
+            item["delivery_source"]="карточка"
+        issue = screen(item)
         item.update(assess(item))
+        if item.get("stream") and issue:
+            item.update(offers=[],reason=issue)
         if item["offers"]:
             item["offers"] = [o for o in item["offers"] if price_matches(o["price"], item.get("bounds", {}))]
             for o in item["offers"]:
                 o["above_start_budget"] = o["price"] > 100000
             if not item["offers"]:
                 item["reason"] = "вне диапазона цен"
+        item["level"] = market_level(item)
         yield item
 
 
@@ -361,7 +374,7 @@ def report(db):
     items = list(snapshot(db, run))
     positions = {}
     for item in items:
-        for pos in catalogue(item):
+        for pos in ([] if item.get("stream") and item["seller_issue"] else catalogue(item)):
             if price_matches(pos["price"], item["bounds"]):
                 positions[(pos["id"],pos["model"],pos["price"])] = pos
     def e(x):
@@ -377,6 +390,10 @@ def report(db):
         current = save(db, scans[0]["run"], write)
         if current:
             html.append(f"""<a href="coverage.html">Разбор выдачи · {current['responses']} из {current['queries']} запросов</a> · <a href="kits.html">Комплекты и лоты · {current['kits']}</a> · """)
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='inbox'").fetchone():
+        from avito_stream import dashboard
+        dashboard(db,run,items,write)
+        html.append('<a href="market.html">Предложения и продавцы</a> · ')
     html.append('<a href="daily/index.html">Суточные ZIP</a> · <a href="archive.html">Все сохранённые объявления и поиск по архиву</a>')
     if scans:
         s = scans[0]
@@ -414,7 +431,8 @@ def report(db):
 
 {e(x.get('description') or x.get('excerpt'))}</pre></details>
         <td>{e(x['price'])} / {e(x['previous'])}<td>{e(x.get('author'))}
-        <td>{e(x.get('rating'))} / {e(x.get('reviews'))}<td>{e(x['quantity_hint'])}""")
+        <td>{e(x.get('rating'))} / {e(x.get('reviews'))} · {e(x['review_grade'])}
+        <br>{e(x['city'])} · {e(x.get('seller_issue') or ('Авито Доставка' if x.get('delivery') else 'местное'))}<td>{e(x['quantity_hint'])}""")
     html.append('</table><h2>История цен после проверки текста · последние 168 запусков</h2>'
                 '<table><tr><th>UTC<th>Статус<th>Лимит поиска<th>Группа<th>Карточек всего<th>Позиций<th>Мин.<th>Медиана<th>Макс.')
     series = []
@@ -509,16 +527,18 @@ def staging_row(x,p):
         return None  # Local URLs may contain punctuation outside the public schema.
     if len(x["offers"])!=1 or not x["offers"][0]["memory_verified"]:
         return None
+    if x.get("stream") and x.get("seller_issue"):
+        return None
     if x["target"] not in known:
         return None
     region = x["url"].split("/")[3]
-    if region != "sankt-peterburg":
+    if region != "sankt-peterburg" and not (x.get("stream") and x.get("delivery") and not x.get("seller_issue")):
         return None
     flags = ["stock_unknown", "price_basis_unknown"]
     if x.get("reviews") is not None and x["reviews"] < 5:
         flags.append("few_reviews")
     row = dict(url=x["url"], observed_at=x["at"], target=x["target"],
-               sku_key="unverified-"+x["id"], region="spb", condition="unknown",
+               sku_key="unverified-"+x["id"], region="spb" if region=="sankt-peterburg" else "other_rf", condition="unknown",
                identity="ambiguous", availability="listed", price_rub=x["offers"][0]["price"],
                price_basis="unknown", quantity=None, delivery_rub=None,
                extras_rub=None, flags=flags)
@@ -545,9 +565,15 @@ def begin_run(db, cfg, native):
         log = json.loads(previous["coverage"] or "{}")
         if old and log.get("_source",{}).get("browser")=="Chrome extension":
             old_cfg = json.loads(old[0])
+            if cfg.get("stream") and old_cfg.get("stream") and old_cfg["groups"]==[g for g in cfg["groups"] if g.get("enabled",True)]:
+                with db:
+                    db.execute("INSERT INTO attempts VALUES(?,?,?,?)",(run,now(),previous["status"],previous["coverage"]))
+                    log.pop("error",None)
+                    db.execute("UPDATE scans SET status='running',coverage=? WHERE run=?",(dump(log),run))
+                return run,log
             current = {g["id"]:g for g in cfg["groups"] if g.get("enabled",True)}
             before = {g["id"]:g for g in old_cfg["groups"]}
-            if current.keys()==before.keys():
+            if not cfg.get("stream") and current.keys()==before.keys():
                 complete = [k for k,g in current.items()
                             if log.get(k,{}).get("pages",0)>=g.get("pages",cfg["pages"])
                             and not log[k].get("error") and log[k].get("url")==search(cfg,g,g.get("pages",cfg["pages"]))]
@@ -599,14 +625,19 @@ def main():
         active = [g for g in cfg["groups"] if g.get("enabled", True)]
         if not active or len(set(g["id"] for g in active)) != len(active):
             raise ValueError("Need unique enabled groups")
-        if not 0 <= cfg["details"] <= 50 or any(not 1 <= g.get("pages", cfg["pages"]) <= 5 for g in active):
+        if not (mode=="native" and cfg.get("stream")) and (
+                not 0 <= cfg["details"] <= 50 or any(not 1 <= g.get("pages", cfg["pages"]) <= 5 for g in active)):
             raise ValueError("pages 1..5, details 0..50")
         if mode == "native":
             from avito_native import Extension
             log["_source"] = {"browser": "Chrome extension"}
             transport = Extension(cfg["delay"], lambda state: retry_event(db,run,log,state), log.get("_retry"))
             from avito_audit import save
-            status = collect(db, run, cfg, transport, log, lambda: save(db,run,write))
+            if cfg.get("stream"):
+                from avito_stream import collect as stream_collect
+                status = stream_collect(db,run,cfg,transport,log)
+            else:
+                status = collect(db, run, cfg, transport, log, lambda: save(db,run,write))
         else:
             from playwright.sync_api import sync_playwright
             with sync_playwright() as pw:
