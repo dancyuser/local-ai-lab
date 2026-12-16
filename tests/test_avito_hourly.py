@@ -121,3 +121,214 @@ class Hourly(unittest.TestCase):
         self.assertEqual([o["price"] for o in a.assess(x)["offers"]],[140000])
         self.assertEqual([o["price"] for o in a.catalogue(x)],[25000,67000,140000])
         self.assertFalse(a.assess(dict(x,description="RTX 3050 / RTX 3090 25000 ₽"))["offers"])
+
+    def test_retry_with_manual_confirmation(self):
+        import avito_native as native
+        url = a.search(self.cfg,self.g)
+        events = []
+        transport = native.Extension(30,events.append)
+        manual = {"manual":True,"signal":"button"}
+        valid = {"url":url, "data":Source().read(url)}
+        with patch.object(native, "receive", side_effect=[{"blocked":True}]*6 + [manual,valid,valid]), \
+             patch.object(native,"send") as sent, patch.object(native,"notify_manual") as alert, \
+             patch.object(native.time,"sleep") as sleep:
+            self.assertEqual(transport.read(url),valid["data"])
+            transport.read(url)
+            self.assertEqual([x["seconds"] for x in events[:-2]], [300,600,1200,2400,3600,3600])
+            self.assertTrue(events[-2]["manual"])
+            self.assertIsNone(events[-1])
+            self.assertEqual(sent.call_count,8)
+            alert.assert_called_once()
+            self.assertAlmostEqual(sleep.call_args.args[0],30,delta=1)
+
+    def test_resume(self):
+        original = self.g
+        more = dict(original,id="extra",query="extra")
+        self.cfg["groups"].append(more)
+        run,log = a.begin_run(self.db,self.cfg,True)
+        log["_source"] = {"browser":"Chrome extension"}
+        class Interrupted(Source):
+            def read(self,url,detail=False):
+                if "extra" in url:
+                    raise a.Blocked()
+                return super().read(url,detail)
+        with self.assertRaises(a.Blocked):
+            a.collect(self.db,run,self.cfg,Interrupted(),log)
+        run2,log = a.begin_run(self.db,self.cfg,True)
+        self.assertEqual(run2,run)
+        self.assertEqual(log["_resume"]["completed"],[original["id"]])
+        source = Source()
+        with patch.object(source,"read",wraps=source.read) as read:
+            a.collect(self.db,run,self.cfg,source,log)
+            self.assertEqual(read.call_count,2)
+            self.assertIn("extra",read.call_args_list[0].args[0])
+        self.assertEqual(len(list(a.snapshot(self.db,run))),2)
+
+    def test_local_urls_and_categories(self):
+        from avito_quality import listing_kind
+        self.assertEqual(a.canonical("https://www.avito.ru/spb/mb/board_2.0_12345678"),"12345678")
+        for slug in ("../a_123456", "a%2fb_123456", "a_12345", "a_123456?x=1"):
+            with self.assertRaises(ValueError):
+                a.canonical("https://www.avito.ru/spb/"+slug)
+        cases = [("cpu","HP DL380 G9 24SFF / 2x 2699v3 / 96GB"),
+                 ("cpu","Процессоры Xeon 2699v3 и 2698v3 на выбор"),
+                 ("board","Huananzhi x99 f8 gaming + Xeon E5-2696 v4"),
+                 ("gpu","Коробка от видеокарты Palit RTX 3060 12GB"),
+                 ("ram","Samsung DDR4 32GB 2666MHz ECC REG серверная4шт")]
+        for cat,title in cases:
+            self.assertTrue(listing_kind(dict(title=title,category=cat,target="test")),title)
+        self.assertIsNone(listing_kind(dict(title="Серверная память 32GB 2666 ECC REG", category="ram",target="test")))
+
+    def test_offline_recheck_and_audit(self):
+        import avito_audit
+        import avito_recheck
+        class Revision(Source):
+            def read(self, url, detail=False):
+                if detail:
+                    return super().read(url,detail)
+                raw = super().read(url)[0]
+                return [dict(raw,url=raw["url"].replace("item_", "rev.2.0_")),
+                        dict(raw,url=raw["url"].replace("sankt-peterburg","moskva").replace("123456","234567"))]
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running',NULL)", (a.now(),))
+        self.g["title_pattern"]="no-match"
+        second = dict(self.g,id="queued")
+        log = {}
+        a.collect(self.db,1,self.cfg,Revision(),log)
+        self.g["title_pattern"]="3060"
+        self.assertEqual(avito_recheck.replay(self.db,1,self.cfg)["3060-12"]["recovered"],1)
+        self.assertEqual(len(list(a.snapshot(self.db,1))),0)
+        avito_recheck.replay(self.db,1,self.cfg,True)
+        avito_recheck.replay(self.db,1,self.cfg,True)
+        self.assertEqual(len(list(a.snapshot(self.db,1))),1)
+        self.assertNotIn("?x=1",self.db.execute("select rows_json from pages").fetchone()[0])
+        self.cfg["groups"].append(second)
+        self.db.execute("update plans set config=?",(a.dump(self.cfg),))
+        report = avito_audit.review(self.db,1)
+        self.assertEqual((report["queries"],report["responses"],report["distinct"]),(2,1,1))
+        self.assertEqual(report["groups"][0]["excluded"]["region"],1)
+        self.assertEqual(report["groups"][1]["state"],"в очереди")
+        self.assertIn("rev.2.0_", avito_audit.render(report))
+
+    def test_condition_and_memory(self):
+        from avito_quality import listing_kind
+        self.assertEqual(listing_kind(dict(title="Huananzhi X99 QD4 не запускается",category="board",target="x99-other")),
+                         "указана неисправность")
+        self.assertEqual(listing_kind(dict(title="Серверная память DDR4 32Gb 2933, 3200 ECC Reg",
+                                          category="ram",target="rdimm-32-3200")), "несколько частот памяти")
+        self.assertTrue(listing_kind(dict(title="E5-2699 V3 2шт",category="cpu",target="e5-2699v3")))
+        self.assertIsNone(listing_kind(dict(title="DDR4 32GB 2Rx4 ECC REG 2666",category="ram",target="rdimm-32-2666")))
+
+    def test_multiline_gpu_price(self):
+        x = dict(id="123456", target="3060-12",price=44900,title="RTX 3060, Asus 3060Ti, Aorus 3080",
+                 url="https://www.avito.ru/item_123456",detail_at=a.now(),
+                 description="Видеокарта RТХ 3060\n(OC)\n12 Gb DDR6\n= 39 900 р.\n"
+                             "RTX 3060 Ti\n8 Gb\n=44 900р.\nАОRUS RТХ 3080 GАМING ВОХ\n"
+                             "На основе NVIDIА RТХ 3080\n10 Gb DDR6\n= 99 900 р.")
+        self.assertEqual([p["price"] for p in a.assess(x)["offers"]],[39900])
+        self.assertEqual([(p["model"],p["price"]) for p in a.catalogue(x)],
+                         [("RTX 3060 12GB",39900),("RTX 3060TI 8GB",44900),("eGPU RTX 3080 10GB",99900)])
+        self.assertFalse(a.assess(dict(x,description="RTX 3060\n12 Gb\nДоставка\n= 500 р."))["offers"])
+
+    def test_kits_across_searches(self):
+        import avito_kits as kits
+        class Lots(Source):
+            def read(self,url,detail=False):
+                if detail:
+                    return dict(description="Цена за комплект. Материнская плата X99 и Xeon 2699v3")
+                base = super().read(url)[0]
+                x = dict(base,title="X99-F8 + Xeon 2699v3 + 32Gb",price="150000 ₽")
+                return [x,dict(x,url=x["url"].replace("123456","223456"),price="150001 ₽"),
+                        dict(x,url=x["url"].replace("sankt-peterburg","moskva"))]
+        self.db.execute("INSERT INTO scans VALUES(1,?,'ok','{}')",(a.now(),))
+        self.cfg["groups"].append(dict(self.g,id="second"))
+        a.collect(self.db,1,self.cfg,Lots(),{})
+        self.assertFalse(list(a.snapshot(self.db,1)))
+        for _ in range(2):
+            items = kits.ingest(self.db,1,a.card,a.price_matches)
+            self.assertEqual(len(items),1)
+            x, = kits.snapshot(self.db,1)
+            self.assertTrue(x["whole"])
+            self.assertEqual(x["sources"],[self.g["id"],"second"])
+        self.assertFalse(kits.parts("Сервер HP DL380 + 2x E5-2699 v3 + 32 Gb"))
+        self.assertFalse(kits.parts("Intel Xeon E5-2699 v3 LGA 2011-3 X99"))
+        self.assertEqual(kits.parts("DDR4 2x16GB REG ECC")["family"],"Набор памяти")
+        self.assertFalse(kits.whole_price("продаю комплектом, цена за модуль"))
+
+    def test_daily_data_questions_and_rollover(self):
+        from tempfile import TemporaryDirectory
+        from zipfile import ZipFile
+        import avito_daily as daily
+        class Difficult(Source):
+            def read(self,url,detail=False):
+                if detail:
+                    return dict(description="Неясно, контакт +7 (999) 123-45-67 test@example.com")
+                return super().read(url)
+        with TemporaryDirectory() as tmp, patch.object(a,"HOME",Path(tmp)):
+            for n,source in enumerate((Source(),Difficult()),1):
+                self.db.execute("INSERT INTO scans VALUES(?,?,'partial','{}')",(n,"2026-12-15T21:01:00+00:00"))
+                a.collect(self.db,n,self.cfg,source,{})
+            with patch.object(a,"now",return_value="2026-12-16T20:50:00+00:00"):
+                daily.export(self.db)
+            root = Path(tmp)/"daily"
+            def contents(kind):
+                with ZipFile(root/("2026-12-16-"+kind+".zip")) as z:
+                    self.assertIsNone(z.testzip())
+                    return {key:z.read(key).decode() for key in z.namelist()}
+            data = contents("data")
+            self.assertTrue(json.loads(data["manifest.json"])["provisional"])
+            self.assertEqual(len(data["observations.jsonl"].splitlines()),2)
+            self.assertNotIn("Имя",str(data))
+            self.assertNotIn("example.com",str(data))
+            self.assertNotIn("bad()",str(data))
+            a.validate(json.loads(data["batch.jsonl"]),a.policy())
+            raw=contents("questions")["questions.jsonl"]
+            self.assertNotIn("часть позиций",raw)
+            self.assertIn("Неясно",raw)
+            self.assertNotIn("example.com",raw)
+            self.assertNotIn("999",raw)
+            with patch.object(a,"now",return_value="2026-12-16T21:05:00+00:00"):
+                daily.export(self.db)
+                daily.export(self.db)
+            self.assertFalse(json.loads(contents("data")["manifest.json"])["provisional"])
+            self.assertEqual(contents("questions")["questions.jsonl"],raw)
+
+    def test_cpu_choices_and_price_terms(self):
+        import avito_daily as daily
+        x = dict(id="123456",category="cpu",target="xeon-other",title="Процессоры Intel Xeon E5-2699 v3 и E5-2698 v3",
+                 url="https://www.avito.ru/item_123456",detail_at=a.now(),
+                 description="Модели: Intel Xeon E5-2699 v3 и Е5-2698 v3\nЦена: 2 599 ₽ за процессор")
+        self.assertEqual([(r["model"],r["price"]) for r in a.catalogue(x)],[("E5-2699 v3",2599),("E5-2698 v3",2599)])
+        self.assertFalse(a.catalogue(dict(x,description=x["description"].replace("за процессор","за оба"))))
+        row, = a.catalogue(dict(x,title="Xeon E5-2690 v4",description="Цена за самовывоз с наличной оплатой 2300!!!"))
+        self.assertEqual((row["price"],row["review"]),(2300,True))
+        self.assertTrue(daily.unknown_model("Процессоры AMD EPYC"))
+        self.assertFalse(daily.unknown_model("Процессор AMD EPYC 7302P"))
+
+    def test_detail_overrides_title(self):
+        x = dict(category="board",target="x99-f8",title="Материнская плата X99 F8",price=18000,pattern="F8",
+                 detail_at=a.now(),description="Плата X99-F8 Gaming с процессором Xeon E5-2690 v3")
+        self.assertFalse(a.assess(x)["offers"])
+        y = dict(category="ram",target="rdimm-32-2666",title="Samsung 32GB ECC REG 2666",price=13000,
+                 pattern=r"(?=.*32GB)(?=.*2666)",description="проверены",detail_at=a.now(),
+                 attributes="RDIMM Объём одного модуля, ГБ: 32 Тактовая частота, МГц: 2666")
+        self.assertTrue(a.assess(y)["offers"])
+        self.assertFalse(a.assess(dict(y,attributes=y["attributes"].replace("32","16")))["offers"])
+
+    def test_model_discrepancy_and_quantity(self):
+        row = dict(title="AMD EPYC 7F52",target="7f52",category="cpu",pattern="7f52",price=20000,
+                   description="7F52 в наличии",attributes="Модель: EPYC 7502",detail_at=a.now())
+        self.assertIn("расходится",a.assess(row)["reason"])
+        self.assertIsNone(a.quantity({"description":"Цена за 1шт"}))
+        self.assertEqual(a.quantity({"description":"Цена за 1шт. В наличии 4 модуля"}),4)
+
+    def test_dual_board_in_description(self):
+        from avito_quality import board_with_cpu
+        import avito_kits
+        x = dict(title="Плата ZX-DU99D4",category="board",description="Плата с двумя процессорами E-2697v4, можно без видеокарты")
+        self.assertTrue(board_with_cpu(x))
+        self.assertTrue(avito_kits.parts(x["title"]+" + процессор "+x["description"])["variable"])
+
+    def test_board_terms(self):
+        x = dict(id="123456",category="board",target="tyan-s8030",title="Tyan S8030",url="",detail_at=a.now(),
+                 description="При покупке с процом цена материнки будет 60000\nВерсия с 10гбит, ее цена 83000 рублей (в резерве)")
+        self.assertEqual([r["price"] for r in a.catalogue(x)],[60000,83000])

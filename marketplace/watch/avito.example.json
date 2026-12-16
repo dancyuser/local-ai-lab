@@ -5,7 +5,7 @@
   },
   "pages": 1,
   "details": 20,
-  "delay": 12,
+  "delay": 30,
   "groups": [
     {
       "id": "3060-12",
@@ -104,7 +104,7 @@
       "id": "rdimm-16-2133",
       "query": "DDR4 ECC RDIMM 16GB 2133",
       "enabled": true,
-      "title_pattern": "(?=.*(?<!\\d)16\\s*(?:гб|gb|g|г))(?=.*(?:ecc|reg|(?<!l)rdimm|pc4))(?=.*(?:2133))",
+      "title_pattern": "(?=.*(?<!\\d)16\\s*(?:гб|gb|g|г))(?=.*(?:ecc|reg|(?<!l)rdimm|pc4|m393|mta[0-9]+asf|серверн))(?=.*(?:2133|pc4[ -]?17000r?))",
       "category": "ram"
     },
     {
@@ -118,7 +118,7 @@
       "id": "rdimm-32-2666",
       "query": "DDR4 ECC RDIMM 32GB 2666",
       "enabled": true,
-      "title_pattern": "(?=.*(?<!\\d)32\\s*(?:гб|gb|g|г))(?=.*(?:ecc|reg|(?<!l)rdimm|pc4))(?=.*(?:2666))",
+      "title_pattern": "(?=.*(?<!\\d)32\\s*(?:гб|gb|g|г))(?=.*(?:ecc|reg|(?<!l)rdimm|pc4|m393|mta[0-9]+asf|серверн))(?=.*(?:2666|pc4[ -]?213(?:00|33)r?))",
       "category": "ram"
     },
     {
@@ -144,7 +144,7 @@
       "id": "x99-kit",
       "query": "комплект X99",
       "enabled": true,
-      "title_pattern": "(?=.*x99)(?=.*(?:комплект|набор|\\+|xeon|e5))",
+      "title_pattern": "(?=.*x99)(?=.*(?:комплект|набор|\\+|xeon|[eе]5|26\\d\\d\\s*[vв][34]))",
       "category": "bundle"
     },
     {
@@ -184,59 +184,58 @@
       "category": "gpu"
     },
     {
-      "id": "krpa",
-      "query": "KRPA-U16",
-      "enabled": true,
-      "title_pattern": "krpa[ -]?u16",
-      "category": "board"
-    },
-    {
       "id": "h12ssl",
       "query": "H12SSL",
       "enabled": true,
       "title_pattern": "h12ssl(?:[ -]?i)?",
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "romed8",
       "query": "ROMED8-2T",
       "enabled": true,
       "title_pattern": "romed8[ -]?2t",
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "h12d8d",
       "query": "H12D-8D",
       "enabled": true,
       "title_pattern": "h12d[ -]?8d",
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "7302p",
       "query": "EPYC 7302P",
       "enabled": true,
       "title_pattern": "(?<!\\d)7302p(?![a-z0-9])",
-      "category": "cpu"
+      "category": "cpu",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "7f52",
       "query": "EPYC 7F52",
       "enabled": true,
       "title_pattern": "(?<!\\d)7f52(?![a-z0-9])",
-      "category": "cpu"
+      "category": "cpu",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "7413",
       "query": "EPYC 7413",
       "enabled": true,
       "title_pattern": "(?<!\\d)7413(?![a-z0-9])",
-      "category": "cpu"
+      "category": "cpu",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "rdimm-32-3200",
       "query": "DDR4 ECC RDIMM 32GB 3200",
       "enabled": true,
-      "title_pattern": "(?=.*(?<!\\d)32\\s*(?:гб|gb|g|г))(?=.*(?:ecc|reg|(?<!l)rdimm|pc4))(?=.*(?:3200|25600r))",
+      "title_pattern": "(?=.*(?<!\\d)32\\s*(?:гб|gb|g|г))(?=.*(?:ecc|reg|(?<!l)rdimm|pc4|m393|mta[0-9]+asf|серверн))(?=.*(?:3200|25600r))",
       "category": "ram"
     },
     {
@@ -287,42 +286,48 @@
       "query": "MZ32-AR0",
       "title_pattern": "mz32[ -]?ar0",
       "enabled": true,
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "tyan-s8030",
       "query": "S8030",
       "title_pattern": "s8030",
       "enabled": true,
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "h11ssl",
       "query": "H11SSL",
       "title_pattern": "h11ssl",
       "enabled": true,
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "wrx80",
       "query": "WRX80",
       "title_pattern": "wrx80",
       "enabled": true,
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "c621",
       "query": "C621",
       "title_pattern": "c621",
       "enabled": true,
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "x11spi",
       "query": "X11SPi",
       "title_pattern": "x11spi",
       "enabled": true,
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "x99-other",
@@ -336,68 +341,76 @@
       "query": "Supermicro X10",
       "title_pattern": "x10(?:dal|drl|drd)",
       "enabled": true,
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "z10pa",
       "query": "Z10PA-D8",
       "title_pattern": "z10pa",
       "enabled": true,
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "gooxi",
       "query": "G2SERO",
       "title_pattern": "g2sero",
       "enabled": true,
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "zx-du",
       "query": "ZX DU99D4",
       "title_pattern": "du99d4",
       "enabled": true,
-      "category": "board"
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "epyc-other",
       "query": "AMD EPYC",
       "title_pattern": "(?<!\\d)(?:7252|7262|7282|7302|7303p?|7313p?|7402p?|7443p|7452|7502p|7543p|7642|7f32|7k62)(?![a-z0-9])",
       "enabled": true,
-      "category": "cpu"
+      "category": "cpu",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "xeon-other",
       "query": "Xeon E5 26",
       "title_pattern": "26(?:30|50|60|66|70|73|78|80|82|83|90|95|96|97|99)[ -]*[vв][34]",
       "enabled": true,
-      "category": "cpu"
+      "category": "cpu",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "xeon-w",
       "query": "Xeon W 3300",
       "title_pattern": "w[ -]?33[0-9]{2}",
       "enabled": true,
-      "category": "cpu"
+      "category": "cpu",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "i7-x99",
       "query": "i7 2011-3",
       "title_pattern": "5930k|5960x|6800k",
       "enabled": true,
-      "category": "cpu"
+      "category": "cpu",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "rdimm-16-3200",
       "query": "DDR4 ECC REG 16GB 3200",
-      "title_pattern": "(?=.*(?<!\\d)16\\s*(?:гб|gb|g|г))(?=.*(?:ecc|reg|(?<!l)rdimm|pc4))(?=.*(?:3200))",
+      "title_pattern": "(?=.*(?<!\\d)16\\s*(?:гб|gb|g|г))(?=.*(?:ecc|reg|(?<!l)rdimm|pc4|m393|mta[0-9]+asf|серверн))(?=.*(?:3200))",
       "enabled": true,
       "category": "ram"
     },
     {
       "id": "rdimm-32-2933",
       "query": "DDR4 ECC REG 32GB 2933",
-      "title_pattern": "(?=.*(?<!\\d)32\\s*(?:гб|gb|g|г))(?=.*(?:ecc|reg|(?<!l)rdimm|pc4))(?=.*(?:2933))",
+      "title_pattern": "(?=.*(?<!\\d)32\\s*(?:гб|gb|g|г))(?=.*(?:ecc|reg|(?<!l)rdimm|pc4|m393|mta[0-9]+asf|серверн))(?=.*(?:2933|pc4[ -]?234(?:00|66)r?))",
       "enabled": true,
       "category": "ram"
     },
@@ -427,14 +440,24 @@
       "query": "MTA18ASF4G72PDZ-2G9",
       "title_pattern": "MTA18ASF4G72PDZ",
       "enabled": true,
-      "category": "ram"
+      "category": "ram",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     },
     {
       "id": "m393a1k43db2-cwe",
       "query": "M393A1K43DB2-CWE",
       "title_pattern": "M393A1K43DB2",
       "enabled": true,
-      "category": "ram"
+      "category": "ram",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
+    },
+    {
+      "id": "krpa",
+      "query": "ASUS KRPA-U16",
+      "enabled": true,
+      "title_pattern": "krpa[ -]?u16",
+      "category": "board",
+      "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
     }
   ],
   "city_slug": "sankt-peterburg"

@@ -1,0 +1,183 @@
+"""A second pass over returned searches. Kits use the lot price only."""
+import json
+import re
+from datetime import datetime
+from html import escape
+from urllib.parse import parse_qsl, urlsplit
+
+from avito_quality import board_with_cpu, normalize, SYSTEM, BAD, RISK, RAM_KIT
+
+BOARD = re.compile(r"(?i)(?:[xх]99(?:[ -]?(?:f8d?|bd4|[a-z]\d[fmd]?|d8|mr9d|qd4|[a-z]+\d+))?|"
+                   r"h1[12](?:ssl|d)[a-z0-9-]*|romed8[- ]?2t|mz32[- ]?ar0|s8030\w*|krpa[- ]?u16|"
+                   r"sp3|wrx80|c621a?|zx[- ]?(?:du)?99\w+|2011[- /]3|x10(?:dal|drd|drl)\w*)")
+CHIP = re.compile(r"(?i)(?:26\d\d[aа]?\s*[vв]\s*[34]|(?:epyc\s*)?7(?:\d{3}|[fk]\d\d)p?\b|i7[- ]?\d{4}[kx])")
+KIT = re.compile(r"комплект|набор|связка|мать\s*\+|материнская плата.+процессор")
+RAM = re.compile(r"(?<!\d)(?:8|16|32|64|128|256|512)\s*(?:gb|гб|гбайт|g)\b",re.I)
+CPU = re.compile(r"xeon|epyc|[еe]5[- ]?26|\bпроц(?:ессор)?\b|i7-")
+COUNT = re.compile(r"\b(?:две|четыре|восемь)\s+планк|\b(?:[2-9]|[1-9]\d)\s*(?:шт|штук|процессор|модул|планк)|\b[2-9]\s*[хx×*]\s*(?:26\d\d|[eе]5|epyc)")
+VARIANT = re.compile(r"26\*|0[-–]\d+\s*(?:gb|гб)|на выбор|вариант|можно без|разные|комплекты\b|[2-9]\s+комплект")
+MEMORY = re.compile(r"ecc|rdimm|reg\b|pc4-|серверн|m393")
+SIGNAL = re.compile(r"не запускается|не стартует|не включается|на запчасти|сломана|пустая коробка|условно[- ]рабоч|не грузить|не реагирует на кнопку")
+
+
+def parts(title):
+    s = normalize(title)
+    if re.search(r"[xх]79|сис\.блок",s) or SYSTEM.search(s) or SIGNAL.search(s) or BAD.search(s.replace("можно без видеокарты","")):
+        return None
+    board = BOARD.search(s)
+    chips = list(dict.fromkeys(CHIP.findall(s)))
+    cpu = CPU.search(s)
+    ram = RAM.findall(s)
+    count = RAM_KIT.search(s)
+    explicit = KIT.search(s)
+    component = bool(board or re.search(r"материнская плата|мат\.?плата|мать\b|\bплата\b",s))
+    has_cpu = bool(cpu or (chips and board))
+    if component and (explicit or ("+" in s and (has_cpu or ram)) or (has_cpu and ram)
+                      or (board and chips and re.search(r"huananzhi|machinist|supermicro",s))):
+        if re.search(r"epyc|sp3|h12|h11|s8030|romed|krpa|mz32",s):
+            family = "SP3 / EPYC"
+        elif re.search(r"[xх]99|zx[- ]?(?:du)?99|2011[- /]3|26\d\d\s*v[34]",s):
+            family = "X99 / LGA2011-3"
+        elif re.search(r"zx[- ]?du99|wrx80|c621|xeon|ddr4|процессор, память|мать\+проц",s):
+            family = "Плата и компоненты"
+        else:
+            return None
+    elif MEMORY.search(s) and (count or COUNT.search(s) or explicit) and (ram or count) and "ddr3" not in s:
+        family = "Набор памяти"
+    elif cpu and chips and COUNT.search(s):
+        family = "Лот процессоров"
+    elif explicit and cpu and (ram or "ddr4" in s):
+        family = "Процессор и память"
+    else:
+        return None
+    return dict(family=family,board=board[0] if board else None,
+                cpu=", ".join(chips) if chips else None,
+                memory=count[0] if count and family=="Набор памяти" else ", ".join(ram) or None,
+                cooler="кулер" in s,variable=bool(VARIANT.search(s)))
+
+
+def ensure(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS kits(
+        run INTEGER,id TEXT,at TEXT,data TEXT,PRIMARY KEY(run,id))""")
+
+
+def ingest(db,run,card,price_matches):
+    ensure(db)
+    cfg = json.loads(db.execute("SELECT config FROM plans WHERE run=?", (run,)).fetchone()[0])
+    import avito_hourly as a
+    found = {}
+    for page in db.execute("SELECT * FROM pages WHERE run=? ORDER BY at", (run,)):
+        if set(json.loads(page["missing"])) - {"s","q","pmin","pmax"}:
+            continue
+        group = json.loads(page["config"])
+        bounds = dict(parse_qsl(urlsplit(a.search(cfg,group,page["page"])).query))
+        for raw in json.loads(page["rows_json"]):
+            hints = parts(raw.get("title") or "")
+            if not hints:
+                continue
+            try:
+                item = card(raw,dict(group, title_pattern=None, exclude=[]),cfg)
+            except ValueError:
+                continue
+            if not item or not price_matches(item["price"],bounds):
+                continue
+            lid = item["id"]
+            previous = found.get(lid,{})
+            sources = previous.get("sources",[])
+            if page["target"] not in sources:
+                sources.append(page["target"])
+            found[lid] = dict(item,**hints,sources=sources,at=page["at"],target="kit",category="bundle",
+                              conflict=bool(previous and (previous.get("conflict") or previous["price"]!=item["price"])))
+    for x in a.snapshot(db,run):
+        if x["id"] in found or x["stale"] or not x.get("price") or x["price"]>150000:
+            continue
+        modules = re.search(r"количество модулей в комплекте:\s*(\d+)",normalize(x.get("attributes")))
+        if board_with_cpu(x):
+            hints = parts(x["title"]+" + процессор "+x["description"][:160])
+        elif modules and int(modules[1])>1 and x.get("category")=="ram":
+            hints = parts(x["title"]+" "+modules[1]+" шт")
+        else:
+            continue
+        if hints:
+            item = {k:x.get(k) for k in ("title","url","price","id","author","rating","reviews","at")}
+            found[x["id"]] = dict(item,**hints,sources=[x["target"]],target="kit",category="bundle",conflict=False)
+    with db:
+        if db.execute("SELECT 1 FROM pages WHERE run=?", (run,)).fetchone():
+            db.execute("DELETE FROM kits WHERE run=?", (run,))
+        db.executemany("INSERT OR REPLACE INTO kits VALUES(?,?,?,?)",
+                       ((run,k,v["at"],json.dumps(v,ensure_ascii=False)) for k,v in found.items()))
+    return found
+
+
+def whole_price(desc):
+    return not re.search(r"за (?:1|одну?|штуку|модуль|планку)|поштучно|на выбор|цена от|без памяти|отдельно|разные цены",desc) and bool(re.search(r"за (?:весь |все |всё )?(?:комплект|набор|лот|все\b|обе|оба|пару)|только комплектом|продаю комплектом",desc))
+
+
+def snapshot(db,run):
+    for row in db.execute("""SELECT k.data,d.at,d.data,
+                (SELECT p.data FROM kits p WHERE p.id=k.id AND p.run=d.run)
+        FROM kits k LEFT JOIN details d ON d.id=k.id AND d.run=(
+            SELECT max(run) FROM details WHERE run<=k.run AND id=k.id)
+        WHERE k.run=? ORDER BY json_extract(k.data,'$.family'),json_extract(k.data,'$.price')""",(run,)):
+        x = json.loads(row[0])
+        detail = json.loads(row[2] or "{}")
+        prior = json.loads(row[3] or "{}")
+        desc = normalize(detail.get("description"))
+        whole = False
+        if SIGNAL.search(desc):
+            reason = "есть признаки неисправности"
+        elif x["conflict"] or x["variable"]:
+            reason = "варианты или разные цены"
+        elif not desc or prior.get("price")!=x["price"] or prior.get("title")!=x["title"] or (
+                datetime.fromisoformat(x["at"])-datetime.fromisoformat(row[1])).total_seconds()>86400:
+            reason = "нужно описание"
+        elif BAD.search(desc) or SIGNAL.search(desc) or RISK.search(desc.replace("цена за комплект","").replace("за все сразу","")):
+            reason = "проверить состояние и условия"
+        elif whole_price(desc):
+            reason = "есть указание цены за комплект"
+            whole = True
+        else:
+            reason = "уточнить, за что цена"
+        if desc and not x["cpu"] and prior.get("price")==x["price"] and prior.get("title")==x["title"]:
+            cpu_codes = set(CHIP.findall(desc))
+            if len(cpu_codes)==1 and re.search(r"xeon|хеоn|epyc|процессор|стоят",desc):
+                x["cpu"] = cpu_codes.pop()+" (в описании)"
+        yield dict(x,detail=detail,detail_at=row[1],whole=whole,reason=reason)
+
+
+def render(kits):
+    def e(v):
+        return escape(str(v if v is not None else "—"))
+    out = [f"""<h2 id="kits">Комплекты и лоты · {len(kits)} уникальных ID</h2>
+      <p>Состав из заголовков всех поисков. Цена на обложке может относиться к одной детали.
+      В цену отдельных компонентов сумма не переносится. Наличие и совместимость требуют проверки.</p>
+      <section><table><tr><th>Семейство<th>Карточка и состав<th>На обложке, ₽<th>Основание<th>Найдено через"""]
+    for x in kits:
+        from avito_hourly import canonical
+        canonical(x["url"])
+        out.append(f"""<tr><td>{e(x["family"])}<td><a href="{e(x['url'])}" rel="noreferrer">{e(x['title'])}</a>
+            <br><small>Платформа {e(x['board'])} · CPU {e(x['cpu'])} · ОЗУ {e(x['memory'])}
+            {' · кулер' if x['cooler'] else ''}</small>
+            <details><summary>Автор и описание</summary>{e(x.get('author'))} · отзывов {e(x.get('reviews'))}
+            <pre>{e(x['detail'].get('attributes'))}
+
+{e(x['detail'].get('description'))}</pre></details>
+            <td>{e(x["price"])}<td>{e(x["reason"])}<td>{e(', '.join(x['sources']))}""")
+    return "".join(out)+"</table></section>"
+
+def save(db, run, write):
+    import avito_hourly as a
+    ingest(db,run,a.card,a.price_matches)
+    kits = list(snapshot(db,run))
+    write("kits.json",a.dump(dict(run=run,kits=kits)))
+    write("kits.html", """<!doctype html><html lang=ru><meta charset=utf-8>
+    <meta name=viewport content="width=device-width,initial-scale=1">
+    <title>Комплекты · Авито</title><style>
+    body{font:16px/1.5 system-ui;margin:4%;color:#163249;background:#f0f5f5}
+    section{overflow:auto}table{border-collapse:collapse;background:white;width:100%}
+    th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #ddd}
+    a{color:#006769}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:45vw}
+    summary{cursor:pointer}small{color:#526575}</style>
+    <a href="index.html">Сводка</a> · <a href="coverage.html">Все запросы</a>
+    """+f" · Цикл № {run}"+render(kits)+"</html>")
+    return len(kits)

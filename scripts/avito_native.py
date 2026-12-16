@@ -2,6 +2,7 @@
 import json
 import struct
 import sys
+from datetime import datetime, timezone
 import time
 from urllib.parse import parse_qsl, urlsplit
 
@@ -20,22 +21,60 @@ def receive():
     return json.loads(raw.read(length))
 
 
+BACKOFF = (300, 600, 1200, 2400, 3600)
+
+
+def notify_manual():
+    """Sound only on the transition to an actionable check, without changing volume."""
+    try:
+        import winsound
+        winsound.PlaySound("SystemExclamation", winsound.SND_ALIAS | winsound.SND_ASYNC)
+    except (ImportError, RuntimeError):
+        if sys.platform == "win32":
+            import winsound
+            winsound.MessageBeep()
+
+
 class Extension:
-    def __init__(self, delay):
+    """One open native port per cycle. Delay is measured from tab closure."""
+    def __init__(self, delay, event=None, pending=None):
         self.delay = max(10, delay)
-        self.last = 0
+        self.last = None
+        self.event = event or (lambda state: None)
+        self.pending = pending or {}
 
     def read(self, url, detail=False):
-        from __main__ import Blocked, trusted, canonical, metrics
+        from avito_hourly import trusted, canonical, metrics
         trusted(url)
-        time.sleep(max(0, self.last + self.delay - time.monotonic()))
-        self.last = time.monotonic()
-        send(dict(url=url, detail=detail))
-        reply = receive()
-        if reply.get("blocked"):
-            raise Blocked("Chrome: доступ ограничен")
+        if self.last is not None:
+            time.sleep(max(0, self.last + self.delay - time.monotonic()))
+        while True:
+            if self.pending.get("retry_at"):
+                wait = datetime.fromisoformat(self.pending["retry_at"]).timestamp() - time.time()
+                if wait > 0:
+                    time.sleep(wait)
+            send(dict(url=url, detail=detail))
+            reply = receive()
+            if reply.get("manual"):
+                notify_manual()
+                self.pending = dict(url=url, detail=detail, manual=True,
+                                    signal=reply.get("signal","captcha"), attempt=self.pending.get("attempt",0))
+                self.event(self.pending)
+                reply = receive()
+            self.last = time.monotonic()
+            if not reply.get("blocked"):
+                if self.pending:
+                    self.pending = {}
+                    self.event(None)
+                break
+            attempt = self.pending.get("attempt", 0) + 1
+            pause = BACKOFF[min(attempt-1, len(BACKOFF)-1)]
+            due = datetime.fromtimestamp(time.time()+pause, timezone.utc)
+            self.pending = dict(url=url, detail=detail, attempt=attempt,
+                                seconds=pause, signal=reply.get("signal","restriction"), retry_at=due.isoformat(timespec="seconds"))
+            self.event(self.pending)
         if reply.get("error"):
-            raise RuntimeError(str(reply["error"])[:160])
+            raise ValueError(str(reply["error"])[:160])
         final = trusted(reply["url"])
         data = reply["data"]
         if detail:

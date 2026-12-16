@@ -12,8 +12,8 @@ from pathlib import Path
 from statistics import median
 from urllib.parse import urlsplit, parse_qsl, urlencode
 
-from avito_quality import assess, models, normalize, catalogue
-from market_watch import canonical, policy, validate
+from avito_quality import assess, models, normalize, catalogue, listing_kind
+from market_watch import canonical as public_id, policy, validate
 
 HERE = Path(__file__).resolve().parent
 HOME = HERE.parent / "private/avito"
@@ -33,6 +33,19 @@ def trusted(url):
     if u.scheme != "https" or u.netloc not in ("www.avito.ru", "avito.ru"):
         raise ValueError("Only https://www.avito.ru URLs are accepted")
     return u
+
+
+def canonical(url):
+    """Local listing IDs allow punctuation seen in model and revision slugs."""
+    u = trusted(url)
+    parts = u.path.split("/")[1:]
+    if (u.query or u.fragment or len(parts) < 2 or
+            any(not re.fullmatch(r"[A-Za-z0-9_.+~-]+", p) or p in (".", "..") for p in parts)):
+        raise ValueError("listing path")
+    match = re.search(r"_(\d{6,15})$", parts[-1])
+    if not match:
+        raise ValueError("listing id")
+    return match[1]
 
 
 def search(cfg, group, page=1):
@@ -61,26 +74,34 @@ def metrics(row):
     return row
 
 
-def card(row, group, cfg=None):
+def card(row, group, cfg=None, rejected=None):
+    def reject(reason):
+        if rejected is not None:
+            rejected.append(reason)
+        return None
     if not row.get("title") or not row.get("url"):
         raise ValueError("missing listing")
     url = trusted(row["url"])._replace(query="", fragment="").geturl().rstrip("/")
     lid = canonical(url)
     city = group.get("city_slug", (cfg or {}).get("city_slug"))
     if city and urlsplit(url).path.split("/")[1] != city:
-        return None
+        return reject("region")
     if group.get("title_pattern") and not re.search(group["title_pattern"], row["title"], re.I):
-        return None
+        return reject("model")
     mixed = len(models(normalize(row["title"]))) > 1
     if not mixed and any(term.casefold() in row["title"].casefold() for term in group.get("exclude", [])):
-        return None
+        return reject("exclude")
     price = re.fullmatch(r"(\d[\d\s]*)(?:[.,]00)?\s*(?:₽|руб\.?)?", row.get("price") or "")
     rub = int("".join(price[1].split())) if price else None
-    return metrics(dict(row, id=lid, url=url, price=rub or None, mixed=mixed, pattern=group.get("title_pattern")))
+    return metrics(dict(row, id=lid, url=url, price=rub or None, mixed=mixed, category=group.get("category"), pattern=group.get("title_pattern")))
 
 
 def quantity(row):
     txt = "\n".join(row.get(k) or "" for k in ("description", "attributes", "title"))
+    explicit = set(re.findall(r"в наличии\s+([1-9]\d{0,3})\s*(?:шт|модул|планк|процессор|карт)",normalize(txt)))
+    if len(explicit)==1:
+        return int(explicit.pop())
+    txt = re.sub(r"за\s+1\s*шт\b","",txt,flags=re.I)
     nums = set(re.findall(r"(?<![\d.,-])\b([1-9]\d{0,3})\s*(?:шт|штук[аи]?)\b", txt, re.I))
     return int(nums.pop()) if len(nums) == 1 else None
 
@@ -97,6 +118,9 @@ def database(path):
     CREATE INDEX IF NOT EXISTS history ON seen(target,id,run);
     CREATE TABLE IF NOT EXISTS details(
         run INTEGER, id TEXT, at TEXT, data TEXT, PRIMARY KEY(id,run));
+    CREATE TABLE IF NOT EXISTS plans(run INTEGER PRIMARY KEY,config TEXT);
+    CREATE TABLE IF NOT EXISTS attempts(
+        run INTEGER, at TEXT, status TEXT, coverage TEXT);
     CREATE VIEW IF NOT EXISTS series AS
         SELECT run,target,count(*) listings,count(price) priced,min(price) low,
         avg(price) mean,max(price) high FROM seen GROUP BY run,target;
@@ -155,21 +179,49 @@ class Browser:
         return data
 
 
-def collect(db, run, cfg, browser, log):
+def eligible(candidate):
+    return listing_kind(candidate) in (None,"несколько процессоров","уточнить цену за один модуль","несколько частот памяти")
+
+
+def collect(db, run, cfg, browser, log, on_page=None):
+    active = [g for g in cfg["groups"] if g.get("enabled", True)]
+    with db:
+        db.execute("INSERT OR REPLACE INTO plans VALUES(?,?)", (run,dump(dict(cfg,groups=active))))
+    db.execute('''CREATE TABLE IF NOT EXISTS pages(
+        run INTEGER,target TEXT,page INTEGER,at TEXT,config TEXT,missing TEXT,rows_json TEXT,
+        PRIMARY KEY(run,target,page))''')
     queue = {}
+    resumed = set(log.get("_resume",{}).get("completed",[]))
+    for row in db.execute("SELECT target,id,data FROM seen WHERE run=?",(run,)):
+        if row["target"] in resumed:
+            item = dict(json.loads(row["data"]),target=row["target"])
+            if eligible(item):
+                queue[row["id"]] = item
     for group in cfg["groups"]:
         if not group.get("enabled", True):
             continue
         key = group["id"]
+        if key in resumed:
+            continue
         stat = log[key] = dict(pages=0, cards=0, rejected=0, broken=0)
         for page in range(1, group.get("pages", cfg["pages"]) + 1):
             url = search(cfg, group, page)
             stat["url"] = url
+            with db:
+                db.execute("UPDATE scans SET coverage=? WHERE run=?", (dump(log),run))
             try:
                 rows = browser.read(url)
             except ValueError as exc:
                 stat["error"] = str(exc)
+                with db:
+                    db.execute("UPDATE scans SET coverage=? WHERE run=?", (dump(log),run))
                 break
+            sanitized = [dict(r, url=(r.get("url") or "").split("?")[0].split("#")[0]) for r in rows]
+            with db:
+                db.execute("INSERT OR REPLACE INTO pages VALUES(?,?,?,?,?,?,?)",
+                           (run,key,page,now(),dump(dict(group, city_slug=group.get("city_slug",cfg.get("city_slug")))),
+                            dump(getattr(browser,"missing",[])),dump(sanitized)))
+                db.execute("DELETE FROM pages WHERE run < ?", (run-24,))
             stat["pages"] += 1
             stat["cards"] += len(rows)
             filters = dict(parse_qsl(urlsplit(url).query))
@@ -198,13 +250,26 @@ def collect(db, run, cfg, browser, log):
                     lid = item["id"]
                     db.execute("INSERT OR IGNORE INTO seen VALUES(?,?,?,?,?,?)",
                                (run, key, lid, now(), item["price"], dump(item)))
-                    queue[lid] = item
+                    candidate = dict(item, target=key)
+                    if eligible(candidate):
+                        queue[lid] = candidate
+            with db:
+                db.execute("UPDATE scans SET coverage=? WHERE run=?", (dump(log),run))
+            if on_page:
+                on_page()
             if not rows:
                 break
-    log["_details"] = info = dict(attempted=0, saved=0, errors={})
+    from avito_kits import ingest
+    for lid, kit in ingest(db,run,card,price_matches).items():
+        if not kit["variable"] and not kit["conflict"]:
+            queue.setdefault(lid,kit)
+    log["_details"] = info = log.get("_details",dict(attempted=0, saved=0, errors={}))
+    done = {r[0] for r in db.execute("SELECT id FROM details WHERE run=?", (run,))}
+    for lid in done:
+        queue.pop(lid,None)
     backlog = db.execute("""
         SELECT s.id, max(d.at) last_detail, min(first_seen) first_seen FROM
-          (SELECT id, min(run) first_seen FROM seen GROUP BY id HAVING max(run)=?) s
+          (SELECT id, min(run) first_seen FROM (SELECT id,run FROM seen UNION ALL SELECT id,run FROM kits) GROUP BY id HAVING max(run)=?) s
         LEFT JOIN details d ON s.id=d.id GROUP BY s.id
         ORDER BY last_detail, first_seen, s.id""", (run,))
     def priority(row):
@@ -213,14 +278,19 @@ def collect(db, run, cfg, browser, log):
         mixed = len(set(re.findall(r"(?<!\d)[2345]0[56789]0(?!\d)", x["title"]))) > 1
         return (last is not None, not mixed if not last else False, last or "", first,
                 x["price"] or 10**10)
-    groups = {row["id"]:row["target"] for row in db.execute("SELECT id,target FROM seen WHERE run=?", (run,))}
+    groups = {lid:x["target"] for lid,x in queue.items()}
     by_group = {}
-    for row in sorted(backlog.fetchall(), key=priority):
+    for row in sorted((r for r in backlog if r[0] in queue), key=priority):
         by_group.setdefault(groups[row[0]], []).append(row)
     ranked = sorted(((i, row) for group in by_group.values() for i, row in enumerate(group)),
                     key=lambda pair: (pair[1][1] is not None, pair[0], priority(pair[1])))
-    for _, (lid, _, _) in ranked[:cfg["details"]]:
+    pending = log.get("_retry",{})
+    if pending.get("detail"):
+        ranked.sort(key=lambda pair: queue[pair[1][0]]["url"] != pending["url"])
+    for _, (lid, _, _) in ranked[:max(0,cfg["details"]-len(done))]:
         info["attempted"] += 1
+        with db:
+            db.execute("UPDATE scans SET coverage=? WHERE run=?", (dump(log),run))
         try:
             data = browser.read(queue[lid]["url"], True)
         except ValueError as exc:
@@ -229,7 +299,8 @@ def collect(db, run, cfg, browser, log):
         with db:
             db.execute("INSERT INTO details VALUES(?,?,?,?)", (run, lid, now(), dump(data)))
         info["saved"] += 1
-    info["unique"] = len(queue)
+    info["eligible"] = len(queue)
+    info["unique"] = db.execute("SELECT count(distinct id) FROM seen WHERE run=?", (run,)).fetchone()[0]
     return "partial" if info["errors"] or any(
         v.get("error") or v.get("broken") or v.get("unverified") for v in log.values()) else "ok"
 
@@ -244,6 +315,7 @@ def price_matches(price, filters):
 def snapshot(db, run):
     defaults = json.loads((HERE.parent/"marketplace/watch/avito.example.json").read_text(encoding="utf8"))
     patterns = {g["id"]:g.get("title_pattern") for g in defaults["groups"]}
+    categories = {g["id"]:g.get("category") for g in defaults["groups"]}
     for r in db.execute("""
         SELECT s.*, d.at detail_at,d.data detail,
         (SELECT data FROM seen old WHERE old.run=d.run AND old.id=s.id LIMIT 1) original,
@@ -264,6 +336,7 @@ def snapshot(db, run):
         item.update(stale=stale, target=r["target"], at=r["at"], first_at=r["first_at"],
                    previous=r["previous"], detail_at=r["detail_at"], quantity_hint=quantity(item))
         item.setdefault("pattern", patterns.get(item["target"]))
+        item.setdefault("category", categories.get(item["target"]))
         item.setdefault("bounds", {"pmax":150000})
         item.update(assess(item))
         if item["offers"]:
@@ -276,7 +349,8 @@ def snapshot(db, run):
 
 
 def write(name, content):
-    temp = HOME / (name + ".tmp")
+    import os
+    temp = HOME / (name + f".{os.getpid()}.tmp")
     temp.write_text(content, encoding="utf8")
     temp.replace(HOME / name)
 
@@ -298,7 +372,12 @@ def report(db):
     border-bottom:1px solid #ddd;text-align:left;vertical-align:top}a{color:#006769}
     summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:75vw}
     b{color:#ac421c}p{line-height:1.6}</style><h1>Авито · Local AI Lab</h1>"""]
-    html.append('<a href="archive.html">Все сохранённые объявления и поиск по архиву</a>')
+    if scans:
+        from avito_audit import save
+        current = save(db, scans[0]["run"], write)
+        if current:
+            html.append(f"""<a href="coverage.html">Разбор выдачи · {current['responses']} из {current['queries']} запросов</a> · <a href="kits.html">Комплекты и лоты · {current['kits']}</a> · """)
+    html.append('<a href="daily/index.html">Суточные ZIP</a> · <a href="archive.html">Все сохранённые объявления и поиск по архиву</a>')
     if scans:
         s = scans[0]
         html.append(f'<p>Последний запуск {e(s["started"])} · <b>{e(s["status"])}</b></p>'
@@ -320,7 +399,7 @@ def report(db):
                     '<table><tr><th>Модель<th>Цена, ₽<th>Строка продавца<th>Проверка')
         for p in positions.values():
             html.append(f"""<tr><td><a href="{e(p['url'])}">{e(p['model'])}</a><td>{p['price']}
-                        <td>{e(p['evidence'])}<td>{'условия оплаты' if p['review'] else 'по тексту'}""")
+                        <td>{e(p['evidence'])}<td>{e(p.get('terms') or ('условия оплаты' if p['review'] else 'по тексту'))}""")
         html.append("</table>")
     html.append('<h2>Все карточки выдачи</h2>')
     html.append('<table><tr><th>Группа / дата<th>Товар и описание<th>Цена / прошлая<th>Продавец<th>Рейтинг / отзывы<th>Шт.')
@@ -422,30 +501,80 @@ def archive(db):
     write("archive.html", "".join(html))
 
 
-def stage(db):
-    # Deliberately ambiguous until manually reviewed in Market Watch.
-    p = policy()
+def staging_row(x,p):
     known = {t["id"] for t in p["targets"]}
+    try:
+        public_id(x["url"])
+    except ValueError:
+        return None  # Local URLs may contain punctuation outside the public schema.
+    if len(x["offers"])!=1 or not x["offers"][0]["memory_verified"]:
+        return None
+    if x["target"] not in known:
+        return None
+    region = x["url"].split("/")[3]
+    if region != "sankt-peterburg":
+        return None
+    flags = ["stock_unknown", "price_basis_unknown"]
+    if x.get("reviews") is not None and x["reviews"] < 5:
+        flags.append("few_reviews")
+    row = dict(url=x["url"], observed_at=x["at"], target=x["target"],
+               sku_key="unverified-"+x["id"], region="spb", condition="unknown",
+               identity="ambiguous", availability="listed", price_rub=x["offers"][0]["price"],
+               price_basis="unknown", quantity=None, delivery_rub=None,
+               extras_rub=None, flags=flags)
+    return validate(row, p)
+
+
+def stage(db):
+    p = policy()
     batch = {}
     run = db.execute("SELECT max(run) FROM scans WHERE status='ok'").fetchone()[0]
     for x in snapshot(db, run):
-        if len(x["offers"])!=1 or not x["offers"][0]["memory_verified"]:
-            continue
-        if x["target"] not in known or x["id"] in batch:
-            continue
-        region = x["url"].split("/")[3]
-        if region != "sankt-peterburg":
-            continue
-        flags = ["stock_unknown", "price_basis_unknown"]
-        if x.get("reviews") is not None and x["reviews"] < 5:
-            flags.append("few_reviews")
-        row = dict(url=x["url"], observed_at=x["at"], target=x["target"],
-                   sku_key="unverified-"+x["id"], region="spb", condition="unknown",
-                   identity="ambiguous", availability="listed", price_rub=x["offers"][0]["price"],
-                   price_basis="unknown", quantity=None, delivery_rub=None,
-                   extras_rub=None, flags=flags)
-        batch[x["id"]] = validate(row, p)
+        row = staging_row(x,p)
+        if row:
+            batch.setdefault(x["id"],row)
     write("batch.jsonl", "".join(dump(v)+"\n" for v in batch.values()))
+
+
+def begin_run(db, cfg, native):
+    """Continue an interrupted native scan without relabelling earlier observations."""
+    previous = db.execute("SELECT * FROM scans ORDER BY run DESC LIMIT 1").fetchone()
+    if native and previous and previous["status"] in ("running","waiting","manual","failed","blocked"):
+        run = previous["run"]
+        old = db.execute("SELECT config FROM plans WHERE run=?", (run,)).fetchone()
+        log = json.loads(previous["coverage"] or "{}")
+        if old and log.get("_source",{}).get("browser")=="Chrome extension":
+            old_cfg = json.loads(old[0])
+            current = {g["id"]:g for g in cfg["groups"] if g.get("enabled",True)}
+            before = {g["id"]:g for g in old_cfg["groups"]}
+            if current.keys()==before.keys():
+                complete = [k for k,g in current.items()
+                            if log.get(k,{}).get("pages",0)>=g.get("pages",cfg["pages"])
+                            and not log[k].get("error") and log[k].get("url")==search(cfg,g,g.get("pages",cfg["pages"]))]
+                if any(log.get(k,{}).get("cards") for k in current.keys()-set(complete)):
+                    complete = None  # Changed nonempty search: keep its original snapshot separate.
+                if complete is not None:
+                    with db:
+                        db.execute("INSERT INTO attempts VALUES(?,?,?,?)",(run,now(),previous["status"],previous["coverage"]))
+                        log.pop("error",None)
+                        log["_resume"] = dict(completed=complete, resumed_at=now())
+                        db.execute("UPDATE scans SET status='running',coverage=? WHERE run=?",(dump(log),run))
+                    return run,log
+    with db:
+        run = db.execute("INSERT INTO scans(started,status) VALUES(?,'running')", (now(),)).lastrowid
+    return run,{}
+
+
+def retry_event(db, run, log, state):
+    if state:
+        log["_retry"] = state
+        log.setdefault("_interruptions",{}).setdefault("events",[]).append(dict(state, at=now()))
+    else:
+        log.pop("_retry",None)
+    with db:
+        db.execute("UPDATE scans SET status=?,coverage=? WHERE run=?",
+                   ("manual" if state and state.get("manual") else "waiting" if state else "running", dump(log),run))
+    report(db)
 
 
 def main():
@@ -460,14 +589,13 @@ def main():
     if mode == "report":
         report(db)
         stage(db)
+        from avito_daily import export
+        export(db)
         return 0
-    log = {}
+    cfg = json.loads(path.read_text(encoding="utf-8-sig"))
+    run,log = begin_run(db,cfg,mode=="native")
     status = "failed"
-    with db:
-        run = db.execute("INSERT INTO scans(started,status) VALUES(?,'running')", (now(),)).lastrowid
     try:
-
-        cfg = json.loads(path.read_text(encoding="utf-8-sig"))
         active = [g for g in cfg["groups"] if g.get("enabled", True)]
         if not active or len(set(g["id"] for g in active)) != len(active):
             raise ValueError("Need unique enabled groups")
@@ -476,7 +604,9 @@ def main():
         if mode == "native":
             from avito_native import Extension
             log["_source"] = {"browser": "Chrome extension"}
-            status = collect(db, run, cfg, Extension(cfg["delay"]), log)
+            transport = Extension(cfg["delay"], lambda state: retry_event(db,run,log,state), log.get("_retry"))
+            from avito_audit import save
+            status = collect(db, run, cfg, transport, log, lambda: save(db,run,write))
         else:
             from playwright.sync_api import sync_playwright
             with sync_playwright() as pw:
@@ -498,6 +628,8 @@ def main():
             db.execute("UPDATE scans SET status=?,coverage=? WHERE run=?", (status, dump(log), run))
         report(db)
         stage(db)
+        from avito_daily import export
+        export(db)
     if mode == "native":
         from avito_native import send
         send(dict(done=True, status=status, run=run))
