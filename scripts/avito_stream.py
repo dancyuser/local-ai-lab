@@ -348,10 +348,11 @@ def detail_jobs(db,run,listing,browser,log,cfg):
         browser.delay=max(browser.delay,interval)
     if not getattr(browser,"fast_details",False) or browser.pending:
         return [listing]
-    from avito_flow import pick
+    from avito_flow import pick,queue_mode
     jobs=[listing]
     while len(jobs)<width:
-        job=pick(db,run,jobs)
+        mode=queue_mode(log.get("_queue_position",0)+len(jobs)) if cfg.get("fresh_price_first") else "backlog"
+        job=pick(db,run,jobs,mode=mode)
         if job is None:
             break
         jobs.append(job)
@@ -429,7 +430,8 @@ def collect(db,run,cfg,browser,log,seconds=3300):
         prefer_gpu=bool(gpu and not getattr(browser,"pending",None) and
                         (getattr(browser,"fast_details",False) and detail_limits(cfg)[0]>1
                          or log.get("_detail_turn",0)%3==0))
-        listing=flow.pick(db,run,gpu_first=prefer_gpu)
+        mode=flow.queue_mode(log.get("_queue_position",0)) if cfg.get("fresh_price_first") else "backlog"
+        listing=flow.pick(db,run,gpu_first=prefer_gpu,mode=mode)
         if not (head or deep or listing or extra):
             break
         # Protect the first page of every region. Pace only additional pages.
@@ -467,6 +469,12 @@ def collect(db,run,cfg,browser,log,seconds=3300):
                         width,_=adapt_details(settings,log,dict(blocked=False,saved=info["saved"]>prev))
                         if width>1:
                             browser.fast_details=True
+                    if settings.get("fresh_price_first"):
+                        pos=log.get("_queue_position",0)
+                        mode=flow.queue_mode(pos)
+                        log["_queue_position"]=pos+1
+                        counts=log.setdefault("_queue_modes",{})
+                        counts[mode]=counts.get(mode,0)+1
                     flow.mark_turn(db,job)
                     flow.record(db,run,"detail",job["category"],job["id"],
                                 "saved" if info["saved"]>prev else "error")

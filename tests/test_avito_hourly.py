@@ -782,6 +782,23 @@ class Hourly(unittest.TestCase):
         self.assertEqual(add(2,2,2,"last")["completed"],2)
         self.assertEqual(add(3,1,1,"next")["completed"],2)
 
+    def test_queue_fresh_price_backlog(self):
+        import avito_flow as flow
+        import avito_stream as s
+        s.setup(self.db)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        flow.prepare(self.db,[self.g],1,{})
+        for lid,price,age,first in [("old",None,"Вчера",1),("cheap","900","3 дня назад",2),
+                                    ("fresh",12000,"1 час назад",3),("repeat",2000,None,0)]:
+            raw=json.dumps(dict(price=price,published=age))
+            stamp="2026-12-17T12:00:00+00:00"
+            self.db.execute("INSERT INTO inbox VALUES(?,?,?,'gpu',1,0,0)",(lid,raw,stamp))
+            flow.register(self.db,lid,dict(category="gpu",target="gpu"))
+            self.db.execute("INSERT INTO qualified VALUES(?, 'spb', ?)",(lid,stamp if first else "2026-12-15T00:00:00+00:00"))
+        self.assertEqual([flow.pick(self.db,1,mode=flow.queue_mode(i))["id"] for i in range(5)],
+                         ["fresh","cheap","fresh","cheap","old"])
+        self.assertEqual(flow.pick(self.db,1,[flow.pick(self.db,1,mode="price")],mode="price")["id"],"repeat")
+
     def test_fair_queue_and_no_repeats(self):
         import avito_flow as flow
         import avito_stream as s

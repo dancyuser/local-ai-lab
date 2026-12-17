@@ -1,5 +1,7 @@
 """Persistent, fair Avito work scheduling and independently auditable page visits."""
 from collections import Counter
+from functools import lru_cache
+import re
 from datetime import datetime
 from html import escape
 import json
@@ -108,7 +110,35 @@ def prepare(db,groups,run,log):
         db.execute("UPDATE scans SET coverage=? WHERE run=?",(a.dump(log),run))
 
 
-def pick(db,run,first=None,gpu_first=False):
+def queue_mode(position):
+    return ("fresh","price","fresh","price","backlog")[position%5]
+
+
+@lru_cache(maxsize=30000)
+def freshness(published, observed, since):
+    """Estimate a relative Avito label at observation, never at queue selection."""
+    def stamp(value):
+        try:
+            return datetime.fromisoformat(value).timestamp()
+        except (ValueError,TypeError,OverflowError,OSError):
+            return 0
+    first=stamp(since)
+    seen=stamp(observed)
+    label=str(published or "").strip().lower()
+    if not seen:
+        return first
+    match=re.fullmatch(r"(\d{1,5})\s+(минут\w*|мин\.?|час\w*|день|дня|дней|недел\w*|месяц\w*)\s+назад",label)
+    if match:
+        unit=match[2]
+        seconds=next(v for k,v in (("мин",60),("час",3600),("д",86400),("нед",604800),("мес",2592000)) if unit.startswith(k))
+        return min(first or seen,seen-int(match[1])*seconds)
+    if label.startswith("вчера"):
+        return min(first or seen,seen-86400)
+    return first or seen
+
+
+def pick(db,run,first=None,gpu_first=False,mode="backlog"):
+    db.create_function("freshness",3,freshness,deterministic=True)
     # Unseen first. Fair across categories, then targets, then oldest listing.
     prior=first if isinstance(first,list) else ([first] if first else [])
     exclude=a.dump([x["id"] for x in prior])
@@ -122,8 +152,12 @@ def pick(db,run,first=None,gpu_first=False):
         ORDER BY CASE WHEN i.checked=0 OR i.failed<>0 THEN 0 ELSE 1 END,
           CASE WHEN ? AND l.category='gpu' THEN 0 ELSE 1 END,
           l.category IN (SELECT value FROM json_each(?)),coalesce(c.turn,0),CASE l.category WHEN 'other' THEN 1 ELSE 0 END,
-          coalesce(t.turn,0),i.failed<>0,i.checked,i.rowid LIMIT 1""",
-        (time.time()-86400,run,exclude,run,gpu_first,categories)).fetchone()
+          coalesce(t.turn,0),i.failed<>0,
+          CASE WHEN ?='price' THEN CASE WHEN CAST(json_extract(i.raw,'$.price') AS INTEGER)>0
+             THEN CAST(json_extract(i.raw,'$.price') AS INTEGER) ELSE 2147483647 END END,
+          CASE WHEN ? IN ('fresh','price') THEN freshness(json_extract(i.raw,'$.published'),i.at,qualified.since) END DESC,
+          i.checked,i.rowid LIMIT 1""",
+        (time.time()-86400,run,exclude,run,gpu_first,categories,mode,mode)).fetchone()
 
 
 def mark_turn(db,job):
