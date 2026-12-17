@@ -43,25 +43,54 @@ class Extension:
         self.event = event or (lambda state: None)
         self.pending = pending or {}
 
+        self.cached={}
+        self.pairing=True
+
+    def pair(self, first, second):
+        """Prime both search reads. Older workers only reply for the first URL."""
+        from avito_hourly import trusted
+        trusted(first)
+        trusted(second)
+        if self.last is not None:
+            time.sleep(max(0,self.last+self.delay-time.monotonic()))
+        send(dict(url=first,detail=False,pairedUrl=second))
+        reply=self.wait_reply(first,False)
+        self.last=time.monotonic()
+        if "pair" not in reply:
+            self.pairing=False
+            self.cached[first]=reply
+            return None
+        left,right=reply["pair"]
+        self.cached={first:left,second:right}
+        return dict(ms=reply["elapsed"],left=left.get("elapsed"),right=right.get("elapsed"),
+                    blocked=sum(bool(x.get("blocked")) for x in (left,right)))
+
+    def wait_reply(self,url,detail):
+        reply=receive()
+        while reply.get("manual"):
+            notify_manual()
+            self.pending=dict(url=url,detail=detail,manual=True,
+                              signal=reply.get("signal","captcha"),attempt=self.pending.get("attempt",0))
+            self.event(self.pending)
+            reply=receive()
+        return reply
+
     def read(self, url, detail=False):
         from avito_hourly import trusted, canonical, metrics
         trusted(url)
-        if self.last is not None:
+        if url not in self.cached and self.last is not None:
             time.sleep(max(0, self.last + self.delay - time.monotonic()))
         while True:
             if self.pending.get("retry_at"):
                 wait = datetime.fromisoformat(self.pending["retry_at"]).timestamp() - time.time()
                 if wait > 0:
                     time.sleep(wait)
-            send(dict(url=url, detail=detail))
-            reply = receive()
-            if reply.get("manual"):
-                notify_manual()
-                self.pending = dict(url=url, detail=detail, manual=True,
-                                    signal=reply.get("signal","captcha"), attempt=self.pending.get("attempt",0))
-                self.event(self.pending)
-                reply = receive()
-            self.last = time.monotonic()
+            if url in self.cached:
+                reply=self.cached.pop(url)
+            else:
+                send(dict(url=url, detail=detail))
+                reply=self.wait_reply(url,detail)
+                self.last=time.monotonic()
             if not reply.get("blocked"):
                 if self.pending:
                     self.pending = {}
@@ -84,6 +113,10 @@ class Extension:
                 raise ValueError("missing description and specifications")
             return metrics(data)
         self.next_page = reply.get("nextPage")
+        self.next_href = reply.get("nextHref")
+        self.current_page = reply.get("currentPage")
+        self.last_page = reply.get("lastPage")
+        self.pager = reply.get("pager","unknown")
         actual = dict(parse_qsl(final.query))
         self.missing = [k for k,v in parse_qsl(urlsplit(url).query) if actual.get(k) != v]
         self.final_path = final.path

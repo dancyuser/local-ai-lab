@@ -1,0 +1,286 @@
+"""Persistent, fair Avito work scheduling and independently auditable page visits."""
+from collections import Counter
+from datetime import datetime
+from html import escape
+import json
+from urllib.parse import urlsplit,parse_qsl,urlencode
+import time
+
+import avito_hourly as a
+
+LABELS={"ram":"ОЗУ","cpu":"Процессоры","ssd":"SSD","board":"Платы","bundle":"Комплекты","gpu":"Видеокарты","other":"Без группы"}
+
+
+def local(raw):
+    return urlsplit(raw.get("url") or "").path.split("/")[1:2]==["sankt-peterburg"]
+
+
+def accepts(raw,rf,missing):
+    if not rf:
+        return local(raw)
+    return not local(raw) and raw.get("delivery") is not False and (
+        "d" not in missing or raw.get("delivery") is True)
+
+
+def unscoped(db):
+    return db.execute("""SELECT count(*) FROM inbox i WHERE (checked=0 OR failed<>0)
+      AND NOT EXISTS(SELECT 1 FROM qualified q WHERE q.id=i.id)""").fetchone()[0]
+
+
+def eligible_count(db):
+    return db.execute("SELECT count(*) FROM qualified").fetchone()[0]
+
+
+def pending(db):
+    return db.execute("SELECT count(*) FROM inbox JOIN qualified USING(id) WHERE checked=0 OR failed<>0").fetchone()[0]
+
+
+def register(db,lid,item):
+    lane=item.get("category") or "other"
+    if lane not in LABELS:
+        lane="other"
+    db.execute("INSERT OR REPLACE INTO lanes VALUES(?,?,?)",(lid,lane,item.get("target") or "other"))
+
+
+def prepare(db,groups,run,log):
+    from avito_stream import classify
+    db.executescript("""
+    CREATE TABLE IF NOT EXISTS qualified(id TEXT PRIMARY KEY, origin TEXT, since TEXT);
+    CREATE TABLE IF NOT EXISTS flow_settings(name TEXT PRIMARY KEY,value TEXT);
+    CREATE TABLE IF NOT EXISTS lanes(id TEXT PRIMARY KEY,category TEXT,target TEXT);
+    CREATE TABLE IF NOT EXISTS turns(category TEXT,target TEXT,turn INTEGER,PRIMARY KEY(category,target));
+    CREATE TABLE IF NOT EXISTS walk(target TEXT,rf INTEGER,depth INTEGER,href TEXT,
+       state TEXT,updated TEXT,PRIMARY KEY(target,rf));
+    CREATE TABLE IF NOT EXISTS page_events(run INTEGER,at TEXT,target TEXT,rf INTEGER,
+       requested INTEGER,actual INTEGER,pager TEXT,state TEXT,signature TEXT,rows INTEGER,added INTEGER,
+       missing TEXT,last INTEGER);
+    CREATE INDEX IF NOT EXISTS event_target ON page_events(target,rf,requested);
+    CREATE TABLE IF NOT EXISTS flow_events(run INTEGER,at TEXT,kind TEXT,lane TEXT,
+       task TEXT,backlog INTEGER,total INTEGER,result TEXT);
+    """)
+    with db:
+        if not db.execute("SELECT 1 FROM flow_settings WHERE name='geo'").fetchone():
+            for row in db.execute("SELECT id,raw,at FROM inbox"):
+                if local(json.loads(row["raw"])):
+                    db.execute("INSERT OR IGNORE INTO qualified VALUES(?,?,?)",(row["id"],"spb",row["at"]))
+            for page in db.execute("SELECT * FROM pages WHERE page<0 ORDER BY at"):
+                lost=set(json.loads(page["missing"]))
+                if "p" in lost or str(json.loads(page["config"]).get("filters",{}).get("d"))!="1":
+                    continue
+                for raw in json.loads(page["rows_json"]):
+                    if accepts(raw,True,lost):
+                        lid=raw["url"].rsplit("_",1)[-1]
+                        db.execute("INSERT OR IGNORE INTO qualified SELECT id,'rf',? FROM inbox WHERE id=?",(page["at"],lid))
+            db.execute("INSERT INTO flow_settings VALUES('geo','1')")
+        # A new audit begins at page 1. Original pages and inspection records stay intact.
+        for g in groups:
+            for rf in (0,1):
+                cur=db.execute("INSERT OR IGNORE INTO walk VALUES(?,?,0,NULL,'new',NULL)",(g["id"],rf))
+                if cur.rowcount:
+                    db.execute("UPDATE crawl SET next=0,head=0,touched=0,signature=NULL WHERE target=? AND rf=?",(g["id"],rf))
+        for row in db.execute("SELECT id,raw FROM inbox WHERE id NOT IN (SELECT id FROM lanes)"):
+            try:
+                item=classify(json.loads(row["raw"]),groups)
+            except ValueError:
+                item=None
+            register(db,row["id"],item or {})
+        if "_flow" in log and "deferred" not in log["_flow"]:
+            log["_flow_before_geo"]=log.pop("_flow")
+        if "_flow" not in log:
+            log["_flow"]={"start":a.now(),"pending":pending(db),"deferred":unscoped(db),"total":eligible_count(db)}
+        db.execute("UPDATE scans SET coverage=? WHERE run=?",(a.dump(log),run))
+
+
+def pick(db,run):
+    # Unseen first. Fair across categories, then targets, then oldest listing.
+    return db.execute("""WITH last AS (SELECT category,max(turn) turn FROM turns GROUP BY category)
+        SELECT i.*,l.category,l.target FROM inbox i JOIN lanes l USING(id) JOIN qualified USING(id)
+        LEFT JOIN last c ON c.category=l.category
+        LEFT JOIN turns t ON t.category=l.category AND t.target=l.target
+        WHERE (i.checked=0 OR i.failed<>0 OR i.checked<?) AND i.failed<>?
+          AND NOT EXISTS(SELECT 1 FROM details d WHERE d.run=? AND d.id=i.id)
+        ORDER BY CASE WHEN i.checked=0 OR i.failed<>0 THEN 0 ELSE 1 END,
+          coalesce(c.turn,0),CASE l.category WHEN 'other' THEN 1 ELSE 0 END,
+          coalesce(t.turn,0),i.failed<>0,i.checked,i.rowid LIMIT 1""",
+        (time.time()-86400,run,run)).fetchone()
+
+
+def mark_turn(db,job):
+    db.execute("""INSERT OR REPLACE INTO turns SELECT ?,?,coalesce(max(turn),0)+1 FROM turns""",
+               (job["category"],job["target"]))
+
+
+def coverage(db):
+    """Reconstruct contiguous chains across runs. A refreshed head cannot close a pending tail."""
+    progress={}
+    for e in db.execute("SELECT * FROM page_events ORDER BY rowid"):
+        key=e["target"],e["rf"]
+        x=progress.setdefault(key,dict(depth=0,completed=0,ended=None,blocked=None))
+        n=e["requested"]
+        if n==1 and x["depth"]:
+            continue
+        if n!=x["depth"]+1:
+            continue
+        if e["actual"]!=n or e["state"] in ("gap","error"):
+            x["blocked"]=n
+            continue
+        x.update(depth=n,blocked=None)
+        if e["state"] in ("empty","last","single","no-next"):
+            x.update(depth=0,completed=n,ended=e["at"],terminal=e["state"])
+    return progress
+
+
+def choose_page(db,run):
+    # Every enabled keyword before another front page of the same keyword.
+    front=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
+        WHERE NOT EXISTS(SELECT 1 FROM page_events e WHERE e.run=? AND e.target=c.target AND e.requested=1)
+        ORDER BY c.head,c.rowid LIMIT 1""",(run,)).fetchone()
+    # Continue one validated chain at a time. Never restart it on an hourly front-page refresh.
+    deeper=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
+        WHERE c.next>1 AND (w.state!='gap' OR NOT EXISTS
+        (SELECT 1 FROM page_events e WHERE e.run=? AND e.target=c.target AND e.rf=c.rf AND e.requested=c.next))
+        ORDER BY w.state='gap', EXISTS(SELECT 1 FROM page_events e
+        WHERE e.target=c.target AND e.rf=c.rf AND e.state IN ('empty','last','single','no-next')),
+        CASE WHEN w.state='next' THEN 0 ELSE 1 END,
+        c.next DESC,c.touched,c.rowid LIMIT 1""",(run,)).fetchone()
+    extra=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
+        WHERE NOT EXISTS(SELECT 1 FROM page_events e WHERE e.run=? AND e.target=c.target AND e.rf=c.rf AND e.requested=1)
+        ORDER BY w.state!='new',c.head,c.rowid LIMIT 1""",(run,)).fetchone()
+    return front,deeper,extra
+
+
+def next_link(url,candidate,n):
+    """Use the displayed category route only on the same origin and for the next page."""
+    if not candidate:
+        return None
+    old=urlsplit(url)
+    new=urlsplit(candidate)
+    args=dict(parse_qsl(old.query))
+    nxt=dict(parse_qsl(new.query))
+    if (new.scheme!="https" or new.netloc!=old.netloc or new.path!=old.path or
+        nxt.get("p")!=str(n+1) or ("q" in nxt and nxt["q"]!=args.get("q"))):
+        return None
+    args["p"]=str(n+1)
+    for k in ("f","cd","localPriority"):
+        if k in nxt:
+            args[k]=nxt[k]
+    return old._replace(query=urlencode(args),fragment="").geturl()
+
+
+def assess_page(browser,n,rows,signature,previous):
+    missing=set(getattr(browser,"missing",[]))
+    pager=getattr(browser,"pager","unknown")
+    actual=getattr(browser,"current_page",None)
+    if actual is None and "p" not in missing:
+        actual=n
+    if actual!=n or (n>1 and rows and signature==previous):
+        return actual,"gap"
+    if not rows or pager=="empty":
+        return actual,"empty"
+    if getattr(browser,"next_page",None) is False or pager=="last":
+        return actual,"last"
+    if pager=="no-navigation" and len(rows)<50:
+        return actual,"single" if n==1 else "no-next"
+    if getattr(browser,"next_page",None)==n+1:
+        return actual,"next"
+    return actual,"probe"
+
+
+def record(db,run,kind,lane,task,result):
+    db.execute("INSERT INTO flow_events VALUES(?,?,?,?,?,?,?,?)",
+        (run,a.now(),kind,lane,task,pending(db),eligible_count(db),result))
+
+
+def regions(db,write):
+    """Count distinct IDs from retained search responses, separate from seller screening."""
+    import csv
+    import io
+    groups={r["target"]:[set(),set(),set()] for r in db.execute("SELECT DISTINCT target FROM crawl")}
+    for page in db.execute("SELECT page,target,missing,config,rows_json FROM pages"):
+        k=page["target"]
+        missing=set(json.loads(page["missing"]))
+        rf=page["page"]<0
+        if k not in groups or "p" in missing:
+            continue
+        if rf and str(json.loads(page["config"]).get("filters",{}).get("d"))!="1":
+            continue
+        for raw in json.loads(page["rows_json"]):
+            lid=urlsplit(raw.get("url") or "").path.rstrip("/").rsplit("_",1)[-1]
+            if not lid.isdigit():
+                continue
+            if accepts(raw,rf,missing):
+                groups[k][int(rf)].add(lid)
+            elif not rf:
+                groups[k][2].add(lid)
+    known={x[0] for x in db.execute("SELECT DISTINCT id FROM details")}
+    chains=coverage(db)
+    out=io.StringIO()
+    w=csv.writer(out,delimiter=";",lineterminator="\n")
+    w.writerow(["Запрос","ID из СПб","ID из других городов с доставкой в поиске РФ",
+                "Иногородние в выдаче СПб пропущены","Уникальные по обеим выдачам",
+                "Есть подробности хотя бы раз","Последний полный обход СПб, стр.","Последний полный обход РФ, стр."])
+    for k,(sp,rf,other) in sorted(groups.items()):
+        ids=sp|rf
+        w.writerow([k,len(sp),len(rf),len(other),len(ids),len(ids&known),
+                    *[chains.get((k,r),{}).get("completed") or "" for r in (0,1)]])
+    write("regions.csv",chr(65279)+out.getvalue())
+
+
+def status(db,run,write):
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE name='qualified'").fetchone():
+        return
+    row=db.execute("SELECT coverage FROM scans WHERE run=?",(run,)).fetchone()
+    log=json.loads(row[0] or "{}")
+    start=log.get("_flow")
+    pairs=log.get("_pairs",{}).get("events",[])
+    paired_seconds=sum(x["ms"] for x in pairs)/1000
+    blocked=sum(x["blocked"] for x in pairs)
+    if not start:
+        return
+    counts=Counter()
+    for lane,n in db.execute("SELECT lane,count(*) FROM flow_events WHERE run=? AND at>=? AND result='saved' GROUP BY lane",(run,start['start'])):
+        counts[lane]=n
+    waiting=dict(db.execute("SELECT category,count(*) FROM inbox JOIN lanes USING(id) JOIN qualified USING(id) WHERE checked=0 OR failed<>0 GROUP BY category"))
+    total=eligible_count(db)
+    left=pending(db)
+    delta=left-start["pending"]
+    hrs=max(.001,(datetime.fromisoformat(a.now())-datetime.fromisoformat(start["start"])).total_seconds()/3600)
+    speed=-delta/hrs
+    eta=f"{left/speed:.1f} ч" if speed>0 else "пока очередь не сокращается"
+    walks=[dict(r) for r in db.execute("""SELECT w.*,c.next FROM walk w JOIN crawl c USING(target,rf)
+                                        ORDER BY w.target,w.rf""")]
+    events=[dict(r) for r in db.execute("SELECT * FROM page_events WHERE run=? ORDER BY rowid",(run,))]
+    chains=coverage(db)
+    finished=0
+    for w in walks:
+        w["chain"]=chains.get((w["target"],w["rf"]),{})
+        finished+=bool(w["chain"].get("completed"))
+    heads={(x["target"],x["rf"]) for x in events if x["requested"]==1 and x["state"] not in ("gap","error")}
+    reached=len({k for k,_ in heads})
+    both=len(heads)-reached
+    inferred=sum(w["chain"].get("terminal") in ("single","no-next") for w in walks)
+    data=dict(run=run,at=a.now(),baseline=start,both=both,pairs=pairs,inferred=inferred,added=total-start["total"],pending=left,change=delta,
+              saved=dict(counts),deferred=unscoped(db),waiting=waiting,finished=finished,covered=reached,walks=walks,pages=events)
+    write("flow.json",a.dump(data))
+    out=[f"""<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+    <title>Очередь Авито</title><style>body{{font:16px/1.5 system-ui;background:#eff4f5;color:#133446;margin:4%}}
+    table{{border-collapse:collapse;background:white;width:100%}}td,th{{padding:9px;border-bottom:1px solid #dce6e8;text-align:left}}
+    a{{color:#006869}}section{{overflow:auto}}small{{color:#456}}b{{color:#993c14}}</style>
+    <a href="market.html">Предложения</a> · <a href="coverage.html">Разбор запросов</a> · <a href="regions.csv">Регионы CSV</a>
+    <h1>Очередь · цикл {run}</h1><small>Обновлено {data['at']} · время UTC</small>
+    <p>В начале {start['pending']} · добавилось ID {data['added']} · успешно открыто {sum(counts.values())}
+    · осталось <b>{left} ({delta:+d})</b>. Прогноз при сохранении темпа — {eta}.</p>
+    <p>Вне очереди до появления в нужной выдаче · {unscoped(db)} ID. Они не считаются прочитанными.</p>\n    <p>Ответы в этом цикле по {reached} из {len(walks)//2} запросов. Оба региона проверены по {both} запросам.</p>
+    <p>Параллельных загрузок · {len(pairs)} за {paired_seconds:.1f} с. Вкладок с ограничением · {blocked}.</p>
+    <p>Пройдено до конца хотя бы раз · {finished} из {len(walks)} направлений. Из них для {inferred} конец определён по короткой выдаче без навигации. Ошибки и пропуски не считаются концом выдачи.</p>
+    <table><tr><th>Категория<th>Прочитано<th>В очереди"""]
+    for k,v in LABELS.items():
+        out.append(f"<tr><td>{v}<td>{counts[k]}<td>{waiting.get(k,0)}")
+    out.append("</table><h2>Последний обход по направлениям</h2><section><table><tr><th>Поиск<th>Регион<th>Последняя страница<th>Следующая<th>Статус<th>Дата UTC<th>Последний полный обход, стр.<th>Завершён UTC")
+    states={"new":"в очереди","next":"есть продолжение","probe":"проверяем продолжение","gap":"переход не подтверждён",
+            "empty":"пусто","last":"последняя","single":"одна, нет навигации","no-next":"нет навигации","error":"ошибка"}
+    for x in walks:
+        out.append(f"""<tr><td>{escape(x['target'])}<td>{'РФ' if x['rf'] else 'СПб'}<td>{x['depth'] or '—'}
+          <td>{x['next'] or '—'}<td>{escape(states.get(x['state'],x['state']))}<td>{escape(x['updated'] or '—')}
+          <td>{x['chain'].get('completed') or '—'}<td>{escape(x['chain'].get('ended') or '—')}""")
+    write("flow.html","".join(out)+"</table></section></html>")

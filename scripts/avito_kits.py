@@ -72,6 +72,10 @@ def ingest(db,run,card,price_matches):
         group = json.loads(page["config"])
         bounds = dict(parse_qsl(urlsplit(a.search(cfg,group,page["page"])).query))
         for raw in json.loads(page["rows_json"]):
+            if cfg.get("stream"):
+                from avito_flow import accepts
+                if not accepts(raw,page["page"]<0,set(json.loads(page["missing"]))):
+                    continue
             hints = parts(raw.get("title") or "")
             if not hints:
                 continue

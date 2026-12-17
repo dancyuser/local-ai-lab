@@ -31,20 +31,51 @@ function inspectPage(detail) {
   )).some(visible)
   const manual = !ready && (button || challenge)
   const empty = /ничего не найдено|не нашли ни одного объявления|по вашему запросу нет объявлений/i.test(text)
-  let nextPage = null
-  if (ready && !detail) {
+  let nextPage = null, currentPage = null, lastPage = null, nextHref = null, pager = "unknown"
+  if (!detail && empty) {
+    nextPage = false
+    pager = "empty"
+  } else if (ready && !detail) {
     const current = Number(new URL(location.href).searchParams.get("p") || 1)
-    const nav = document.querySelector('[data-marker="pagination-button/nextPage"],[data-marker="pagination-button/next"]')
+    const nodes = Array.from(document.querySelectorAll('[data-marker*="pagination" i],nav[aria-label*="траниц"],[class*="pagination" i]'))
     const links = Array.from(document.querySelectorAll('a[href]'))
-    for (const link of links) {
-      if (link.origin !== location.origin) continue
-      if (Number(new URL(link.href).searchParams.get("p")) === current+1 &&
-          (link.closest('[data-marker*="pagination"],nav') || link.rel==="next" ||
-           /следующ/i.test(link.getAttribute("aria-label") || ""))) nextPage = current+1
+    const numbers = new Set()
+    for (const el of nodes) {
+      const marker = el.getAttribute("data-marker")||""
+      if (el.getAttribute("aria-current")==="page" || el.getAttribute("aria-current")==="true" ||
+          /currentPage/i.test(marker)) {
+        const n=Number(el.innerText?.trim())
+        if (Number.isInteger(n) && n>0) currentPage=n
+      }
     }
-    if (!nextPage && nav) nextPage = nav.disabled || nav.getAttribute("aria-disabled")==="true" ? false : current+1
+    const actual = currentPage || current
+    for (const link of links) {
+      if (link.origin!==location.origin || link.closest('[data-marker="item"]')) continue
+      const u = new URL(link.href)
+      const n = Number(u.searchParams.get("p"))
+      if (!Number.isInteger(n) || n<1) continue
+      if (!(link.closest('[data-marker*="pagination" i],[class*="pagination" i],nav') ||
+          link.rel==="next" || /следующ/i.test(link.getAttribute("aria-label")||""))) continue
+      numbers.add(n)
+      if (n===actual+1) {
+        nextPage=n
+        // Only a public listing URL. Drop transient context and tracking parameters.
+        for (const k of Array.from(u.searchParams.keys())) if(!["p","q","s","pmax","pmin","f","d","localPriority","cd"].includes(k)) u.searchParams.delete(k)
+        nextHref=u.origin+u.pathname+u.search
+      }
+    }
+    const nav=nodes.find(el=>/next/i.test(el.getAttribute("data-marker")||""))
+    if (numbers.size) lastPage=Math.max(actual,...numbers)
+    if (nextPage) pager="link"
+    else if (nav && !(nav.disabled || nav.getAttribute("aria-disabled")==="true")) {
+      nextPage=actual+1
+      pager="button"
+    } else if (nav || (currentPage && numbers.size && lastPage===currentPage)) {
+      nextPage=false
+      pager="last"
+    } else if (!nodes.length && !numbers.size) pager="no-navigation"
   }
-  return {url:location.href, nextPage, manual, blocked:blocked && !ready, ready, empty,
+  return {url:location.href, nextPage,currentPage,lastPage,nextHref,pager, manual, blocked:blocked && !ready, ready, empty,
     signal:button?"button":challenge?"captcha":blocked?"restriction":"other"}
 }
 
@@ -60,7 +91,7 @@ async function read({url, detail}, port) {
       await wait(1000)
       if ((await chrome.tabs.get(tab.id)).status === "complete") break
     }
-    await wait(3000)
+    await wait(1400)
     let transient = 0
     for (;;) {
       const current = await chrome.tabs.get(tab.id).catch(()=>null)
@@ -104,6 +135,20 @@ async function read({url, detail}, port) {
   }
 }
 
+async function loadRequest(request,port) {
+  async function one(url) {
+    const started=Date.now()
+    try {
+      const reply=await read({url,detail:request.detail},port)
+      return {...reply,elapsed:Date.now()-started}
+    } catch (error) {return {error:String(error)}}
+  }
+  if (!request.pairedUrl || request.detail) return one(request.url)
+  const started=Date.now()
+  const pair=await Promise.all([one(request.url),one(request.pairedUrl)])
+  return {pair,elapsed:Date.now()-started}
+}
+
 function start() {
   if (active) return
   active = true
@@ -123,9 +168,9 @@ function start() {
     }
     let reply
     label("…","Сбор объявлений")
-    try { reply=await read(request,port) }
+    try { reply=await loadRequest(request,port) }
     catch (error) { reply={error:String(error)} }
-    if (reply.blocked) label("IP","Авито · ожидание следующей попытки")
+    if (reply.blocked || reply.pair?.some(r=>r.blocked)) label("IP","Авито · ожидание следующей попытки")
     port.postMessage(reply)
   })
 }
@@ -134,6 +179,6 @@ async function schedule() {
     await chrome.alarms.create("hourly",{periodInMinutes:60})
 }
 chrome.runtime.onInstalled.addListener(async () => {await schedule(); start()})
-chrome.runtime.onStartup.addListener(schedule)
+chrome.runtime.onStartup.addListener(async () => {await schedule(); start()})
 chrome.alarms.onAlarm.addListener(a => {if(a.name==="hourly") start()})
 chrome.action.onClicked.addListener(start)

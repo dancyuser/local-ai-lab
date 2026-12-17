@@ -67,7 +67,7 @@ def metrics(row):
         for part in author[1:]:
             if "отзыв" in part:
                 row["reviews"] = part.strip()
-    m = re.fullmatch(r"(\d[\s\d]*)\s*(?:отзыв(?:а|ов)?)?", row.get("reviews") or "", re.I)
+    m = re.fullmatch(r"(\d[\s\d]*)\s*(?:отзыв(?:а|ов)?)?", str(row["reviews"]) if row.get("reviews") is not None else "", re.I)
     row["reviews"] = int("".join(m[1].split())) if m else None
     rating = str(row.get("rating") or "").strip().replace(",", ".")
     row["rating"] = float(rating) if re.fullmatch(r"[0-5](?:\.\d+)?", rating) and float(rating) <= 5 else None
@@ -346,7 +346,7 @@ def snapshot(db, run):
         if stale:
             item["delivery"] = json.loads(r["data"]).get("delivery")
         if detail.get("delivery") is not None and not stale:
-            item["delivery_source"]="карточка"
+            item["delivery_source"]=detail.get("delivery_source") or "карточка"
         issue = screen(item)
         item.update(assess(item))
         if item.get("stream") and issue:
@@ -392,8 +392,11 @@ def report(db):
             html.append(f"""<a href="coverage.html">Разбор выдачи · {current['responses']} из {current['queries']} запросов</a> · <a href="kits.html">Комплекты и лоты · {current['kits']}</a> · """)
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='inbox'").fetchone():
         from avito_stream import dashboard
+        from avito_flow import status as flow_status
+        if scans:
+            flow_status(db,scans[0]["run"],write)
         dashboard(db,run,items,write)
-        html.append('<a href="market.html">Предложения и продавцы</a> · ')
+        html.append('<a href="flow.html">Очередь и страницы</a> · <a href="market.html">Предложения и продавцы</a> · ')
     html.append('<a href="daily/index.html">Суточные ZIP</a> · <a href="archive.html">Все сохранённые объявления и поиск по архиву</a>')
     if scans:
         s = scans[0]
@@ -620,6 +623,13 @@ def main():
         return 0
     cfg = json.loads(path.read_text(encoding="utf-8-sig"))
     run,log = begin_run(db,cfg,mode=="native")
+    # A reloaded extension can connect before the former native port has exited.
+    # Its previous process must never finalize the resumed run.
+    import uuid
+    owner=uuid.uuid4().hex
+    with db:
+        db.execute("CREATE TABLE IF NOT EXISTS scan_owner(run INTEGER PRIMARY KEY, token TEXT)")
+        db.execute("INSERT OR REPLACE INTO scan_owner VALUES(?,?)",(run,owner))
     status = "failed"
     try:
         active = [g for g in cfg["groups"] if g.get("enabled", True)]
@@ -656,7 +666,11 @@ def main():
         log["error"] = f"{type(exc).__name__}: {str(exc)[:500]}"
     finally:
         with db:
-            db.execute("UPDATE scans SET status=?,coverage=? WHERE run=?", (status, dump(log), run))
+            changed=db.execute("""UPDATE scans SET status=?,coverage=? WHERE run=?
+                 AND EXISTS(SELECT 1 FROM scan_owner WHERE run=? AND token=?)""",
+                 (status,dump(log),run,run,owner)).rowcount
+        if not changed:
+            return 0
         report(db)
         stage(db)
         from avito_daily import export

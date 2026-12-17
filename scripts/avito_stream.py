@@ -113,6 +113,11 @@ def enqueue(db,run,raw,groups,source,stamp):
         matched=excluded.matched,checked=excluded.checked,failed=excluded.failed""",
         (lid,a.dump(raw),stamp,source,int(bool(item["target"])),prev["checked"] if same and prev else 0,
          prev["failed"] if same and prev else 0))
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='lanes'").fetchone():
+        from avito_flow import register
+        register(db,lid,item)
+        db.execute("INSERT OR IGNORE INTO qualified VALUES(?,?,?)",
+                   (lid,"spb" if urlsplit(raw["url"]).path.startswith("/sankt-peterburg/") else "rf",stamp))
     if run is not None and not db.execute("SELECT 1 FROM details WHERE id=? AND run=?",(lid,run)).fetchone():
         remember(db,run,item,stamp)
 
@@ -120,6 +125,9 @@ def enqueue(db,run,raw,groups,source,stamp):
 def visit(db,run,groups,job,browser,info):
     raw = json.loads(job["raw"])
     lid = job["id"]
+    if raw.get("delivery") is None and db.execute(
+            "SELECT 1 FROM qualified WHERE id=? AND origin='rf'",(lid,)).fetchone():
+        raw.update(delivery=True,delivery_source="d=1")
     info["attempted"]+=1
     try:
         detail = browser.read(raw["url"],True)
@@ -127,6 +135,10 @@ def visit(db,run,groups,job,browser,info):
         info["errors"][lid]=str(exc)
         db.execute("UPDATE inbox SET failed=?,checked=strftime('%s','now')-82800 WHERE id=?",(run,lid))
         return
+    if detail.get("reviews") is None:
+        detail["review_source"]="выдача" if a.metrics(dict(raw)).get("reviews") is not None else "нет данных"
+    else:
+        detail["review_source"]="карточка"
     if detail.get("currentPrice"):
         raw["price"]=detail["currentPrice"]
     if detail.get("currentTitle"):
@@ -140,7 +152,7 @@ def visit(db,run,groups,job,browser,info):
     if item:
         item.update({k:v for k,v in detail.items() if v is not None and k in ("delivery","reviews","rating","author")})
         if detail.get("delivery") is not None:
-            item["delivery_source"]="карточка"
+            item["delivery_source"]=detail.get("delivery_source") or "карточка"
         screen(item)
         if not detail.get("currentPrice") and job["at"][:10]!=stamp[:10]:
             item["price"]=None
@@ -148,58 +160,105 @@ def visit(db,run,groups,job,browser,info):
         db.execute("INSERT OR REPLACE INTO inspections VALUES(?,?,?)",(run,lid,a.dump(item)))
 
 
+def address(db,cfg,groups,job,deep):
+    key,rf=job["target"],job["rf"]
+    g=query(next(g for g in groups if g["id"]==key),rf)
+    n=job["next"] if deep else 1
+    prior=db.execute("SELECT href FROM walk WHERE target=? AND rf=?",(key,rf)).fetchone()
+    return g,n,(prior["href"] if deep else None) or a.search(cfg,g,n)
+
+
+def paired_jobs(db,run,cfg,groups,task,deep,browser,log):
+    if not getattr(browser,"pairing",False) or browser.pending:
+        return [task]
+    peer=db.execute("""SELECT c.* FROM crawl c WHERE target=? AND rf=?
+        AND (?=0 OR c.next>1) AND NOT EXISTS(SELECT 1 FROM page_events e
+            WHERE e.run=? AND e.target=c.target AND e.rf=c.rf AND e.requested=
+            CASE WHEN ? THEN c.next ELSE 1 END)""",
+        (task["target"],1-task["rf"],deep,run,deep)).fetchone()
+    if not peer:
+        return [task]
+    jobs=sorted([task,peer],key=lambda x:x["rf"])
+    urls=[address(db,cfg,groups,t,deep)[2] for t in jobs]
+    timing=browser.pair(*urls)
+    if timing is None:
+        return jobs
+    log.setdefault("_pairs",{"events":[]})["events"].append(dict(target=task["target"],at=a.now(),**timing))
+    # Commit the successful region before waiting on any restricted sibling.
+    if browser.cached[urls[0]].get("blocked"):
+        jobs.reverse()
+    return jobs
+
+
 def page(db,run,cfg,groups,job,deep,browser,log):
-    key,rf = job["target"],job["rf"]
-    group = next(g for g in groups if g["id"]==key)
-    g = query(group,rf)
-    n = job["next"] if deep else 1
-    url = a.search(cfg,g,n)
-    stat = log.setdefault(key,dict(pages=0,cards=0,broken=0,rejected=0))
+    import avito_flow as flow
+    key,rf=job["target"],job["rf"]
+    g,n,url=address(db,cfg,groups,job,deep)
+    stat=log.setdefault(key,dict(pages=0,cards=0,broken=0,rejected=0))
     stat["url"]=url
-    column = "touched" if deep else "head"
+    column="touched" if deep else "head"
     try:
-        rows = browser.read(url)
+        rows=browser.read(url)
     except ValueError as exc:
         stat["error"]=str(exc)
         db.execute(f"UPDATE crawl SET {column}=? WHERE target=? AND rf=?",(time.time(),key,rf))
-        return
-    missing = set(getattr(browser,"missing",[]))
+        if deep or not job["next"]:
+            db.execute("UPDATE walk SET state='gap',updated=? WHERE target=? AND rf=?",(a.now(),key,rf))
+        db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,NULL,'unknown','error',NULL,0,0,'[]',NULL)",
+                   (run,a.now(),key,rf,n))
+        return "error"
+    missing=set(getattr(browser,"missing",[]))
     if missing:
         stat["unverified"]=sorted(set(stat.get("unverified",[]))|missing)
-    stamp = a.now()
-    rows = [dict(r,url=(r.get("url") or "").split("?")[0].split("#")[0]) for r in rows]
-    if rf and "d" not in missing and "p" not in missing:
+    stamp=a.now()
+    rows=[dict(r,url=(r.get("url") or "").split("?")[0].split("#")[0]) for r in rows]
+    signature=hashlib.sha256(a.dump(sorted({r["url"].rsplit("_",1)[-1] for r in rows})).encode()).hexdigest()
+    actual,state=flow.assess_page(browser,n,rows,signature,job["signature"])
+    if rf and "d" not in missing and state!="gap":
         for raw in rows:
             if raw.get("delivery") is None:
                 raw.update(delivery=True,delivery_source="d=1")
-    db.execute("INSERT OR REPLACE INTO pages VALUES(?,?,?,?,?,?,?)",
-               (run,key,-n if rf else n,stamp,a.dump(g),a.dump(sorted(missing)),a.dump(rows)))
-    stat["pages"]+=1
-    stat["cards"]+=len(rows)
-    stat["rf" if rf else "spb"]=n
-    signature=hashlib.sha256(a.dump(sorted(r["url"] for r in rows)).encode()).hexdigest()
-    repeated = deep and signature==job["signature"]
-    if "p" in missing or repeated:
-        stat["error"]="page redirected or repeated"
+    before=flow.eligible_count(db)
+    if state=="gap":
+        stat["error"]="unconfirmed or repeated page"
     else:
+        db.execute("INSERT OR REPLACE INTO pages VALUES(?,?,?,?,?,?,?)",
+                   (run,key,-n if rf else n,stamp,a.dump(g),a.dump(sorted(missing)),a.dump(rows)))
+        stat["pages"]+=1
+        stat["cards"]+=len(rows)
+        stat["rf" if rf else "spb"]=n
         for raw in rows:
+            if not flow.accepts(raw,rf,missing):
+                stat["outside_scope"]=stat.get("outside_scope",0)+1
+                continue
             try:
                 enqueue(db,run,raw,groups,key,stamp)
             except ValueError:
                 stat["broken"]+=1
-    more = rows and not repeated and "p" not in missing and getattr(browser,"next_page",None) is not False
+    added=flow.eligible_count(db)-before
+    db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+               (run,stamp,key,rf,n,actual,getattr(browser,"pager","unknown"),state,signature,
+                len(rows),added,a.dump(sorted(missing)),getattr(browser,"last_page",None)))
     if deep or not job["next"]:
-        db.execute("UPDATE crawl SET next=?,signature=? WHERE target=? AND rf=?",
-                   (n+1 if more else 0,signature,key,rf))
+        href=flow.next_link(url,getattr(browser,"next_href",None),n)
+        if state=="gap":
+            db.execute("UPDATE walk SET state='gap',href=NULL,updated=? WHERE target=? AND rf=?",(stamp,key,rf))
+        else:
+            more=state in ("next","probe")
+            db.execute("UPDATE walk SET depth=?,href=?,state=?,updated=? WHERE target=? AND rf=?",
+                       (n,href if more else None,state,stamp,key,rf))
+            db.execute("UPDATE crawl SET next=?,signature=? WHERE target=? AND rf=?",
+                       (n+1 if more else 0,signature,key,rf))
     db.execute(f"UPDATE crawl SET {column}=? WHERE target=? AND rf=?",(time.time(),key,rf))
+    return state
 
 
 def collect(db,run,cfg,browser,log,seconds=3300):
-    # Freeze dependencies together at startup, including lazy report imports.
     import avito_daily
+    import avito_flow as flow
     from avito_audit import save
     setup(db)
-    groups = [g for g in cfg["groups"] if g.get("enabled",True)]
+    groups=[g for g in cfg["groups"] if g.get("enabled",True)]
     with db:
         db.execute("INSERT OR REPLACE INTO plans VALUES(?,?)",(run,a.dump(dict(cfg,groups=groups))))
         db.execute("DELETE FROM pages WHERE run<?",(run-24,))
@@ -207,42 +266,58 @@ def collect(db,run,cfg,browser,log,seconds=3300):
                        ((g["id"],rf) for g in groups for rf in (0,1)))
         db.execute("DELETE FROM crawl WHERE target NOT IN (SELECT json_extract(value,'$.id') FROM json_each(?))",
                    (a.dump(groups),))
-    info = log.setdefault("_details",dict(saved=0,attempted=0,errors={}))
-    deadline = time.monotonic()+seconds
+    flow.prepare(db,groups,run,log)
+    info=log.setdefault("_details",dict(saved=0,attempted=0,errors={}))
+    deadline=time.monotonic()+seconds
     tick=0
     while time.monotonic()<deadline:
-        head = db.execute("""SELECT c.* FROM crawl c WHERE head<? ORDER BY
-              (SELECT max(t.head) FROM crawl t WHERE t.target=c.target),head,rowid LIMIT 1""",
-              (time.time()-3450,)).fetchone()
-        deep = db.execute("SELECT * FROM crawl WHERE next>1 AND touched<? ORDER BY touched,rowid LIMIT 1",
-                          (time.time()-5,)).fetchone()
-        listing = db.execute("""SELECT * FROM inbox WHERE checked<? AND failed<>?
-            AND NOT EXISTS(SELECT 1 FROM details d WHERE d.id=inbox.id AND d.run=?)
-            ORDER BY CASE WHEN ? THEN matched ELSE 0 END DESC,checked,rowid LIMIT 1""",
-            (time.time()-86400,run,run,tick%8!=3)).fetchone()
-        if not (head or deep or listing):
+        head,deep,extra=flow.choose_page(db,run)
+        listing=flow.pick(db,run)
+        if not (head or deep or listing or extra):
             break
-        # Do not hold a SQLite write transaction while waiting for Chrome.
-        with db:
-            if listing and (tick%8 in (1,3,7) or not (head or deep)):
-                visit(db,run,groups,listing,browser,info)
-            elif deep and (tick%8==6 or not head):
-                page(db,run,cfg,groups,deep,True,browser,log)
+        # Preserve coverage, then spend most spare capacity on unopened listings.
+        use_page = not listing or (head and tick%3==1) or (deep and tick%12==8) or (
+            not head and (deep or extra) and tick%5==1)
+        if use_page and (head or deep or extra):
+            if head:
+                task=deep if deep and tick%12==8 else head
+            elif extra and (not deep or tick%2==0):
+                task=extra
             else:
-                page(db,run,cfg,groups,head,False,browser,log)
-            tick+=1
-            info["pending"]=db.execute("SELECT count(*) FROM inbox WHERE checked<?",(time.time()-86400,)).fetchone()[0]
+                task=deep
+            for job in paired_jobs(db,run,cfg,groups,task,task is deep,browser,log):
+                with db:
+                    result=page(db,run,cfg,groups,job,task is deep,browser,log)
+                    flow.record(db,run,"page",str(job["rf"]),job["target"],result)
+        else:
+            with db:
+                prev=info["saved"]
+                visit(db,run,groups,listing,browser,info)
+                flow.mark_turn(db,listing)
+                flow.record(db,run,"detail",listing["category"],listing["id"],
+                            "saved" if info["saved"]>prev else "error")
+        tick+=1
+        with db:
+            info["pending"]=flow.pending(db)
             info["pages_pending"]=db.execute("SELECT count(*) FROM crawl WHERE next>1").fetchone()[0]
-            db.execute("UPDATE scans SET coverage=? WHERE run=?",(a.dump(log),run))
-        if (tick==1 or tick%10==0) and db.execute("PRAGMA database_list").fetchone()[2]:
+            db.execute("UPDATE scans SET coverage=?,status='running' WHERE run=?",(a.dump(log),run))
+        if db.execute("PRAGMA database_list").fetchone()[2]:
             try:
-                save(db,run,a.write)
-                dashboard(db,run,list(a.snapshot(db,run)),a.write)
+                flow.status(db,run,a.write)
+                if tick==1 or tick%15==0:
+                    flow.regions(db,a.write)
+                    save(db,run,a.write)
+                    dashboard(db,run,list(a.snapshot(db,run)),a.write)
             except (ImportError,OSError,ValueError,KeyError) as exc:
-                log["_report"] = {"error":str(exc)[:300]}
+                log["_report"]={"error":str(exc)[:300]}
+    if db.execute("PRAGMA database_list").fetchone()[2]:
+        try:
+            flow.regions(db,a.write)
+        except OSError as exc:
+            log["_regions"]={"error":str(exc)[:300]}
     return "partial" if (info.get("pending") or info.get("pages_pending") or info["errors"] or
         any(not log.get(g["id"],{}).get("pages") for g in groups) or
-        any(v.get("error") or v.get("broken") or v.get("unverified") for v in log.values())) else "ok"
+        any(v.get("error") or v.get("broken") or v.get("unverified") for v in log.values() if isinstance(v,dict))) else "ok"
 
 
 def delivery_ids(db,run):
@@ -276,6 +351,9 @@ def dashboard(db,run,items,write):
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='inbox'").fetchone():
         return
     count,waiting = db.execute("SELECT count(*),sum(checked=0 OR failed>0) FROM inbox").fetchone()
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='qualified'").fetchone():
+        from avito_flow import eligible_count,pending
+        count,waiting=eligible_count(db),pending(db)
     pages = db.execute("SELECT count(*) FROM crawl WHERE next>1").fetchone()[0]
     unique = {x["id"]:x for x in items}
     accepted = [x for x in unique.values() if x["level"] in ("цена объявления","проверено по тексту")]
@@ -284,7 +362,7 @@ def dashboard(db,run,items,write):
     td,th{{text-align:left;padding:10px;vertical-align:top;border-bottom:1px solid #dae1e3}}
     table{{width:100%;background:white;border-collapse:collapse}}a{{color:#006769}}
     input,select{{font:inherit;padding:7px;margin-bottom:12px}}section{{overflow:auto}}</style>
-    <a href="index.html">Сводка</a> · <a href="coverage.html">Поиски</a> · <a href="kits.html">Комплекты</a>
+    <a href="flow.html">Очередь</a> · <a href="index.html">Сводка</a> · <a href="coverage.html">Поиски</a> · <a href="kits.html">Комплекты</a>
     <h1>Предложения и продавцы · цикл {run}</h1>
     <p>В очереди за всё время {count} ID, ещё не прочитано {waiting or 0}. Поисков с продолжением {pages}.</p>
     <p>Отбор по рейтингу от 4,7 и доставке · {len(accepted)} из {len(unique)} уникальных совпадений.

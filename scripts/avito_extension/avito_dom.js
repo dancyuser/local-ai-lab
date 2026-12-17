@@ -7,22 +7,59 @@ globalThis.readAvito = detail => {
     }
     return null
   }
-  const delivery = root => {
-    const nodes = root.querySelectorAll('[data-marker*="delivery" i],[aria-label*="доставк" i],[title*="доставк" i],button')
-    const labels = Array.from(nodes).filter(el => el.getClientRects().length &&
-      !el.closest('[data-marker="item-view/item-description"],[data-marker="item-description"]') &&
-      (!detail || !el.closest('[data-marker="item"]'))).map(el =>
-      [el.getAttribute("data-marker"),el.getAttribute("aria-label"),el.title,el.innerText].join(" ").trim())
-    if (labels.some(v=>/доставка недоступна|нет доставки|без доставки|доставка отключена/i.test(v))) return false
-    if (detail && /по низкой цене с доставкой\s*\|/i.test(document.title.replace(/\s+/g," "))) return true
-    return labels.some(v=>/купить с доставкой|заказать с доставкой|авито доставк|доставка авито|item\/delivery-badge/i.test(v)) ? true : null
+  const outside = el => el.closest('[data-marker*="description" i],[itemprop="description"],footer,header,[data-marker*="recommend" i]') ||
+    (detail && el.closest('[data-marker="item"]'))
+  const visible = el => el.getClientRects().length && !outside(el)
+  const text = el => [el.getAttribute("aria-label"),el.title,el.innerText].join(" ").replace(/\s+/g," ").trim()
+  function delivery(root) {
+    // A generic footer, page title or seller-written text is not a shipping promise.
+    const nodes = Array.from(root.querySelectorAll('[data-marker*="delivery" i],[aria-label*="доставк" i],[title*="доставк" i],button,[role="button"]')).filter(visible)
+    const negative = nodes.some(el=>/доставка (?:недоступна|отключена)|нет доставки|без доставки/i.test(text(el)))
+    if (negative) return {delivery:false,delivery_source:"недоступна"}
+    for (const el of nodes) {
+      if (el.disabled || el.getAttribute("aria-disabled")==="true") continue
+      const label = text(el)
+      if (label.length>150) continue
+      if (/^(купить|заказать|оформить) с доставкой\b/i.test(label+" ") ||
+          /^(купить|заказать|оформить) с доставкой(?:\s|$)/i.test(label))
+        return {delivery:true,delivery_source:"кнопка доставки"}
+      if (!detail && (/^item\/delivery-badge/.test(el.getAttribute("data-marker")||"") ||
+          /^(авито доставка|доставка авито|с авито доставкой)$/i.test(label)))
+        return {delivery:true,delivery_source:"значок в выдаче"}
+    }
+    return {delivery:null}
   }
-  const seller = root => ({
-    delivery: delivery(root),
-    author: get(root, '[data-marker="seller-info/name"]|[data-marker="seller-link/link"]|[data-marker="seller-name"]|a[href*="/brands/"]|a[href*="/user/"]'),
-    reviews: get(root, '[data-marker="seller-info/reviews"]|[data-marker="seller-info/summary"]|[itemprop="reviewCount"]|[data-marker*="reviews-count"]|a[href*="reviews"]|[class*="reviewsCount"]'),
-    rating: get(root, '[data-marker="seller-info/rating"]|[itemprop="ratingValue"]|[data-marker="seller-rating/score"]|[class*="rating-score"]')
-  })
+  function seller(root) {
+    const link = Array.from(root.querySelectorAll('[data-marker="seller-info/name"],[data-marker="seller-link/link"],[data-marker="seller-name"],a[href*="/brands/"],a[href*="/user/"]')).find(visible)
+    const block = link?.closest('[data-marker="seller-info"],[data-marker="item-view/seller-block"],[class*="seller-info"],[class*="sellerInfo"]')
+    const scope = block || root
+    let reviews = null
+    const candidates = scope.querySelectorAll('a[href*="review"],[data-marker*="review" i],[itemprop="reviewCount"],[class*="reviews" i],[aria-label*="отзыв" i],a[href*="/brands/"],a[href*="/user/"]')
+    for (const el of candidates) {
+      if (outside(el)) continue
+      const count = el.getAttribute("itemprop")==="reviewCount" && el.getAttribute("content")
+      if (count && /^\d+$/.test(count)) { reviews=count; break }
+      if (!visible(el)) continue
+      const v = text(el)
+      if (v.length>220 || /отзывы о товаре|отзывов о товаре/i.test(v)) continue
+      const m = v.match(/(?:^|[^\d.,])(\d{1,3}(?: \d{3})+|\d+)\s*отзыв(?:ов|а)?(?:$|[^а-я])/i)
+      if (m) { reviews=m[1]; break }
+      if (/^(?:нет отзывов|пока нет отзывов)$/i.test(v)) reviews="0"
+    }
+    if (reviews===null && link) {
+      let el=link
+      for(let i=0;i<5 && el;i++,el=el.parentElement) {
+        const t=el.innerText||""
+        if (t.length>480) break
+        const m=t.match(/(?:^|[^\d.,])(\d{1,3}(?:[ \u00a0]\d{3})+|\d+)\s*отзыв(?:ов|а)?(?:$|[^а-я])/i)
+        if(m){reviews=m[1];break}
+        if(el===root)break
+      }
+    }
+    const score=Array.from(root.querySelectorAll('[data-marker="seller-info/rating"],[itemprop="ratingValue"],[data-marker="seller-rating/score"],[class*="rating-score"],[class*="ratingScore"]')).find(el=>!outside(el))
+    return {...delivery(root),author:link?.innerText?.trim()||null,reviews,
+      rating:score?.getAttribute("content")||score?.innerText?.trim()||null}
+  }
   if (detail) {
     const params = '[data-marker="item-view/item-params"], [data-marker="item-view/params"], [class*="params-paramsList"]'
     const list = document.querySelector(params)
@@ -42,6 +79,6 @@ globalThis.readAvito = detail => {
     price: get(root,'[itemprop="price"]|[data-marker="item-price"]'),
     location: get(root,'[data-marker="item-address"]|[data-marker="item-location"]|[class*="geo-root"]'),
     published: get(root,'[data-marker="item-date"]|[data-marker="item-date-text"]'),
-    excerpt: get(root,'[data-marker="item-description"]|[class*="description-root"]')
+    excerpt: get(root,'[data-marker="item-description"]|[data-marker*="description" i]|[itemprop="description"]|[class*="description" i]')?.slice(0,1500) || null
   }))
 }

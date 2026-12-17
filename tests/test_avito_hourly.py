@@ -123,6 +123,54 @@ class Hourly(unittest.TestCase):
         self.assertEqual([o["price"] for o in a.catalogue(x)],[25000,67000,140000])
         self.assertFalse(a.assess(dict(x,description="RTX 3050 / RTX 3090 25000 ₽"))["offers"])
 
+    def test_parallel_regions_and_retry_only_restricted(self):
+        import avito_native as native
+        import avito_stream as stream
+        urls=[a.search(self.cfg,stream.query(self.g,rf)) for rf in (0,1)]
+        events=[]
+        transport=native.Extension(10,events.append)
+        rows=Source().read(urls[0])
+        first=dict(url=urls[0],data=rows,elapsed=3000)
+        second=dict(url=urls[1],data=rows,elapsed=4000)
+        pair=dict(pair=[first,dict(blocked=True)],elapsed=4100)
+        with patch.object(native,"receive",side_effect=[dict(manual=True),dict(manual=True),pair,second]), patch.object(
+                native,"send") as sent, patch.object(native,"notify_manual") as alert, patch.object(native.time,"sleep"):
+            self.assertEqual(transport.pair(*urls)["blocked"],1)
+            self.assertEqual(sent.call_args.args[0]["pairedUrl"],urls[1])
+            self.assertEqual(transport.read(urls[0]),rows)
+            self.assertEqual(transport.read(urls[1]),rows)
+            self.assertEqual(sent.call_count,2)
+            self.assertEqual(sent.call_args.args[0]["url"],urls[1])
+            self.assertEqual(alert.call_count,2)
+            self.assertEqual([e["seconds"] for e in events if e and "seconds" in e],[300])
+            self.assertFalse(transport.cached)
+
+    def test_pair_stream_end_to_end(self):
+        import avito_native as native
+        import avito_stream as stream
+        self.cfg.update(stream=True,groups=[self.g])
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        def respond(msg):
+            if msg["detail"]:
+                replies.append(dict(url=msg["url"],data=dict(description="ok",rating=5,reviews=10)))
+                return
+            first,second=msg["url"],msg["pairedUrl"]
+            self.assertIn("/sankt-peterburg/",first)
+            self.assertIn("/rossiya/",second)
+            self.assertIn("d=1",second)
+            raw=Source().read(first)[0]
+            remote=dict(raw,url=raw["url"].replace("sankt-peterburg","moskva").replace("123456","654321"))
+            replies.append(dict(pair=[dict(url=u,data=[raw,remote],nextPage=False) for u in (first,second)],elapsed=4000))
+        log={}
+        replies=[]
+        with patch.object(native,"send",side_effect=respond) as sent, patch.object(
+                native,"receive",side_effect=lambda:replies.pop(0)), patch.object(native.time,"sleep"):
+            stream.collect(self.db,1,self.cfg,native.Extension(10),log,seconds=3)
+        self.assertEqual(sent.call_count,3)
+        self.assertEqual(len(log["_pairs"]["events"]),1)
+        self.assertEqual(dict(self.db.execute("select origin,count(*) from qualified group by origin")),{"spb":1,"rf":1})
+        self.assertEqual(self.db.execute("select count(*) from details").fetchone()[0],2)
+
     def test_retry_with_manual_confirmation(self):
         import avito_native as native
         url = a.search(self.cfg,self.g)
@@ -405,3 +453,88 @@ class Hourly(unittest.TestCase):
         browser.next_page=False
         s.collect(self.db,2,self.cfg,browser,{},seconds=1)
         self.assertEqual(self.db.execute("select count(*) from details where run=2").fetchone()[0],1)
+
+    def test_verified_walk_requires_contiguous_pages(self):
+        import avito_flow as flow
+        import avito_stream as s
+        s.setup(self.db)
+        flow.prepare(self.db,[self.g],1,{})
+        def add(run,n,actual,state):
+            self.db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (run,a.now(),"cpu",1,n,actual,"link",state,str(n),4,2,"[]",None))
+            return flow.coverage(self.db)["cpu",1]
+        add(1,1,1,"next")
+        self.assertEqual(add(1,2,1,"gap")["blocked"],2)
+        self.assertFalse(add(2,1,1,"single")["completed"])
+        self.assertFalse(add(2,3,3,"last")["completed"])
+        self.assertEqual(add(2,2,2,"last")["completed"],2)
+        self.assertEqual(add(3,1,1,"next")["completed"],2)
+
+    def test_fair_queue_and_no_repeats(self):
+        import avito_flow as flow
+        import avito_stream as s
+        s.setup(self.db)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        flow.prepare(self.db,[self.g],1,{})
+        lanes=["gpu","board","cpu","ram","bundle","ssd","other"]
+        for k in lanes:
+            for i in range(40 if k=="gpu" else 2):
+                lid=f"{k}{i}"
+                self.db.execute("INSERT INTO inbox VALUES(?, '{}','',?,1,0,0)",(lid,k))
+                flow.register(self.db,lid,dict(category=k,target=k))
+                self.db.execute("INSERT INTO qualified VALUES(?, 'spb', '')",(lid,))
+        self.db.execute("UPDATE inbox SET checked=1 WHERE id='gpu0'")
+        picked=[]
+        for i in range(14):
+            job=flow.pick(self.db,1)
+            picked.append(job["category"])
+            self.assertNotEqual(job["id"],"gpu0")
+            flow.mark_turn(self.db,job)
+            self.db.execute("UPDATE inbox SET checked=9999999999 WHERE id=?",(job["id"],))
+        self.assertEqual(set(picked[:7]),set(lanes))
+        self.assertEqual(set(picked[7:]),set(lanes))
+        self.assertEqual(flow.pending(self.db),37)
+
+    def test_verified_page_or_gap(self):
+        from avito_flow import assess_page,next_link
+        browser=Source()
+        browser.missing=["p"]
+        browser.pager="link"
+        browser.next_page=4
+        self.assertEqual(assess_page(browser,3,[{}],"a","b")[1],"gap")
+        browser.current_page=3
+        self.assertEqual(assess_page(browser,3,[{}],"a","b"),(3,"next"))
+        self.assertEqual(assess_page(browser,3,[{}],"a","a")[1],"gap")
+        browser.pager="last"
+        self.assertEqual(assess_page(browser,3,[{}],"a","b")[1],"last")
+        url="https://www.avito.ru/rossiya?q=RTX&d=1&p=3"
+        self.assertIsNone(next_link(url,"https://other.invalid/rossiya?p=4",3))
+        self.assertIsNone(next_link(url,"https://www.avito.ru/rossiya?p=7",3))
+        self.assertEqual(next_link(url,"https://www.avito.ru/rossiya?p=4&context=drop",3),
+                         "https://www.avito.ru/rossiya?q=RTX&d=1&p=4")
+
+    def test_repeated_page_is_not_a_success(self):
+        import avito_stream as s
+        self.cfg.update(stream=True)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        class Repeats(Source):
+            next_page=2
+            pager="link"
+            missing=[]
+        log={}
+        s.collect(self.db,1,self.cfg,Repeats(),log,seconds=1)
+        self.assertEqual(self.db.execute("select count(*) from walk where state='gap'").fetchone()[0],2)
+        self.assertEqual(self.db.execute("select count(*) from pages where abs(page)>1").fetchone()[0],0)
+        self.assertEqual(self.db.execute("select count(*) from crawl where next=2").fetchone()[0],2)
+        self.assertEqual(log["_details"]["saved"],1)
+
+    def test_geo_precedes_queue(self):
+        import avito_flow as flow
+        local=Source().read("")[0]
+        remote=dict(local,url=local["url"].replace("sankt-peterburg","moskva"))
+        self.assertTrue(flow.accepts(local,False,set()))
+        self.assertFalse(flow.accepts(local,True,set()))
+        self.assertFalse(flow.accepts(remote,False,set()))
+        self.assertTrue(flow.accepts(remote,True,set()))
+        self.assertFalse(flow.accepts(remote,True,{"d"}))
+        self.assertFalse(flow.accepts(dict(remote,delivery=False),True,set()))
