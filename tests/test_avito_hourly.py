@@ -507,6 +507,27 @@ class Hourly(unittest.TestCase):
         event(2,"detail",240,"saved")
         self.assertTrue(flow.allow_tail(self.db))
 
+    def test_confirmed_duplicate_page_advances_only_with_matching_number(self):
+        import avito_flow as flow
+        import avito_stream as stream
+        stream.setup(self.db)
+        key=self.g["id"]
+        flow.prepare(self.db,[self.g],1,{})
+        self.db.execute("INSERT INTO crawl(target,rf,next,signature) VALUES(?,0,2,'a')",(key,))
+        self.db.execute("UPDATE walk SET state='gap',depth=1 WHERE rf=0")
+        for n in (1,2,2):
+            self.db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (1,a.now(),key,0,n,1,"link","gap" if n==2 else "next","a",50,0,"[]",4))
+        self.db.execute("INSERT INTO recoveries VALUES(?,?,?,?,?,?,?,?,?)",
+            (1,key,0,2,a.now(),1,"link","displayed","gap"))
+        self.assertFalse(flow.resume_duplicate(self.db,1,key,0))
+        self.db.execute("UPDATE page_events SET actual=2 WHERE requested=2")
+        self.assertTrue(flow.resume_duplicate(self.db,1,key,0))
+        self.assertEqual(flow.coverage(self.db)[key,0]["depth"],2)
+        self.assertEqual(self.db.execute("select next from crawl").fetchone()[0],3)
+        self.assertFalse(flow.resume_duplicate(self.db,1,key,0))
+        self.assertEqual(self.db.execute("select count(*) from inbox").fetchone()[0],0)
+
     def test_terminal_redirect_does_not_forge_a_page(self):
         import avito_flow as flow
         import avito_stream as stream
@@ -518,6 +539,10 @@ class Hourly(unittest.TestCase):
                 (1,a.now(),key,0,n,actual,"link","gap" if n==3 else "next",
                  "a",rows,0,'["p"]' if n==3 else "[]",3))
         self.assertIsNone(flow.boundary(self.db,key,0,3))
+        self.db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (1,a.now(),key,0,3,None,"unknown","error",None,0,0,"[]",None))
+        self.db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (1,a.now(),key,0,3,1,"link","gap","a",70,0,'["p"]',3))
         self.db.execute("INSERT INTO recoveries VALUES(?,?,?,?,?,?,?,?,?)",
             (1,key,0,3,a.now(),2,"link","displayed","gap"))
         self.assertEqual(flow.boundary(self.db,key,0,3),"short-page-redirect")

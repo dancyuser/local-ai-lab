@@ -283,6 +283,8 @@ def recover(db,run,cfg,groups,job,browser,log):
         log.setdefault(key,{})["error"]=str(exc)
     db.execute("INSERT OR REPLACE INTO recoveries VALUES(?,?,?,?,?,?,?,?,?)",
         (run,key,rf,n,a.now(),actual,pager,getattr(browser,"via","unknown"),result))
+    if result=="gap" and flow.resume_duplicate(db,run,key,rf):
+        result="duplicate"
     flow.record(db,run,"recheck",str(rf),key,result)
 
 

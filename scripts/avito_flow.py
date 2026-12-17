@@ -127,19 +127,59 @@ def mark_turn(db,job):
                (job["category"],job["target"]))
 
 
+def resume_duplicate(db,run,key,rf):
+    """Advance past a confirmed duplicate result set, without modifying raw page evidence."""
+    cursor=db.execute("""SELECT c.next,c.signature,w.depth,w.state FROM crawl c JOIN walk w USING(target,rf)
+                         WHERE c.target=? AND c.rf=?""",(key,rf)).fetchone()
+    if not cursor or cursor["state"]!="gap" or cursor["next"]!=cursor["depth"]+1:
+        return False
+    n=cursor["next"]
+    rows=db.execute("""SELECT rowid,* FROM page_events WHERE run=? AND target=? AND rf=? AND requested=?
+                       ORDER BY rowid DESC LIMIT 2""",(run,key,rf,n)).fetchall()
+    if n<2 or len(rows)!=2 or any(r["state"]!="gap" or r["actual"]!=n or r["rows"]<1 or
+        r["signature"]!=cursor["signature"] or "p" in json.loads(r["missing"]) or
+        r["pager"] not in ("link","last") or r["pager"]!=rows[0]["pager"] or
+        (r["pager"]=="link" and (r["last"] or 0)<=n) for r in rows):
+        return False
+    retried=db.execute("""SELECT previous,result FROM recoveries WHERE run=? AND target=? AND rf=? AND n=?""",
+                       (run,key,rf,n)).fetchone()
+    if not retried or retried["previous"]!=n-1 or retried["result"]!="gap":
+        return False
+    more=rows[0]["pager"]=="link"
+    db.execute("""CREATE TABLE IF NOT EXISTS duplicate_pages(event_id INTEGER PRIMARY KEY,prior_event INTEGER,
+                   run INTEGER,target TEXT,rf INTEGER,n INTEGER,decision TEXT,at TEXT)""")
+    changed=db.execute("""UPDATE crawl SET next=? WHERE target=? AND rf=? AND next=? AND signature=?""",
+                    (n+1 if more else 0,key,rf,n,cursor["signature"])).rowcount
+    if not changed:
+        return False
+    state="next" if more else "last"
+    db.execute("INSERT INTO duplicate_pages VALUES(?,?,?,?,?,?,?,?)",
+               (rows[0]["rowid"],rows[1]["rowid"],run,key,rf,n,state,a.now()))
+    db.execute("UPDATE walk SET depth=?,state=?,href=NULL,updated=? WHERE target=? AND rf=?",
+               (n,state,a.now(),key,rf))
+    return True
+
+
 def coverage(db):
     """Reconstruct contiguous chains across runs. A refreshed head cannot close a pending tail."""
     progress={}
     starts={}
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='page_restarts'").fetchone():
         starts={(k,rf):v for k,rf,v in db.execute("SELECT target,rf,max(after_event) FROM page_restarts GROUP BY target,rf")}
+    duplicates={}
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='duplicate_pages'").fetchone():
+        duplicates=dict(db.execute("SELECT event_id,decision FROM duplicate_pages"))
     for e in db.execute("SELECT rowid,* FROM page_events ORDER BY rowid"):
+        if e["rowid"] in duplicates:
+            e=dict(e,state=duplicates[e["rowid"]])
         key=e["target"],e["rf"]
         x=progress.setdefault(key,dict(depth=0,completed=0,ended=None,blocked=None))
         n=e["requested"]
         if key in starts and e["rowid"]>starts[key]:
             x.update(depth=0,blocked=None,revisited=True)
             del starts[key]
+        if e["rowid"] in duplicates:
+            x.setdefault("duplicate_pages",[]).append(n)
         if e["state"]=="verified-last" and n==x["depth"] and e["actual"]==n:
             x.update(depth=0,completed=n,ended=e["at"],blocked=None,terminal="last")
             continue
@@ -163,7 +203,7 @@ def boundary(db,key,rf,n):
     if not retry or retry["result"]!="gap" or retry["previous"]!=n-1:
         return None
     attempts=db.execute("""SELECT * FROM page_events WHERE target=? AND rf=? AND requested=?
-                           ORDER BY rowid DESC LIMIT 2""",(key,rf,n)).fetchall()
+                           AND state!='error' ORDER BY rowid DESC LIMIT 2""",(key,rf,n)).fetchall()
     if len(attempts)!=2 or attempts[0]["run"]!=retry["run"] or any(e["state"]!="gap" or "p" not in json.loads(e["missing"])
                                or e["actual"] not in (1,None) for e in attempts):
         return None
@@ -190,7 +230,7 @@ def audit(db):
         x=chains.get((k,rf),{})
         issue=boundary(db,k,rf,r["next"]) if r["state"]=="gap" else None
         state=issue or r["state"]
-        records.append(dict(target=k,rf=rf,depth=r["depth"],state=state,
+        records.append(dict(target=k,rf=rf,depth=r["depth"],state=state,duplicates=x.get("duplicate_pages",[]),
                             attempted=r["next"] if r["state"]=="gap" else None,
                             last_completed=x.get("completed") or None,
                             previous_terminal=x.get("terminal"),updated=r["updated"]))
@@ -218,6 +258,8 @@ def audit_report(db,write):
     for r in records:
         n=r["depth"]
         span="—" if not n else "1" if n==1 else f"1–{n}"
+        if r["duplicates"]:
+            span+=" · повторы ID на стр. "+", ".join(map(str,r["duplicates"]))
         content.append(f"""<tr><td>{escape(r['target'])}<td>{'РФ' if r['rf'] else 'СПб'}<td>{span}
             <td><b>{r['attempted'] or '—'}</b><td>{escape(names.get(r['state'],r['state']))}""")
     write("page-audit.html","".join(content)+"</table></html>")
