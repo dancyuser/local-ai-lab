@@ -176,7 +176,7 @@ def coverage(db):
         x=progress.setdefault(key,dict(depth=0,completed=0,ended=None,blocked=None))
         n=e["requested"]
         if key in starts and e["rowid"]>starts[key]:
-            x.update(depth=0,blocked=None,revisited=True)
+            x.update(depth=0,blocked=None,revisited=True,duplicate_pages=[])
             del starts[key]
         if e["rowid"] in duplicates:
             x.setdefault("duplicate_pages",[]).append(n)

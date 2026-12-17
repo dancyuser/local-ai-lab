@@ -223,9 +223,11 @@ def export(db, requested=None):
         active = any(s["status"] in ("running","manual","waiting") for s in scans)
         build(db,day,scans,root,day>=today or active)
     # Stage normalized public rows locally. Never publish or change the canonical ledger here.
-    from avito_connector import build as prepare_inbox
+    from avito_connector import build as prepare_inbox,coverage_csv
     from market_watch import DIR
     prepare_inbox(root,a.HOME/"incoming",DIR/"observations.jsonl")
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='recoveries'").fetchone():
+        a.write("incoming/coverage.csv",coverage_csv(db))
     links = []
     for path in sorted(root.glob("????-??-??-data.zip"),reverse=True):
         d = date.fromisoformat(path.name[:10])

@@ -84,6 +84,35 @@ def build(daily, output, ledger):
     return summary
 
 
+def coverage_csv(db):
+    """Export public counts, never listing text, source links or seller fields."""
+    import avito_flow as flow
+    import io
+    import csv
+    out=io.StringIO()
+    w=csv.writer(out,lineterminator="\n")
+    w.writerow(["target","region","confirmed_pages","raw_rows_including_repeats",
+                "repeated_pages","unavailable_page","end_evidence"])
+    for x in flow.audit(db):
+        key,rf=x["target"],x["rf"]
+        if not key or not key[0].isalnum() or any(not (c.isalnum() or c in "-_.") for c in key):
+            raise ValueError("Invalid target identifier")
+        group={}
+        for e in db.execute("""SELECT * FROM page_events WHERE target=? AND rf=? AND requested=actual
+                 AND requested<=? AND state NOT IN ('gap','error') ORDER BY rowid""",(key,rf,x["depth"])):
+            group[e["requested"]]=e["rows"]
+        for n in x["duplicates"]:
+            if n<=x["depth"]:
+                group[n]=db.execute("""SELECT rows FROM page_events WHERE rowid=(
+                    SELECT event_id FROM duplicate_pages WHERE target=? AND rf=? AND n=?
+                    ORDER BY event_id DESC LIMIT 1)""",(key,rf,n)).fetchone()[0]
+        if sorted(group)!=list(range(1,x["depth"]+1)):
+            raise ValueError("Noncontiguous page evidence for "+key)
+        w.writerow([key,"rf_delivery" if rf else "spb",x["depth"],sum(group.values()),
+                    " ".join(map(str,x["duplicates"])),x["attempted"] or "",x["state"]])
+    return out.getvalue()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--daily", type=Path, default=watch.ROOT/"private/avito/daily")

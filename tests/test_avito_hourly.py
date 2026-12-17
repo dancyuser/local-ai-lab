@@ -524,6 +524,8 @@ class Hourly(unittest.TestCase):
         self.db.execute("UPDATE page_events SET actual=2 WHERE requested=2")
         self.assertTrue(flow.resume_duplicate(self.db,1,key,0))
         self.assertEqual(flow.coverage(self.db)[key,0]["depth"],2)
+        import avito_connector as connector
+        self.assertIn(",spb,2,100,2,,next",connector.coverage_csv(self.db))
         self.assertEqual(self.db.execute("select next from crawl").fetchone()[0],3)
         self.assertFalse(flow.resume_duplicate(self.db,1,key,0))
         self.assertEqual(self.db.execute("select count(*) from inbox").fetchone()[0],0)
