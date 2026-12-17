@@ -641,7 +641,12 @@ def main():
         if mode == "native":
             from avito_native import Extension
             log["_source"] = {"browser": "Chrome extension"}
-            transport = Extension(cfg["delay"], lambda state: retry_event(db,run,log,state), log.get("_retry"))
+            def on_retry(state):
+                if state and cfg.get("stream") and cfg.get("adaptive_details"):
+                    from avito_stream import adapt_details
+                    adapt_details(cfg,log,dict(blocked=True),state.get("manual",False))
+                retry_event(db,run,log,state)
+            transport = Extension(cfg["delay"], on_retry, log.get("_retry"))
             from avito_audit import save
             if cfg.get("stream"):
                 from avito_stream import collect as stream_collect

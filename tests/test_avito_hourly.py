@@ -259,6 +259,50 @@ class Hourly(unittest.TestCase):
         self.assertEqual(self.db.execute("select count(*) from inbox where failed=1").fetchone()[0],1)
         self.assertEqual([tuple(r) for r in self.db.execute("select width,interval from detail_batches")],[(4,7),(3,7)])
 
+    def test_adaptive_latency_and_warning(self):
+        from avito_stream import adapt_details
+        cfg=dict(adaptive_details=True,detail_parallelism=4,detail_interval=8)
+        log={}
+        def step(ms,blocked=0):
+            return adapt_details(cfg,log,dict(ms=ms,blocked=blocked))
+        self.assertEqual(step(12000),(4,8))
+        self.assertEqual(step(12000),(3,10))
+        self.assertEqual(step(25000),(2,15))
+        for _ in range(9):
+            self.assertEqual(step(5000),(2,15))
+        self.assertEqual(step(5000),(3,10))
+        self.assertEqual(step(4000,1),(1,20))
+        for _ in range(12):
+            self.assertEqual(step(4000),(1,20))
+        self.assertEqual(len(log["_pacing"]["changes"]),4)
+        self.assertEqual(adapt_details(cfg,{},manual=True),(1,20))
+
+    def test_shared_backoff_preserves_all_four_jobs(self):
+        import avito_native as native
+        import avito_stream as stream
+        self.cfg.update(stream=True,detail_parallelism=4,detail_interval=8)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        replies=[]
+        events=[]
+        def respond(msg):
+            if not msg["detail"]:
+                raw=Source().read(msg["url"])[0]
+                cards=[dict(raw,url=raw["url"].replace("123456",str(100000+i))) for i in range(4)]
+                group=[dict(url=url,data=cards,nextPage=False) for url in [msg["url"],msg["pairedUrl"]]]
+                replies.append(dict(pair=group,elapsed=4000))
+            elif msg.get("pairedUrl"):
+                replies.append(dict(pair=[dict(blocked=True)]*4,elapsed=4000))
+            else:
+                replies.append(dict(url=msg["url"],data=dict(description="test")))
+        browser=native.Extension(10,events.append)
+        with patch.object(native,"send",side_effect=respond),patch.object(
+                native,"receive",side_effect=lambda:replies.pop(0)),patch.object(native.time,"sleep"):
+            stream.collect(self.db,1,self.cfg,browser,{},seconds=3)
+        self.assertEqual([e["seconds"] for e in events if e],[300])
+        self.assertFalse(browser.cached)
+        self.assertEqual(self.db.execute("SELECT count(distinct id) FROM details").fetchone()[0],4)
+        self.assertEqual(self.db.execute("SELECT blocked FROM detail_batches").fetchone()[0],4)
+
     def test_detail_limits_and_old_worker(self):
         import avito_native as native
         import avito_stream as stream

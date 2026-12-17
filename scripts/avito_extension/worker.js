@@ -156,6 +156,28 @@ function destination(expected) {
   return expected.href
 }
 
+const checks = new Map()
+function highlightCheck(tab) {
+  // Keep one challenge selected until it is resolved. Do not steal desktop focus.
+  chrome.tabs.update(tab.id,{active:true,highlighted:true}).catch(()=>{})
+  chrome.windows.update(tab.windowId,{drawAttention:true}).catch(()=>{})
+  label("!", "Авито · пройдите проверку в открытой вкладке")
+  publish({checking:true,title:"Нужна ручная проверка",scope:"Вкладок с проверкой — "+checks.size})
+}
+
+async function runScript(options) {
+  // Chrome may never resolve an injection into a frozen renderer.
+  let timer
+  try {
+    return await Promise.race([
+      chrome.scripting.executeScript(options),
+      new Promise((_,reject)=>{
+        timer=setTimeout(()=>reject(Error("Нет ответа вкладки за 60 секунд")),60000)
+      })
+    ])
+  } finally { clearTimeout(timer) }
+}
+
 async function read({url, detail}, port) {
   const expected = new URL(url)
   if (!["https://www.avito.ru", "https://avito.ru"].includes(expected.origin))
@@ -179,7 +201,7 @@ async function read({url, detail}, port) {
       if (current.status === "loading" && transient++<12) {await wait(2000); continue}
       let state
       try {
-        const result = await chrome.scripting.executeScript({target,func:inspectPage,args:[detail]})
+        const result = await runScript({target,func:inspectPage,args:[detail]})
         state = result[0].result
       } catch (err) {
         if (handedOff && transient++<12) {await wait(2000);continue}
@@ -188,8 +210,8 @@ async function read({url, detail}, port) {
       if (state.manual) {
         if (!handedOff) {
           handedOff = true
-          await chrome.tabs.update(tab.id,{active:true}).catch(()=>{})
-          label("!", "Авито · пройдите проверку в открытой вкладке")
+          checks.set(tab.id,tab)
+          highlightCheck(checks.values().next().value)
           port.postMessage({manual:true, signal:state.signal})
 
         }
@@ -202,8 +224,8 @@ async function read({url, detail}, port) {
         return {blocked:true,signal:state.signal}
       }
       if (!state.ready && !state.empty && transient++<4) {await wait(2000);continue}
-      if (handedOff) label("…","Сбор объявлений")
-      const [{result:data}] = await chrome.scripting.executeScript({
+
+      const [{result:data}] = await runScript({
         target, func:globalThis.readAvito, args:[detail]
       })
       if (!detail) rememberNext(expected,state)
@@ -211,7 +233,7 @@ async function read({url, detail}, port) {
       if (detail && (!data.description || !data.attributes || !data.currentTitle ||
           !data.currentPrice || !data.rating || data.reviews==null)) {
         await wait(1100)
-        const [again]=await chrome.scripting.executeScript({target,func:globalThis.readAvito,args:[true]})
+        const [again]=await runScript({target,func:globalThis.readAvito,args:[true]})
         const final=await chrome.tabs.get(tab.id)
         if (final.url!==state.url) return {error:"listing redirected"}
         for (const [k,v] of Object.entries(again.result)) if (v!=null && v!=="") data[k]=v
@@ -219,6 +241,15 @@ async function read({url, detail}, port) {
       return {...state,data,collectorWindow:tab.windowId,via:opened===url?"request":"displayed"}
     }
   } finally {
+    if (handedOff) {
+      checks.delete(tab.id)
+      if (checks.size) highlightCheck(checks.values().next().value)
+      else {
+        chrome.windows.update(tab.windowId,{drawAttention:false}).catch(()=>{})
+        label("…","Сбор объявлений")
+        publish({checking:false,title:"Сбор объявлений",scope:""})
+      }
+    }
     const current = await chrome.tabs.get(tab.id).catch(()=>null)
     if (!handedOff && current && !current.active && current.url && new URL(current.url).origin===expected.origin)
       await chrome.tabs.remove(tab.id).catch(()=>{})

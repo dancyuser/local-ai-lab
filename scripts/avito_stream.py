@@ -169,6 +169,8 @@ def address(db,cfg,groups,job,deep):
 
 
 def paired_jobs(db,run,cfg,groups,task,deep,browser,log):
+    if cfg.get("adaptive_details") and log.get("_pacing",{}).get("level")==3:
+        return [task]
     if not getattr(browser,"pairing",False) or browser.pending:
         return [task]
     peer=db.execute("""SELECT c.* FROM crawl c WHERE target=? AND rf=?
@@ -183,7 +185,11 @@ def paired_jobs(db,run,cfg,groups,task,deep,browser,log):
     timing=browser.pair(*urls)
     if timing is None:
         return jobs
+    adapt_details(cfg,log,timing,bool(browser.pending))
     log.setdefault("_pairs",{"events":[]})["events"].append(dict(target=task["target"],at=a.now(),**timing))
+    if timing["blocked"]==2:
+        del browser.cached[urls[1]]
+        return jobs[:1]
     # Commit the successful region before waiting on any restricted sibling.
     if browser.cached[urls[0]].get("blocked"):
         jobs.reverse()
@@ -298,11 +304,43 @@ def detail_limits(cfg):
     return width,delay
 
 
+def adapt_details(cfg,log,timing=None,manual=False):
+    """Use elapsed load times only. A restriction locks the cycle to serial reads."""
+    width,interval=detail_limits(cfg)
+    if not cfg.get("adaptive_details"):
+        return width,interval
+    state=log.setdefault("_pacing",dict(level=0,slow=0,quick=0,changes=[]))
+    previous=state["level"]
+    if manual or (timing and timing["blocked"]):
+        state.update(level=3,slow=0,quick=0)
+        reason="Ручная проверка" if manual else "Ограничение доступа"
+    elif timing and previous<3:
+        elapsed=timing["ms"]
+        state["slow"]=state["slow"]+1 if elapsed>=12000 else 0
+        state["quick"]=state["quick"]+1 if elapsed<=7000 else 0
+        if elapsed>=25000 or state["slow"]>=2:
+            state.update(level=min(2,previous+1),slow=0,quick=0)
+            reason="Долгая загрузка"
+        elif state["quick"]>=10:
+            state.update(level=max(0,previous-1),slow=0,quick=0)
+            reason="10 быстрых загрузок подряд"
+    level=state["level"]
+    width=min(width,4-level)
+    interval=max(interval,(8,10,15,20)[level])
+    if level!=previous:
+        state["changes"].append(dict(at=a.now(),reason=reason,width=width,interval=interval))
+        state["changes"]=state["changes"][-100:]
+    state.update(width=width,interval=interval)
+    return width,interval
+
+
 def detail_jobs(db,run,listing,browser,log,cfg):
+    width,interval=adapt_details(cfg,log)
+    if cfg.get("adaptive_details") and width==1:
+        browser.delay=max(browser.delay,interval)
     if not getattr(browser,"fast_details",False) or browser.pending:
         return [listing]
     from avito_flow import pick
-    width,interval=detail_limits(cfg)
     jobs=[listing]
     while len(jobs)<width:
         job=pick(db,run,jobs)
@@ -315,6 +353,7 @@ def detail_jobs(db,run,listing,browser,log,cfg):
     timing=browser.pair(urls[0],urls[1],detail=True,extra=urls[2:],interval=interval)
     if timing is None:
         return [listing]
+    adapt_details(cfg,log,timing,bool(browser.pending))
     jobs=jobs[:len(browser.cached)]
     speed=log.setdefault("_speed",dict(start=a.now(),pairs=0,load_ms=0,blocked=0))
     speed.update(pairs=speed["pairs"]+int(len(jobs)==2),load_ms=speed["load_ms"]+timing["ms"],
@@ -322,7 +361,19 @@ def detail_jobs(db,run,listing,browser,log,cfg):
     db.execute("INSERT INTO detail_batches VALUES(?,?,?,?,?,?,?,?)",
                (run,browser.started_at,len(jobs),interval,timing["ms"],timing["blocked"],
                 int(bool(browser.pending)),a.dump([j["id"] for j in jobs])))
-    return sorted(jobs,key=lambda x:bool(browser.cached[json.loads(x["raw"])["url"]].get("blocked")))
+    # Simultaneous restrictions share one backoff. Leave siblings untouched in
+    # the persistent queue instead of replaying stale denials after recovery.
+    ready=[]
+    retry=[]
+    for job in jobs:
+        url=json.loads(job["raw"])["url"]
+        if not browser.cached[url].get("blocked"):
+            ready.append(job)
+        elif not retry:
+            retry.append(job)
+        else:
+            del browser.cached[url]
+    return ready+retry
 
 
 def collect(db,run,cfg,browser,log,seconds=3300):
@@ -348,6 +399,10 @@ def collect(db,run,cfg,browser,log,seconds=3300):
     deadline=time.monotonic()+seconds
     tick=0
     while time.monotonic()<deadline:
+        if cfg.get("adaptive_details") and hasattr(browser,"delay"):
+            _,interval=adapt_details(cfg,log,dict(blocked=True) if browser.pending else None,
+                                     bool(browser.pending.get("manual")))
+            browser.delay=max(10,cfg.get("delay",10),interval)
         if hasattr(browser,"progress"):
             browser.progress=dict(run=run,pending=flow.pending(db),saved=info["saved"],
                 pages=db.execute("SELECT count(*) FROM page_events WHERE run=? AND actual=requested AND state NOT IN ('gap','error')",(run,)).fetchone()[0])
@@ -401,6 +456,9 @@ def collect(db,run,cfg,browser,log,seconds=3300):
             try:
                 flow.status(db,run,a.write)
                 if tick==1 or tick%15==0:
+                    if cfg.get("cycle_audit_since"):
+                        import avito_cycle_audit
+                        avito_cycle_audit.refresh(a.HOME,groups,cfg["cycle_audit_since"],a.write)
                     flow.regions(db,a.write)
                     items=list(a.snapshot(db,run))
                     save(db,run,a.write,items)

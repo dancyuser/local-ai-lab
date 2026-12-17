@@ -19,9 +19,10 @@ function makePage(text="", button=false, cards=false) {
 async function test(pages, expected) {
   const notices = []
   let removed = 0
+  const flashes=[],selected=[]
   const chrome = {
-    windows:{create:async()=>({id:7,tabs:[{id:9}]})},
-    tabs:{create:async args=>{assert.equal(args.windowId,7);return {id:1,windowId:7}},update:async()=>{},get:async()=>({id:1,url,status:"complete",active:false}),
+    windows:{update:async(id,opts)=>{assert.equal(id,7);flashes.push(opts.drawAttention)},create:async()=>({id:7,tabs:[{id:9}]})},
+    tabs:{create:async args=>{assert.equal(args.windowId,7);return {id:1,windowId:7}},update:async(id,opts)=>{assert.equal(id,1);selected.push(opts.active && opts.highlighted)},get:async()=>({id:1,url,status:"complete",active:false}),
           remove:async()=>{removed++}},
     scripting:{executeScript:async ({func,args})=>{
       if(func.name==="inspectPage") {
@@ -34,9 +35,11 @@ async function test(pages, expected) {
     action:{onClicked:event,setTitle:noop,setBadgeText:noop}
   }
   const ctx = vm.createContext({chrome,URL,location:{href:url},getComputedStyle:()=>({}),
-      importScripts:noop,setTimeout:cb=>cb(),readAvito:()=>["listing"]})
+      importScripts:noop,clearTimeout:noop,setTimeout:(cb,ms)=>ms===60000?1:cb(),readAvito:()=>["listing"]})
   vm.runInContext(src,ctx)
   const result = await ctx.read({url,detail:false},{postMessage:m=>notices.push(m)})
+  assert.deepEqual(flashes,expected.alerts?[true,false]:[])
+  assert.deepEqual(selected,expected.alerts?[true]:[])
   assert.equal(removed,expected.removed)
   assert.equal(notices.length,expected.alerts)
   assert.equal(!!result.blocked,expected.blocked)
@@ -55,6 +58,10 @@ async function test(pages, expected) {
   const ctx=vm.createContext({chrome:{runtime:{onInstalled:event,onStartup:event},alarms:{onAlarm:event},action:{onClicked:event}},
     importScripts:noop,URL,location:new URL(url),document:ok,getComputedStyle:()=>({})})
   vm.runInContext(src,ctx)
+  ctx.chrome.scripting={executeScript:()=>new Promise(()=>{})}
+  ctx.setTimeout=(fn,ms)=>{assert.equal(ms,60000);fn();return 42}
+  ctx.clearTimeout=id=>assert.equal(id,42)
+  await assert.rejects(ctx.runScript({}),/Нет ответа вкладки/)
   const remote="https://www.avito.ru/rossiya?q=test&d=1"
   const waits=[]
   ctx.read=({url})=>new Promise(resolve=>waits.push(()=>resolve({url})))

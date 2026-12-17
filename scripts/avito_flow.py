@@ -455,6 +455,10 @@ def status(db,run,write):
     inferred=sum(w["chain"].get("terminal") in ("single","no-next") for w in walks)
     data=dict(run=run,at=a.now(),baseline=start,both=both,pairs=pairs,inferred=inferred,added=total-start["total"],pending=left,change=delta,
               saved=dict(counts),deferred=unscoped(db),waiting=waiting,finished=finished,covered=reached,walks=walks,pages=events)
+    pacing=log.get("_pacing",{})
+    data["pacing"]=pacing
+    history="".join(f"<li>{escape(e['at'])} · {e['width']} × {e['interval']} с · {escape(e['reason'])}</li>"
+                    for e in reversed(pacing.get("changes",[])))
     write("flow.json",a.dump(data))
     audit_report(db,write)
     if not (a.HOME/"live.html").exists():
@@ -468,7 +472,8 @@ def status(db,run,write):
     <p>В начале {start['pending']} · добавилось ID {data['added']} · успешно открыто {sum(counts.values())}
     · осталось <b>{left} ({delta:+d})</b>. Прогноз при сохранении темпа — {eta}.</p>
     <p>Вне очереди до появления в нужной выдаче · {unscoped(db)} ID. Они не считаются прочитанными.</p>\n    <p>Ответы в этом цикле по {reached} из {len(walks)//2} запросов. Оба региона проверены по {both} запросам.</p>
-    <p>Параллельных загрузок · {len(pairs)} за {paired_seconds:.1f} с. Вкладок с ограничением · {blocked}.</p>
+    <details><summary>Режим карточек · {pacing.get('width','—')} × {pacing.get('interval','—')} с</summary><ul>{history}</ul></details>
+    <p>Парных загрузок поиска · {len(pairs)} за {paired_seconds:.1f} с. Вкладок с ограничением · {blocked}.</p>
     <p>Пройдено до конца хотя бы раз · {finished} из {len(walks)} направлений. Из них для {inferred} конец определён по короткой выдаче без навигации. Ошибки и пропуски не считаются концом выдачи.</p>
     <table><tr><th>Категория<th>Прочитано<th>В очереди"""]
     for k,v in LABELS.items():

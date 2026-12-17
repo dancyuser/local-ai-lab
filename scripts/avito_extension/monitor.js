@@ -1,5 +1,7 @@
 function show(value) {
   if (!value) return
+  document.body.classList.toggle("checking",!!value.checking)
+  document.title=value.checking ? "⚠ Авито · нужна проверка" : "Сборщик Авито · Local AI Lab"
   for (const field of ["title","scope","status"]) {
     document.getElementById(field).textContent=value[field] || ""
   }
