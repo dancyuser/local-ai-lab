@@ -43,6 +43,8 @@ class Extension:
         self.event = event or (lambda state: None)
         self.pending = pending or {}
 
+        self.progress={}
+        self.collector_window=None
         self.cached={}
         self.pairing=True
 
@@ -53,7 +55,7 @@ class Extension:
         trusted(second)
         if self.last is not None:
             time.sleep(max(0,self.last+self.delay-time.monotonic()))
-        send(dict(url=first,detail=False,pairedUrl=second))
+        send(dict(url=first,detail=False,pairedUrl=second,progress=self.progress))
         reply=self.wait_reply(first,False)
         self.last=time.monotonic()
         if "pair" not in reply:
@@ -80,6 +82,7 @@ class Extension:
         trusted(url)
         if url not in self.cached and self.last is not None:
             time.sleep(max(0, self.last + self.delay - time.monotonic()))
+        retried_tab=False
         while True:
             if self.pending.get("retry_at"):
                 wait = datetime.fromisoformat(self.pending["retry_at"]).timestamp() - time.time()
@@ -88,9 +91,15 @@ class Extension:
             if url in self.cached:
                 reply=self.cached.pop(url)
             else:
-                send(dict(url=url, detail=detail))
+                send(dict(url=url, detail=detail,progress=self.progress))
                 reply=self.wait_reply(url,detail)
                 self.last=time.monotonic()
+            message=str(reply.get("error","")).lower()
+            if (not retried_tab and not self.pending and not reply.get("blocked")
+                    and ("no tab with id" in message or "search tab unavailable" in message)):
+                retried_tab=True
+                time.sleep(self.delay)
+                continue
             if not reply.get("blocked"):
                 if self.pending:
                     self.pending = {}
@@ -104,6 +113,7 @@ class Extension:
             self.event(self.pending)
         if reply.get("error"):
             raise ValueError(str(reply["error"])[:160])
+        self.collector_window=reply.get("collectorWindow")
         final = trusted(reply["url"])
         data = reply["data"]
         if detail:

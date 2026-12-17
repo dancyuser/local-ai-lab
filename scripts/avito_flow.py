@@ -45,6 +45,8 @@ def register(db,lid,item):
 def prepare(db,groups,run,log):
     from avito_stream import classify
     db.executescript("""
+    CREATE TABLE IF NOT EXISTS page_restarts(target TEXT,rf INTEGER,run INTEGER,after_event INTEGER,
+        reason TEXT,PRIMARY KEY(target,rf,run));
     CREATE TABLE IF NOT EXISTS recoveries(run INTEGER,target TEXT,rf INTEGER,n INTEGER,at TEXT,
         previous INTEGER,pager TEXT,via TEXT,result TEXT,PRIMARY KEY(run,target,rf,n));
     CREATE TABLE IF NOT EXISTS qualified(id TEXT PRIMARY KEY, origin TEXT, since TEXT);
@@ -74,6 +76,19 @@ def prepare(db,groups,run,log):
                         lid=raw["url"].rsplit("_",1)[-1]
                         db.execute("INSERT OR IGNORE INTO qualified SELECT id,'rf',? FROM inbox WHERE id=?",(page["at"],lid))
             db.execute("INSERT INTO flow_settings VALUES('geo','1')")
+        # A link that twice returned the first page after a short final block may
+        # change next hour. Preserve the gap and rebuild from a real new head.
+        for record in db.execute("""SELECT c.target,c.rf,c.next FROM crawl c JOIN walk w USING(target,rf)
+                JOIN recoveries r ON r.target=c.target AND r.rf=c.rf AND r.n=c.next
+                WHERE w.state='gap' AND r.run<? GROUP BY c.target,c.rf""",(run,)).fetchall():
+            key,rf,n=record
+            reason=boundary(db,key,rf,n)
+            if not reason:
+                continue
+            db.execute("INSERT OR IGNORE INTO page_restarts SELECT ?,?,?,max(rowid),? FROM page_events",
+                       (key,rf,run,reason))
+            db.execute("UPDATE crawl SET next=0,signature=NULL,head=0 WHERE target=? AND rf=?",(key,rf))
+            db.execute("UPDATE walk SET state='revisit',href=NULL WHERE target=? AND rf=?",(key,rf))
         # A new audit begins at page 1. Original pages and inspection records stay intact.
         for g in groups:
             for rf in (0,1):
@@ -115,10 +130,16 @@ def mark_turn(db,job):
 def coverage(db):
     """Reconstruct contiguous chains across runs. A refreshed head cannot close a pending tail."""
     progress={}
-    for e in db.execute("SELECT * FROM page_events ORDER BY rowid"):
+    starts={}
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='page_restarts'").fetchone():
+        starts={(k,rf):v for k,rf,v in db.execute("SELECT target,rf,max(after_event) FROM page_restarts GROUP BY target,rf")}
+    for e in db.execute("SELECT rowid,* FROM page_events ORDER BY rowid"):
         key=e["target"],e["rf"]
         x=progress.setdefault(key,dict(depth=0,completed=0,ended=None,blocked=None))
         n=e["requested"]
+        if key in starts and e["rowid"]>starts[key]:
+            x.update(depth=0,blocked=None,revisited=True)
+            del starts[key]
         if e["state"]=="verified-last" and n==x["depth"] and e["actual"]==n:
             x.update(depth=0,completed=n,ended=e["at"],blocked=None,terminal="last")
             continue
@@ -143,7 +164,7 @@ def boundary(db,key,rf,n):
         return None
     attempts=db.execute("""SELECT * FROM page_events WHERE target=? AND rf=? AND requested=?
                            ORDER BY rowid DESC LIMIT 2""",(key,rf,n)).fetchall()
-    if len(attempts)!=2 or any(e["state"]!="gap" or "p" not in json.loads(e["missing"])
+    if len(attempts)!=2 or attempts[0]["run"]!=retry["run"] or any(e["state"]!="gap" or "p" not in json.loads(e["missing"])
                                or e["actual"] not in (1,None) for e in attempts):
         return None
     prev=db.execute("""SELECT * FROM page_events WHERE target=? AND rf=? AND requested=?
@@ -178,7 +199,7 @@ def audit(db):
 
 def audit_report(db,write):
     records=audit(db)
-    names={"next":"продолжается","probe":"проверяется следующая","new":"ожидает",
+    names={"revisit":"повтор с первой страницы","next":"продолжается","probe":"проверяется следующая","new":"ожидает",
            "last":"последняя по навигации","single":"одна, навигации нет","no-next":"нет навигации",
            "empty":"пусто","gap":"пропуск, требуется повтор",
            "navigation-disappeared":"при повторе нет навигации",
@@ -202,14 +223,16 @@ def audit_report(db,write):
     write("page-audit.html","".join(content)+"</table></html>")
 
 
-def unfinished(db,run):
+def unfinished(db,run,resumed_at=""):
     """Prioritize the initial sweep only. Revisit redirected links once per cycle."""
     chains=coverage(db)
     for row in db.execute("""SELECT c.*,w.state FROM crawl c JOIN walk w USING(target,rf)
              WHERE c.next>1 AND NOT EXISTS(SELECT 1 FROM recoveries r
-             WHERE r.run=? AND r.target=c.target AND r.rf=c.rf AND r.n=c.next)
-             ORDER BY w.state='gap' DESC,c.touched,c.rowid""",(run,)):
-        if not chains.get((row["target"],row["rf"]),{}).get("completed"):
+             WHERE r.run=? AND r.target=c.target AND r.rf=c.rf AND r.n=c.next
+             AND NOT (r.result IN ('error','unconfirmed') AND r.at<?))
+             ORDER BY w.state='gap' DESC,c.touched,c.rowid""",(run,resumed_at)):
+        chain=chains.get((row["target"],row["rf"]),{})
+        if not chain.get("completed") and not chain.get("revisited"):
             return row
 
 
@@ -406,7 +429,7 @@ def status(db,run,write):
     for k,v in LABELS.items():
         out.append(f"<tr><td>{v}<td>{counts[k]}<td>{waiting.get(k,0)}")
     out.append("</table><h2>Последний обход по направлениям</h2><section><table><tr><th>Поиск<th>Регион<th>Последняя страница<th>Следующая<th>Статус<th>Дата UTC<th>Последний полный обход, стр.<th>Завершён UTC")
-    states={"new":"в очереди","next":"есть продолжение","probe":"проверяем продолжение","gap":"переход не подтверждён",
+    states={"revisit":"повтор с первой страницы","new":"в очереди","next":"есть продолжение","probe":"проверяем продолжение","gap":"переход не подтверждён",
             "empty":"пусто","last":"последняя","single":"одна, нет навигации","no-next":"нет навигации","error":"ошибка"}
     for x in walks:
         out.append(f"""<tr><td>{escape(x['target'])}<td>{'РФ' if x['rf'] else 'СПб'}<td>{x['depth'] or '—'}

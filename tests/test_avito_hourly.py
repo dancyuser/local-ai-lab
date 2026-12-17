@@ -171,6 +171,23 @@ class Hourly(unittest.TestCase):
         self.assertEqual(dict(self.db.execute("select origin,count(*) from qualified group by origin")),{"spb":1,"rf":1})
         self.assertEqual(self.db.execute("select count(*) from details").fetchone()[0],2)
 
+    def test_retry_disappearing_search_tab_once(self):
+        import avito_native as native
+        url=a.search(self.cfg,self.g)
+        missing={"error":"Error: No tab with id: 123"}
+        good={"url":url,"data":Source().read(url)}
+        for replies in ([missing,good],[missing,missing]):
+            transport=native.Extension(10)
+            with patch.object(native,"receive",side_effect=replies), patch.object(
+                    native,"send") as sent,patch.object(native.time,"sleep") as sleep:
+                if replies[-1]==missing:
+                    with self.assertRaises(ValueError):
+                        transport.read(url)
+                else:
+                    self.assertEqual(transport.read(url),good["data"])
+                self.assertEqual(sent.call_count,2)
+                sleep.assert_called_once_with(10)
+
     def test_retry_with_manual_confirmation(self):
         import avito_native as native
         url = a.search(self.cfg,self.g)
@@ -506,6 +523,16 @@ class Hourly(unittest.TestCase):
         self.assertEqual(flow.boundary(self.db,key,0,3),"short-page-redirect")
         self.assertEqual(flow.coverage(self.db)[key,0]["depth"],2)
         self.assertFalse(flow.coverage(self.db)[key,0]["completed"])
+        self.db.execute("INSERT INTO crawl(target,rf,next) VALUES(?,0,3)",(key,))
+        self.db.execute("UPDATE walk SET state='gap',depth=2 WHERE rf=0")
+        flow.prepare(self.db,[self.g],1,{})
+        self.assertEqual(self.db.execute("select next from crawl").fetchone()[0],3)
+        flow.prepare(self.db,[self.g],2,{})
+        self.assertEqual(self.db.execute("select next from crawl").fetchone()[0],0)
+        self.assertEqual(flow.coverage(self.db)[key,0]["depth"],2)
+        self.db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (2,a.now(),key,0,1,1,"last","last","new",30,0,"[]",1))
+        self.assertEqual(flow.coverage(self.db)[key,0]["completed"],1)
         self.db.execute("UPDATE page_events SET last=4")
         self.assertIsNone(flow.boundary(self.db,key,0,3))
 

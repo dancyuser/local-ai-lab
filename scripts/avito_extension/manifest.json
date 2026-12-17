@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Local AI Lab Avito",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqueEou0ycQ066r2jfb7m/VGXH3IInPPSPKMiwihRy/yF5tAhjAhcGDsnVihEaTnpjV+KG/kMLfzYYkwRSkxXCNdvshfyl8qAdtRwHbEoF+LhtnW5q2Mw3yPvz/Bk5u5EBjywXrMCY9TpiCe1GBXMR3uQW5nqsgquADrPeeJmtmLz0+ZN2h38dxwh7AB/rNKOSt3ildMX2WdtOQnkzT06fqGvfCz76DlrW5h7DR1TTgGVeRNfQdeRO+lQi64uApaX8QpS2A9bLH8SYZa2o1lm121Dx1h/2KkwuljAwtUffS+UvLy4xG1RjSv4fCdzrJ0GwNlk9YHZsevZGpcCWCYBvQIDAQAB",
   "permissions": ["alarms", "nativeMessaging", "scripting"],
   "host_permissions": ["https://www.avito.ru/*", "https://avito.ru/*"],

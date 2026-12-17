@@ -1,7 +1,55 @@
 importScripts("avito_dom.js")
 let active = false
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+let opening=null, anchor=null
+let display={status:"Ожидание", title:"Авито", at:Date.now()}
+function publish(change) {
+  display={...display,...change,at:Date.now()}
+  chrome.runtime.sendMessage?.({monitor:display}).catch(()=>{})
+}
+chrome.runtime.onMessage?.addListener((message,sender,sendResponse)=>{
+  if (sender.id===chrome.runtime.id && message.readMonitor) sendResponse(display)
+})
+
+async function dedicatedWindow() {
+  if (opening) return opening
+  opening=(async()=>{
+    const monitor=chrome.runtime.getURL("monitor.html")
+    if (anchor) {
+      const tab=await chrome.tabs.get(anchor.id).catch(()=>null)
+      if (tab && tab.windowId===anchor.windowId && (!tab.url || tab.url===monitor)) return anchor.windowId
+      anchor=null
+    }
+    if (chrome.runtime.getContexts) {
+      const views=await chrome.runtime.getContexts({contextTypes:["TAB"],documentUrls:[monitor]})
+      const old=views.find(v=>!v.incognito && v.windowId>=0 && v.tabId>=0)
+      if (old) {
+        anchor={id:old.tabId,windowId:old.windowId}
+        return old.windowId
+      }
+    }
+    const win=await chrome.windows.create({url:monitor,type:"normal",focused:false})
+    const tab=win.tabs?.[0] || (await chrome.tabs.query({windowId:win.id}))[0]
+    if (!tab || !Number.isInteger(win.id)) throw Error("Не удалось создать окно сборщика")
+    anchor={id:tab.id,windowId:win.id}
+    return win.id
+  })()
+  try {return await opening} finally {opening=null}
+}
+
+async function createTaskTab(url) {
+  for (let attempt=0;attempt<2;attempt++) {
+    const windowId=await dedicatedWindow()
+    try {return await chrome.tabs.create({url,windowId,active:false})}
+    catch(err) {
+      if(attempt || !/window/i.test(String(err))) throw err
+      if(anchor?.windowId===windowId) anchor=null
+    }
+  }
+}
+
 const label = (text, title) => {
+  publish({status:title})
   chrome.action.setBadgeText({text})
   chrome.action.setTitle({title})
 }
@@ -94,7 +142,8 @@ function rememberNext(expected,state) {
   const n=Number(expected.searchParams.get("p")||1)
   if (next.origin!==expected.origin || current.origin!==expected.origin ||
       next.username || next.password || next.pathname!==current.pathname ||
-      next.pathname.split("/")[1]!==expected.pathname.split("/")[1] ||
+      (next.pathname.split("/")[1]!==expected.pathname.split("/")[1] &&
+        !(expected.pathname.startsWith("/rossiya/") && next.pathname.startsWith("/all/"))) ||
       !next.pathname.includes("/tovary_dlya_kompyutera/") ||
       (expected.searchParams.get("d")==="1" && next.searchParams.get("d")!=="1") ||
       Number(state.currentPage||current.searchParams.get("p")||1)!==n ||
@@ -112,7 +161,7 @@ async function read({url, detail}, port) {
   if (!["https://www.avito.ru", "https://avito.ru"].includes(expected.origin))
     throw Error("Invalid origin")
   const opened=detail ? url : destination(expected)
-  const tab = await chrome.tabs.create({url:opened, active:false})
+  const tab = await createTaskTab(opened)
   const target = {tabId:tab.id}
   let handedOff = false
   try {
@@ -138,6 +187,7 @@ async function read({url, detail}, port) {
       if (state.manual) {
         if (!handedOff) {
           handedOff = true
+          await chrome.tabs.update(tab.id,{active:true}).catch(()=>{})
           label("!", "Авито · пройдите проверку в открытой вкладке")
           port.postMessage({manual:true, signal:state.signal})
 
@@ -156,7 +206,7 @@ async function read({url, detail}, port) {
         target, func:globalThis.readAvito, args:[detail]
       })
       if (!detail) rememberNext(expected,state)
-      return {...state,data,via:opened===url?"request":"displayed"}
+      return {...state,data,collectorWindow:tab.windowId,via:opened===url?"request":"displayed"}
     }
   } finally {
     const current = await chrome.tabs.get(tab.id).catch(()=>null)
@@ -199,6 +249,14 @@ function start() {
     }
     let reply
     label("…","Сбор объявлений")
+    const u=new URL(request.url)
+    const region=u.pathname.startsWith("/rossiya/")?"Россия":"Санкт-Петербург"
+    const job=request.detail?"Карточка объявления":(u.searchParams.get("q")||"Поиск")
+    const part=url=>(new URL(url).searchParams.get("p")||"1")
+    const scope=request.detail?"Описание и характеристики":request.pairedUrl?
+      "СПб · стр. "+part(request.url)+"   /   РФ · стр. "+part(request.pairedUrl):
+      region+" · стр. "+part(request.url)
+    publish({title:job,scope,progress:request.progress})
     try { reply=await loadRequest(request,port) }
     catch (error) { reply={error:String(error)} }
     if (reply.blocked || reply.pair?.some(r=>r.blocked)) label("IP","Авито · ожидание следующей попытки")

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сборщик Авито · Local AI Lab</title>
+<style>
+body{margin:0;background:#eef4f4;color:#11394a;font:17px/1.55 system-ui}
+main{margin:10vh auto;padding:0 6%;max-width:780px}
+header{font-size:.82rem;letter-spacing:.12em;font-weight:700;color:#08665e}
+h1{line-height:1.12;font-size:clamp(30px,5vw,48px);overflow-wrap:anywhere;margin:.6em 0 .25em}
+section{display:flex;flex-wrap:wrap;background:white;border-radius:20px;margin:36px 0;padding:20px;gap:16px}
+section div{flex:1;min-width:130px;padding:8px}
+strong{display:block;font-size:2.1rem;font-variant-numeric:tabular-nums}small{color:#49616d}
+#status{color:#09534e;background:#d2ebe1;border-radius:14px;padding:15px 18px}
+</style>
+<main>
+<header>LOCAL AI LAB · СБОРЩИК АВИТО</header>
+<h1 id="title">Запуск</h1>
+<div id="scope"></div>
+<section>
+<div>Страниц в цикле<strong id="pages">—</strong></div>
+<div>Карточек сохранено<strong id="saved">—</strong></div>
+<div>В очереди<strong id="pending">—</strong></div>
+</section>
+<p id="status">Подключение к расширению</p>
+<small id="stamp"></small>
+<p>Это окно можно свернуть. Вкладки поиска и объявлений открываются здесь. Если Авито предложит проверку, прозвучит сигнал и нужная вкладка останется открытой.</p>
+</main>
+<script src="monitor.js"></script>
+</html>

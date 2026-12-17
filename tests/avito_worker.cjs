@@ -20,7 +20,8 @@ async function test(pages, expected) {
   const notices = []
   let removed = 0
   const chrome = {
-    tabs:{create:async()=>({id:1}),get:async()=>({id:1,url,status:"complete",active:false}),
+    windows:{create:async()=>({id:7,tabs:[{id:9}]})},
+    tabs:{create:async args=>{assert.equal(args.windowId,7);return {id:1,windowId:7}},update:async()=>{},get:async()=>({id:1,url,status:"complete",active:false}),
           remove:async()=>{removed++}},
     scripting:{executeScript:async ({func,args})=>{
       if(func.name==="inspectPage") {
@@ -29,7 +30,7 @@ async function test(pages, expected) {
       }
       return [{result:func(...args)}]
     }},
-    runtime:{onInstalled:event,onStartup:event}, alarms:{onAlarm:event},
+    runtime:{getURL:file=>"chrome-extension://test/"+file,onInstalled:event,onStartup:event}, alarms:{onAlarm:event},
     action:{onClicked:event,setTitle:noop,setBadgeText:noop}
   }
   const ctx = vm.createContext({chrome,URL,location:{href:url},getComputedStyle:()=>({}),
@@ -64,6 +65,25 @@ async function test(pages, expected) {
   const loaded=await pending
   assert.equal(loaded.pair[0].url,url)
   assert.equal(loaded.pair[1].url,remote)
+  let created=0, closed=false
+  ctx.chrome.runtime.getURL=file=>"chrome-extension://test/"+file
+  ctx.chrome.windows={create:async opts=>{
+    assert.equal(opts.focused,false)
+    assert.ok(opts.url.endsWith("monitor.html"))
+    return {id:++created,tabs:[{id:100+created}]}
+  }}
+  ctx.chrome.tabs={get:async id=>{
+    if(closed)throw Error("No tab with id")
+    return {id,windowId:created,url:"chrome-extension://test/monitor.html"}
+  },create:async opts=>opts}
+  const [left,right]=await Promise.all([ctx.createTaskTab(url),ctx.createTaskTab(url)])
+  assert.equal(left.windowId,right.windowId)
+  assert.equal(created,1)
+  assert.equal((await ctx.createTaskTab(url)).windowId,1)
+  closed=true
+  const reopened=await Promise.all([ctx.createTaskTab(url),ctx.createTaskTab(url)])
+  assert.equal(created,2)
+  assert.ok(reopened.every(t=>t.windowId===2))
   const nav = {origin:ctx.location.origin,href:url+"&p=2&context=discard",rel:"next",
       closest:sel=>sel.includes("pagination"),getAttribute:()=>null}
   ok.querySelectorAll=sel=>sel==="a[href]"?[nav]:[]
@@ -88,6 +108,9 @@ async function test(pages, expected) {
     ctx.rememberNext(start,{url:start.href,displayedHref:bad})
     assert.equal(ctx.destination(new URL(start.href+"&p=2")),candidate)
   }
+  const all=candidate.replace("/rossiya/","/all/")
+  ctx.rememberNext(start,{url:all.split("&p=")[0],displayedHref:all})
+  assert.equal(ctx.destination(new URL(start.href+"&p=2")),all)
   const dom=fs.readFileSync(path.join(__dirname,"../scripts/avito_extension/avito_dom.js"),"utf8")
   vm.runInContext(dom,ctx)
   const el = label=>({innerText:label,getClientRects:()=>[{}],closest:()=>null,getAttribute:()=>null})

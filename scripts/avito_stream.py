@@ -300,13 +300,17 @@ def collect(db,run,cfg,browser,log,seconds=3300):
         db.execute("DELETE FROM crawl WHERE target NOT IN (SELECT json_extract(value,'$.id') FROM json_each(?))",
                    (a.dump(groups),))
     flow.prepare(db,groups,run,log)
+    resumed_at=a.now()
     first_sweep=bool(cfg.get("finish_initial_sweep") and getattr(browser,"pairing",False))
     info=log.setdefault("_details",dict(saved=0,attempted=0,errors={}))
     deadline=time.monotonic()+seconds
     tick=0
     while time.monotonic()<deadline:
+        if hasattr(browser,"progress"):
+            browser.progress=dict(run=run,pending=flow.pending(db),saved=info["saved"],
+                pages=db.execute("SELECT count(*) FROM page_events WHERE run=? AND actual=requested AND state NOT IN ('gap','error')",(run,)).fetchone()[0])
         head,deep,extra=flow.choose_page(db,run)
-        priority=flow.unfinished(db,run) if first_sweep else None
+        priority=flow.unfinished(db,run,resumed_at) if first_sweep else None
         if priority is not None:
             deep=priority
         listing=flow.pick(db,run)
@@ -335,6 +339,9 @@ def collect(db,run,cfg,browser,log,seconds=3300):
                 flow.mark_turn(db,listing)
                 flow.record(db,run,"detail",listing["category"],listing["id"],
                             "saved" if info["saved"]>prev else "error")
+        if getattr(browser,"collector_window",None) is not None:
+            window=log.setdefault("_window",{})
+            window.update(id=browser.collector_window,at=a.now(),count=window.get("count",0)+1)
         tick+=1
         with db:
             info["pending"]=flow.pending(db)
