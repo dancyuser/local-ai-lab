@@ -21,7 +21,7 @@ def receive():
     return json.loads(raw.read(length))
 
 
-BACKOFF = (300, 600, 1200, 2400, 3600)
+RETRY_SECONDS = 300
 
 
 def notify_manual():
@@ -41,7 +41,14 @@ class Extension:
         self.delay = max(10, delay)
         self.last = None
         self.event = event or (lambda state: None)
-        self.pending = pending or {}
+        self.pending = dict(pending or {})
+        if self.pending.get("retry_at") and self.pending.get("seconds",0)>RETRY_SECONDS:
+            # Preserve elapsed time when resuming a wait scheduled by 1.8.0.
+            old_due=datetime.fromisoformat(self.pending["retry_at"]).timestamp()
+            due=old_due-self.pending["seconds"]+RETRY_SECONDS
+            self.pending.update(seconds=RETRY_SECONDS,
+                                retry_at=datetime.fromtimestamp(due,timezone.utc).isoformat(timespec="seconds"))
+            self.event(self.pending)
 
         self.progress={}
         self.collector_window=None
@@ -111,7 +118,6 @@ class Extension:
         trusted(url)
         if url not in self.cached and self.last is not None:
             time.sleep(max(0, self.last + self.delay - time.monotonic()))
-        retried_tab=False
         while True:
             if self.pending.get("retry_at"):
                 wait = datetime.fromisoformat(self.pending["retry_at"]).timestamp() - time.time()
@@ -125,12 +131,10 @@ class Extension:
                 reply=self.wait_reply(url,detail)
                 self.last=time.monotonic()
             message=str(reply.get("error","")).lower()
-            if (not retried_tab and not self.pending and not reply.get("blocked")
-                    and ("no tab with id" in message or "search tab unavailable" in message)):
-                retried_tab=True
-                time.sleep(self.delay)
-                continue
-            if not reply.get("blocked"):
+            transient=any(key in message for key in (
+                "no tab with id","search tab unavailable","нет ответа вкладки",
+                "net::err_connection","net::err_timed_out","net::err_internet_disconnected"))
+            if not reply.get("blocked") and not transient:
                 if self.pending:
                     self.pending = {}
                     self.event(None)
@@ -138,10 +142,10 @@ class Extension:
             self.fast_details=False
             self.detail_start=None
             attempt = self.pending.get("attempt", 0) + 1
-            pause = BACKOFF[min(attempt-1, len(BACKOFF)-1)]
+            pause = RETRY_SECONDS
             due = datetime.fromtimestamp(time.time()+pause, timezone.utc)
             self.pending = dict(url=url, detail=detail, attempt=attempt,
-                                seconds=pause, signal=reply.get("signal","restriction"), retry_at=due.isoformat(timespec="seconds"))
+                                seconds=pause, signal=reply.get("signal","navigation" if transient else "restriction"), retry_at=due.isoformat(timespec="seconds"))
             self.event(self.pending)
         if reply.get("error"):
             raise ValueError(str(reply["error"])[:160])

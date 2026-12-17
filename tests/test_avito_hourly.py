@@ -326,22 +326,27 @@ class Hourly(unittest.TestCase):
         for u in urls[:2]:
             self.assertEqual(transport.read(u,True)["description"],"ok")
 
-    def test_retry_disappearing_search_tab_once(self):
+    def test_retry_disappearing_search_tab_every_five_minutes(self):
         import avito_native as native
         url=a.search(self.cfg,self.g)
         missing={"error":"Error: No tab with id: 123"}
         good={"url":url,"data":Source().read(url)}
-        for replies in ([missing,good],[missing,missing]):
-            transport=native.Extension(10)
-            with patch.object(native,"receive",side_effect=replies), patch.object(
-                    native,"send") as sent,patch.object(native.time,"sleep") as sleep:
-                if replies[-1]==missing:
-                    with self.assertRaises(ValueError):
-                        transport.read(url)
-                else:
-                    self.assertEqual(transport.read(url),good["data"])
-                self.assertEqual(sent.call_count,2)
-                sleep.assert_called_once_with(10)
+        events=[]
+        transport=native.Extension(10,events.append)
+        with patch.object(native,"receive",side_effect=[missing,missing,good]), patch.object(
+                native,"send") as sent,patch.object(native.time,"sleep") as sleep:
+            self.assertEqual(transport.read(url),good["data"])
+            self.assertEqual(sent.call_count,3)
+            self.assertEqual([e["seconds"] for e in events if e],[300,300])
+            self.assertEqual(sleep.call_count,2)
+            self.assertIsNone(events[-1])
+
+    def test_resume_fixed_retry(self):
+        import avito_native as native
+        old=dict(seconds=3600,retry_at="2026-12-17T21:00:00+00:00",attempt=6)
+        transport=native.Extension(10,pending=old)
+        self.assertEqual(transport.pending["retry_at"],"2026-12-17T20:05:00+00:00")
+        self.assertEqual(transport.pending["attempt"],6)
 
     def test_retry_with_manual_confirmation(self):
         import avito_native as native
@@ -355,7 +360,7 @@ class Hourly(unittest.TestCase):
              patch.object(native.time,"sleep") as sleep:
             self.assertEqual(transport.read(url),valid["data"])
             transport.read(url)
-            self.assertEqual([x["seconds"] for x in events[:-2]], [300,600,1200,2400,3600,3600])
+            self.assertEqual([x["seconds"] for x in events[:-2]], [300]*6)
             self.assertTrue(events[-2]["manual"])
             self.assertIsNone(events[-1])
             self.assertEqual(sent.call_count,8)
