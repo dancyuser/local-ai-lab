@@ -227,7 +227,7 @@ def export(db, requested=None):
     from market_watch import DIR
     prepare_inbox(root,a.HOME/"incoming",DIR/"observations.jsonl")
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='recoveries'").fetchone():
-        a.write("incoming/coverage.csv",coverage_csv(db))
+        (a.HOME/"incoming"/"coverage.csv").write_bytes(coverage_csv(db).encode("utf8"))
     links = []
     for path in sorted(root.glob("????-??-??-data.zip"),reverse=True):
         d = date.fromisoformat(path.name[:10])

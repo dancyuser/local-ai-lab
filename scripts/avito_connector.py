@@ -80,7 +80,7 @@ def build(daily, output, ledger):
     events = encode(staged[len(history):]).encode("utf8")
     (output / "events.jsonl").write_bytes(events)
     summary["events_sha256"] = hashlib.sha256(events).hexdigest()
-    (output / "receipt.json").write_text(json.dumps(summary, indent=2)+"\n", encoding="utf8")
+    (output / "receipt.json").write_text(json.dumps(summary, indent=2)+"\n", encoding="utf8",newline="\n")
     return summary
 
 
