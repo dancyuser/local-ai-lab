@@ -32,6 +32,7 @@ function inspectPage(detail) {
   const manual = !ready && (button || challenge)
   const empty = /ничего не найдено|не нашли ни одного объявления|по вашему запросу нет объявлений/i.test(text)
   let nextPage = null, currentPage = null, lastPage = null, nextHref = null, pager = "unknown"
+  let displayedHref=null
   if (!detail && empty) {
     nextPage = false
     pager = "empty"
@@ -59,6 +60,7 @@ function inspectPage(detail) {
       numbers.add(n)
       if (n===actual+1) {
         nextPage=n
+        displayedHref=link.href
         // Only a public listing URL. Drop transient context and tracking parameters.
         for (const k of Array.from(u.searchParams.keys())) if(!["p","q","s","pmax","pmin","f","d","localPriority","cd"].includes(k)) u.searchParams.delete(k)
         nextHref=u.origin+u.pathname+u.search
@@ -75,15 +77,42 @@ function inspectPage(detail) {
       pager="last"
     } else if (!nodes.length && !numbers.size) pager="no-navigation"
   }
-  return {url:location.href, nextPage,currentPage,lastPage,nextHref,pager, manual, blocked:blocked && !ready, ready, empty,
+  return {url:location.href, displayedHref,nextPage,currentPage,lastPage,nextHref,pager, manual, blocked:blocked && !ready, ready, empty,
     signal:button?"button":challenge?"captcha":blocked?"restriction":"other"}
+}
+
+// Keep the actual link (including Avito's transient context) only inside this worker.
+const continuation = new Map()
+function routeKey(u) {
+  return JSON.stringify([u.origin,u.pathname,...["q","d","s","pmax"].map(k=>u.searchParams.get(k))])
+}
+function rememberNext(expected,state) {
+  const raw=state.displayedHref
+  delete state.displayedHref
+  if (!raw) return
+  const next=new URL(raw), current=new URL(state.url)
+  const n=Number(expected.searchParams.get("p")||1)
+  if (next.origin!==expected.origin || current.origin!==expected.origin ||
+      next.username || next.password || next.pathname!==current.pathname ||
+      next.pathname.split("/")[1]!==expected.pathname.split("/")[1] ||
+      !next.pathname.includes("/tovary_dlya_kompyutera/") ||
+      (expected.searchParams.get("d")==="1" && next.searchParams.get("d")!=="1") ||
+      Number(state.currentPage||current.searchParams.get("p")||1)!==n ||
+      next.searchParams.get("p")!==String(n+1)) return
+  continuation.set(routeKey(expected),next)
+}
+function destination(expected) {
+  const next=continuation.get(routeKey(expected))
+  if (next && next.searchParams.get("p")===expected.searchParams.get("p")) return next.href
+  return expected.href
 }
 
 async function read({url, detail}, port) {
   const expected = new URL(url)
   if (!["https://www.avito.ru", "https://avito.ru"].includes(expected.origin))
     throw Error("Invalid origin")
-  const tab = await chrome.tabs.create({url, active:false})
+  const opened=detail ? url : destination(expected)
+  const tab = await chrome.tabs.create({url:opened, active:false})
   const target = {tabId:tab.id}
   let handedOff = false
   try {
@@ -126,7 +155,8 @@ async function read({url, detail}, port) {
       const [{result:data}] = await chrome.scripting.executeScript({
         target, func:globalThis.readAvito, args:[detail]
       })
-      return {...state,data}
+      if (!detail) rememberNext(expected,state)
+      return {...state,data,via:opened===url?"request":"displayed"}
     }
   } finally {
     const current = await chrome.tabs.get(tab.id).catch(()=>null)
@@ -151,6 +181,7 @@ async function loadRequest(request,port) {
 
 function start() {
   if (active) return
+  continuation.clear()
   active = true
   label("…","Сбор объявлений")
   const port = chrome.runtime.connectNative("org.localailab.avito")

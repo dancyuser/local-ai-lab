@@ -45,6 +45,8 @@ def register(db,lid,item):
 def prepare(db,groups,run,log):
     from avito_stream import classify
     db.executescript("""
+    CREATE TABLE IF NOT EXISTS recoveries(run INTEGER,target TEXT,rf INTEGER,n INTEGER,at TEXT,
+        previous INTEGER,pager TEXT,via TEXT,result TEXT,PRIMARY KEY(run,target,rf,n));
     CREATE TABLE IF NOT EXISTS qualified(id TEXT PRIMARY KEY, origin TEXT, since TEXT);
     CREATE TABLE IF NOT EXISTS flow_settings(name TEXT PRIMARY KEY,value TEXT);
     CREATE TABLE IF NOT EXISTS lanes(id TEXT PRIMARY KEY,category TEXT,target TEXT);
@@ -117,6 +119,9 @@ def coverage(db):
         key=e["target"],e["rf"]
         x=progress.setdefault(key,dict(depth=0,completed=0,ended=None,blocked=None))
         n=e["requested"]
+        if e["state"]=="verified-last" and n==x["depth"] and e["actual"]==n:
+            x.update(depth=0,completed=n,ended=e["at"],blocked=None,terminal="last")
+            continue
         if n==1 and x["depth"]:
             continue
         if n!=x["depth"]+1:
@@ -128,6 +133,84 @@ def coverage(db):
         if e["state"] in ("empty","last","single","no-next"):
             x.update(depth=0,completed=n,ended=e["at"],terminal=e["state"])
     return progress
+
+
+def boundary(db,key,rf,n):
+    """Describe a repeated terminal redirect without claiming to have read page n."""
+    retry=db.execute("""SELECT * FROM recoveries WHERE target=? AND rf=? AND n=?
+                        ORDER BY rowid DESC LIMIT 1""",(key,rf,n)).fetchone()
+    if not retry or retry["result"]!="gap" or retry["previous"]!=n-1:
+        return None
+    attempts=db.execute("""SELECT * FROM page_events WHERE target=? AND rf=? AND requested=?
+                           ORDER BY rowid DESC LIMIT 2""",(key,rf,n)).fetchall()
+    if len(attempts)!=2 or any(e["state"]!="gap" or "p" not in json.loads(e["missing"])
+                               or e["actual"] not in (1,None) for e in attempts):
+        return None
+    prev=db.execute("""SELECT * FROM page_events WHERE target=? AND rf=? AND requested=?
+                      AND actual=requested AND state IN ('next','probe') ORDER BY rowid DESC LIMIT 1""",
+                    (key,rf,n-1)).fetchone()
+    if not prev or any(e["at"]<prev["at"] for e in attempts):
+        return None
+    if (n==2 and retry["pager"]=="no-navigation" and attempts[0]["pager"]=="no-navigation"
+            and attempts[0]["rows"]<=50 and (prev["last"] or 1)<=2):
+        return "navigation-disappeared"
+    if (retry["via"]=="displayed" and prev["last"]==n and 0<prev["rows"]<50
+            and all(e["actual"]==1 and (e["last"] or 1)<=n for e in attempts)):
+        return "short-page-redirect"
+    return None
+
+
+def audit(db):
+    chains=coverage(db)
+    records=[]
+    for r in db.execute("""SELECT w.*,c.next FROM walk w JOIN crawl c USING(target,rf)
+                            ORDER BY w.target,w.rf"""):
+        k,rf=r["target"],r["rf"]
+        x=chains.get((k,rf),{})
+        issue=boundary(db,k,rf,r["next"]) if r["state"]=="gap" else None
+        state=issue or r["state"]
+        records.append(dict(target=k,rf=rf,depth=r["depth"],state=state,
+                            attempted=r["next"] if r["state"]=="gap" else None,
+                            last_completed=x.get("completed") or None,
+                            previous_terminal=x.get("terminal"),updated=r["updated"]))
+    return records
+
+
+def audit_report(db,write):
+    records=audit(db)
+    names={"next":"продолжается","probe":"проверяется следующая","new":"ожидает",
+           "last":"последняя по навигации","single":"одна, навигации нет","no-next":"нет навигации",
+           "empty":"пусто","gap":"пропуск, требуется повтор",
+           "navigation-disappeared":"при повторе нет навигации",
+           "short-page-redirect":"после короткой страницы два возврата на первую"}
+    report=dict(at=a.now(),states=dict(Counter(x["state"] for x in records)),directions=records)
+    write("page-audit.json",a.dump(report))
+    head=f"""<!doctype html><html lang=ru><meta charset=utf-8><title>Проверка переходов Авито</title>
+    <style>body{{font:16px/1.5 system-ui;margin:4%;background:#f4f7fa;color:#153754}}
+    table{{border-collapse:collapse;width:100%;background:white}}th,td{{text-align:left;padding:8px;border-bottom:1px solid #dde}}
+    th{{background:#153754;color:white;position:sticky;top:0}}b{{color:#a43c0e}}</style>
+    <a href="live.html">Очередь</a> · <a href="page-audit.json">Данные JSON</a>
+    <h1>Переходы по {len(records)} направлениям</h1><p>Снимок {report['at']} UTC.
+    В столбце «Прочитано» указаны только страницы с подтверждённым номером.
+    Возврат к началу не доказывает, что скрытых результатов нет. Такие адреса проверяются повторно в следующем цикле.</p>"""
+    content=[head,"<table><tr><th>Запрос<th>Регион<th>Прочитано<th>Не открылось<th>Наблюдение"]
+    for r in records:
+        n=r["depth"]
+        span="—" if not n else "1" if n==1 else f"1–{n}"
+        content.append(f"""<tr><td>{escape(r['target'])}<td>{'РФ' if r['rf'] else 'СПб'}<td>{span}
+            <td><b>{r['attempted'] or '—'}</b><td>{escape(names.get(r['state'],r['state']))}""")
+    write("page-audit.html","".join(content)+"</table></html>")
+
+
+def unfinished(db,run):
+    """Prioritize the initial sweep only. Revisit redirected links once per cycle."""
+    chains=coverage(db)
+    for row in db.execute("""SELECT c.*,w.state FROM crawl c JOIN walk w USING(target,rf)
+             WHERE c.next>1 AND NOT EXISTS(SELECT 1 FROM recoveries r
+             WHERE r.run=? AND r.target=c.target AND r.rf=c.rf AND r.n=c.next)
+             ORDER BY w.state='gap' DESC,c.touched,c.rowid""",(run,)):
+        if not chains.get((row["target"],row["rf"]),{}).get("completed"):
+            return row
 
 
 def allow_tail(db):
@@ -305,13 +388,14 @@ def status(db,run,write):
     data=dict(run=run,at=a.now(),baseline=start,both=both,pairs=pairs,inferred=inferred,added=total-start["total"],pending=left,change=delta,
               saved=dict(counts),deferred=unscoped(db),waiting=waiting,finished=finished,covered=reached,walks=walks,pages=events)
     write("flow.json",a.dump(data))
+    audit_report(db,write)
     if not (a.HOME/"live.html").exists():
         live(write)
     out=[f"""<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
     <title>Очередь Авито</title><style>body{{font:16px/1.5 system-ui;background:#eff4f5;color:#133446;margin:4%}}
     table{{border-collapse:collapse;background:white;width:100%}}td,th{{padding:9px;border-bottom:1px solid #dce6e8;text-align:left}}
     a{{color:#006869}}section{{overflow:auto}}small{{color:#456}}b{{color:#993c14}}</style>
-    <a href="market.html">Предложения</a> · <a href="coverage.html">Разбор запросов</a> · <a href="regions.csv">Регионы CSV</a>
+    <a href="market.html">Предложения</a> · <a href="coverage.html">Разбор запросов</a> · <a href="regions.csv">Регионы CSV</a> · <a href="page-audit.html">Проверка переходов</a>
     <h1>Очередь · цикл {run}</h1><small>Обновлено {data['at']} · время UTC</small>
     <p>В начале {start['pending']} · добавилось ID {data['added']} · успешно открыто {sum(counts.values())}
     · осталось <b>{left} ({delta:+d})</b>. Прогноз при сохранении темпа — {eta}.</p>

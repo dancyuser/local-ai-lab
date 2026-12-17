@@ -218,6 +218,10 @@ def page(db,run,cfg,groups,job,deep,browser,log):
         for raw in rows:
             if raw.get("delivery") is None:
                 raw.update(delivery=True,delivery_source="d=1")
+    if deep:
+        log.setdefault("_routes",{}).setdefault(key,{})[f"{rf}/{n}"]=dict(
+            via=getattr(browser,"via","unknown"),actual=actual,pager=getattr(browser,"pager","unknown"),
+            path=getattr(browser,"final_path","")[:200])
     before=flow.eligible_count(db)
     if state=="gap":
         stat["error"]="unconfirmed or repeated page"
@@ -253,6 +257,35 @@ def page(db,run,cfg,groups,job,deep,browser,log):
     return state
 
 
+def recover(db,run,cfg,groups,job,browser,log):
+    """Refresh the preceding page before following the displayed link again."""
+    import avito_flow as flow
+    key,rf,n=job["target"],job["rf"],job["next"]
+    group=query(next(g for g in groups if g["id"]==key),rf)
+    previous=a.search(cfg,group,n-1)
+    actual=None
+    pager="unknown"
+    result="unconfirmed"
+    try:
+        rows=browser.read(previous)
+        pager=browser.pager
+        actual,state=flow.assess_page(browser,n-1,rows,"refresh",None)
+        if state=="last" and pager=="last" and actual==n-1:
+            result="verified-last"
+            db.execute("UPDATE walk SET state='last',href=NULL,updated=? WHERE target=? AND rf=?",(a.now(),key,rf))
+            db.execute("UPDATE crawl SET next=0 WHERE target=? AND rf=?",(key,rf))
+            db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (run,a.now(),key,rf,n-1,actual,pager,result,job["signature"],len(rows),0,
+                a.dump(browser.missing),browser.last_page))
+        elif state!="gap":
+            result=page(db,run,cfg,groups,job,True,browser,log)
+    except ValueError as exc:
+        log.setdefault(key,{})["error"]=str(exc)
+    db.execute("INSERT OR REPLACE INTO recoveries VALUES(?,?,?,?,?,?,?,?,?)",
+        (run,key,rf,n,a.now(),actual,pager,getattr(browser,"via","unknown"),result))
+    flow.record(db,run,"recheck",str(rf),key,result)
+
+
 def collect(db,run,cfg,browser,log,seconds=3300):
     import avito_daily
     import avito_flow as flow
@@ -267,21 +300,30 @@ def collect(db,run,cfg,browser,log,seconds=3300):
         db.execute("DELETE FROM crawl WHERE target NOT IN (SELECT json_extract(value,'$.id') FROM json_each(?))",
                    (a.dump(groups),))
     flow.prepare(db,groups,run,log)
+    first_sweep=bool(cfg.get("finish_initial_sweep") and getattr(browser,"pairing",False))
     info=log.setdefault("_details",dict(saved=0,attempted=0,errors={}))
     deadline=time.monotonic()+seconds
     tick=0
     while time.monotonic()<deadline:
         head,deep,extra=flow.choose_page(db,run)
+        priority=flow.unfinished(db,run) if first_sweep else None
+        if priority is not None:
+            deep=priority
         listing=flow.pick(db,run)
         if not (head or deep or listing or extra):
             break
         # Protect the first page of every region. Pace only additional pages.
         task=None
-        if (head or extra) and (not listing or tick%3==1):
+        if priority is not None and (not listing or tick%6!=5) and not (head and tick%3==1):
+            task=priority
+        elif (head or extra) and (not listing or tick%3==1):
             task=head or extra
         elif deep and (not listing or (tick%5==1 and flow.allow_tail(db))):
             task=deep
-        if task is not None:
+        if task is not None and task is priority and task["state"]=="gap":
+            with db:
+                recover(db,run,cfg,groups,task,browser,log)
+        elif task is not None:
             for job in paired_jobs(db,run,cfg,groups,task,task is deep,browser,log):
                 with db:
                     result=page(db,run,cfg,groups,job,task is deep,browser,log)

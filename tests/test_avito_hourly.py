@@ -490,6 +490,68 @@ class Hourly(unittest.TestCase):
         event(2,"detail",240,"saved")
         self.assertTrue(flow.allow_tail(self.db))
 
+    def test_terminal_redirect_does_not_forge_a_page(self):
+        import avito_flow as flow
+        import avito_stream as stream
+        stream.setup(self.db)
+        flow.prepare(self.db,[self.g],1,{})
+        key=self.g["id"]
+        for n,actual,rows in [(1,1,70),(2,2,32),(3,1,70),(3,1,70)]:
+            self.db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (1,a.now(),key,0,n,actual,"link","gap" if n==3 else "next",
+                 "a",rows,0,'["p"]' if n==3 else "[]",3))
+        self.assertIsNone(flow.boundary(self.db,key,0,3))
+        self.db.execute("INSERT INTO recoveries VALUES(?,?,?,?,?,?,?,?,?)",
+            (1,key,0,3,a.now(),2,"link","displayed","gap"))
+        self.assertEqual(flow.boundary(self.db,key,0,3),"short-page-redirect")
+        self.assertEqual(flow.coverage(self.db)[key,0]["depth"],2)
+        self.assertFalse(flow.coverage(self.db)[key,0]["completed"])
+        self.db.execute("UPDATE page_events SET last=4")
+        self.assertIsNone(flow.boundary(self.db,key,0,3))
+
+    def test_resume_redirect_with_fresh_navigation(self):
+        import avito_flow as flow
+        import avito_stream as stream
+        stream.setup(self.db)
+        self.cfg.update(stream=True)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        key=self.g["id"]
+        self.db.execute("INSERT INTO crawl(target,rf,next) VALUES(?,0,0)",(key,))
+        flow.prepare(self.db,[self.g],1,{})
+        self.db.execute("UPDATE crawl SET next=2")
+        self.db.execute("UPDATE walk SET state='gap',depth=1 WHERE rf=0")
+        class Restore(Source):
+            missing=[]
+            last_page=2
+            via="displayed"
+            def read(self,url,detail=False):
+                self.current_page=int(parse_qs(urlsplit(url).query).get("p",[1])[0])
+                self.pager="last" if self.current_page==2 else "link"
+                self.next_page=False if self.current_page==2 else 2
+                return super().read(url)
+        job=flow.unfinished(self.db,1)
+        stream.recover(self.db,1,self.cfg,[self.g],job,Restore(),{})
+        self.assertEqual(tuple(self.db.execute("select previous,result from recoveries").fetchone()),(1,"last"))
+        self.assertEqual(self.db.execute("select next from crawl").fetchone()[0],0)
+
+    def test_connector_replay_and_private_input(self):
+        import avito_connector as connector
+        import avito_daily as daily
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp, patch.object(a,"HOME",Path(tmp)):
+            self.db.execute("INSERT INTO scans VALUES(1,?,'partial','{}')",(a.now(),))
+            a.collect(self.db,1,self.cfg,Source(),{})
+            daily.export(self.db)
+            root=Path(tmp)/"daily"
+            first,events=connector.receive(list(root.glob("*-data.zip")),[])
+            self.assertEqual(len(events),1)
+            _,again=connector.receive(list(root.glob("*-data.zip")),events)
+            self.assertEqual(again,events)
+            with self.assertRaises(ValueError):
+                connector.receive(list(root.glob("*-questions.zip")),[])
+            with self.assertRaises(ValueError):
+                connector.receive(list(root.glob("*-data.zip")),[dict(events[0],price_rub=1)])
+
     def test_verified_walk_requires_contiguous_pages(self):
         import avito_flow as flow
         import avito_stream as s

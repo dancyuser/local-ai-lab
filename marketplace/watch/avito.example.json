@@ -1,5 +1,6 @@
 {
   "stream": true,
+  "finish_initial_sweep": true,
   "base": "https://www.avito.ru/sankt-peterburg",
   "filters": {
     "pmax": 150000

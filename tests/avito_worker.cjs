@@ -73,6 +73,21 @@ async function test(pages, expected) {
   assert.equal(result.pager,"link")
   ok.querySelectorAll=()=>[]
   assert.equal(ctx.inspectPage(false).pager,"no-navigation")
+  const start=new URL("https://www.avito.ru/rossiya/tovary_dlya_kompyutera/test?q=abc&d=1")
+  const candidate=start.href+"&p=2&context=ephemeral"
+  const probe={url:start.href,displayedHref:candidate}
+  ctx.rememberNext(start,probe)
+  assert.equal(probe.displayedHref,undefined)
+  assert.equal(ctx.destination(new URL(start.href+"&p=2")),candidate)
+  for (const extra of ["&p=3","&p=2&q=other"]) {
+    const expected=new URL(start.href+extra)
+    if(extra.includes("other"))expected.searchParams.set("q","other")
+    assert.equal(ctx.destination(expected),expected.href)
+  }
+  for (const bad of [candidate.replace("d=1","d=0"),candidate.replace("www.avito.ru","invalid.test")]) {
+    ctx.rememberNext(start,{url:start.href,displayedHref:bad})
+    assert.equal(ctx.destination(new URL(start.href+"&p=2")),candidate)
+  }
   const dom=fs.readFileSync(path.join(__dirname,"../scripts/avito_extension/avito_dom.js"),"utf8")
   vm.runInContext(dom,ctx)
   const el = label=>({innerText:label,getClientRects:()=>[{}],closest:()=>null,getAttribute:()=>null})

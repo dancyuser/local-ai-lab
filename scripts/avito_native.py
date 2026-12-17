@@ -112,6 +112,7 @@ class Extension:
             if not (data.get("description") or data.get("attributes")):
                 raise ValueError("missing description and specifications")
             return metrics(data)
+        self.via=reply.get("via","legacy")
         self.next_page = reply.get("nextPage")
         self.next_href = reply.get("nextHref")
         self.current_page = reply.get("currentPage")

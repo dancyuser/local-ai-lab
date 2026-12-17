@@ -222,6 +222,10 @@ def export(db, requested=None):
                     continue
         active = any(s["status"] in ("running","manual","waiting") for s in scans)
         build(db,day,scans,root,day>=today or active)
+    # Stage normalized public rows locally. Never publish or change the canonical ledger here.
+    from avito_connector import build as prepare_inbox
+    from market_watch import DIR
+    prepare_inbox(root,a.HOME/"incoming",DIR/"observations.jsonl")
     links = []
     for path in sorted(root.glob("????-??-??-data.zip"),reverse=True):
         d = date.fromisoformat(path.name[:10])
