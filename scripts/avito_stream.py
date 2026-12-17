@@ -144,13 +144,15 @@ def visit(db,run,groups,job,browser,info):
     if detail.get("currentTitle"):
         raw["title"]=detail["currentTitle"]
     stamp = a.now()
+    from avito_dates import publication
+    detail.update(publication(detail.get("published"),stamp))
     db.execute("INSERT OR REPLACE INTO details VALUES(?,?,?,?)",(run,lid,stamp,a.dump(detail)))
     db.execute("UPDATE inbox SET checked=?,failed=0 WHERE id=?",(time.time(),lid))
     info["saved"]+=1
     item = classify(raw,groups,detail)
     db.execute("DELETE FROM seen WHERE run=? AND id=?",(run,lid))
     if item:
-        item.update({k:v for k,v in detail.items() if v is not None and k in ("delivery","reviews","rating","author")})
+        item.update({k:v for k,v in detail.items() if v is not None and k in ("delivery","reviews","rating","author","published","published_at","published_date","published_precision")})
         if detail.get("delivery") is not None:
             item["delivery_source"]=detail.get("delivery_source") or "карточка"
         screen(item)

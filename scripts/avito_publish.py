@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import unicodedata
 
+from avito_dates import publication
 import avito_daily as daily
 import avito_hourly as a
 import avito_connector as connector
@@ -74,7 +75,10 @@ def evidence(db, events):
             hints.append("несколько цен")
         if not description or description == "[контакты скрыты]":
             hints.append("нет описания")
-        rows.append(dict(id=lid, detail_at=row[0] if row else None, title=title,
+        published=publication(detail.get("published"),row[0]) if row else {}
+        if published:
+            published["published_raw"]=detail["published"]
+        rows.append(dict(id=lid, detail_at=row[0] if row else None, title=title, **published,
                          description=description, attributes=attributes, review_hints=hints))
     return rows
 
@@ -118,7 +122,7 @@ def prepare(db):
 Основной журнал остаётся без изменений. Данные за текущий день предварительные.
 
 * events.jsonl содержит нормализованные события. Цена относится к объявлению, стоимость единицы требует проверки.
-* descriptions.jsonl содержит последнее прочитанное описание, заголовок и характеристики по ID из events.jsonl. ID находится в конце ссылки после подчёркивания. Время чтения detail_at может отличаться от времени события. Фрагменты с признаками контактов скрыты.
+* descriptions.jsonl содержит последнее прочитанное описание, заголовок и характеристики по ID из events.jsonl. ID находится в конце ссылки после подчёркивания. Время чтения detail_at может отличаться от времени события. published_raw — отметка Авито, published_at — дата и время по Москве. При отсутствии года выбран последний прошедший календарный день с этой датой. Фрагменты с признаками контактов скрыты.
 * review_hints отмечает слова для повторного контроля. Упоминание коробки может означать и продажу одной коробки, и наличие упаковки у исправной карты. Сверяйте описание, модель, состав лота и цену.
 * Дневные файлы batch.jsonl служат входом для импортёра. Не складывайте их с событиями. В receipt.json находятся контрольные суммы и результат повторного импорта.
 * coverage.csv отражает глубину поиска по регионам. Возврат на первую страницу не подтверждает завершение обхода.

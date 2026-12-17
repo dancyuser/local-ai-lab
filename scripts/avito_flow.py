@@ -122,6 +122,10 @@ def freshness(published, observed, since):
             return datetime.fromisoformat(value).timestamp()
         except (ValueError,TypeError,OverflowError,OSError):
             return 0
+    from avito_dates import publication
+    exact=publication(published,observed)
+    if exact.get("published_at"):
+        return stamp(exact["published_at"])
     first=stamp(since)
     seen=stamp(observed)
     label=str(published or "").strip().lower()
@@ -134,7 +138,7 @@ def freshness(published, observed, since):
         return min(first or seen,seen-int(match[1])*seconds)
     if label.startswith("вчера"):
         return min(first or seen,seen-86400)
-    return first or seen
+    return first if since is not None else None
 
 
 def pick(db,run,first=None,gpu_first=False,mode="backlog"):
@@ -155,7 +159,10 @@ def pick(db,run,first=None,gpu_first=False,mode="backlog"):
           coalesce(t.turn,0),i.failed<>0,
           CASE WHEN ?='price' THEN CASE WHEN CAST(json_extract(i.raw,'$.price') AS INTEGER)>0
              THEN CAST(json_extract(i.raw,'$.price') AS INTEGER) ELSE 2147483647 END END,
-          CASE WHEN ? IN ('fresh','price') THEN freshness(json_extract(i.raw,'$.published'),i.at,qualified.since) END DESC,
+          CASE WHEN ? IN ('fresh','price') THEN coalesce(
+              (SELECT freshness(json_extract(d.data,'$.published'),d.at,NULL) FROM details d
+               WHERE d.id=i.id AND json_extract(d.data,'$.published') IS NOT NULL ORDER BY d.run DESC LIMIT 1),
+              freshness(json_extract(i.raw,'$.published'),i.at,qualified.since)) END DESC,
           i.checked,i.rowid LIMIT 1""",
         (time.time()-86400,run,exclude,run,gpu_first,categories,mode,mode)).fetchone()
 

@@ -10,6 +10,16 @@ import avito_publish as publication
 
 
 class PublicationTests(unittest.TestCase):
+    def test_actual_publication_dates(self):
+        from avito_dates import publication
+        ref="2026-12-31T21:15:00+00:00"
+        self.assertEqual(publication("· сегодня в 00:03",ref)["published_at"],"2027-01-01T00:03+03:00")
+        self.assertEqual(publication("· вчера в 14:07",ref)["published_at"],"2026-12-31T14:07+03:00")
+        self.assertEqual(publication("· 28 декабря в 10:29",ref)["published_at"],"2026-12-28T10:29+03:00")
+        self.assertEqual(publication("Вчера",ref),{"published_date":"2026-12-31","published_precision":"day"})
+        for label in ("вчера в 27:90","31 февраля в 05:05","2 дня назад","сегодня в 14:45",None):
+            self.assertFalse(publication(label,ref))
+
     def test_contact_filter(self):
         for item in ("телефон 8 999 555 22 11", "https://example.com", "test@example.com",
                      "ул. Тестовая, 25", "адрес доставки", "+7(999)123-45-67"):
