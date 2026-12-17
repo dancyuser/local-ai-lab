@@ -108,7 +108,7 @@ def prepare(db,groups,run,log):
         db.execute("UPDATE scans SET coverage=? WHERE run=?",(a.dump(log),run))
 
 
-def pick(db,run,first=None):
+def pick(db,run,first=None,gpu_first=False):
     # Unseen first. Fair across categories, then targets, then oldest listing.
     prior=first if isinstance(first,list) else ([first] if first else [])
     exclude=a.dump([x["id"] for x in prior])
@@ -120,9 +120,10 @@ def pick(db,run,first=None):
         WHERE (i.checked=0 OR i.failed<>0 OR i.checked<?) AND i.failed<>? AND i.id NOT IN (SELECT value FROM json_each(?))
           AND NOT EXISTS(SELECT 1 FROM details d WHERE d.run=? AND d.id=i.id)
         ORDER BY CASE WHEN i.checked=0 OR i.failed<>0 THEN 0 ELSE 1 END,
+          CASE WHEN ? AND l.category='gpu' THEN 0 ELSE 1 END,
           l.category IN (SELECT value FROM json_each(?)),coalesce(c.turn,0),CASE l.category WHEN 'other' THEN 1 ELSE 0 END,
           coalesce(t.turn,0),i.failed<>0,i.checked,i.rowid LIMIT 1""",
-        (time.time()-86400,run,exclude,run,categories)).fetchone()
+        (time.time()-86400,run,exclude,run,gpu_first,categories)).fetchone()
 
 
 def mark_turn(db,job):
@@ -301,11 +302,12 @@ def allow_tail(db):
     return True
 
 
-def choose_page(db,run):
+def choose_page(db,run,gpu=()):
     # Every enabled keyword before another front page of the same keyword.
     front=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
         WHERE NOT EXISTS(SELECT 1 FROM page_events e WHERE e.run=? AND e.target=c.target AND e.requested=1)
-        ORDER BY c.head,c.rowid LIMIT 1""",(run,)).fetchone()
+        ORDER BY c.target IN (SELECT value FROM json_each(?)) DESC,c.head,c.rowid LIMIT 1""",
+        (run,a.dump(list(gpu)))).fetchone()
     # Give unfinished searches priority and rotate them across categories.
     deeper=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
         WHERE c.next>1 AND (w.state!='gap' OR NOT EXISTS

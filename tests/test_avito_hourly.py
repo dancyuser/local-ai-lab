@@ -270,11 +270,17 @@ class Hourly(unittest.TestCase):
         self.assertEqual(step(25000),(2,15))
         for _ in range(9):
             self.assertEqual(step(5000),(2,15))
+        self.assertEqual(step(5000),(2,15))
+        log["_pacing"]["since"]-=301
         self.assertEqual(step(5000),(3,10))
         self.assertEqual(step(4000,1),(1,20))
         for _ in range(12):
             self.assertEqual(step(4000),(1,20))
         self.assertEqual(len(log["_pacing"]["changes"]),4)
+        log["_pacing"]["since"]-=901
+        for _ in range(9):
+            self.assertEqual(adapt_details(cfg,log,dict(blocked=False,saved=True)),(1,20))
+        self.assertEqual(adapt_details(cfg,log,dict(blocked=False,saved=True)),(2,15))
         self.assertEqual(adapt_details(cfg,{},manual=True),(1,20))
 
     def test_shared_backoff_preserves_all_four_jobs(self):
@@ -795,6 +801,12 @@ class Hourly(unittest.TestCase):
         self.assertEqual(set(picked[:7]),set(lanes))
         self.assertEqual(set(picked[7:]),set(lanes))
         self.assertEqual(flow.pending(self.db),37)
+        self.db.execute("UPDATE inbox SET checked=0 WHERE id='board0'")
+        self.assertEqual(flow.pick(self.db,1,gpu_first=True)["category"],"gpu")
+        for key in ("board","gpu"):
+            self.db.execute("INSERT INTO crawl(target,rf,next) VALUES(?,0,0)",(key,))
+            self.db.execute("INSERT INTO walk(target,rf,state) VALUES(?,0,'new')",(key,))
+        self.assertEqual(flow.choose_page(self.db,1,["gpu"])[0]["target"],"gpu")
 
     def test_verified_page_or_gap(self):
         from avito_flow import assess_page,next_link

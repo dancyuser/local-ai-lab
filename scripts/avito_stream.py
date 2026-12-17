@@ -305,29 +305,37 @@ def detail_limits(cfg):
 
 
 def adapt_details(cfg,log,timing=None,manual=False):
-    """Use elapsed load times only. A restriction locks the cycle to serial reads."""
+    """Slow down immediately. Recover one step only after a healthy time window."""
     width,interval=detail_limits(cfg)
     if not cfg.get("adaptive_details"):
         return width,interval
     state=log.setdefault("_pacing",dict(level=0,slow=0,quick=0,changes=[]))
     previous=state["level"]
+    now=time.time()
+    state.setdefault("since",now)
     if manual or (timing and timing["blocked"]):
-        state.update(level=3,slow=0,quick=0)
+        state.update(level=3,slow=0,quick=0,since=now)
         reason="Ручная проверка" if manual else "Ограничение доступа"
-    elif timing and previous<3:
+    elif timing and previous==3:
+        state["quick"]=state["quick"]+1 if timing.get("saved") else 0
+        if state["quick"]>=10 and now-state["since"]>=900:
+            state.update(level=2,slow=0,quick=0)
+            reason="15 минут после ограничения и 10 успешных карточек подряд"
+    elif timing:
         elapsed=timing["ms"]
         state["slow"]=state["slow"]+1 if elapsed>=12000 else 0
         state["quick"]=state["quick"]+1 if elapsed<=7000 else 0
         if elapsed>=25000 or state["slow"]>=2:
             state.update(level=min(2,previous+1),slow=0,quick=0)
             reason="Долгая загрузка"
-        elif state["quick"]>=10:
+        elif state["quick"]>=10 and now-state["since"]>=300:
             state.update(level=max(0,previous-1),slow=0,quick=0)
-            reason="10 быстрых загрузок подряд"
+            reason="5 минут и 10 быстрых загрузок подряд"
     level=state["level"]
     width=min(width,4-level)
     interval=max(interval,(8,10,15,20)[level])
     if level!=previous:
+        state["since"]=now
         state["changes"].append(dict(at=a.now(),reason=reason,width=width,interval=interval))
         state["changes"]=state["changes"][-100:]
     state.update(width=width,interval=interval)
@@ -398,24 +406,37 @@ def collect(db,run,cfg,browser,log,seconds=3300):
     info=log.setdefault("_details",dict(saved=0,attempted=0,errors={}))
     deadline=time.monotonic()+seconds
     tick=0
+    # Restore caution on a restart of an older scan that logged interruptions
+    # before the adaptive controller was installed.
+    events=log.get("_interruptions",{}).get("events",[])
+    if cfg.get("adaptive_details") and events and "_pacing" not in log:
+        adapt_details(cfg,log,dict(blocked=True),events[-1].get("manual",False))
+    gpu=[g["id"] for g in groups if g.get("category")=="gpu"] if cfg.get("gpu_first") else []
     while time.monotonic()<deadline:
         if cfg.get("adaptive_details") and hasattr(browser,"delay"):
-            _,interval=adapt_details(cfg,log,dict(blocked=True) if browser.pending else None,
+            limit,interval=adapt_details(cfg,log,dict(blocked=True) if browser.pending else None,
                                      bool(browser.pending.get("manual")))
             browser.delay=max(10,cfg.get("delay",10),interval)
+            if limit==1 and log["_pacing"]["level"]==3:
+                browser.fast_details=False
         if hasattr(browser,"progress"):
             browser.progress=dict(run=run,pending=flow.pending(db),saved=info["saved"],
                 pages=db.execute("SELECT count(*) FROM page_events WHERE run=? AND actual=requested AND state NOT IN ('gap','error')",(run,)).fetchone()[0])
-        head,deep,extra=flow.choose_page(db,run)
+        head,deep,extra=flow.choose_page(db,run,gpu)
         priority=flow.unfinished(db,run,resumed_at) if first_sweep else None
         if priority is not None:
             deep=priority
-        listing=flow.pick(db,run)
+        prefer_gpu=bool(gpu and not getattr(browser,"pending",None) and
+                        (getattr(browser,"fast_details",False) and detail_limits(cfg)[0]>1
+                         or log.get("_detail_turn",0)%3==0))
+        listing=flow.pick(db,run,gpu_first=prefer_gpu)
         if not (head or deep or listing or extra):
             break
         # Protect the first page of every region. Pace only additional pages.
         task=None
-        if priority is not None and (not listing or tick%6!=5) and not (head and tick%3==1):
+        if head and head["target"] in gpu and tick==0 and not getattr(browser,"pending",None):
+            task=head
+        elif priority is not None and (not listing or tick%6!=5) and not (head and tick%3==1):
             task=priority
         elif (head or extra) and (not listing or tick%3==1):
             task=head or extra
@@ -437,10 +458,15 @@ def collect(db,run,cfg,browser,log,seconds=3300):
                 except (OSError,ValueError):
                     settings={"detail_parallelism":1}
             jobs=detail_jobs(db,run,listing,browser,log,settings)
+            log["_detail_turn"]=log.get("_detail_turn",0)+1
             for job in jobs:
                 with db:
                     prev=info["saved"]
                     visit(db,run,groups,job,browser,info)
+                    if len(jobs)==1 and log.get("_pacing",{}).get("level")==3 and not browser.pending:
+                        width,_=adapt_details(settings,log,dict(blocked=False,saved=info["saved"]>prev))
+                        if width>1:
+                            browser.fast_details=True
                     flow.mark_turn(db,job)
                     flow.record(db,run,"detail",job["category"],job["id"],
                                 "saved" if info["saved"]>prev else "error")
