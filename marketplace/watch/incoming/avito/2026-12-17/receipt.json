@@ -29,20 +29,22 @@
     },
     "2026-12-17": {
       "provisional": true,
-      "received": 107,
+      "received": 196,
       "skipped": 0,
       "triage": {
-        "received": 107,
+        "received": 196,
         "unchanged": 20,
         "changed": 1,
-        "new": 86
+        "new": 175
       },
-      "sha256": "58ab46f574a401ed81b0adddca97078715e74b4820e4192e3974422375e760ee"
+      "sha256": "e1ed8883b85000b0c56e826eb52809bb8a1e438f731c9aead8bd0475c7799d6e"
     }
   },
   "base_events": 0,
-  "new_events": 110,
+  "new_events": 199,
   "repeated_events": 0,
-  "distinct_ids": 109,
-  "events_sha256": "6a0a3f275f09a05496368932b9f53f162dffaf6162833ff242c1b63e2862132d"
+  "distinct_ids": 198,
+  "events_sha256": "87a338ee7b67d8f9a0123f7fc3a9d91fa49add7c0111f38f95290c0706baf384",
+  "descriptions_sha256": "5425a89817aff17756619fe54a5cb58ac5995145b43b83bebc2ee5575521d18b",
+  "description_ids": 198
 }
