@@ -65,6 +65,11 @@ async function test(pages, expected) {
   const loaded=await pending
   assert.equal(loaded.pair[0].url,url)
   assert.equal(loaded.pair[1].url,remote)
+  const cards=ctx.loadRequest({url,pairedUrl:remote,detail:true},{})
+  assert.equal(waits.length,4)
+  waits[3]()
+  waits[2]()
+  assert.deepEqual(Array.from((await cards).pair,r=>r.url),[url,remote])
   let created=0, closed=false
   ctx.chrome.runtime.getURL=file=>"chrome-extension://test/"+file
   ctx.chrome.windows={create:async opts=>{

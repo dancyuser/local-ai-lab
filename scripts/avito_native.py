@@ -36,7 +36,7 @@ def notify_manual():
 
 
 class Extension:
-    """One open native port per cycle. Delay is measured from tab closure."""
+    """One open native port per cycle. Search cooldown follows closure. Paired detail loads share a start interval."""
     def __init__(self, delay, event=None, pending=None):
         self.delay = max(10, delay)
         self.last = None
@@ -47,29 +47,44 @@ class Extension:
         self.collector_window=None
         self.cached={}
         self.pairing=True
+        self.fast_details=not bool(self.pending)
+        self.detail_start=None
 
-    def pair(self, first, second):
-        """Prime both search reads. Older workers only reply for the first URL."""
+    def pair(self, first, second, detail=False):
+        """Prime two reads of the same kind. Older workers only reply for the first URL."""
         from avito_hourly import trusted
         trusted(first)
         trusted(second)
-        if self.last is not None:
-            time.sleep(max(0,self.last+self.delay-time.monotonic()))
-        send(dict(url=first,detail=False,pairedUrl=second,progress=self.progress))
-        reply=self.wait_reply(first,False)
+        if self.pending or self.cached or first==second:
+            raise ValueError("Cannot overlap navigation")
+        anchor=self.detail_start if detail and self.detail_start is not None else self.last
+        if anchor is not None:
+            time.sleep(max(0,anchor+self.delay-time.monotonic()))
+        self.detail_start=time.monotonic() if detail else None
+        send(dict(url=first,detail=detail,pairedUrl=second,progress=self.progress))
+        reply=self.wait_reply(first,detail)
         self.last=time.monotonic()
         if "pair" not in reply:
-            self.pairing=False
+            if detail:
+                self.fast_details=False
+                self.detail_start=None
+            else:
+                self.pairing=False
             self.cached[first]=reply
             return None
         left,right=reply["pair"]
         self.cached={first:left,second:right}
+        if any(x.get("blocked") for x in (left,right)):
+            self.fast_details=False
+            self.detail_start=None
         return dict(ms=reply["elapsed"],left=left.get("elapsed"),right=right.get("elapsed"),
                     blocked=sum(bool(x.get("blocked")) for x in (left,right)))
 
     def wait_reply(self,url,detail):
         reply=receive()
         while reply.get("manual"):
+            self.fast_details=False
+            self.detail_start=None
             notify_manual()
             self.pending=dict(url=url,detail=detail,manual=True,
                               signal=reply.get("signal","captcha"),attempt=self.pending.get("attempt",0))
@@ -91,6 +106,7 @@ class Extension:
             if url in self.cached:
                 reply=self.cached.pop(url)
             else:
+                self.detail_start=None
                 send(dict(url=url, detail=detail,progress=self.progress))
                 reply=self.wait_reply(url,detail)
                 self.last=time.monotonic()
@@ -105,6 +121,8 @@ class Extension:
                     self.pending = {}
                     self.event(None)
                 break
+            self.fast_details=False
+            self.detail_start=None
             attempt = self.pending.get("attempt", 0) + 1
             pause = BACKOFF[min(attempt-1, len(BACKOFF)-1)]
             due = datetime.fromtimestamp(time.time()+pause, timezone.utc)

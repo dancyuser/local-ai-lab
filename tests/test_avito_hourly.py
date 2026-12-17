@@ -148,7 +148,7 @@ class Hourly(unittest.TestCase):
     def test_pair_stream_end_to_end(self):
         import avito_native as native
         import avito_stream as stream
-        self.cfg.update(stream=True,groups=[self.g])
+        self.cfg.update(stream=True,groups=[self.g],detail_parallelism=1)
         self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
         def respond(msg):
             if msg["detail"]:
@@ -170,6 +170,63 @@ class Hourly(unittest.TestCase):
         self.assertEqual(len(log["_pairs"]["events"]),1)
         self.assertEqual(dict(self.db.execute("select origin,count(*) from qualified group by origin")),{"spb":1,"rf":1})
         self.assertEqual(self.db.execute("select count(*) from details").fetchone()[0],2)
+
+    def test_detail_pair_commits_success_before_backoff(self):
+        import avito_native as native
+        import avito_stream as stream
+        self.cfg.update(stream=True,detail_parallelism=2)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        replies=[]
+        requests=[]
+        def respond(msg):
+            requests.append(msg)
+            if not msg["detail"]:
+                raw=Source().read(msg["url"])[0]
+                second=dict(raw,url=raw["url"].replace("123456","234567"))
+                replies.append(dict(pair=[dict(url=url,data=[raw,second],nextPage=False)
+                            for url in (msg["url"],msg["pairedUrl"])],elapsed=5000))
+            elif "pairedUrl" in msg:
+                self.assertNotEqual(msg["url"],msg["pairedUrl"])
+                replies.append(dict(pair=[dict(blocked=True),dict(url=msg["pairedUrl"],
+                    data=dict(description="second",reviews=12,rating=5))],elapsed=4300))
+            else:
+                self.assertEqual(msg["url"],requests[1]["url"])
+                self.assertEqual(self.db.execute("select count(*) from details").fetchone()[0],1)
+                replies.append(dict(url=msg["url"],data=dict(description="first",reviews=20,rating=5)))
+        log={}
+        events=[]
+        browser=native.Extension(10,events.append)
+        with patch.object(native,"send",side_effect=respond),patch.object(
+                native,"receive",side_effect=lambda:replies.pop(0)),patch.object(native.time,"sleep"):
+            stream.collect(self.db,1,self.cfg,browser,log,seconds=3)
+        self.assertFalse(browser.fast_details)
+        self.assertFalse(browser.cached)
+        self.assertEqual(len(requests),3)
+        self.assertEqual(events[0]["seconds"],300)
+        self.assertEqual(log["_speed"]["blocked"],1)
+        self.assertEqual(log["_details"]["saved"],2)
+        self.assertEqual(log["_details"]["pending"],0)
+        self.assertEqual(self.db.execute("select count(distinct id) from details").fetchone()[0],2)
+
+    def test_pair_interval_includes_load_and_legacy_fallback(self):
+        import avito_native as native
+        raw=Source().read("")[0]
+        first=raw["url"].split("?")[0]
+        second=first.replace("123456","234567")
+        left=dict(url=first,data=dict(description="first"))
+        right=dict(url=second,data=dict(description="second"))
+        browser=native.Extension(10)
+        response=dict(pair=[left,right],elapsed=4000)
+        with patch.object(native,"receive",side_effect=[response,left]),patch.object(
+                native,"send"),patch.object(native.time,"monotonic",side_effect=[0,4,5,10,14]),patch.object(
+                native.time,"sleep") as sleep:
+            browser.pair(first,second,True)
+            self.assertEqual(browser.read(first,True)["description"],"first")
+            self.assertEqual(browser.read(second,True)["description"],"second")
+            self.assertIsNone(browser.pair(first,second,True))
+            self.assertFalse(browser.fast_details)
+            self.assertEqual(browser.read(first,True)["description"],"first")
+            sleep.assert_called_once_with(5)
 
     def test_retry_disappearing_search_tab_once(self):
         import avito_native as native

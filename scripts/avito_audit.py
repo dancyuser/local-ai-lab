@@ -19,7 +19,7 @@ def local(value):
     return datetime.fromisoformat(value).astimezone(MSK).strftime("%d.%m %H:%M:%S") if value else "—"
 
 
-def review(db, run):
+def review(db, run, all_items=None):
     row = db.execute("SELECT * FROM scans WHERE run=?", (run,)).fetchone()
     plan = db.execute("SELECT config FROM plans WHERE run=?", (run,)).fetchone()
     if not plan:
@@ -28,7 +28,8 @@ def review(db, run):
     log = json.loads(row["coverage"] or "{}")
     retry = log.get("_retry",{})
     groups = []
-    all_items = list(a.snapshot(db,run))
+    if all_items is None:
+        all_items = list(a.snapshot(db,run))
     for g in cfg["groups"]:
         k = g["id"]
         stat = log.get(k,{})
@@ -185,8 +186,8 @@ def render(data):
     return "".join(out)
 
 
-def save(db, run, write):
-    data = review(db,run)
+def save(db, run, write, items=None):
+    data = review(db,run,items)
     if data:
         import avito_kits
         data["kits"] = avito_kits.save(db,run,write)

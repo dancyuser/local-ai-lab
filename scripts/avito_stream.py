@@ -288,6 +288,25 @@ def recover(db,run,cfg,groups,job,browser,log):
     flow.record(db,run,"recheck",str(rf),key,result)
 
 
+def detail_jobs(db,run,listing,browser,log,cfg):
+    if (not getattr(browser,"fast_details",False) or browser.pending or
+            cfg.get("detail_parallelism",1)!=2):
+        return [listing]
+    from avito_flow import pick
+    second=pick(db,run,listing)
+    if not second:
+        return [listing]
+    urls=[json.loads(x["raw"])["url"] for x in (listing,second)]
+    timing=browser.pair(*urls,detail=True)
+    if timing is None:
+        return [listing]
+    speed=log.setdefault("_speed",dict(start=a.now(),pairs=0,load_ms=0,blocked=0))
+    speed.update(pairs=speed["pairs"]+1,load_ms=speed["load_ms"]+timing["ms"],
+                 blocked=speed["blocked"]+timing["blocked"])
+    # Store the healthy response before handling any backoff for its sibling.
+    return [second,listing] if browser.cached[urls[0]].get("blocked") else [listing,second]
+
+
 def collect(db,run,cfg,browser,log,seconds=3300):
     import avito_daily
     import avito_flow as flow
@@ -335,12 +354,13 @@ def collect(db,run,cfg,browser,log,seconds=3300):
                     result=page(db,run,cfg,groups,job,task is deep,browser,log)
                     flow.record(db,run,"page",str(job["rf"]),job["target"],result)
         else:
-            with db:
-                prev=info["saved"]
-                visit(db,run,groups,listing,browser,info)
-                flow.mark_turn(db,listing)
-                flow.record(db,run,"detail",listing["category"],listing["id"],
-                            "saved" if info["saved"]>prev else "error")
+            for job in detail_jobs(db,run,listing,browser,log,cfg):
+                with db:
+                    prev=info["saved"]
+                    visit(db,run,groups,job,browser,info)
+                    flow.mark_turn(db,job)
+                    flow.record(db,run,"detail",job["category"],job["id"],
+                                "saved" if info["saved"]>prev else "error")
         if getattr(browser,"collector_window",None) is not None:
             window=log.setdefault("_window",{})
             window.update(id=browser.collector_window,at=a.now(),count=window.get("count",0)+1)
@@ -354,8 +374,9 @@ def collect(db,run,cfg,browser,log,seconds=3300):
                 flow.status(db,run,a.write)
                 if tick==1 or tick%15==0:
                     flow.regions(db,a.write)
-                    save(db,run,a.write)
-                    dashboard(db,run,list(a.snapshot(db,run)),a.write)
+                    items=list(a.snapshot(db,run))
+                    save(db,run,a.write,items)
+                    dashboard(db,run,items,a.write)
             except (ImportError,OSError,ValueError,KeyError) as exc:
                 log["_report"]={"error":str(exc)[:300]}
     if db.execute("PRAGMA database_list").fetchone()[2]:

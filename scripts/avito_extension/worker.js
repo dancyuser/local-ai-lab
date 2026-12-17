@@ -165,11 +165,12 @@ async function read({url, detail}, port) {
   const target = {tabId:tab.id}
   let handedOff = false
   try {
-    for (let i=0; i<30; ++i) {
-      await wait(1000)
+    const poll=detail ? 250 : 1000
+    for (let i=0; i<30000/poll; ++i) {
+      await wait(poll)
       if ((await chrome.tabs.get(tab.id)).status === "complete") break
     }
-    await wait(1400)
+    await wait(detail ? 400 : 1400)
     let transient = 0
     for (;;) {
       const current = await chrome.tabs.get(tab.id).catch(()=>null)
@@ -206,6 +207,15 @@ async function read({url, detail}, port) {
         target, func:globalThis.readAvito, args:[detail]
       })
       if (!detail) rememberNext(expected,state)
+      // Preserve the longer hydration window where seller or product fields arrive late.
+      if (detail && (!data.description || !data.attributes || !data.currentTitle ||
+          !data.currentPrice || !data.rating || data.reviews==null)) {
+        await wait(1100)
+        const [again]=await chrome.scripting.executeScript({target,func:globalThis.readAvito,args:[true]})
+        const final=await chrome.tabs.get(tab.id)
+        if (final.url!==state.url) return {error:"listing redirected"}
+        for (const [k,v] of Object.entries(again.result)) if (v!=null && v!=="") data[k]=v
+      }
       return {...state,data,collectorWindow:tab.windowId,via:opened===url?"request":"displayed"}
     }
   } finally {
@@ -223,7 +233,7 @@ async function loadRequest(request,port) {
       return {...reply,elapsed:Date.now()-started}
     } catch (error) {return {error:String(error)}}
   }
-  if (!request.pairedUrl || request.detail) return one(request.url)
+  if (!request.pairedUrl) return one(request.url)
   const started=Date.now()
   const pair=await Promise.all([one(request.url),one(request.pairedUrl)])
   return {pair,elapsed:Date.now()-started}
@@ -251,7 +261,7 @@ function start() {
     label("…","Сбор объявлений")
     const u=new URL(request.url)
     const region=u.pathname.startsWith("/rossiya/")?"Россия":"Санкт-Петербург"
-    const job=request.detail?"Карточка объявления":(u.searchParams.get("q")||"Поиск")
+    const job=request.detail?(request.pairedUrl?"Две карточки параллельно":"Карточка объявления"):(u.searchParams.get("q")||"Поиск")
     const part=url=>(new URL(url).searchParams.get("p")||"1")
     const scope=request.detail?"Описание и характеристики":request.pairedUrl?
       "СПб · стр. "+part(request.url)+"   /   РФ · стр. "+part(request.pairedUrl):

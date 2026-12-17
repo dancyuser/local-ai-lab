@@ -387,7 +387,7 @@ def report(db):
     b{color:#ac421c}p{line-height:1.6}</style><h1>Авито · Local AI Lab</h1>"""]
     if scans:
         from avito_audit import save
-        current = save(db, scans[0]["run"], write)
+        current = save(db, scans[0]["run"], write, items if scans[0]["run"]==run else None)
         if current:
             html.append(f"""<a href="coverage.html">Разбор выдачи · {current['responses']} из {current['queries']} запросов</a> · <a href="kits.html">Комплекты и лоты · {current['kits']}</a> · """)
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='inbox'").fetchone():
