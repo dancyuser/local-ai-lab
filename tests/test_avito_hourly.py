@@ -454,6 +454,23 @@ class Hourly(unittest.TestCase):
         s.collect(self.db,2,self.cfg,browser,{},seconds=1)
         self.assertEqual(self.db.execute("select count(*) from details where run=2").fetchone()[0],1)
 
+    def test_pace_discovery_after_large_page_across_runs(self):
+        import avito_flow as flow
+        import avito_stream as stream
+        stream.setup(self.db)
+        flow.prepare(self.db,[self.g],1,{})
+        def event(run,kind,total,result):
+            self.db.execute("insert into flow_events values(?,?,?,?,?,?,?,?)",
+                            (run,a.now(),kind,"gpu","card",0,total,result))
+        event(1,"page",200,"next")
+        event(1,"page",240,"next")
+        event(1,"detail",240,"error")
+        for _ in range(49):
+            event(2,"detail",240,"saved")
+        self.assertFalse(flow.allow_tail(self.db))
+        event(2,"detail",240,"saved")
+        self.assertTrue(flow.allow_tail(self.db))
+
     def test_verified_walk_requires_contiguous_pages(self):
         import avito_flow as flow
         import avito_stream as s

@@ -130,19 +130,38 @@ def coverage(db):
     return progress
 
 
+def allow_tail(db):
+    """Keep fresh searches running, pace discovery against successful inspections across runs."""
+    # A large page can add 50+ IDs. Count completed work since recent additions,
+    # not elapsed time or apparent removals due to a scope migration.
+    saved=0
+    added=0
+    for kind,result,total in db.execute(
+            "SELECT kind,result,total FROM flow_events ORDER BY rowid DESC LIMIT 81"):
+        if kind=="detail" and result=="saved":
+            saved+=1
+        if added:
+            growth=added-total
+            if growth<0:
+                break
+            if growth and saved<min(60,growth+(growth+3)//4):
+                return False
+        added=total
+    return True
+
+
 def choose_page(db,run):
     # Every enabled keyword before another front page of the same keyword.
     front=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
         WHERE NOT EXISTS(SELECT 1 FROM page_events e WHERE e.run=? AND e.target=c.target AND e.requested=1)
         ORDER BY c.head,c.rowid LIMIT 1""",(run,)).fetchone()
-    # Continue one validated chain at a time. Never restart it on an hourly front-page refresh.
+    # Give unfinished searches priority and rotate them across categories.
     deeper=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
         WHERE c.next>1 AND (w.state!='gap' OR NOT EXISTS
         (SELECT 1 FROM page_events e WHERE e.run=? AND e.target=c.target AND e.rf=c.rf AND e.requested=c.next))
-        ORDER BY w.state='gap', EXISTS(SELECT 1 FROM page_events e
+        ORDER BY EXISTS(SELECT 1 FROM page_events e
         WHERE e.target=c.target AND e.rf=c.rf AND e.state IN ('empty','last','single','no-next')),
-        CASE WHEN w.state='next' THEN 0 ELSE 1 END,
-        c.next DESC,c.touched,c.rowid LIMIT 1""",(run,)).fetchone()
+        c.touched,c.rowid LIMIT 1""",(run,)).fetchone()
     extra=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
         WHERE NOT EXISTS(SELECT 1 FROM page_events e WHERE e.run=? AND e.target=c.target AND e.rf=c.rf AND e.requested=1)
         ORDER BY w.state!='new',c.head,c.rowid LIMIT 1""",(run,)).fetchone()
@@ -226,6 +245,30 @@ def regions(db,write):
     write("regions.csv",chr(65279)+out.getvalue())
 
 
+def live(write):
+    write("live.html", """<!doctype html><html lang=ru><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Авито · ход сбора</title>
+<style>body{margin:0;font:16px system-ui;background:#133446;color:white}
+header{display:flex;gap:1em;align-items:center;padding:12px 4%;flex-wrap:wrap}
+a{color:#9cfae6}iframe{border:0;width:100%;flex:1;background:#eff4f5}
+body{height:100vh;display:flex;flex-direction:column}small{color:#d3e5f1}</style>
+<header><strong>Авито</strong><small id=clock>Обновление каждые 20 секунд</small>
+<a href="regions.csv">Регионы CSV</a><a href="market.html">Предложения</a>
+<button id=pause>Пауза обновления</button></header>
+<iframe id=queue title="Журнал очереди" src="flow.html"></iframe>
+<script>
+const view=document.getElementById("queue"), button=document.getElementById("pause")
+let paused=false
+button.onclick=()=>{paused=!paused;button.textContent=paused?"Возобновить":"Пауза обновления"}
+setInterval(()=>{
+  if(paused || document.hidden)return
+  view.src="flow.html?t="+Date.now()
+  document.getElementById("clock").textContent="Проверено в "+new Date().toLocaleTimeString("ru-RU")+" · каждые 20 секунд"
+},20000)
+</script></html>""")
+
+
 def status(db,run,write):
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='qualified'").fetchone():
         return
@@ -262,6 +305,8 @@ def status(db,run,write):
     data=dict(run=run,at=a.now(),baseline=start,both=both,pairs=pairs,inferred=inferred,added=total-start["total"],pending=left,change=delta,
               saved=dict(counts),deferred=unscoped(db),waiting=waiting,finished=finished,covered=reached,walks=walks,pages=events)
     write("flow.json",a.dump(data))
+    if not (a.HOME/"live.html").exists():
+        live(write)
     out=[f"""<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
     <title>Очередь Авито</title><style>body{{font:16px/1.5 system-ui;background:#eff4f5;color:#133446;margin:4%}}
     table{{border-collapse:collapse;background:white;width:100%}}td,th{{padding:9px;border-bottom:1px solid #dce6e8;text-align:left}}

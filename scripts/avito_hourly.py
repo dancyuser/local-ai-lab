@@ -396,7 +396,7 @@ def report(db):
         if scans:
             flow_status(db,scans[0]["run"],write)
         dashboard(db,run,items,write)
-        html.append('<a href="flow.html">Очередь и страницы</a> · <a href="market.html">Предложения и продавцы</a> · ')
+        html.append('<a href="live.html">Очередь и страницы</a> · <a href="market.html">Предложения и продавцы</a> · ')
     html.append('<a href="daily/index.html">Суточные ZIP</a> · <a href="archive.html">Все сохранённые объявления и поиск по архиву</a>')
     if scans:
         s = scans[0]

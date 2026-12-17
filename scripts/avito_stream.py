@@ -275,16 +275,13 @@ def collect(db,run,cfg,browser,log,seconds=3300):
         listing=flow.pick(db,run)
         if not (head or deep or listing or extra):
             break
-        # Preserve coverage, then spend most spare capacity on unopened listings.
-        use_page = not listing or (head and tick%3==1) or (deep and tick%12==8) or (
-            not head and (deep or extra) and tick%5==1)
-        if use_page and (head or deep or extra):
-            if head:
-                task=deep if deep and tick%12==8 else head
-            elif extra and (not deep or tick%2==0):
-                task=extra
-            else:
-                task=deep
+        # Protect the first page of every region. Pace only additional pages.
+        task=None
+        if (head or extra) and (not listing or tick%3==1):
+            task=head or extra
+        elif deep and (not listing or (tick%5==1 and flow.allow_tail(db))):
+            task=deep
+        if task is not None:
             for job in paired_jobs(db,run,cfg,groups,task,task is deep,browser,log):
                 with db:
                     result=page(db,run,cfg,groups,job,task is deep,browser,log)
