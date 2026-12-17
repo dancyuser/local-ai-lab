@@ -50,18 +50,25 @@ class Extension:
         self.fast_details=not bool(self.pending)
         self.detail_start=None
 
-    def pair(self, first, second, detail=False):
-        """Prime two reads of the same kind. Older workers only reply for the first URL."""
+    def pair(self, first, second, detail=False, extra=(), interval=None):
+        """Prime concurrent reads of the same kind. Older workers only reply for the first URL."""
         from avito_hourly import trusted
-        trusted(first)
-        trusted(second)
-        if self.pending or self.cached or first==second:
+        urls=[first,second,*extra]
+        if self.pending or self.cached or len(set(urls))!=len(urls) or len(urls)>(4 if detail else 2):
             raise ValueError("Cannot overlap navigation")
-        anchor=self.detail_start if detail and self.detail_start is not None else self.last
+        for url in urls:
+            trusted(url)
+        anchor=self.last
+        gap=self.delay
+        if detail and self.detail_start is not None:
+            anchor=self.detail_start
+            if interval is not None:
+                gap=max(6,interval)
         if anchor is not None:
-            time.sleep(max(0,anchor+self.delay-time.monotonic()))
+            time.sleep(max(0,anchor+gap-time.monotonic()))
         self.detail_start=time.monotonic() if detail else None
-        send(dict(url=first,detail=detail,pairedUrl=second,progress=self.progress))
+        self.started_at=time.time()
+        send(dict(url=first,detail=detail,pairedUrl=second,extraUrls=list(extra),progress=self.progress))
         reply=self.wait_reply(first,detail)
         self.last=time.monotonic()
         if "pair" not in reply:
@@ -72,13 +79,20 @@ class Extension:
                 self.pairing=False
             self.cached[first]=reply
             return None
-        left,right=reply["pair"]
-        self.cached={first:left,second:right}
-        if any(x.get("blocked") for x in (left,right)):
+        replies=reply["pair"]
+        if len(replies)!=len(urls):
+            if len(replies)!=2 or not detail:
+                raise ValueError("Unexpected batch response length")
+            # Extension 1.7 understands only the first two URLs.
+            self.fast_details=False
+            self.detail_start=None
+        left,right=replies[:2]
+        self.cached=dict(zip(urls,replies))
+        if any(x.get("blocked") for x in replies):
             self.fast_details=False
             self.detail_start=None
         return dict(ms=reply["elapsed"],left=left.get("elapsed"),right=right.get("elapsed"),
-                    blocked=sum(bool(x.get("blocked")) for x in (left,right)))
+                    blocked=sum(bool(x.get("blocked")) for x in replies))
 
     def wait_reply(self,url,detail):
         reply=receive()

@@ -70,6 +70,12 @@ async function test(pages, expected) {
   waits[3]()
   waits[2]()
   assert.deepEqual(Array.from((await cards).pair,r=>r.url),[url,remote])
+  const urls=[url,remote,url+"1",remote+"2"]
+  const four=ctx.loadRequest({url,detail:true,pairedUrl:remote,extraUrls:urls.slice(2)},{})
+  assert.equal(waits.length,8)
+  for(const i of [7,4,6,5])waits[i]()
+  assert.deepEqual(Array.from((await four).pair,x=>x.url),urls)
+  await assert.rejects(ctx.loadRequest({url,detail:true,pairedUrl:remote,extraUrls:[url]},{}))
   let created=0, closed=false
   ctx.chrome.runtime.getURL=file=>"chrome-extension://test/"+file
   ctx.chrome.windows={create:async opts=>{

@@ -110,16 +110,19 @@ def prepare(db,groups,run,log):
 
 def pick(db,run,first=None):
     # Unseen first. Fair across categories, then targets, then oldest listing.
+    prior=first if isinstance(first,list) else ([first] if first else [])
+    exclude=a.dump([x["id"] for x in prior])
+    categories=a.dump([x["category"] for x in prior])
     return db.execute("""WITH last AS (SELECT category,max(turn) turn FROM turns GROUP BY category)
         SELECT i.*,l.category,l.target FROM inbox i JOIN lanes l USING(id) JOIN qualified USING(id)
         LEFT JOIN last c ON c.category=l.category
         LEFT JOIN turns t ON t.category=l.category AND t.target=l.target
-        WHERE (i.checked=0 OR i.failed<>0 OR i.checked<?) AND i.failed<>? AND i.id<>?
+        WHERE (i.checked=0 OR i.failed<>0 OR i.checked<?) AND i.failed<>? AND i.id NOT IN (SELECT value FROM json_each(?))
           AND NOT EXISTS(SELECT 1 FROM details d WHERE d.run=? AND d.id=i.id)
         ORDER BY CASE WHEN i.checked=0 OR i.failed<>0 THEN 0 ELSE 1 END,
-          l.category=?,coalesce(c.turn,0),CASE l.category WHEN 'other' THEN 1 ELSE 0 END,
+          l.category IN (SELECT value FROM json_each(?)),coalesce(c.turn,0),CASE l.category WHEN 'other' THEN 1 ELSE 0 END,
           coalesce(t.turn,0),i.failed<>0,i.checked,i.rowid LIMIT 1""",
-        (time.time()-86400,run,first['id'] if first else '',run,first['category'] if first else '')).fetchone()
+        (time.time()-86400,run,exclude,run,categories)).fetchone()
 
 
 def mark_turn(db,job):

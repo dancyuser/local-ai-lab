@@ -235,7 +235,9 @@ async function loadRequest(request,port) {
   }
   if (!request.pairedUrl) return one(request.url)
   const started=Date.now()
-  const pair=await Promise.all([one(request.url),one(request.pairedUrl)])
+  const urls=[request.url,request.pairedUrl,...(request.detail?request.extraUrls||[]:[])]
+  if (urls.length>4 || new Set(urls).size!==urls.length) throw Error("Invalid batch")
+  const pair=await Promise.all(urls.map(one))
   return {pair,elapsed:Date.now()-started}
 }
 
@@ -261,7 +263,7 @@ function start() {
     label("…","Сбор объявлений")
     const u=new URL(request.url)
     const region=u.pathname.startsWith("/rossiya/")?"Россия":"Санкт-Петербург"
-    const job=request.detail?(request.pairedUrl?"Две карточки параллельно":"Карточка объявления"):(u.searchParams.get("q")||"Поиск")
+    const job=request.detail?(request.pairedUrl?(2+(request.extraUrls?.length||0))+" карточки параллельно":"Карточка объявления"):(u.searchParams.get("q")||"Поиск")
     const part=url=>(new URL(url).searchParams.get("p")||"1")
     const scope=request.detail?"Описание и характеристики":request.pairedUrl?
       "СПб · стр. "+part(request.url)+"   /   РФ · стр. "+part(request.pairedUrl):

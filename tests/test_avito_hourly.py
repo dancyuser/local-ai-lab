@@ -228,6 +228,54 @@ class Hourly(unittest.TestCase):
             self.assertEqual(browser.read(first,True)["description"],"first")
             sleep.assert_called_once_with(5)
 
+    def test_four_details_unique_with_error_and_short_tail(self):
+        import avito_native as native
+        import avito_stream as stream
+        self.cfg.update(stream=True,detail_parallelism=4,detail_interval=7)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        replies=[]
+        sizes=[]
+        def respond(msg):
+            urls=[msg["url"],msg["pairedUrl"],*msg["extraUrls"]]
+            if msg["detail"]:
+                sizes.append(len(urls))
+                self.assertEqual(len(urls),len(set(urls)))
+                group=[dict(url=u,data=dict(description=a.canonical(u),rating=5,reviews=20)) for u in urls]
+                if len(group)==4:
+                    group[2]={"error":"missing description and specifications"}
+            else:
+                raw=Source().read(msg["url"])[0]
+                cards=[dict(raw,url=raw["url"].replace("123456",str(100000+i))) for i in range(7)]
+                group=[dict(url=url,data=cards,nextPage=False) for url in urls]
+            replies.append(dict(pair=group,elapsed=4000))
+        with patch.object(native,"send",side_effect=respond),patch.object(
+                native,"receive",side_effect=lambda:replies.pop(0)),patch.object(native.time,"sleep"):
+            stream.collect(self.db,1,self.cfg,native.Extension(10),{},seconds=3)
+        self.assertEqual(sizes,[4,3])
+        recorded=list(self.db.execute("select id,data from details"))
+        self.assertEqual(len(recorded),6)
+        for lid,data in recorded:
+            self.assertEqual(lid,json.loads(data)["description"])
+        self.assertEqual(self.db.execute("select count(*) from inbox where failed=1").fetchone()[0],1)
+        self.assertEqual([tuple(r) for r in self.db.execute("select width,interval from detail_batches")],[(4,7),(3,7)])
+
+    def test_detail_limits_and_old_worker(self):
+        import avito_native as native
+        import avito_stream as stream
+        self.assertEqual(stream.detail_limits({"detail_parallelism":4,"detail_interval":6}),(4,6))
+        for n,t in [(5,10),(3,0),(4,"5"),(True,7),(2,float("nan"))]:
+            self.assertEqual(stream.detail_limits(dict(detail_parallelism=n,detail_interval=t)),(1,10))
+        url=Source().read("")[0]["url"].split("?")[0]
+        urls=[url.replace("123456",str(100000+i)) for i in range(4)]
+        transport=native.Extension(10)
+        response=dict(pair=[dict(url=u,data=dict(description="ok")) for u in urls[:2]],elapsed=3000)
+        with patch.object(native,"receive",return_value=response),patch.object(native,"send"):
+            transport.pair(*urls[:2],detail=True,extra=urls[2:],interval=8)
+        self.assertFalse(transport.fast_details)
+        self.assertEqual(list(transport.cached),urls[:2])
+        for u in urls[:2]:
+            self.assertEqual(transport.read(u,True)["description"],"ok")
+
     def test_retry_disappearing_search_tab_once(self):
         import avito_native as native
         url=a.search(self.cfg,self.g)

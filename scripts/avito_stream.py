@@ -288,23 +288,41 @@ def recover(db,run,cfg,groups,job,browser,log):
     flow.record(db,run,"recheck",str(rf),key,result)
 
 
+def detail_limits(cfg):
+    width=cfg.get("detail_parallelism",1)
+    delay=cfg.get("detail_interval",cfg.get("delay",10))
+    if type(width) is not int or width not in (1,2,3,4):
+        return 1,10
+    if type(delay) not in (int,float) or not 6<=delay<=3600:
+        return 1,10
+    return width,delay
+
+
 def detail_jobs(db,run,listing,browser,log,cfg):
-    if (not getattr(browser,"fast_details",False) or browser.pending or
-            cfg.get("detail_parallelism",1)!=2):
+    if not getattr(browser,"fast_details",False) or browser.pending:
         return [listing]
     from avito_flow import pick
-    second=pick(db,run,listing)
-    if not second:
-        return [listing]
-    urls=[json.loads(x["raw"])["url"] for x in (listing,second)]
-    timing=browser.pair(*urls,detail=True)
+    width,interval=detail_limits(cfg)
+    jobs=[listing]
+    while len(jobs)<width:
+        job=pick(db,run,jobs)
+        if job is None:
+            break
+        jobs.append(job)
+    if len(jobs)==1:
+        return jobs
+    urls=[json.loads(x["raw"])["url"] for x in jobs]
+    timing=browser.pair(urls[0],urls[1],detail=True,extra=urls[2:],interval=interval)
     if timing is None:
         return [listing]
+    jobs=jobs[:len(browser.cached)]
     speed=log.setdefault("_speed",dict(start=a.now(),pairs=0,load_ms=0,blocked=0))
-    speed.update(pairs=speed["pairs"]+1,load_ms=speed["load_ms"]+timing["ms"],
+    speed.update(pairs=speed["pairs"]+int(len(jobs)==2),load_ms=speed["load_ms"]+timing["ms"],
                  blocked=speed["blocked"]+timing["blocked"])
-    # Store the healthy response before handling any backoff for its sibling.
-    return [second,listing] if browser.cached[urls[0]].get("blocked") else [listing,second]
+    db.execute("INSERT INTO detail_batches VALUES(?,?,?,?,?,?,?,?)",
+               (run,browser.started_at,len(jobs),interval,timing["ms"],timing["blocked"],
+                int(bool(browser.pending)),a.dump([j["id"] for j in jobs])))
+    return sorted(jobs,key=lambda x:bool(browser.cached[json.loads(x["raw"])["url"]].get("blocked")))
 
 
 def collect(db,run,cfg,browser,log,seconds=3300):
@@ -321,6 +339,9 @@ def collect(db,run,cfg,browser,log,seconds=3300):
         db.execute("DELETE FROM crawl WHERE target NOT IN (SELECT json_extract(value,'$.id') FROM json_each(?))",
                    (a.dump(groups),))
     flow.prepare(db,groups,run,log)
+    db.execute("""CREATE TABLE IF NOT EXISTS detail_batches(run INTEGER,started REAL,width INTEGER,
+        interval REAL,elapsed INTEGER,blocked INTEGER,manual INTEGER,ids TEXT)""")
+    live_settings=bool(db.execute("PRAGMA database_list").fetchone()[2]) and hasattr(browser,"fast_details")
     resumed_at=a.now()
     first_sweep=bool(cfg.get("finish_initial_sweep") and getattr(browser,"pairing",False))
     info=log.setdefault("_details",dict(saved=0,attempted=0,errors={}))
@@ -354,7 +375,14 @@ def collect(db,run,cfg,browser,log,seconds=3300):
                     result=page(db,run,cfg,groups,job,task is deep,browser,log)
                     flow.record(db,run,"page",str(job["rf"]),job["target"],result)
         else:
-            for job in detail_jobs(db,run,listing,browser,log,cfg):
+            settings=cfg
+            if live_settings:
+                try:
+                    settings=json.loads((a.HOME/"config.json").read_text(encoding="utf-8-sig"))
+                except (OSError,ValueError):
+                    settings={"detail_parallelism":1}
+            jobs=detail_jobs(db,run,listing,browser,log,settings)
+            for job in jobs:
                 with db:
                     prev=info["saved"]
                     visit(db,run,groups,job,browser,info)
