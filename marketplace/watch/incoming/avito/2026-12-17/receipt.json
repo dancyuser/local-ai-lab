@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "review_only": true,
+  "automatic_promotion": false,
+  "days": {
+    "2026-12-15": {
+      "provisional": false,
+      "received": 0,
+      "skipped": 0,
+      "triage": {
+        "received": 0,
+        "unchanged": 0,
+        "changed": 0,
+        "new": 0
+      },
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "2026-12-16": {
+      "provisional": false,
+      "received": 23,
+      "skipped": 0,
+      "triage": {
+        "received": 23,
+        "unchanged": 0,
+        "changed": 0,
+        "new": 23
+      },
+      "sha256": "ee4f3679b882af6b3bf7606e4eb88c75cfd7d6852f010c98eef137a8bf39da16"
+    },
+    "2026-12-17": {
+      "provisional": true,
+      "received": 105,
+      "skipped": 0,
+      "triage": {
+        "received": 105,
+        "unchanged": 20,
+        "changed": 1,
+        "new": 84
+      },
+      "sha256": "7b47044251246b31038fba1e32cdfe942f3100caa58e838fc1a066829c10fbf4"
+    }
+  },
+  "base_events": 0,
+  "new_events": 108,
+  "repeated_events": 0,
+  "distinct_ids": 107,
+  "events_sha256": "04866e7c2e5812c36e6a52c47b8626681068625f6666a270853188698d475143"
+}
