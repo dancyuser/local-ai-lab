@@ -101,7 +101,22 @@ def build(db, day, scans, root, provisional):
             if stat.get("error") or stat.get("broken"):
                 private["errors"].append(dict(run=run,target=key,error=clean(stat.get("error")),broken=stat.get("broken")))
         for lid,msg in log.get("_details",{}).get("errors",{}).items():
-            private["errors"].append(dict(run=run,id=lid,error=clean(msg)))
+            error=dict(run=run,id=lid,error=clean(msg))
+            private["errors"].append(error)
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE name='inbox'").fetchone():
+                continue
+            row=db.execute("SELECT raw,at,source FROM inbox WHERE id=?",(lid,)).fetchone()
+            if not row:
+                continue
+            try:
+                card=a.card(json.loads(row["raw"]),{"city_slug":None})
+            except ValueError:
+                continue
+            if not card or card["id"]!=lid:
+                continue
+            error.update(title=clean(card["title"]),url=card["url"],listing_seen_at=row["at"])
+            if msg=="missing description and specifications":
+                question(dict(card,at=row["at"]),"не получены описание и характеристики",row["source"] or "other")
         if log.get("error"):
             private["errors"].append(dict(run=run,error=clean(log["error"])))
         for x in items:
@@ -150,11 +165,17 @@ def build(db, day, scans, root, provisional):
             if not x["whole"]:
                 question(x,x["reason"],"kit")
         if plan:
+            stream=json.loads(plan[0]).get("stream")
             matched = {x["id"] for x in items}
             matched.update(r[0] for r in db.execute("SELECT id FROM kits WHERE run=?",(run,)))
             for page in db.execute("SELECT * FROM pages WHERE run=?",(run,)):
                 group = json.loads(page["config"])
+                missing=set(json.loads(page["missing"]))
                 for raw in json.loads(page["rows_json"]):
+                    if stream:
+                        from avito_flow import accepts
+                        if not accepts(raw,page["page"]<0,missing):
+                            continue
                     try:
                         item = a.card(raw,group)
                         if not item and unknown_model(raw.get("title") or ""):

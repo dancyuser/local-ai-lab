@@ -303,6 +303,25 @@ class Hourly(unittest.TestCase):
         self.assertEqual(kits.parts("DDR4 2x16GB REG ECC")["family"],"Набор памяти")
         self.assertFalse(kits.whole_price("продаю комплектом, цена за модуль"))
 
+    def test_private_detail_error_keeps_link(self):
+        import avito_daily as daily
+        import avito_stream as stream
+        from tempfile import TemporaryDirectory
+        from zipfile import ZipFile
+        stream.setup(self.db)
+        raw=Source().read("")[0]
+        raw["url"]=raw["url"].split("?")[0]
+        lid=a.canonical(raw["url"])
+        stream.enqueue(self.db,None,raw,[self.g],"gpu",a.now())
+        log={"_details":{"errors":{lid:"missing description and specifications"}}}
+        self.db.execute("INSERT INTO scans VALUES(1,?,'partial',?)",(a.now(),a.dump(log)))
+        with TemporaryDirectory() as tmp, patch.object(a,"HOME",Path(tmp)):
+            daily.export(self.db)
+            name=str(daily.day_of(a.now()))
+            with ZipFile(Path(tmp)/"daily"/(name+"-questions.zip")) as z:
+                self.assertEqual(json.loads(z.read("errors.jsonl"))["url"],raw["url"])
+                self.assertEqual(json.loads(z.read("questions.jsonl"))["id"],lid)
+
     def test_daily_data_questions_and_rollover(self):
         from tempfile import TemporaryDirectory
         from zipfile import ZipFile
