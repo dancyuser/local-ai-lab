@@ -2580,5 +2580,96 @@
     "note": "Mutable feed Dec 11, Threadripper 3955WX, qwengine-c1a62a3. Prefill tokens zero. Exclude subsecond TTFT from cold comparisons.",
     "status": "primary_read",
     "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-10",
+    "url": "https://huggingface.co/LoyalAI/loyal-6gb",
+    "note": "Loyal 6GB first checkpoint, Qwen3.8-27B, patch and sampling, issuer scores.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-11",
+    "url": "https://loyal.ai/6gb",
+    "note": "Issuer comparison, same campaign as model card.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-12",
+    "url": "https://www.teapawt.org/niklaslenz_ai/status/2133318533153018310",
+    "note": "Mirrored AktorLab RTX 5060 Ti 16 GB thread. Actual prompt sweep, reasoning flag and PCIe confound.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-13",
+    "url": "https://www.teapawt.org/niklaslenz_ai/status/2133581736793833888",
+    "note": "Mirrored follow-up, same campaign. Five setups, 200 IFEval and 100 MMLU-Pro, capped answers counted wrong.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-14",
+    "url": "https://huggingface.co/DogukanUrker/loyal-6gb-PTQ1_0-GGUF",
+    "note": "Repack author, 3060 12 GB q4_0 KV at 15K input. No full-window test.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-15",
+    "url": "https://zenn.dev/usia2525/articles/loyal_6gb_rtx2070_trial",
+    "note": "2070 8 GB allocation with q8_0 and q4_0.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-16",
+    "url": "https://llm-bench.io/benchmarks/cmxr5bdal04bs01oxbrtnx74s",
+    "note": "RTX 3090 submission, 131072 configured, actual depth unknown. Same series.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-17",
+    "url": "https://llm-bench.io/benchmarks/cmxr56fap04bl01oxunopxnny",
+    "note": "RTX 3090 submission, 32768 configured, actual depth unknown. Same series.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-18",
+    "url": "https://llm-bench.io/benchmarks/cmxr51b1704be01oxsbo10njr",
+    "note": "RTX 3090 submission, 262144 configured, actual depth unknown. Same series.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-19",
+    "url": "https://github.com/syv-ai/HyperQwen/blob/5db33c8ecd7c6ff2efb3dda5b63a89371582ce49/qwen4/docs/long-contexts.md",
+    "note": "Qwen4 comparator. HOST_KV versus LOW_RAM and managed experts on RTX 3090.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-20",
+    "url": "https://github.com/sfumato-ai/seppia/issues/92",
+    "note": "RTX 3090 64 GiB host. PLE long prefill regression fixed at 1bcdfc1, verified on 2582038.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-21",
+    "url": "https://github.com/sfumato-ai/seppia/blob/main/README.md",
+    "note": "Qwen4 low-memory expert caching. Budget caps on a 3090 are simulated capacities.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-22",
+    "url": "https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/config.json",
+    "note": "Parent architecture for KV sensitivity estimate only.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
   }
 ]
