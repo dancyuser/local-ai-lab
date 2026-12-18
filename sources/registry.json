@@ -2719,5 +2719,54 @@
     "note": "Direct business catalogue retrieval; publication time and physical stock unverified.",
     "status": "primary_read",
     "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-MKT-20261218-01",
+    "url": "https://server-box.ru/product/nvidia-rtx-a5000-sb-000528",
+    "note": "Direct business catalogue retrieval; publication time and physical stock unverified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-MKT-20261218-02",
+    "url": "https://g-race.ru/product/huananzhi-h12d-8d-s-bmc-plus-amd-epyc-7452/",
+    "note": "Direct business catalogue retrieval; publication time and physical stock unverified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-MKT-20261218-03",
+    "url": "https://www.regard.ru/product/740924/videokarta-nvidia-geforce-rtx-5060-ti-palit-infinity-3-oc-16gb-ne7506ts19t1-gb2061s",
+    "note": "Direct business catalogue retrieval; publication time and physical stock unverified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-MKT-20261218-04",
+    "url": "https://evens-pc.ru/catalog/komplektuyushhie-dlya-pk/komplektuyushhie-bu/bu-videokartyi/bu-videokarta-geforce-rtx-3090-24gb-palit-gamingpro-ned3090s19sb-132ba",
+    "note": "Direct business catalogue retrieval; publication time and physical stock unverified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-MKT-20261218-05",
+    "url": "https://www.kns.ru/product/ssd-disk-kingston-kc3000-1tb-skc3000s-1024g/",
+    "note": "Direct business catalogue retrieval; publication time and physical stock unverified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-MKT-20261218-06",
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/protsessory/protsessor-amd-epyc-7f52/",
+    "note": "Direct business catalogue retrieval; publication time and physical stock unverified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-MKT-20261218-SB-XLSX",
+    "url": "https://server-box.ru/prays-list/download?category=videokarty",
+    "note": "Direct supplier GPU workbook on 18 Dec, corroborating SB-000528 only; not an independent offer or raw workbook redistribution.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
   }
 ]

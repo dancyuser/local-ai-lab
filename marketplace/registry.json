@@ -9351,5 +9351,202 @@
     "received_at": "2026-12-15T18:37:13+00:00",
     "source_publication_at": null,
     "http_last_modified_at": null
+  },
+  {
+    "id": "MKT-20261218-01",
+    "price_rub": 218600,
+    "hardware_ids": [
+      "H18"
+    ],
+    "decision": "verify",
+    "notes": "Single-unit RUB catalogue asking price including VAT, unchanged versus the separate 17 Dec card check; 3–5 week import preorder, not Russian stock. The same supplier's workbook corroborates the title and price, not an independent offer. The dedicated P/N cell is blank.",
+    "observed": "2026-12-18",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "СерверБокс",
+    "product": "NVIDIA RTX A5000 24GB 900-5G132-2200-000 (SB-000528)",
+    "category": "gpu",
+    "availability": "preorder",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://server-box.ru/product/nvidia-rtx-a5000-sb-000528",
+    "budget_eligible": false,
+    "condition": "unknown",
+    "city": "unverified",
+    "source_ids": [
+      "S-MKT-20261218-01",
+      "S-MKT-20261218-SB-XLSX"
+    ],
+    "target_id": "a5000",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue",
+    "evidence_capture": "direct_catalogue_http",
+    "requested_at": "2026-12-18T07:58:52+00:00",
+    "received_at": "2026-12-18T07:58:56+00:00",
+    "source_publication_at": null,
+    "http_last_modified_at": null
+  },
+  {
+    "price_rub": 93101,
+    "hardware_ids": [
+      "H32"
+    ],
+    "decision": "verify",
+    "notes": "Cashless bundle ask incl. VAT 5%; cash ask 82,100 RUB incl. VAT 5%. China preorder 21–28 days. Board revision unknown, RAM not included; no exact SP3-kit or board-only target credit.",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "G.Race",
+    "product": "SKU 14001 Huananzhi H12D-8D with BMC + AMD EPYC 7452 (1 CPU, no RAM)",
+    "category": "bundle",
+    "availability": "preorder",
+    "url": "https://g-race.ru/product/huananzhi-h12d-8d-s-bmc-plus-amd-epyc-7452/",
+    "condition": "unknown",
+    "city": "unverified",
+    "target_id": null,
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue",
+    "id": "MKT-20261218-02",
+    "source_ids": [
+      "S-MKT-20261218-02"
+    ],
+    "observed": "2026-12-18",
+    "evidence_capture": "direct_catalogue_http",
+    "budget_eligible": false,
+    "requested_at": "2026-12-18T07:58:52+00:00",
+    "received_at": "2026-12-18T07:58:57+00:00",
+    "source_publication_at": null,
+    "http_last_modified_at": null,
+    "source_snapshot_age_days_approx": 0
+  },
+  {
+    "id": "MKT-20261218-03",
+    "price_rub": 123990,
+    "hardware_ids": [
+      "H02"
+    ],
+    "decision": "verify",
+    "notes": "Same displayed asking price and availability claim on a new direct no-store response; no completed sale or physical stock verification.",
+    "observed": "2026-12-18",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "Regard",
+    "product": "Palit RTX 5060 Ti Infinity 3 OC 16GB NE7506TS19T1-GB2061S",
+    "category": "gpu",
+    "availability": "listed_in_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://www.regard.ru/product/740924/videokarta-nvidia-geforce-rtx-5060-ti-palit-infinity-3-oc-16gb-ne7506ts19t1-gb2061s",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261218-03"
+    ],
+    "target_id": "5060ti-16",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue",
+    "compares_to": "MKT-20261215B-23",
+    "comparison_status": "same_displayed_price_and_stock",
+    "evidence_capture": "direct_catalogue_http",
+    "requested_at": "2026-12-18T07:58:52+00:00",
+    "received_at": "2026-12-18T07:58:57+00:00",
+    "source_publication_at": null,
+    "http_last_modified_at": null
+  },
+  {
+    "id": "MKT-20261218-04",
+    "price_rub": 139000,
+    "hardware_ids": [
+      "H01"
+    ],
+    "decision": "verify",
+    "notes": "Same price display and still unavailable; not a current purchasable offer. Related-product prices ignored.",
+    "observed": "2026-12-18",
+    "source_type": "used_dealer_web_snapshot",
+    "retailer": "EVENS-PC",
+    "product": "Palit RTX 3090 GamingPro OC 24GB NED3090S19SB-132BA",
+    "category": "gpu",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://evens-pc.ru/catalog/komplektuyushhie-dlya-pk/komplektuyushhie-bu/bu-videokartyi/bu-videokarta-geforce-rtx-3090-24gb-palit-gamingpro-ned3090s19sb-132ba",
+    "budget_eligible": false,
+    "condition": "used",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261218-04"
+    ],
+    "target_id": "3090-24",
+    "observation_type": "published_asking",
+    "market": "RU commercial catalogue",
+    "compares_to": "MKT-20261215B-24",
+    "comparison_status": "same_displayed_price_and_stock",
+    "evidence_capture": "direct_catalogue_http",
+    "requested_at": "2026-12-18T07:58:52+00:00",
+    "received_at": "2026-12-18T07:58:56+00:00",
+    "source_publication_at": null,
+    "http_last_modified_at": null
+  },
+  {
+    "id": "MKT-20261218-05",
+    "price_rub": null,
+    "hardware_ids": [
+      "H157"
+    ],
+    "decision": "verify",
+    "notes": "Still out of stock. The visible regular display is 37,467 RUB; club and crossed-out amounts excluded. Neither this nor the earlier unavailable display supplies an actionable price delta.",
+    "observed": "2026-12-18",
+    "source_type": "retailer_web_snapshot",
+    "retailer": "KNS",
+    "product": "Kingston KC3000 1TB SKC3000S/1024G",
+    "category": "ssd",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 0,
+    "url": "https://www.kns.ru/product/ssd-disk-kingston-kc3000-1tb-skc3000s-1024g/",
+    "budget_eligible": false,
+    "condition": "new_retail_catalog",
+    "city": "Moscow",
+    "source_ids": [
+      "S-MKT-20261218-05"
+    ],
+    "target_id": "kc3000-1",
+    "observation_type": "availability_only",
+    "market": "RU commercial catalogue",
+    "compares_to": "MKT-20261215B-22",
+    "comparison_status": "still_out_of_stock",
+    "last_displayed_price_rub": 37467,
+    "evidence_capture": "direct_catalogue_http",
+    "requested_at": "2026-12-18T07:58:52+00:00",
+    "received_at": "2026-12-18T07:58:57+00:00",
+    "source_publication_at": null,
+    "http_last_modified_at": null
+  },
+  {
+    "id": "MKT-20261218-06",
+    "price_rub": null,
+    "hardware_ids": [
+      "H47"
+    ],
+    "decision": "verify",
+    "notes": "Recent direct representation shows zero for exact EPYC 7F52 in Saint Petersburg and Moscow, versus earlier indexed Saint Petersburg stock claim. 28,980 RUB incl. VAT 22% still displayed; not a purchasable-price change or evidence of a sale. Three-unit stock on this page belongs to related products.",
+    "observed": "2026-12-18",
+    "source_type": "server_vendor_web_snapshot",
+    "retailer": "ServerFlow",
+    "product": "AMD EPYC 7F52 100-000000140",
+    "category": "cpu",
+    "availability": "out_of_stock",
+    "source_snapshot_age_days_approx": 1,
+    "url": "https://serverflow.ru/catalog/komplektuyushchie/protsessory/protsessor-amd-epyc-7f52/",
+    "budget_eligible": false,
+    "condition": "used",
+    "city": "Saint Petersburg",
+    "source_ids": [
+      "S-MKT-20261218-06"
+    ],
+    "target_id": "7f52",
+    "observation_type": "availability_only",
+    "market": "RU commercial catalogue",
+    "compares_to": "MKT-20261215-16",
+    "comparison_status": "stock_changed_vs_index",
+    "last_displayed_price_rub": 28980,
+    "evidence_capture": "direct_catalogue_http",
+    "requested_at": "2026-12-18T07:58:52+00:00",
+    "received_at": "2026-12-18T07:58:56+00:00",
+    "source_publication_at": null,
+    "http_last_modified_at": "2026-12-17T18:26:50+00:00"
   }
 ]
