@@ -2454,5 +2454,68 @@
     "note": "NVIDIA-original code MIT, patches and weights have separate terms. PyTorch visualization not production speed; sampled same-seed outputs may differ.",
     "status": "primary_read",
     "reviewed": "2026-12-15"
+  },
+  {
+    "id": "S-RT-20261218-01",
+    "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.32",
+    "note": "Engine 0.1.81, Q8 PLE and MTP. 16K actual input, 128K configured. RTX 3090 Q3_K_XXS prerelease vs Q4_K_S; 36-probe quality proxy.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-02",
+    "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.34",
+    "note": "Qwen4 engine 0.1.84. Retest required before carrying forward older results.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-03",
+    "url": "https://github.com/Niko1221/Strata/issues/9993",
+    "note": "Single mixed GPU Linux report, engine 0.1.83. Q4_K_S prefill fault around 13K, Q4_K_XL control.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-04",
+    "url": "https://github.com/satellitedown/qwengine",
+    "note": "Mutable README 2.1. 3090 greedy coding turns at 64K configured; separate 256K capacity claim.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-05",
+    "url": "https://github.com/fashffffffff/flact",
+    "note": "Mutable README. RTX 4060 Laptop 45W, AVX-VNNI; separate warm, reuse and 118K retrieval results.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-06",
+    "url": "https://huggingface.co/spiritbuun/Qwen4-35B-A3B-EXL3-KFC-3.25bpw",
+    "note": "Model buffers and host PLE accounting. No full-context fit established from buffer sizes.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-07",
+    "url": "https://arxiv.org/abs/2612.17084",
+    "note": "SGF abstract. Gemma 4 E2B resident state and disk recall; separate from dense KV and end-to-end system memory.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-08",
+    "url": "https://arxiv.org/abs/2612.26162",
+    "note": "Ocyroe abstract. Qwen3 4/8/14B speculative decoding. No Qwen4 Ampere transfer.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-RT-20261218-09",
+    "url": "https://github.com/Niko1221/Strata/blob/main/docs/COMMUNITY_BENCHMARKS.md",
+    "note": "Mutable benchmark index. Dec 4 RTX 3090 / 7700X 262144 configured, 4K and 16K prefill, speed only.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
   }
 ]
