@@ -54,7 +54,8 @@ def fit(train):
     inputs=[r["text"] for r in train]
     matrix=vector.fit_transform(inputs)
     classifier=LogisticRegression(class_weight="balanced",max_iter=240,C=4)
-    classifier.fit(matrix,[r["label"] for r in train])
+    classifier.fit(matrix,[r["label"] for r in train],
+                   sample_weight=[r.get("weight",1) for r in train])
     if len(classifier.classes_)<3:
         raise ValueError("Too few offer classes")
     model=dict(classes=classifier.classes_.tolist(),vocabulary={k:int(v) for k,v in vector.vocabulary_.items()},

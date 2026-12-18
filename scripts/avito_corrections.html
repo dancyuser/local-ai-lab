@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Авито · Проверка типов объявлений</title>
+<style>
+body{background:#f5f6fa;color:#162944;max-width:1100px;margin:32px auto;padding:0 16px;font:16px/1.5 system-ui}
+section,article,header{padding:18px 24px;background:white;border-radius:12px;margin:12px 0}
+h1,h3,p{margin:5px 0}small{color:#486381}select,button,input{padding:9px;margin:4px;border:1px solid #b6c7d2;border-radius:6px;font:inherit;max-width:100%}
+button{background:#125357;color:white;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}article.changed{border-left:5px solid #108674}
+</style>
+<h1>Проверка типов объявлений</h1>
+<section id="stats"></section>
+<header><input id="search" placeholder="ID или текст"><select id="filter"></select><select id="mode"><option value="">Все записи</option><option value="editable">Для исправления</option><option value="held">Контрольные</option><option value="changed">Мои изменения</option></select>
+<button id="download">Скачать исправления</button><p id="info"></p>
+<button id="prev">Назад</button><button id="next">Далее</button>
+<small>Перед закрытием сохраните изменения в файл. Контрольные карточки защищены от обучения.</small></header>
+<main></main>
+<script>
+const data=__DATA__,names=data.names,changes=new Map(),el=id=>document.getElementById(id)
+function add(node,tag,text){const c=document.createElement(tag);c.textContent=text;node.append(c);return c}
+function options(node){for(const [id,name] of Object.entries(names))node.add(new Option(name,id))}
+el('filter').add(new Option('Все классы',''));options(el('filter'));el('filter').value='unclear'
+for(const [id,name] of Object.entries({fresh:'Новые описания',unseen:'Из них новые ID',expanded:'Из них ранее видели в выдаче',original:'Прежний контроль'})){
+ const s=data.stats[id];add(el('stats'),'p',name+' · верно до и после обучения '+s.old+' → '+s.new+' из '+s.total)
+}
+add(el('stats'),'small','Карточек в разборе '+data.rows.length+' · обучающих примеров во всей базе '+data.train+' · '+ data.at)
+let page=0
+function render(){
+ const q=el('search').value.toLowerCase(),k=el('filter').value,m=el('mode').value
+ const rows=data.rows.filter(r=>(!k||k===r.label)&&(!m||(m==='changed'?changes.has(r.id):r.locked===(m==='held')))&&(r.id+' '+r.title+' '+r.body).toLowerCase().includes(q))
+ const main=document.querySelector('main');main.replaceChildren()
+ page=Math.max(0,Math.min(page,Math.ceil(rows.length/25)-1))
+ el('info').textContent='Найдено '+rows.length+' · страница '+(page+1)+' · исправлений '+changes.size
+ for(const r of rows.slice(page*25,page*25+25)){
+  const a=add(main,'article','');if(changes.has(r.id))a.className='changed'
+  add(a,'small',r.id+' · '+(r.full?'Описание':'Только выдача')+' · '+r.reason+(r.trained?' · в обучении':''))
+  add(a,'h3',r.title)
+  const s=add(a,'select','');options(s);s.value=changes.get(r.id)?.label||r.label;s.disabled=r.locked
+  s.onchange=()=>{if(s.value===r.label)changes.delete(r.id);else changes.set(r.id,{id:r.id,hash:r.hash,label:s.value});render()}
+  add(a,'small','Модель с правилами — '+names[r.prediction])
+  const d=add(a,'details','');add(d,'summary','Показать текст');add(d,'pre',r.body||'Описание ещё не получено')
+ }
+}
+for(const id of ['search','filter','mode'])el(id).oninput=()=>{page=0;render()}
+el('prev').onclick=()=>{page--;render()};el('next').onclick=()=>{page++;render()}
+el('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify([...changes.values()])],{type:'application/json'}));a.download='offer-feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+render()
+</script>
