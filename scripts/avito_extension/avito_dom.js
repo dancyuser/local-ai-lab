@@ -7,6 +7,17 @@ globalThis.readAvito = detail => {
     }
     return null
   }
+  function preview(root) {
+    const primary = get(root,'[data-marker="item-description"]|[data-marker*="description" i]|[itemprop="description"]|[class*="description" i]')
+    if (primary) return primary.slice(0,1500)
+    // Never infer descriptions from a seller, neighboring cards or the entire listing.
+    const candidates = Array.from(root.querySelectorAll("p, [data-marker*=snippet i], [class*=snippet i]"))
+      .filter(el=>el.getClientRects().length && !el.closest('a,button,[data-marker*="seller" i],[data-marker*="price" i],footer'))
+      .map(el=>el.innerText?.trim() || "")
+      .filter(s=>s.length>=40 && !/отзыв|доставка от|на авито с/i.test(s))
+      .sort((a,b)=>b.length-a.length)
+    return candidates[0]?.slice(0,1500) || null
+  }
   const outside = el => el.closest('[data-marker*="description" i],[itemprop="description"],footer,header,[data-marker*="recommend" i]') ||
     (detail && el.closest('[data-marker="item"]'))
   const visible = el => el.getClientRects().length && !outside(el)
@@ -79,6 +90,6 @@ globalThis.readAvito = detail => {
     price: get(root,'[itemprop="price"]|[data-marker="item-price"]'),
     location: get(root,'[data-marker="item-address"]|[data-marker="item-location"]|[class*="geo-root"]'),
     published: get(root,'[data-marker="item-date"]|[data-marker="item-date-text"]'),
-    excerpt: get(root,'[data-marker="item-description"]|[data-marker*="description" i]|[itemprop="description"]|[class*="description" i]')?.slice(0,1500) || null
+    excerpt: preview(root)
   }))
 }

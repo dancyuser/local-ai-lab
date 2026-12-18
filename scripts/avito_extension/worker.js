@@ -257,11 +257,14 @@ async function read({url, detail}, port) {
 }
 
 async function loadRequest(request,port) {
-  async function one(url) {
+  async function one(url,index) {
     const started=Date.now()
     try {
       const reply=await read({url,detail:request.detail},port)
-      return {...reply,elapsed:Date.now()-started}
+      const result={...reply,elapsed:Date.now()-started}
+      if (request.streamDetails && request.detail && request.pairedUrl && reply.data && !reply.error && !reply.blocked)
+        port.postMessage({part:index,reply:result})
+      return result
     } catch (error) {return {error:String(error)}}
   }
   if (!request.pairedUrl) return one(request.url)
@@ -272,8 +275,14 @@ async function loadRequest(request,port) {
   return {pair,elapsed:Date.now()-started}
 }
 
+let wakePending=0
 function start() {
   if (active) return
+  if (globalThis.navigator?.onLine===false) {
+    chrome.alarms.create("online-retry",{delayInMinutes:1})
+    return
+  }
+  wakePending=0
   continuation.clear()
   active = true
   label("…","Сбор объявлений")
@@ -288,6 +297,8 @@ function start() {
       label(({ok:"OK",blocked:"IP",partial:"±"})[request.status] || "ERR",
             "Срез №"+request.run+" · "+request.status+" · Нажмите для запуска")
       port.disconnect()
+      if (wakePending && Date.now()-wakePending<180000 && request.status==="partial")
+        chrome.alarms.create("online-retry",{delayInMinutes:1})
       return
     }
     let reply
@@ -307,10 +318,18 @@ function start() {
   })
 }
 async function schedule() {
+  if (!await chrome.alarms.get("resume-check"))
+    await chrome.alarms.create("resume-check",{periodInMinutes:1})
   if (!await chrome.alarms.get("hourly"))
     await chrome.alarms.create("hourly",{periodInMinutes:60})
 }
 chrome.runtime.onInstalled.addListener(async () => {await schedule(); start()})
 chrome.runtime.onStartup.addListener(async () => {await schedule(); start()})
-chrome.alarms.onAlarm.addListener(a => {if(a.name==="hourly") start()})
+chrome.alarms.onAlarm.addListener(a => {
+  if (a.name==="hourly" || a.name==="online-retry") start()
+  if (a.name==="resume-check" && Date.now()-a.scheduledTime>90000) {
+    if (active) wakePending=Date.now()
+    else start()
+  }
+})
 chrome.action.onClicked.addListener(start)

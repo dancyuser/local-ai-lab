@@ -82,7 +82,7 @@ class Extension:
         if self.stable_pacing:
             self.start_anchor=time.monotonic()
         self.started_at=time.time()
-        send(dict(url=first,detail=detail,pairedUrl=second,extraUrls=list(extra),progress=self.progress))
+        send(dict(url=first,detail=detail,pairedUrl=second,extraUrls=list(extra),streamDetails=bool(detail and getattr(self,"on_part",None)),progress=self.progress))
         reply=self.wait_reply(first,detail)
         self.last=time.monotonic()
         if "pair" not in reply:
@@ -110,7 +110,13 @@ class Extension:
 
     def wait_reply(self,url,detail):
         reply=receive()
-        while reply.get("manual"):
+        while reply.get("manual") or "part" in reply:
+            if "part" in reply:
+                if not detail or not getattr(self,"on_part",None):
+                    raise ValueError("Unexpected partial reply")
+                self.on_part(reply["part"],reply["reply"])
+                reply=receive()
+                continue
             self.fast_details=False
             self.detail_start=None
             notify_manual()
@@ -121,7 +127,7 @@ class Extension:
         return reply
 
     def read(self, url, detail=False):
-        from avito_hourly import trusted, canonical, metrics
+        from avito_hourly import trusted
         trusted(url)
         if url not in self.cached and self.last is not None:
             anchor=self.start_anchor if self.stable_pacing and self.start_anchor is not None else self.last
@@ -160,14 +166,10 @@ class Extension:
         if reply.get("error"):
             raise ValueError(str(reply["error"])[:160])
         self.collector_window=reply.get("collectorWindow")
+        if detail:
+            return completed_detail(url,reply)
         final = trusted(reply["url"])
         data = reply["data"]
-        if detail:
-            if canonical(final._replace(query="", fragment="").geturl().rstrip("/")) != canonical(url):
-                raise ValueError("listing redirected")
-            if not (data.get("description") or data.get("attributes")):
-                raise ValueError("missing description and specifications")
-            return metrics(data)
         self.via=reply.get("via","legacy")
         self.next_page = reply.get("nextPage")
         self.next_href = reply.get("nextHref")
@@ -180,3 +182,14 @@ class Extension:
         if not data and not reply.get("empty"):
             raise ValueError("unknown search layout")
         return data
+
+
+def completed_detail(url,reply):
+    from avito_hourly import trusted,canonical,metrics
+    final=trusted(reply["url"])
+    data=reply["data"]
+    if canonical(final._replace(query="", fragment="").geturl().rstrip("/")) != canonical(url):
+        raise ValueError("listing redirected")
+    if not (data.get("description") or data.get("attributes")):
+        raise ValueError("missing description and specifications")
+    return metrics(data)

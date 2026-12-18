@@ -46,6 +46,26 @@ async function test(pages, expected) {
   assert.equal(pages.length,0)
 }
 ;(async()=>{
+  let alarm,starts=0
+  const wake=vm.createContext({chrome:{runtime:{onInstalled:event,onStartup:event},
+    alarms:{onAlarm:{addListener:f=>alarm=f}},action:{onClicked:event}},importScripts:noop})
+  vm.runInContext(src,wake)
+  wake.start=()=>starts++
+  alarm({name:"resume-check",scheduledTime:Date.now()})
+  assert.equal(starts,0)
+  alarm({name:"resume-check",scheduledTime:Date.now()-120000})
+  assert.equal(starts,1)
+  const messages=[]
+  let release
+  wake.read=({url})=>url==="slow"?new Promise(resolve=>release=resolve):Promise.resolve({data:{description:"ready"}})
+  const batch=wake.loadRequest({url:"slow",pairedUrl:"fast",detail:true,streamDetails:true},
+      {postMessage:msg=>messages.push(msg)})
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(messages.length,1)
+  assert.equal(messages[0].part,1)
+  release({blocked:true})
+  assert.equal((await batch).pair[0].blocked,true)
+  assert.equal(messages.length,1)
   const restriction = "Страница не загрузилась из-за проблем с IP"
   const plain = makePage(restriction)
   const challenge = makePage(restriction,true)
@@ -144,5 +164,13 @@ async function test(pages, expected) {
   assert.equal(ctx.readAvito(true).delivery,false)
   review.closest=()=>({})
   assert.equal(ctx.readAvito(true).reviews,null)
+  const description=el("Серверная память DDR4 32 GB, две планки по 16 GB с проверкой")
+  const seller=el("Магазин комплектующих и оборудования для рабочих станций и серверов")
+  seller.closest=()=>({})
+  const root={querySelector:()=>null,querySelectorAll:sel=>sel.includes("snippet")?[seller,description]:[]}
+  ctx.document={querySelectorAll:()=>[root]}
+  assert.equal(ctx.readAvito(false)[0].excerpt,description.innerText)
+  description.innerText="Мало текста"
+  assert.equal(ctx.readAvito(false)[0].excerpt,null)
   console.log("Offline extension tests passed: restrictions, pagination, seller and shipping")
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -479,6 +479,18 @@ setInterval(()=>{
 </script></html>""")
 
 
+def hourly_progress(db):
+    """Wall-clock rates include pauses, search traffic and manual checks."""
+    boundary=int(time.time())-3600
+    previous=db.execute("SELECT backlog FROM flow_events WHERE unixepoch(at)<=? ORDER BY rowid DESC LIMIT 1",
+                        (boundary,)).fetchone()
+    last=db.execute("SELECT backlog FROM flow_events ORDER BY rowid DESC LIMIT 1").fetchone()
+    saved,errors,pages=db.execute("""SELECT count(DISTINCT CASE WHEN kind='detail' AND result='saved' THEN task END),
+        count(CASE WHEN kind='detail' AND result='error' THEN 1 END),
+        count(CASE WHEN kind='page' THEN 1 END) FROM flow_events WHERE unixepoch(at)>?""",(boundary,)).fetchone()
+    return dict(saved=saved,errors=errors,pages=pages,net=previous[0]-last[0] if previous and last else None)
+
+
 def status(db,run,write):
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='qualified'").fetchone():
         return
@@ -516,6 +528,10 @@ def status(db,run,write):
               saved=dict(counts),deferred=unscoped(db),waiting=waiting,finished=finished,covered=reached,walks=walks,pages=events)
     pacing=log.get("_pacing",{})
     data["pacing"]=pacing
+    if log.get("_background_reports"):
+        data["queue_modes"]=log.get("_queue_modes",{})
+        data["streamed"]=log.get("_streamed",0)
+        data["last_hour"]=hourly_progress(db)
     history="".join(f"<li>{escape(e['at'])} · {e['width']} × {e['interval']} с · {escape(e['reason'])}</li>"
                     for e in reversed(pacing.get("changes",[])))
     write("flow.json",a.dump(data))

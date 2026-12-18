@@ -104,7 +104,12 @@ def enqueue(db,run,raw,groups,source,stamp):
     lid = item["id"]
     prev = db.execute("SELECT * FROM inbox WHERE id=?",(lid,)).fetchone()
     old = json.loads(prev["raw"]) if prev else {}
-    same = all(raw.get(k)==old.get(k) for k in ("price","title"))
+    same = all(str(raw.get(k))==str(old.get(k)) for k in ("price","title"))
+    if same and old.get("excerpt"):
+        if not raw.get("excerpt"):
+            raw=dict(raw,excerpt=old["excerpt"])
+        elif " ".join(raw["excerpt"].split()) != " ".join(old["excerpt"].split()):
+            same=False
     if prev and same and prev["at"][:10]==stamp[:10] and raw.get("delivery") is None and old.get("delivery") is not None:
         raw = dict(raw,delivery=old["delivery"],delivery_source=old.get("delivery_source"))
         item.update(delivery=raw["delivery"],delivery_source=raw.get("delivery_source"))
@@ -124,7 +129,7 @@ def enqueue(db,run,raw,groups,source,stamp):
         remember(db,run,item,stamp)
 
 
-def visit(db,run,groups,job,browser,info):
+def visit(db,run,groups,job,browser,info,partial=None):
     raw = json.loads(job["raw"])
     lid = job["id"]
     if raw.get("delivery") is None and db.execute(
@@ -132,7 +137,11 @@ def visit(db,run,groups,job,browser,info):
         raw.update(delivery=True,delivery_source="d=1")
     info["attempted"]+=1
     try:
-        detail = browser.read(raw["url"],True)
+        if partial is None:
+            detail = browser.read(raw["url"],True)
+        else:
+            from avito_native import completed_detail
+            detail=completed_detail(raw["url"],partial)
     except ValueError as exc:
         info["errors"][lid]=str(exc)
         if job["failed"]:
@@ -358,15 +367,15 @@ def adapt_details(cfg,log,timing=None,manual=False):
     return width,interval
 
 
-def detail_jobs(db,run,listing,browser,log,cfg):
+def detail_jobs(db,run,listing,browser,log,cfg,planned=None,on_result=None):
     width,interval=adapt_details(cfg,log)
     if cfg.get("adaptive_details") and width==1:
         browser.delay=max(browser.delay,interval)
     if not getattr(browser,"fast_details",False) or browser.pending:
         return [listing]
     from avito_flow import pick,queue_mode
-    jobs=[listing]
-    while len(jobs)<width:
+    jobs=planned[:width] if planned else [listing]
+    while not planned and len(jobs)<width:
         mode=queue_mode(log.get("_queue_position",0)+len(jobs)) if cfg.get("fresh_price_first") else "backlog"
         job=pick(db,run,jobs,mode=mode)
         if job is None:
@@ -375,7 +384,16 @@ def detail_jobs(db,run,listing,browser,log,cfg):
     if len(jobs)==1:
         return jobs
     urls=[json.loads(x["raw"])["url"] for x in jobs]
-    timing=browser.pair(urls[0],urls[1],detail=True,extra=urls[2:],interval=interval)
+    def receive_part(index,reply):
+        if type(index) is not int or not 0<=index<len(jobs):
+            raise ValueError("Invalid detail index")
+        if reply.get("data") and not reply.get("blocked") and not reply.get("error"):
+            on_result(jobs[index],reply)
+    browser.on_part=receive_part if on_result else None
+    try:
+        timing=browser.pair(urls[0],urls[1],detail=True,extra=urls[2:],interval=interval)
+    finally:
+        browser.on_part=None
     if timing is None:
         return [listing]
     adapt_details(cfg,log,timing,bool(browser.pending))
@@ -413,7 +431,12 @@ def resume_pacing(db,run,cfg,log):
 
 
 def collect(db,run,cfg,browser,log,seconds=3300):
-    import avito_daily
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return _collect(db,run,cfg,browser,log,seconds,pool)
+
+
+def _collect(db,run,cfg,browser,log,seconds,pool):
     import avito_flow as flow
     from avito_audit import save
     setup(db)
@@ -442,6 +465,13 @@ def collect(db,run,cfg,browser,log,seconds=3300):
     if cfg.get("adaptive_details") and events and "_pacing" not in log:
         adapt_details(cfg,log,dict(blocked=True),events[-1].get("manual",False))
     gpu=[g["id"] for g in groups if g.get("category")=="gpu"] if cfg.get("gpu_first") else []
+    reports=None
+    future=None
+    next_report=0
+    log["_background_reports"]=bool(cfg.get("background_reports") and live_settings)
+    if log["_background_reports"]:
+        from avito_reports import render
+        reports=pool
     while time.monotonic()<deadline:
         if cfg.get("adaptive_details") and hasattr(browser,"delay"):
             limit,interval=adapt_details(cfg,log,dict(blocked=True) if browser.pending else None,
@@ -460,7 +490,13 @@ def collect(db,run,cfg,browser,log,seconds=3300):
                         (getattr(browser,"fast_details",False) and detail_limits(cfg)[0]>1
                          or log.get("_detail_turn",0)%3==0))
         mode=flow.queue_mode(log.get("_queue_position",0)) if cfg.get("fresh_price_first") else "backlog"
-        listing=flow.pick(db,run,gpu_first=prefer_gpu,mode=mode)
+        planned=None
+        if cfg.get("weighted_queue"):
+            from avito_queue import schedule
+            planned=schedule(db,run,log.get("_queue_position",0),adapt_details(cfg,log)[0])
+            listing=planned[0] if planned else None
+        else:
+            listing=flow.pick(db,run,gpu_first=prefer_gpu,mode=mode)
         if not (head or deep or listing or extra):
             break
         # Protect the first page of every region. Pace only additional pages.
@@ -488,25 +524,40 @@ def collect(db,run,cfg,browser,log,seconds=3300):
                     settings=json.loads((a.HOME/"config.json").read_text(encoding="utf-8-sig"))
                 except (OSError,ValueError):
                     settings={"detail_parallelism":1}
-            jobs=detail_jobs(db,run,listing,browser,log,settings)
+            done=set()
             log["_detail_turn"]=log.get("_detail_turn",0)+1
-            for job in jobs:
+            def store_job(job,partial=None):
+                if job["id"] in done:
+                    return
                 with db:
                     prev=info["saved"]
-                    visit(db,run,groups,job,browser,info)
-                    if len(jobs)==1 and log.get("_pacing",{}).get("level")==3 and not browser.pending:
+                    visit(db,run,groups,job,browser,info,partial)
+                    if partial is None and len(jobs)==1 and log.get("_pacing",{}).get("level")==3 and not browser.pending:
                         width,_=adapt_details(settings,log,dict(blocked=False,saved=info["saved"]>prev))
                         if width>1:
                             browser.fast_details=True
-                    if settings.get("fresh_price_first"):
+                    if settings.get("fresh_price_first") or planned:
                         pos=log.get("_queue_position",0)
-                        mode=flow.queue_mode(pos)
+                        mode=job["slot"] if planned else flow.queue_mode(pos)
                         log["_queue_position"]=pos+1
                         counts=log.setdefault("_queue_modes",{})
                         counts[mode]=counts.get(mode,0)+1
                     flow.mark_turn(db,job)
                     flow.record(db,run,"detail",job["category"],job["id"],
                                 "saved" if info["saved"]>prev else "error")
+                    if partial is not None:
+                        log["_streamed"]=log.get("_streamed",0)+1
+                        db.execute("UPDATE scans SET coverage=? WHERE run=?",(a.dump(log),run))
+                    done.add(job["id"])
+            jobs=detail_jobs(db,run,listing,browser,log,settings,planned,store_job)
+            if jobs and all(job["id"] in done for job in jobs) and browser.pending.get("manual"):
+                browser.pending={}
+                browser.event(None)
+            for job in jobs:
+                if job["id"] in done:
+                    browser.cached.pop(json.loads(job["raw"])["url"],None)
+                else:
+                    store_job(job)
         if getattr(browser,"collector_window",None) is not None:
             window=log.setdefault("_window",{})
             window.update(id=browser.collector_window,at=a.now(),count=window.get("count",0)+1)
@@ -517,8 +568,15 @@ def collect(db,run,cfg,browser,log,seconds=3300):
             db.execute("UPDATE scans SET coverage=?,status='running' WHERE run=?",(a.dump(log),run))
         if db.execute("PRAGMA database_list").fetchone()[2]:
             try:
-                flow.status(db,run,a.write)
-                if tick==1 or tick%15==0:
+                if reports:
+                    if future is None or (future.done() and time.monotonic()>=next_report):
+                        if future is not None and future.exception():
+                            log["_report"]={"error":str(future.exception())[:300]}
+                        future=reports.submit(render,run,groups,cfg)
+                        next_report=time.monotonic()+90
+                else:
+                    flow.status(db,run,a.write)
+                if not reports and (tick==1 or tick%15==0):
                     if cfg.get("cycle_audit_since"):
                         import avito_cycle_audit
                         avito_cycle_audit.refresh(a.HOME,groups,cfg["cycle_audit_since"],a.write)
@@ -528,6 +586,9 @@ def collect(db,run,cfg,browser,log,seconds=3300):
                     dashboard(db,run,items,a.write)
             except (ImportError,OSError,ValueError,KeyError) as exc:
                 log["_report"]={"error":str(exc)[:300]}
+    if reports:
+        if future is not None and future.exception():
+            log["_report"]={"error":str(future.exception())[:300]}
     if db.execute("PRAGMA database_list").fetchone()[2]:
         try:
             flow.regions(db,a.write)

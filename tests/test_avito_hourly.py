@@ -208,6 +208,105 @@ class Hourly(unittest.TestCase):
         self.assertEqual(log["_details"]["pending"],0)
         self.assertEqual(self.db.execute("select count(distinct id) from details").fetchone()[0],2)
 
+    def test_partial_detail_committed_while_other_tab_busy(self):
+        import avito_native as native
+        import avito_stream as stream
+        self.cfg.update(stream=True,detail_parallelism=2,weighted_queue=True)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        replies=[]
+        requests=[]
+        def respond(msg):
+            requests.append(msg)
+            if not msg["detail"]:
+                raw=Source().read(msg["url"])[0]
+                second=dict(raw,url=raw["url"].replace("123456","234567"))
+                replies.append(dict(pair=[dict(url=url,data=[raw,second],nextPage=False)
+                            for url in (msg["url"],msg["pairedUrl"])],elapsed=5000))
+            elif "pairedUrl" in msg:
+                self.assertNotEqual(msg["url"],msg["pairedUrl"])
+                self.assertTrue(msg["streamDetails"])
+                reply=dict(url=msg["pairedUrl"],data=dict(description="second",reviews=12,rating=5))
+                replies.extend([dict(part=1,reply=reply)]*2)
+                replies.append(dict(pair=[dict(blocked=True),dict(url=msg["pairedUrl"],
+                    data=dict(description="second",reviews=12,rating=5))],elapsed=4300))
+            else:
+                self.assertEqual(msg["url"],requests[1]["url"])
+                self.assertEqual(self.db.execute("select count(*) from details").fetchone()[0],1)
+                replies.append(dict(url=msg["url"],data=dict(description="first",reviews=20,rating=5)))
+        def receive():
+            if replies[0].get("elapsed")==4300:
+                self.assertFalse(self.db.in_transaction)
+                self.assertEqual(self.db.execute("SELECT count(*) FROM details").fetchone()[0],1)
+            return replies.pop(0)
+        log={}
+        events=[]
+        browser=native.Extension(10,events.append)
+        with patch.object(native,"send",side_effect=respond),patch.object(
+                native,"receive",side_effect=receive),patch.object(native.time,"sleep"):
+            stream.collect(self.db,1,self.cfg,browser,log,seconds=3)
+        self.assertEqual(log["_streamed"],1)
+        self.assertFalse(browser.fast_details)
+        self.assertFalse(browser.cached)
+        self.assertEqual(len(requests),3)
+        self.assertEqual(events[0]["seconds"],300)
+        self.assertEqual(log["_speed"]["blocked"],1)
+        self.assertEqual(log["_details"]["saved"],2)
+        self.assertEqual(log["_details"]["pending"],0)
+        self.assertEqual(self.db.execute("select count(distinct id) from details").fetchone()[0],2)
+
+    def test_weighted_queue_and_recheck(self):
+        import avito_stream as stream
+        import avito_flow as flow
+        import avito_queue as queue
+        import time
+        stream.setup(self.db)
+        flow.prepare(self.db,[self.g],1,{})
+        raw=Source().read("")[0]
+        for n in range(8):
+            item=dict(raw,url=raw["url"].replace("123456",str(200000+n)),
+                      title=("Коробка от " if not n else "")+raw["title"],
+                      price=str(100+n*1000),excerpt="Тест   описания")
+            stream.enqueue(self.db,None,item,[self.g],self.g["id"],a.now())
+        jobs=queue.schedule(self.db,1,1,8)
+        self.assertEqual(len({j["id"] for j in jobs}),8)
+        self.assertEqual(jobs[0]["slot"],"price")
+        self.assertEqual(jobs[0]["price"],1100)
+        now=time.time()
+        self.db.execute("UPDATE inbox SET checked=?",(now,))
+        stream.enqueue(self.db,None,dict(item,excerpt="Тест описания"),[self.g],self.g["id"],a.now())
+        self.assertFalse(queue.schedule(self.db,2,0,1))
+        self.db.execute("UPDATE inbox SET checked=?",(now-8*86400,))
+        self.assertEqual(queue.schedule(self.db,2,19,1)[0]["slot"],"refresh")
+        stream.enqueue(self.db,None,dict(item,excerpt="Изменилось"),[self.g],self.g["id"],a.now())
+        self.assertEqual(queue.schedule(self.db,2,0,1)[0]["id"],"200007")
+
+    def test_wall_hour_counts_unique_and_net(self):
+        import avito_flow as flow
+        import avito_stream as stream
+        stream.setup(self.db)
+        flow.prepare(self.db,[self.g],1,{})
+        for stamp,result,pending in [("2000-01-01","saved",10),(a.now(),"saved",8),
+                                        (a.now(),"saved",7),(a.now(),"error",9)]:
+            self.db.execute("INSERT INTO flow_events VALUES(1,?,'detail','gpu','id',?,20,?)",
+                            (stamp,pending,result))
+        self.assertEqual(flow.hourly_progress(self.db),dict(saved=1,errors=1,pages=0,net=1))
+
+    def test_price_groups(self):
+        from avito_queue import price_group
+        self.assertIsNone(price_group("cpu","xeon-other","Xeon 2680v4 и 2650v4"))
+        self.assertEqual(price_group("cpu","xeon-other","Xeon E5-2680 в4"),"2680v4")
+        self.assertNotEqual(price_group("cpu","xeon-other","Xeon E5-2680 v4"),
+                            price_group("cpu","xeon-other","Xeon E5-2680 v3"))
+        self.assertIsNone(price_group("gpu","3060-12","RTX 3060 8GB"))
+        self.assertIsNone(price_group("gpu","3060-12","RTX 3060 и RTX 3090"))
+
+    def test_title_hints_only(self):
+        from avito_preliminary import suggest
+        for title,expected in [("Коробка от RTX 3060","accessory"),("Райзер Tesla V100","accessory"),
+                              ("Материнская плата X99 + Xeon E5","bundle"),("HMA84GR7CJR4N","ram"),
+                              ("RTX 3060 12GB","gpu"),("Что-то","other")]:
+            self.assertEqual(suggest(title),expected,title)
+
     def test_pair_interval_includes_load_and_legacy_fallback(self):
         import avito_native as native
         raw=Source().read("")[0]

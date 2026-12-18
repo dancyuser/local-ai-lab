@@ -603,7 +603,8 @@ def retry_event(db, run, log, state):
     with db:
         db.execute("UPDATE scans SET status=?,coverage=? WHERE run=?",
                    ("manual" if state and state.get("manual") else "waiting" if state else "running", dump(log),run))
-    report(db)
+    if not log.get("_background_reports"):
+        report(db)
 
 
 def main():
