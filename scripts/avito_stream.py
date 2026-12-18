@@ -17,7 +17,7 @@ CATEGORIES = {
     "ram": (ROOT+"/operativnaya_pamyat-ASgBAgICAkTGB~pm7gnYZw","ASgBAgICA0TGB~pm7gnYZ6T~F7K5mwM"),
     "ssd": ("/tovary_dlya_kompyutera/komplektuyushie/zhyostkie_diski/ssd-ASgBAgICA0TGB~pm7gmwZ9LpE7LK6xE",
             "ASgBAgICBETGB~pm7gmwZ9LpE7LK6xGk_heyuZsD"),
-    "bundle": (GENERAL,"ASgBAgICAkTGB~pmpP8XsrmbAw"),
+    "bundle": (GENERAL,"ASgBAgICAkTGB~pmpP4XsrmbAw"),
 }
 
 
@@ -191,7 +191,26 @@ def address(db,cfg,groups,job,deep):
     return g,n,a.search(cfg,g,n)
 
 
-def paired_jobs(db,run,cfg,groups,task,deep,browser,log):
+def audit_head(db,run,revision,peer=None):
+    """Use the latest head. Retry a failed response once after five minutes."""
+    return db.execute("""WITH history AS (
+        SELECT target,rf,max(rowid) AS last_id,sum(run=?) AS tries
+        FROM filter_checks WHERE page=1 AND rowid>=(
+            SELECT min(rowid) FROM filter_checks WHERE json_extract(report,'$.version')=?
+        ) AND coalesce(json_extract(report,'$.version'),?)=?
+        GROUP BY target,rf
+    )
+    SELECT c.* FROM crawl c LEFT JOIN history h USING(target,rf)
+        LEFT JOIN filter_checks f ON f.rowid=h.last_id
+    WHERE (? IS NULL OR (c.target=? AND c.rf=?))
+        AND coalesce(json_extract(f.report,'$.accepted'),0)=0
+        AND (h.last_id IS NULL OR (h.tries<2 AND
+             strftime('%s',f.at)+300<=CAST(strftime('%s','now') AS INTEGER)))
+    ORDER BY h.last_id IS NULL DESC,c.target IN ('x99-kit','sp3-kit') DESC,c.head,c.rowid LIMIT 1""",
+        (run,revision,revision,revision,peer and peer[0],peer and peer[0],peer and peer[1])).fetchone()
+
+
+def paired_jobs(db,run,cfg,groups,task,deep,browser,log,auditing=False):
     if cfg.get("adaptive_details") and log.get("_pacing",{}).get("level")==3:
         return [task]
     if not getattr(browser,"pairing",False) or browser.pending:
@@ -201,9 +220,11 @@ def paired_jobs(db,run,cfg,groups,task,deep,browser,log):
             WHERE e.run=? AND e.target=c.target AND e.rf=c.rf AND e.requested=
             CASE WHEN ? THEN c.next ELSE 1 END)""",
         (task["target"],1-task["rf"],deep,run,deep)).fetchone()
+    if auditing:
+        peer=audit_head(db,run,cfg["audit_revision"],(task["target"],1-task["rf"]))
     if not peer:
         return [task]
-    if not deep and cfg.get("stable_pacing") and db.execute("""SELECT 1 FROM page_events
+    if not auditing and not deep and cfg.get("stable_pacing") and db.execute("""SELECT 1 FROM page_events
             WHERE target=? AND rf=? AND requested=1 AND actual=1 AND state NOT IN ('gap','error')
             AND unixepoch(at)>? LIMIT 1""",(peer["target"],peer["rf"],int(time.time())-3600)).fetchone():
         return [task]
@@ -234,11 +255,20 @@ def read_search(db,run,key,rf,n,browser,url):
             proof["f"]="local"
         if proof.get("f")=="local":
             browser.filters["excluded_rating"]=sum((a.metrics(dict(r)).get("rating") or 0)<4.7 for r in rows)
+        if proof:
+            browser.filters["accepted"]=False
+            browser.filters["rows"]=len(rows)
         verified=(bool(browser.filters.get("evidence")) and not browser.filters.get("missing")
                   and "local" not in browser.filters["evidence"].values())
         return rows
+    except ValueError as exc:
+        if getattr(browser,"require_filters",False):
+            browser.filters.update(accepted=False,reason=str(exc)[:160])
+        raise
     finally:
         if browser.filters or getattr(browser,"require_filters",False):
+            if getattr(browser,"audit_revision",None) and not browser.filters.get("version"):
+                browser.filters.update(version=browser.audit_revision,accepted=False,missing=["response"])
             db.execute("INSERT INTO filter_checks VALUES(?,?,?,?,?,?,?)",
                        (run,a.now(),key,rf,n,int(verified),a.dump(browser.filters)))
 
@@ -247,7 +277,9 @@ def page(db,run,cfg,groups,job,deep,browser,log):
     import avito_flow as flow
     key,rf=job["target"],job["rf"]
     g,n,url=address(db,cfg,groups,job,deep)
-    stat=log.setdefault(key,dict(pages=0,cards=0,broken=0,rejected=0))
+    stat=log.setdefault(key,{})
+    for counter in ("pages","cards","broken","rejected"):
+        stat.setdefault(counter,0)
     stat["url"]=url
     column="touched" if deep else "head"
     try:
@@ -271,6 +303,11 @@ def page(db,run,cfg,groups,job,deep,browser,log):
     rows=[dict(r,url=(r.get("url") or "").split("?")[0].split("#")[0]) for r in rows]
     signature=hashlib.sha256(a.dump(sorted({r["url"].rsplit("_",1)[-1] for r in rows})).encode()).hexdigest()
     actual,state=flow.assess_page(browser,n,rows,signature,job["signature"])
+    if browser.filters:
+        browser.filters.update(actual=actual,state=state,accepted=state!="gap" and actual==n)
+        db.execute("""UPDATE filter_checks SET report=?,verified=verified AND ? WHERE rowid=(
+                SELECT max(rowid) FROM filter_checks WHERE run=? AND target=? AND rf=? AND page=?)""",
+                (a.dump(browser.filters),int(browser.filters["accepted"]),run,key,rf,n))
     if rf and "d" not in missing and state!="gap":
         for raw in rows:
             if raw.get("delivery") is None:
@@ -288,23 +325,46 @@ def page(db,run,cfg,groups,job,deep,browser,log):
         stat["pages"]+=1
         stat["cards"]+=len(rows)
         stat["rf" if rf else "spb"]=n
+        counts=dict(low=0,scope=0,price=0,unknown_rating=0,unknown_price=0,malformed=0,passed=0)
         for raw in rows:
             rating=a.metrics(dict(raw)).get("rating")
+            if rating is None:
+                counts["unknown_rating"]+=1
             if browser.filters.get("evidence",{}).get("f")=="local":
                 if (rating or 0)<4.7:
+                    counts["low"]+=1
                     stat["outside_rating"]=stat.get("outside_rating",0)+1
                     continue
                 raw["rating_source"]="local"
             elif browser.filters and rating is not None and rating<4.7:
+                counts["low"]+=1
                 stat["outside_rating"]=stat.get("outside_rating",0)+1
                 continue
             if not flow.accepts(raw,rf,missing):
+                counts["scope"]+=1
                 stat["outside_scope"]=stat.get("outside_scope",0)+1
                 continue
             try:
+                if browser.filters:
+                    item=a.card(raw,{"city_slug":None})
+                    if not item:
+                        counts["malformed"]+=1
+                        continue
+                    if (item["price"] or 0)>150000:
+                        counts["price"]+=1
+                        continue
+                    if not item["price"]:
+                        counts["unknown_price"]+=1
                 enqueue(db,run,raw,groups,key,stamp)
+                counts["passed"]+=1
             except ValueError:
+                counts["malformed"]+=1
                 stat["broken"]+=1
+        if browser.filters:
+            browser.filters["counts"]=counts
+            db.execute("UPDATE filter_checks SET report=? WHERE rowid=(SELECT max(rowid) FROM filter_checks "
+                       "WHERE run=? AND target=? AND rf=? AND page=?)",
+                       (a.dump(browser.filters),run,key,rf,n))
     added=flow.eligible_count(db)-before
     db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                (run,stamp,key,rf,n,actual,getattr(browser,"pager","unknown"),state,signature,
@@ -549,7 +609,9 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
         reports=pool
     # One recovery per failed head when a newer filter implementation takes over.
     retry_heads=[]
-    if cfg.get("require_filters") and live_settings:
+    revision=cfg.get("audit_revision") if live_settings else None
+    browser.audit_revision=revision
+    if cfg.get("require_filters") and live_settings and not revision:
         retry_heads=list(db.execute("""SELECT c.* FROM crawl c JOIN filter_checks f USING(target,rf)
             WHERE f.page=1 AND (f.verified=0 OR json_extract(f.report,'$.evidence.f')='url')
               AND f.run=? AND f.rowid=(
@@ -580,12 +642,17 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
             listing=planned[0] if planned else None
         else:
             listing=flow.pick(db,run,gpu_first=prefer_gpu,mode=mode)
-        if not (head or deep or listing or extra):
+        audit=audit_head(db,run,revision) if revision else None
+        if not (head or deep or listing or extra or audit):
             break
         # Protect the first page of every region. Pace only additional pages.
         task=None
         overdue=flow.overdue_head(db,run) if cfg.get("rolling_details") and tick%2==0 else None
-        if retry_heads and tick%2==0 and not getattr(browser,"pending",None):
+        if audit is not None and (tick%2==0 or not listing):
+            task=audit
+        elif audit is not None:
+            task=None
+        elif retry_heads and tick%2==0 and not getattr(browser,"pending",None):
             task=retry_heads.pop(0)
         elif overdue is not None and not getattr(browser,"pending",None):
             task=overdue
@@ -601,7 +668,7 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
             with db:
                 recover(db,run,cfg,groups,task,browser,log)
         elif task is not None:
-            for job in paired_jobs(db,run,cfg,groups,task,task is deep,browser,log):
+            for job in paired_jobs(db,run,cfg,groups,task,task is deep,browser,log,task is audit):
                 with db:
                     result=page(db,run,cfg,groups,job,task is deep,browser,log)
                     flow.record(db,run,"page",str(job["rf"]),job["target"],result)

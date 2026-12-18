@@ -55,6 +55,22 @@ async function test(pages, expected) {
   assert.equal(starts,0)
   alarm({name:"resume-check",scheduledTime:Date.now()-120000})
   assert.equal(starts,1)
+  // A native exit and a failed completion each schedule exactly one restart.
+  for(const failed of [false,true]) {
+    let disconnected,received
+    const alarms=[]
+    const port={onDisconnect:{addListener:f=>disconnected=f},onMessage:{addListener:f=>received=f},
+                disconnect:()=>disconnected()}
+    const recovery=vm.createContext({importScripts:noop,chrome:{
+      runtime:{onInstalled:event,onStartup:event,connectNative:()=>port},
+      action:{onClicked:event,setTitle:noop,setBadgeText:noop},
+      alarms:{onAlarm:event,create:(key,opts)=>alarms.push([key,opts.delayInMinutes])}}})
+    vm.runInContext(src,recovery)
+    recovery.start()
+    if(failed)await received({done:true,status:"failed",run:1})
+    else disconnected()
+    assert.deepEqual(alarms,[["native-retry",5]])
+  }
   const messages=[]
   let release
   wake.read=({url})=>url==="slow"?new Promise(resolve=>release=resolve):Promise.resolve({data:{description:"ready"}})

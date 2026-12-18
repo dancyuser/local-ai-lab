@@ -257,23 +257,28 @@ async function read({url, detail, keepNext}, port) {
         return {blocked:true,signal:state.signal}
       }
       if (detail && state.unavailable) return {error:"listing unavailable",collectorWindow:tab.windowId}
-      if (!detail && expected.searchParams.has("pmax") && (state.ready||state.empty)) {
+      if (!state.ready && !state.empty && transient++<4) {await wait(2000);continue}
+      // Even when late cards appear between inspection and extraction, never
+      // return cards with absent or stale filter evidence from an earlier DOM.
+      if (!detail && expected.searchParams.has("pmax")) {
         const inspect=async repair=>(await runScript({target,func:globalThis.avitoFilters,args:[expected.href,repair]}))[0].result
         filters=await inspect(false)
         if (filters.missing.length && !attempts.length && !handedOff) {
           const check=await inspect(true)
           if (check.edited) {
             attempts.push({method:"controls",missing:check.missing})
-            await wait(900)
+            // An asynchronously applied filter may not have a submit button.
+            // Never restore the pre-edit URL just because the button was absent.
+            await wait(1600)
             const now=await chrome.tabs.get(tab.id)
             if (now.status==="complete" && now.url===state.url) {
               const submit=await runScript({target,func:globalThis.applyAvitoFilters,args:[]}).catch(()=>null)
-              if (!submit?.[0]?.result && !now.active) {
-                attempts.push({method:"url",missing:check.missing})
-                await chrome.tabs.update(tab.id,{url:expected.href})
-              }
+              attempts[0].submitted=!!submit?.[0]?.result
             }
-            await wait(3000)
+            await wait(3500)
+            const latest=await chrome.tabs.get(tab.id)
+            if (latest.status==="complete" && latest.url===state.url && !attempts[0].submitted)
+              attempts[0].unchanged=true
             transient=0
             continue
           }
@@ -298,18 +303,20 @@ async function read({url, detail, keepNext}, port) {
           transient=0
           continue
         }
+        if (attempts[0]?.unchanged && attempts[0].missing.includes("f") && !filters.missing.includes("f"))
+          filters.missing.push("f")
         // Some motherboard pages expose no seller rating control. Keep only
         // locally verified ratings, with explicit provenance, after URL repair.
         if (filters.missing.length===1 && filters.missing[0]==="f" &&
-            filters.controls.f===undefined && filters.path.endsWith("/materinskie_platy") &&
-            attempts.some(a=>a.method==="url")) {
+            ((filters.controls.f===undefined && filters.path.endsWith("/materinskie_platy") &&
+              attempts.some(a=>a.method==="url")) ||
+             (filters.path.endsWith("/komplektuyuschie") && attempts.some(a=>a.method==="controls")))) {
           filters.evidence.f="local"
           filters.missing=[]
         }
         filters.attempts=attempts
         if (filters.missing.length) return {url:state.url,filters,error:"filters unconfirmed: "+filters.missing.join(",")}
       }
-      if (!state.ready && !state.empty && transient++<4) {await wait(2000);continue}
 
       const [{result:data}] = await runScript({
         target, func:globalThis.readAvito, args:[detail]
@@ -317,6 +324,8 @@ async function read({url, detail, keepNext}, port) {
       if (!detail) {
         const currentTab=await chrome.tabs.get(tab.id)
         if (currentTab.url!==state.url || currentTab.status!=="complete") return {error:"search changed while reading"}
+        if (!data.length && !state.empty)
+          return {error:"unknown search layout",filters,url:state.url}
         rememberNext(expected,state)
         const next=continuation.get(routeKey(expected))
         if (keepNext && state.nextPage && next && next.searchParams.get("p")===String(state.nextPage))
@@ -407,17 +416,23 @@ function start() {
   active = true
   label("…","Сбор объявлений")
   const port = chrome.runtime.connectNative("org.localailab.avito")
+  let complete=false
   port.onDisconnect.addListener(() => {
-    if (active) label("ERR",chrome.runtime.lastError?.message || "Потеряно соединение")
+    if (complete) return
+    label("ERR",chrome.runtime.lastError?.message || "Потеряно соединение")
     active=false
+    chrome.alarms.create("native-retry",{delayInMinutes:5})
   })
   port.onMessage.addListener(async request => {
     if (request.done) {
+      complete=true
       active=false
       label(({ok:"OK",blocked:"IP",partial:"±"})[request.status] || "ERR",
-            "Срез №"+request.run+" · "+request.status+" · Нажмите для запуска")
+            "Срез №"+request.run+" · "+request.status+" · Следующий запуск автоматически")
       port.disconnect()
-      if (hourlyPending || (wakePending && Date.now()-wakePending<180000 && request.status==="partial"))
+      if (request.status==="failed")
+        chrome.alarms.create("native-retry",{delayInMinutes:5})
+      else if (hourlyPending || (wakePending && Date.now()-wakePending<180000 && request.status==="partial"))
         chrome.alarms.create("online-retry",{delayInMinutes:1})
       return
     }
@@ -447,7 +462,7 @@ chrome.runtime.onInstalled.addListener(async () => {await schedule(); start()})
 chrome.runtime.onStartup.addListener(async () => {await schedule(); start()})
 chrome.alarms.onAlarm.addListener(a => {
   if (a.name==="hourly" && active) hourlyPending=true
-  else if (a.name==="hourly" || a.name==="online-retry") start()
+  else if (a.name==="hourly" || a.name==="online-retry" || a.name==="native-retry") start()
   if (a.name==="resume-check" && Date.now()-a.scheduledTime>90000) {
     if (active) wakePending=Date.now()
     else start()

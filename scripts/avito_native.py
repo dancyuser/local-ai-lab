@@ -128,6 +128,7 @@ class Extension:
                     blocked=sum(bool(x.get("blocked")) for x in replies))
 
     def wait_reply(self,url,detail):
+        self.receiving=True
         reply=receive()
         while reply.get("manual") or "part" in reply:
             if "part" in reply:
@@ -143,6 +144,7 @@ class Extension:
                               signal=reply.get("signal","captcha"),attempt=self.pending.get("attempt",0))
             self.event(self.pending)
             reply=receive()
+        self.receiving=False
         self.rolling_supported=bool(reply.get("rollingSupported"))
         return reply
 

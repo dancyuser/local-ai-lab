@@ -412,7 +412,7 @@ class Hourly(unittest.TestCase):
                         for n,score in enumerate(("4,6","4,7","4,9"))]
         browser=Local()
         job=self.db.execute("SELECT * FROM crawl").fetchone()
-        stream.page(self.db,1,self.cfg,[self.g],job,False,browser,{})
+        stream.page(self.db,1,self.cfg,[self.g],job,False,browser,{self.g["id"]:{"error":"filters unconfirmed"}})
         self.assertEqual({x[0] for x in self.db.execute("SELECT id FROM inbox")},{"123457","123458"})
         self.assertEqual(self.db.execute("SELECT verified FROM filter_checks").fetchone()[0],0)
         self.assertEqual(browser.filters["evidence"]["f"],"local")
@@ -422,6 +422,67 @@ class Hourly(unittest.TestCase):
         self.assertEqual(flow.pending(self.db),1)
         self.assertEqual(self.db.execute("SELECT reason FROM read_failures").fetchone()[0],"listing unavailable")
         self.assertEqual(self.db.execute("SELECT count(*) FROM details").fetchone()[0],0)
+
+    def test_supervised_native_recovery(self):
+        import avito_native as native
+        self.db.execute("CREATE TABLE scan_owner(run INTEGER PRIMARY KEY,token TEXT)")
+        self.db.execute("INSERT INTO scan_owner VALUES(1,'me')")
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running',?)",(a.now(),a.dump({"_queue_position":7})))
+        self.db.commit()
+        calls=[]
+        def collect(db,run,cfg,browser,log,seconds):
+            calls.append(seconds)
+            if len(calls)==1:
+                log["_queue_position"]=20
+                raise KeyError("pages")
+            self.assertEqual(log["_queue_position"],7)
+            self.assertEqual(log["_automatic_restarts"][0]["seconds"],60)
+            return "partial"
+        with patch.object(a.time,"sleep") as sleep:
+            result=a.supervised_collect(self.db,1,self.cfg,native.Extension(10),{},"me",collect)
+        self.assertEqual(result,"partial")
+        sleep.assert_called_once_with(60)
+        self.assertEqual(len(calls),2)
+        browser=native.Extension(10)
+        browser.receiving=True
+        with self.assertRaises(KeyError):
+            a.supervised_collect(self.db,1,self.cfg,browser,{},"me",lambda *args,**kw: {}["bad"])
+
+    def test_filter_audit_needs_both_regions_and_real_head(self):
+        import avito_stream as stream
+        import avito_filter_audit as audit
+        stream.setup(self.db)
+        for rf in (0,1):
+            self.db.execute("INSERT INTO crawl(target,rf,next) VALUES(?,?,0)",(self.g["id"],rf))
+        fields=dict(q="control",pmax="control",f="control",s="url")
+        proof=dict(version=5,path=urlsplit(stream.query(self.g,False)["url"]).path.split("-ASg")[0],evidence=fields,accepted=True,actual=1,rows=2,counts=dict(passed=2),
+                   controls=dict(q=True,pmax=True,f=True))
+        self.db.execute("INSERT INTO filter_checks VALUES(1,?,?,0,1,1,?)",(a.now(),self.g["id"],a.dump(proof)))
+        self.assertEqual(stream.audit_head(self.db,1,5)["rf"],1)
+        self.db.execute("INSERT INTO filter_checks VALUES(1,?,?,1,1,1,?)",(a.now(),self.g["id"],a.dump(proof)))
+        self.assertEqual(audit.matrix(self.db,[self.g],"")["summary"],{"confirmed":1,"failed":1})
+        proof["path"]=urlsplit(stream.query(self.g,True)["url"]).path.split("-ASg")[0]
+        fields.update(d="control",f="local")
+        proof["controls"]["d"]=True
+        proof["excluded_rating"]=0
+        self.db.execute("UPDATE filter_checks SET verified=0,report=? WHERE rf=1",(a.dump(proof),))
+        self.assertEqual(audit.matrix(self.db,[self.g],"")["summary"],{"confirmed":1,"local":1})
+        self.assertIsNone(stream.audit_head(self.db,2,5))
+        self.assertIsNotNone(stream.audit_head(self.db,2,6))
+
+        # A stale success must not hide a newer failed check.
+        for attempt in range(2):
+            self.db.execute("INSERT INTO filter_checks VALUES(2,?,?,1,1,0,?)",
+                            (a.now(),self.g["id"],a.dump(dict(version=5,accepted=False))))
+            self.assertIsNone(stream.audit_head(self.db,2,5))
+            self.db.execute("UPDATE filter_checks SET at='2026-01-01T00:00:00+00:00' WHERE run=2")
+            entry=stream.audit_head(self.db,2,5)
+            self.assertEqual(entry is not None,attempt==0)
+        self.assertEqual(stream.audit_head(self.db,3,5)["rf"],1)
+
+        self.db.execute("INSERT INTO filter_checks VALUES(2,?,?,0,1,0,'{}')",
+                        ("2026-01-01T00:00:00+00:00",self.g["id"]))
+        self.assertIsNotNone(stream.audit_head(self.db,3,5,(self.g["id"],0)))
 
     def test_snippet_hints(self):
         from avito_preliminary import preview

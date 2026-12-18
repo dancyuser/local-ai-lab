@@ -77,7 +77,7 @@ globalThis.avitoFilters = (requested, repair=false) => {
     else missing.push(key)
   }
   if (!want.has("d") && (state.d===true || got.get("d")==="1")) missing.push("d")
-  const report={version:4,ratingLabels,missing,evidence,controls:state,markers:missing.length?markers:[],options:options.slice(0,8),
+  const report={version:5,ratingLabels,missing,evidence,controls:state,markers:missing.length?markers:[],options:options.slice(0,8),
     path:path(actual).slice(0,160),keys:[...new Set(got.keys())].filter(k=>/^[a-zA-Z]{1,20}$/.test(k))}
   if (!repair || !missing.length || missing.some(k=>["route","q","p","s"].includes(k))) return report
   // Only operate on known filter fields; never submit a listing or contact form.
@@ -99,8 +99,8 @@ globalThis.avitoFilters = (requested, repair=false) => {
 
 globalThis.applyAvitoFilters = () => {
   const button=Array.from(document.querySelectorAll('button,[role="button"]')).find(el=>
-    !el.disabled && el.getClientRects().length && !el.closest('[data-marker="item"],[role="dialog"]') &&
-    /^показать(?:\s+[\d\s ]+)?\s+(?:объявлени[еяй]|результат(?:ы|ов)?)$/i.test(el.innerText.trim()))
+    !el.disabled && el.getClientRects().length && (el.closest('form,aside,[data-marker*="filter" i]') || /объявлен|результат/i.test(el.innerText)) && !el.closest('[data-marker="item"],[role="dialog"]') &&
+    /^показать(?:\s+[\d\s ]+)?(?:\s+(?:объявлени[еяй]|результат(?:ы|ов)?))?$/i.test(el.innerText.trim()))
   if (!button) return false
   button.click()
   return true

@@ -562,7 +562,7 @@ def stage(db):
 def begin_run(db, cfg, native):
     """Continue an interrupted native scan without relabelling earlier observations."""
     previous = db.execute("SELECT * FROM scans ORDER BY run DESC LIMIT 1").fetchone()
-    if native and previous and previous["status"] in ("running","waiting","manual","failed","blocked"):
+    if native and previous and previous["status"] in ("running","waiting","manual","failed","blocked","recovering"):
         run = previous["run"]
         old = db.execute("SELECT config FROM plans WHERE run=?", (run,)).fetchone()
         log = json.loads(previous["coverage"] or "{}")
@@ -605,6 +605,44 @@ def retry_event(db, run, log, state):
                    ("manual" if state and state.get("manual") else "waiting" if state else "running", dump(log),run))
     if not log.get("_background_reports"):
         report(db)
+
+
+def supervised_collect(db,run,cfg,browser,log,owner,collect):
+    """Resume a failed local processing step within this native port and wall-clock budget."""
+    budget=3540 if cfg.get("prepare_next") else 3300
+    deadline=time.monotonic()+budget
+    while True:
+        try:
+            return collect(db,run,cfg,browser,log,seconds=max(0,deadline-time.monotonic()))
+        except (Blocked,EOFError,BrokenPipeError,ConnectionError):
+            raise
+        except Exception as exc:
+            # A half-consumed Chrome message cannot be replayed on the same port.
+            if getattr(browser,"receiving",False) or getattr(browser,"pending",None):
+                raise
+            db.rollback()
+            row=db.execute("""SELECT coverage FROM scans JOIN scan_owner USING(run)
+                     WHERE run=? AND token=?""",(run,owner)).fetchone()
+            if not row:
+                return "partial"
+            restored=json.loads(row[0])
+            restarts=restored.setdefault("_automatic_restarts",[])
+            delay=60 if len(restarts)<2 else 300
+            restarts.append(dict(at=now(),reason=f"{type(exc).__name__}: {str(exc)[:180]}",seconds=delay))
+            restored["_automatic_restarts"]=restarts[-12:]
+            log.clear()
+            log.update(restored)
+            with db:
+                db.execute("UPDATE scans SET status='recovering',coverage=? WHERE run=?",(dump(log),run))
+            if time.monotonic()+delay>=deadline:
+                raise
+            time.sleep(delay)
+            with db:
+                if not db.execute("UPDATE scans SET status='running' WHERE run=? AND EXISTS "
+                                  "(SELECT 1 FROM scan_owner WHERE run=? AND token=?)",(run,run,owner)).rowcount:
+                    return "partial"
+            browser.cached.clear()
+            browser.on_part=None
 
 
 def main():
@@ -651,7 +689,7 @@ def main():
             from avito_audit import save
             if cfg.get("stream"):
                 from avito_stream import collect as stream_collect
-                status = stream_collect(db,run,cfg,transport,log,seconds=3540 if cfg.get("prepare_next") else 3300)
+                status = supervised_collect(db,run,cfg,transport,log,owner,stream_collect)
             else:
                 status = collect(db, run, cfg, transport, log, lambda: save(db,run,write))
         else:
