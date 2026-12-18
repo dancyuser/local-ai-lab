@@ -259,6 +259,22 @@ class Hourly(unittest.TestCase):
         self.assertEqual(self.db.execute("select count(*) from inbox where failed=1").fetchone()[0],1)
         self.assertEqual([tuple(r) for r in self.db.execute("select width,interval from detail_batches")],[(4,7),(3,7)])
 
+    def test_hourly_heads_across_restart(self):
+        import avito_flow as flow
+        import avito_stream as s
+        s.setup(self.db)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        flow.prepare(self.db,[self.g],1,{})
+        key=self.g["id"]
+        for rf in (0,1):
+            self.db.execute("INSERT INTO crawl(target,rf,next) VALUES(?,?,0)",(key,rf))
+            self.db.execute("INSERT INTO page_events(run,at,target,rf,requested,actual,state) VALUES(1,?,?,?,1,1,'single')",(a.now(),key,rf))
+        self.assertEqual(flow.choose_page(self.db,2,rolling=True),(None,None,None))
+        self.db.execute("UPDATE page_events SET state='error' WHERE rf=1")
+        self.assertEqual(flow.choose_page(self.db,2,rolling=True)[0]["rf"],1)
+        self.db.execute("UPDATE page_events SET at='2020-01-01T01:00:00+00:00' WHERE rf=0")
+        self.assertEqual(flow.choose_page(self.db,2,rolling=True)[0]["rf"],0)
+
     def test_stable_cycle_resume_and_recovery(self):
         import avito_stream as s
         cfg=dict(adaptive_details=True,stable_pacing=True,detail_parallelism=4,detail_interval=8)

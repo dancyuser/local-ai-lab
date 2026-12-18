@@ -187,6 +187,10 @@ def paired_jobs(db,run,cfg,groups,task,deep,browser,log):
         (task["target"],1-task["rf"],deep,run,deep)).fetchone()
     if not peer:
         return [task]
+    if not deep and cfg.get("stable_pacing") and db.execute("""SELECT 1 FROM page_events
+            WHERE target=? AND rf=? AND requested=1 AND actual=1 AND state NOT IN ('gap','error')
+            AND unixepoch(at)>? LIMIT 1""",(peer["target"],peer["rf"],int(time.time())-3600)).fetchone():
+        return [task]
     jobs=sorted([task,peer],key=lambda x:x["rf"])
     urls=[address(db,cfg,groups,t,deep)[2] for t in jobs]
     timing=browser.pair(*urls)
@@ -448,7 +452,7 @@ def collect(db,run,cfg,browser,log,seconds=3300):
         if hasattr(browser,"progress"):
             browser.progress=dict(run=run,pending=flow.pending(db),saved=info["saved"],
                 pages=db.execute("SELECT count(*) FROM page_events WHERE run=? AND actual=requested AND state NOT IN ('gap','error')",(run,)).fetchone()[0])
-        head,deep,extra=flow.choose_page(db,run,gpu)
+        head,deep,extra=flow.choose_page(db,run,gpu,cfg.get("stable_pacing",False))
         priority=flow.unfinished(db,run,resumed_at) if first_sweep else None
         if priority is not None:
             deep=priority

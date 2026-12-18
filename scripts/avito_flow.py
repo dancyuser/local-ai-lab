@@ -354,12 +354,15 @@ def allow_tail(db):
     return True
 
 
-def choose_page(db,run,gpu=()):
+def choose_page(db,run,gpu=(),rolling=False):
+    cutoff=int(time.time())-3600 if rolling else 0
     # Every enabled keyword before another front page of the same keyword.
     front=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
         WHERE NOT EXISTS(SELECT 1 FROM page_events e WHERE e.run=? AND e.target=c.target AND e.requested=1)
+          AND NOT EXISTS(SELECT 1 FROM page_events h WHERE ? > 0 AND h.target=c.target AND h.rf=c.rf
+                         AND h.requested=1 AND h.actual=1 AND h.state NOT IN ('gap','error') AND unixepoch(h.at)>?)
         ORDER BY c.target IN (SELECT value FROM json_each(?)) DESC,c.head,c.rowid LIMIT 1""",
-        (run,a.dump(list(gpu)))).fetchone()
+        (run,cutoff,cutoff,a.dump(list(gpu)))).fetchone()
     # Give unfinished searches priority and rotate them across categories.
     deeper=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
         WHERE c.next>1 AND (w.state!='gap' OR NOT EXISTS
@@ -369,7 +372,9 @@ def choose_page(db,run,gpu=()):
         c.touched,c.rowid LIMIT 1""",(run,)).fetchone()
     extra=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
         WHERE NOT EXISTS(SELECT 1 FROM page_events e WHERE e.run=? AND e.target=c.target AND e.rf=c.rf AND e.requested=1)
-        ORDER BY w.state!='new',c.head,c.rowid LIMIT 1""",(run,)).fetchone()
+          AND NOT EXISTS(SELECT 1 FROM page_events h WHERE ? > 0 AND h.target=c.target AND h.rf=c.rf
+                         AND h.requested=1 AND h.actual=1 AND h.state NOT IN ('gap','error') AND unixepoch(h.at)>?)
+        ORDER BY w.state!='new',c.head,c.rowid LIMIT 1""",(run,cutoff,cutoff)).fetchone()
     return front,deeper,extra
 
 
