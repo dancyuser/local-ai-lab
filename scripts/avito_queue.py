@@ -6,7 +6,7 @@ from statistics import median
 import time
 
 from avito_flow import freshness
-from avito_preliminary import suggest
+from avito_preliminary import suggest, preview
 
 SLOTS = ("fresh","price","gpu","other","fresh","bundle","price","gpu","fresh","review",
          "other","fresh","price","gpu","fresh","bundle","other","price","fresh","refresh")
@@ -60,8 +60,11 @@ def schedule(db, run, position, width, now=None):
         guess=suggest(title)
         if category=="other" or guess in ("accessory","system"):
             category=guess
+        risk,kit,amounts=preview(title,raw.get("excerpt") or "")
+        if kit and not risk and category not in ("accessory","system"):
+            category="bundle"
         group=row["target"] if row["matched"] else row["source"]
-        model=price_group(category,group,title) if row["matched"] else None
+        model=price_group(category,group,title) if row["matched"] and not risk and not kit and len(amounts)<2 else None
         comparable=bool(model)
         key=(category,model)
         try:

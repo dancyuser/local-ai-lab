@@ -35,6 +35,17 @@ def notify_manual():
             winsound.MessageBeep()
 
 
+def rolling_latency(replies):
+    """A lone empty listing incurs the DOM retry timer, not general server latency."""
+    times=[r.get("elapsed",0) for r in replies]
+    worst=max(times)
+    if worst>=25000 or len(replies)<3 or any(r.get("blocked") or r.get("error") for r in replies):
+        return worst
+    usable=[ms for r,ms in zip(replies,times) if (r.get("data") or {}).get("description")
+            or (r.get("data") or {}).get("attributes")]
+    return max(usable) if len(usable)==len(replies)-1 else worst
+
+
 class Extension:
     """One open native port per cycle. Search cooldown follows closure. Paired detail loads share a start interval."""
     def __init__(self, delay, event=None, pending=None):
@@ -56,6 +67,7 @@ class Extension:
         self.collector_window=None
         self.cached={}
         self.pairing=True
+        self.rolling_supported=False
         self.fast_details=not bool(self.pending)
         self.detail_start=None
 
@@ -63,7 +75,8 @@ class Extension:
         """Prime concurrent reads of the same kind. Older workers only reply for the first URL."""
         from avito_hourly import trusted
         urls=[first,second,*extra]
-        if self.pending or self.cached or len(set(urls))!=len(urls) or len(urls)>(4 if detail else 2):
+        rolling=bool(detail and self.rolling_supported and len(urls)>2 and getattr(self,"on_part",None) and self.stable_pacing and interval and interval>=15)
+        if self.pending or self.cached or len(set(urls))!=len(urls) or len(urls)>(8 if rolling else 4 if detail else 2):
             raise ValueError("Cannot overlap navigation")
         for url in urls:
             trusted(url)
@@ -82,7 +95,7 @@ class Extension:
         if self.stable_pacing:
             self.start_anchor=time.monotonic()
         self.started_at=time.time()
-        send(dict(url=first,detail=detail,pairedUrl=second,extraUrls=list(extra),streamDetails=bool(detail and getattr(self,"on_part",None)),progress=self.progress))
+        send(dict(url=first,detail=detail,pairedUrl=second,rolling=rolling,period=(interval or 15)*1000,extraUrls=list(extra),streamDetails=bool(detail and getattr(self,"on_part",None)),progress=self.progress))
         reply=self.wait_reply(first,detail)
         self.last=time.monotonic()
         if "pair" not in reply:
@@ -94,18 +107,24 @@ class Extension:
             self.cached[first]=reply
             return None
         replies=reply["pair"]
-        if len(replies)!=len(urls):
+        offsets=reply.get("starts") if rolling else None
+        if offsets is not None:
+            if not 1<=len(replies)<=len(urls) or len(offsets)!=len(replies):
+                raise ValueError("Invalid rolling response")
+            self.start_anchor+=max(offsets)/1000
+        elif len(replies)!=len(urls):
             if len(replies)!=2 or not detail:
                 raise ValueError("Unexpected batch response length")
             # Extension 1.7 understands only the first two URLs.
             self.fast_details=False
             self.detail_start=None
-        left,right=replies[:2]
+        left,right=replies[0],replies[1] if len(replies)>1 else {}
         self.cached=dict(zip(urls,replies))
         if any(x.get("blocked") for x in replies):
             self.fast_details=False
             self.detail_start=None
-        return dict(ms=reply["elapsed"],left=left.get("elapsed"),right=right.get("elapsed"),
+        return dict(ms=rolling_latency(replies) if offsets else reply["elapsed"],
+                    starts=offsets,wall_ms=reply["elapsed"],left=left.get("elapsed"),right=right.get("elapsed"),
                     blocked=sum(bool(x.get("blocked")) for x in replies))
 
     def wait_reply(self,url,detail):
@@ -124,6 +143,7 @@ class Extension:
                               signal=reply.get("signal","captcha"),attempt=self.pending.get("attempt",0))
             self.event(self.pending)
             reply=receive()
+        self.rolling_supported=bool(reply.get("rollingSupported"))
         return reply
 
     def read(self, url, detail=False):
@@ -143,7 +163,7 @@ class Extension:
                 self.detail_start=None
                 if self.stable_pacing:
                     self.start_anchor=time.monotonic()
-                send(dict(url=url, detail=detail,progress=self.progress))
+                send(dict(url=url, detail=detail,keepNext=getattr(self,"keep_next",False),progress=self.progress))
                 reply=self.wait_reply(url,detail)
                 self.last=time.monotonic()
             message=str(reply.get("error","")).lower()

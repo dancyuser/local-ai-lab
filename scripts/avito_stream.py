@@ -293,7 +293,11 @@ def recover(db,run,cfg,groups,job,browser,log):
     pager="unknown"
     result="unconfirmed"
     try:
-        rows=browser.read(previous)
+        browser.keep_next=True
+        try:
+            rows=browser.read(previous)
+        finally:
+            browser.keep_next=False
         pager=browser.pager
         actual,state=flow.assess_page(browser,n-1,rows,"refresh",None)
         if state=="last" and pager=="last" and actual==n-1:
@@ -332,26 +336,33 @@ def adapt_details(cfg,log,timing=None,manual=False):
     state=log.setdefault("_pacing",dict(level=0,slow=0,quick=0,changes=[]))
     if cfg.get("stable_pacing"):
         state["level"]=max(2,state["level"])
+    if "slow_only" not in state and state["level"]==3 and state.get("changes"):
+        change=state["changes"][-1]
+        state["slow_only"]=(change.get("reason")=="Долгая загрузка" and
+            not any(e["at"]>=change["at"] for e in log.get("_interruptions",{}).get("events",[])))
     previous=state["level"]
     now=time.time()
     state.setdefault("since",now)
     if manual or (timing and timing["blocked"]):
-        state.update(level=3,slow=0,quick=0,since=now)
+        state.update(level=3,slow=0,quick=0,since=now,slow_only=False)
         reason="Ручная проверка" if manual else "Ограничение доступа"
     elif timing and previous==3:
         if timing.get("saved"):
             state["quick"]+=1
         elif not cfg.get("stable_pacing"):
             state["quick"]=0
-        if state["quick"]>=10 and now-state["since"]>=900:
+        # A slow page can recover sooner than an actual access restriction.
+        recovery=300 if state.get("slow_only") and cfg.get("rolling_details") else 900
+        if state["quick"]>=10 and now-state["since"]>=recovery:
             state.update(level=2,slow=0,quick=0)
-            reason="15 минут после замедления и 10 успешных карточек без новых ограничений"
+            reason=f"{recovery//60} минут после замедления и 10 успешных карточек без новых ограничений"
     elif timing:
         elapsed=timing["ms"]
         state["slow"]=state["slow"]+1 if elapsed>=12000 else 0
         state["quick"]=state["quick"]+1 if elapsed<=7000 else 0
         if elapsed>=25000 or state["slow"]>=2:
             state.update(level=min(3 if cfg.get("stable_pacing") else 2,previous+1),slow=0,quick=0)
+            state["slow_only"]=elapsed<25000
             reason="Долгая загрузка"
         elif state["quick"]>=10 and now-state["since"]>=300:
             state.update(level=max(2 if cfg.get("stable_pacing") else 0,previous-1),slow=0,quick=0)
@@ -367,6 +378,13 @@ def adapt_details(cfg,log,timing=None,manual=False):
     return width,interval
 
 
+def plan_size(browser,cfg,width):
+    if (width==2 and cfg.get("rolling_details") and cfg.get("stable_pacing") and
+            getattr(browser,"rolling_supported",False) and getattr(browser,"fast_details",False)):
+        return 6
+    return width
+
+
 def detail_jobs(db,run,listing,browser,log,cfg,planned=None,on_result=None):
     width,interval=adapt_details(cfg,log)
     if cfg.get("adaptive_details") and width==1:
@@ -374,7 +392,7 @@ def detail_jobs(db,run,listing,browser,log,cfg,planned=None,on_result=None):
     if not getattr(browser,"fast_details",False) or browser.pending:
         return [listing]
     from avito_flow import pick,queue_mode
-    jobs=planned[:width] if planned else [listing]
+    jobs=planned[:plan_size(browser,cfg,width)] if planned else [listing]
     while not planned and len(jobs)<width:
         mode=queue_mode(log.get("_queue_position",0)+len(jobs)) if cfg.get("fresh_price_first") else "backlog"
         job=pick(db,run,jobs,mode=mode)
@@ -398,11 +416,15 @@ def detail_jobs(db,run,listing,browser,log,cfg,planned=None,on_result=None):
         return [listing]
     adapt_details(cfg,log,timing,bool(browser.pending))
     jobs=jobs[:len(browser.cached)]
+    if timing.get("starts"):
+        log.setdefault("_rolling",[]).append(dict(at=a.now(),starts=timing["starts"],
+                elapsed=timing["wall_ms"],blocked=timing["blocked"],count=len(jobs)))
+        log["_rolling"]=log["_rolling"][-100:]
     speed=log.setdefault("_speed",dict(start=a.now(),pairs=0,load_ms=0,blocked=0))
     speed.update(pairs=speed["pairs"]+int(len(jobs)==2),load_ms=speed["load_ms"]+timing["ms"],
                  blocked=speed["blocked"]+timing["blocked"])
     db.execute("INSERT INTO detail_batches VALUES(?,?,?,?,?,?,?,?)",
-               (run,browser.started_at,len(jobs),interval,timing["ms"],timing["blocked"],
+               (run,browser.started_at,min(width,len(jobs)),interval,timing.get("wall_ms",timing["ms"]),timing["blocked"],
                 int(bool(browser.pending)),a.dump([j["id"] for j in jobs])))
     # Simultaneous restrictions share one backoff. Leave siblings untouched in
     # the persistent queue instead of replaying stale denials after recovery.
@@ -455,6 +477,14 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
         interval REAL,elapsed INTEGER,blocked INTEGER,manual INTEGER,ids TEXT)""")
     live_settings=bool(db.execute("PRAGMA database_list").fetchone()[2]) and hasattr(browser,"fast_details")
     resumed_at=a.now()
+    if cfg.get("rolling_details") and live_settings:
+        log["_rolling_started"]=resumed_at
+        log["_rolling_baseline"]=dict(pending=flow.pending(db),total=flow.eligible_count(db),
+            flow=db.execute("SELECT coalesce(max(rowid),0) FROM flow_events").fetchone()[0],
+            pages=db.execute("SELECT coalesce(max(rowid),0) FROM page_events").fetchone()[0],
+            interruptions=len(log.get("_interruptions",{}).get("events",[])))
+        with db:
+            db.execute("UPDATE scans SET coverage=? WHERE run=?",(a.dump(log),run))
     first_sweep=bool(cfg.get("finish_initial_sweep") and getattr(browser,"pairing",False))
     info=log.setdefault("_details",dict(saved=0,attempted=0,errors={}))
     deadline=time.monotonic()+seconds
@@ -493,7 +523,7 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
         planned=None
         if cfg.get("weighted_queue"):
             from avito_queue import schedule
-            planned=schedule(db,run,log.get("_queue_position",0),adapt_details(cfg,log)[0])
+            planned=schedule(db,run,log.get("_queue_position",0),plan_size(browser,cfg,adapt_details(cfg,log)[0]))
             listing=planned[0] if planned else None
         else:
             listing=flow.pick(db,run,gpu_first=prefer_gpu,mode=mode)
@@ -501,13 +531,16 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
             break
         # Protect the first page of every region. Pace only additional pages.
         task=None
-        if head and head["target"] in gpu and tick==0 and not getattr(browser,"pending",None):
+        overdue=flow.overdue_head(db,run) if cfg.get("rolling_details") and tick%2==0 else None
+        if overdue is not None and not getattr(browser,"pending",None):
+            task=overdue
+        elif head and head["target"] in gpu and tick==0 and not getattr(browser,"pending",None):
             task=head
-        elif priority is not None and (not listing or (tick%6==0 if cfg.get("stable_pacing") else tick%6!=5)) and not (head and tick%3==1):
+        elif priority is not None and (not listing or tick%6==0 or (cfg.get("rolling_details") and priority["state"]=="gap") or (not cfg.get("stable_pacing") and tick%6!=5)) and not (head and tick%3==1):
             task=priority
         elif (head or extra) and (not listing or tick%3==1):
             task=head or extra
-        elif deep and (not listing or (tick%5==1 and flow.allow_tail(db))):
+        elif deep and (not listing or (cfg.get("rolling_details") and tick%3==1) or (tick%5==1 and flow.allow_tail(db))):
             task=deep
         if task is not None and task is priority and task["state"]=="gap":
             with db:

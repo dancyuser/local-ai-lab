@@ -178,12 +178,39 @@ async function runScript(options) {
   } finally { clearTimeout(timer) }
 }
 
-async function read({url, detail}, port) {
+let manualCount=0
+let retained=null
+async function nextTab(expected,opened) {
+  const prior=retained
+  retained=null
+  if (prior) {
+    const tab=await chrome.tabs.get(prior.id).catch(()=>null)
+    if (tab && !tab.active && tab.url===prior.url) {
+      if (opened===prior.href && routeKey(expected)===prior.key) {
+        const click=await runScript({target:{tabId:prior.id},args:[prior.href],func:href=>{
+          const link=Array.from(document.querySelectorAll("a[href]")).find(a=>a.href===href &&
+            a.getClientRects().length && !a.closest('[data-marker="item"]'))
+          if (!link) return false
+          link.click()
+          return true
+        }}).catch(()=>null)
+        if (click?.[0]?.result) {
+          await wait(1200)
+          return tab
+        }
+      }
+      await chrome.tabs.remove(prior.id).catch(()=>{})
+    }
+  }
+  return createTaskTab(opened)
+}
+
+async function read({url, detail, keepNext}, port) {
   const expected = new URL(url)
   if (!["https://www.avito.ru", "https://avito.ru"].includes(expected.origin))
     throw Error("Invalid origin")
   const opened=detail ? url : destination(expected)
-  const tab = await createTaskTab(opened)
+  const tab = await nextTab(expected,opened)
   const target = {tabId:tab.id}
   let handedOff = false
   try {
@@ -210,6 +237,7 @@ async function read({url, detail}, port) {
       if (state.manual) {
         if (!handedOff) {
           handedOff = true
+          manualCount++
           checks.set(tab.id,tab)
           highlightCheck(checks.values().next().value)
           port.postMessage({manual:true, signal:state.signal})
@@ -228,7 +256,12 @@ async function read({url, detail}, port) {
       const [{result:data}] = await runScript({
         target, func:globalThis.readAvito, args:[detail]
       })
-      if (!detail) rememberNext(expected,state)
+      if (!detail) {
+        rememberNext(expected,state)
+        const next=continuation.get(routeKey(expected))
+        if (keepNext && state.nextPage && next && next.searchParams.get("p")===String(state.nextPage))
+          retained={id:tab.id,url:state.url,href:next.href,key:routeKey(expected)}
+      }
       // Preserve the longer hydration window where seller or product fields arrive late.
       if (detail && (!data.description || !data.attributes || !data.currentTitle ||
           !data.currentPrice || !data.rating || data.reviews==null)) {
@@ -251,7 +284,7 @@ async function read({url, detail}, port) {
       }
     }
     const current = await chrome.tabs.get(tab.id).catch(()=>null)
-    if (!handedOff && current && !current.active && current.url && new URL(current.url).origin===expected.origin)
+    if (retained?.id!==tab.id && !handedOff && current && !current.active && current.url && new URL(current.url).origin===expected.origin)
       await chrome.tabs.remove(tab.id).catch(()=>{})
   }
 }
@@ -260,7 +293,7 @@ async function loadRequest(request,port) {
   async function one(url,index) {
     const started=Date.now()
     try {
-      const reply=await read({url,detail:request.detail},port)
+      const reply=await read({url,detail:request.detail,keepNext:request.keepNext},port)
       const result={...reply,elapsed:Date.now()-started}
       if (request.streamDetails && request.detail && request.pairedUrl && reply.data && !reply.error && !reply.blocked)
         port.postMessage({part:index,reply:result})
@@ -270,6 +303,28 @@ async function loadRequest(request,port) {
   if (!request.pairedUrl) return one(request.url)
   const started=Date.now()
   const urls=[request.url,request.pairedUrl,...(request.detail?request.extraUrls||[]:[])]
+  if (request.rolling && request.streamDetails && request.detail) {
+    if (urls.length>8 || new Set(urls).size!==urls.length ||
+        !Number.isFinite(request.period) || request.period<15000) throw Error("Invalid rolling plan")
+    const pair=[],starts=[]
+    let cursor=0, stopped=false
+    const beforeCheck=manualCount
+    async function slot() {
+      let due=0
+      while (!stopped && cursor<urls.length) {
+        if (due>Date.now()) await wait(due-Date.now())
+        if (stopped || manualCount!==beforeCheck || checks.size || cursor>=urls.length) return
+        const index=cursor++
+        starts[index]=Date.now()-started
+        due=Date.now()+request.period
+        const answer=await one(urls[index],index)
+        pair[index]=answer
+        if (answer.blocked || answer.error || answer.elapsed>=25000 || checks.size) stopped=true
+      }
+    }
+    await Promise.all([slot(),slot()])
+    return {pair,elapsed:Date.now()-started,starts}
+  }
   if (urls.length>4 || new Set(urls).size!==urls.length) throw Error("Invalid batch")
   const pair=await Promise.all(urls.map(one))
   return {pair,elapsed:Date.now()-started}
@@ -305,7 +360,7 @@ function start() {
     label("…","Сбор объявлений")
     const u=new URL(request.url)
     const region=u.pathname.startsWith("/rossiya/")?"Россия":"Санкт-Петербург"
-    const job=request.detail?(request.pairedUrl?(2+(request.extraUrls?.length||0))+" карточки параллельно":"Карточка объявления"):(u.searchParams.get("q")||"Поиск")
+    const job=request.rolling?"Две независимые вкладки":request.detail?(request.pairedUrl?(2+(request.extraUrls?.length||0))+" карточки параллельно":"Карточка объявления"):(u.searchParams.get("q")||"Поиск")
     const part=url=>(new URL(url).searchParams.get("p")||"1")
     const scope=request.detail?"Описание и характеристики":request.pairedUrl?
       "СПб · стр. "+part(request.url)+"   /   РФ · стр. "+part(request.pairedUrl):
@@ -314,7 +369,7 @@ function start() {
     try { reply=await loadRequest(request,port) }
     catch (error) { reply={error:String(error)} }
     if (reply.blocked || reply.pair?.some(r=>r.blocked)) label("IP","Авито · ожидание следующей попытки")
-    port.postMessage(reply)
+    port.postMessage({...reply,rollingSupported:true})
   })
 }
 async function schedule() {

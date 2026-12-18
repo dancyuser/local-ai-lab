@@ -66,6 +66,21 @@ async function test(pages, expected) {
   release({blocked:true})
   assert.equal((await batch).pair[0].blocked,true)
   assert.equal(messages.length,1)
+  const launched=[]
+  let clock=0, finishFirst
+  wake.Date={now:()=>clock}
+  wake.setTimeout=(f,ms)=>{clock+=ms;setImmediate(f)}
+  wake.read=({url})=>{
+    launched.push(url)
+    if(url==="first")return new Promise(resolve=>finishFirst=resolve)
+    return Promise.resolve({data:{description:url}})
+  }
+  const roll=wake.loadRequest({url:"first",pairedUrl:"second",extraUrls:["third","fourth"],
+    detail:true,streamDetails:true,rolling:true,period:15000},{postMessage:noop})
+  for(let i=0;i<6;i++)await new Promise(resolve=>setImmediate(resolve))
+  assert.deepEqual(launched,["first","second","third","fourth"])
+  finishFirst({data:{description:"slow"}})
+  assert.equal((await roll).pair.length,4)
   const restriction = "Страница не загрузилась из-за проблем с IP"
   const plain = makePage(restriction)
   const challenge = makePage(restriction,true)

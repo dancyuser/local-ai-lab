@@ -9,7 +9,7 @@ import sqlite3
 from contextlib import closing
 
 import avito_hourly as a
-from avito_quality import normalize
+from avito_quality import normalize, BAD, SAFE_BOX, lines, models, CPU_CODE
 
 NAMES = dict(gpu="Видеокарты", board="Платы", cpu="Процессоры", ram="ОЗУ",
              bundle="Комплекты", ssd="SSD", accessory="Аксессуары и упаковка",
@@ -54,12 +54,27 @@ def suggest(title):
     return "other"
 
 
+@lru_cache(maxsize=8192)
+def preview(title,excerpt):
+    """Routing evidence only. A partial snippet cannot establish a sale price."""
+    text=normalize((title+"\n"+excerpt[:1500]).strip())
+    risk=bool(BAD.search(SAFE_BOX.sub("",text)))
+    kit=bool(re.search(r"продаю (?:вместе|комплектом)|цена за (?:комплект|все)|материн\w* плат\w*\s*\+|в комплекте (?:плата|процессор|xeon)",text))
+    amounts=[]
+    for _,label,amount in lines(excerpt[:1500]):
+        items=models(label)|{m[0] for m in CPU_CODE.finditer(label)}
+        if len(items)==1 and amount<=150000 and not BAD.search(label):
+            amounts.append((next(iter(items)),amount))
+    return risk,kit,tuple(dict.fromkeys(amounts))
+
+
 def build(db):
     total=Counter()
     unknown=Counter()
     todo=Counter()
     present=Counter()
     samples={}
+    hints=Counter()
     path=a.HOME/"preliminary.jsonl"
     tmp=path.with_suffix(f".{os.getpid()}.jsonl.tmp")
     with tmp.open("w",encoding="utf8") as out:
@@ -75,6 +90,10 @@ def build(db):
                 cat=r["category"] or "other"
             if suggest(title) in ("accessory","system"):
                 cat=suggest(title)
+            risk,kit,amounts=preview(title,raw.get("excerpt") or "")
+            if kit and not risk and cat not in ("accessory","system"):
+                cat="bundle"
+            hints.update(risk=int(risk),kit=int(kit),priced=int(bool(amounts)))
             total[cat]+=1
             if not r["matched"]:
                 unknown[cat]+=1
@@ -87,7 +106,7 @@ def build(db):
             present.update(k for k,v in fields.items() if v is not None and v!="")
             out.write(a.dump(dict(id=r["id"],category=cat,query=r["source"],first_seen=r["since"],
                               last_seen=r["at"],region=r["origin"],detail_at=r["detail_at"],published_at=r["published_at"],pending=pending,
-                              provisional=True,**fields))+"\n")
+                              provisional=True,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields))+"\n")
     tmp.replace(path)
     rows="".join(f"<tr><td>{label}<td>{total[k]}<td>{todo[k]}<td>{unknown[k]}" for k,label in NAMES.items())
     examples="".join(f"<details><summary>{NAMES[k]}</summary><ul>"+ "".join(
@@ -101,10 +120,12 @@ def build(db):
     Категории по заголовку служат для очереди. Модель, состояние, комплект и цена за штуку требуют проверки.</p>
     <p>Есть рейтинг у {present['rating']}, число отзывов у {present['reviews']}, дата в выдаче у {present['published']},
     фрагмент описания у {present['excerpt']}. <a href="preliminary.jsonl">Все записи</a></p>
+    <p>Признаки дефекта или подмены товара у {hints['risk']}, комплекта у {hints['kit']}.
+    Отдельные цены с указанием модели в описании у {hints['priced']}. Это подсказки для проверки.</p>
     <table><tr><th>Категория<th>Всего<th>В очереди<th>Без точного совпадения с запросом</tr>{rows}</table>
     <h2>Примеры без точного совпадения</h2>{examples}</html>""")
     return dict(total=sum(total.values()),pending=sum(todo.values()),unmatched=sum(unknown.values()),
-                suggestions=dict(unknown),fields=dict(present))
+                suggestions=dict(unknown),hints=dict(hints),fields=dict(present))
 
 
 if __name__=="__main__":

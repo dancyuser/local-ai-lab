@@ -300,6 +300,104 @@ class Hourly(unittest.TestCase):
         self.assertIsNone(price_group("gpu","3060-12","RTX 3060 8GB"))
         self.assertIsNone(price_group("gpu","3060-12","RTX 3060 и RTX 3090"))
 
+    def test_wall_hour_boundary_and_distinct_ids(self):
+        import avito_flow as flow
+        import avito_stream as stream
+        import avito_benchmark as bench
+        from datetime import datetime,timezone,timedelta
+        stream.setup(self.db)
+        flow.prepare(self.db,[self.g],1,{})
+        self.db.execute("CREATE TABLE detail_batches(started REAL,blocked INT)")
+        start=datetime(2026,1,1,tzinfo=timezone.utc)
+        for run,delta,lid in [(1,-1,"past"),(1,0,"id"),(2,599,"id"),(2,3599,"other"),(2,3600,"late")]:
+            stamp=(start+timedelta(seconds=delta)).isoformat()
+            self.db.execute("INSERT INTO details VALUES(?,?,?,?)",(run,lid,stamp,'{}'))
+            self.db.execute("INSERT INTO flow_events VALUES(?,?,'detail','gpu',?,20,40,'saved')",
+                            (run,stamp,lid))
+        result=bench.measure(self.db,start,dict(flow=0,pages=0,pending=22,total=40),
+                             [self.g],now=start+timedelta(hours=1))
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["unique"],2)
+        self.assertEqual(result["ten_minutes"],[1,0,0,0,0,1])
+        self.assertIn("Контрольный час",bench.render(result))
+
+    def test_individual_empty_listing_is_not_general_latency(self):
+        from avito_native import rolling_latency
+        import avito_stream as stream
+        ok=dict(data={"description":"OK"},elapsed=4000)
+        blank=dict(data={},elapsed=16000)
+        self.assertEqual(rolling_latency([ok]*5+[blank]),4000)
+        self.assertEqual(rolling_latency([ok]*4+[blank,blank]),16000)
+        self.assertEqual(rolling_latency([ok]*5+[dict(blank,elapsed=25000)]),25000)
+        cfg=dict(adaptive_details=True,rolling_details=True,stable_pacing=True,detail_parallelism=2)
+        log={}
+        for _ in range(2):
+            stream.adapt_details(cfg,log,dict(blocked=False,ms=14000))
+        log["_pacing"]["since"]-=301
+        for _ in range(10):
+            stream.adapt_details(cfg,log,dict(blocked=False,saved=True))
+        self.assertEqual(stream.adapt_details(cfg,log),(2,15))
+        stream.adapt_details(cfg,log,dict(blocked=True))
+        log["_pacing"]["since"]-=301
+        for _ in range(10):
+            stream.adapt_details(cfg,log,dict(blocked=False,saved=True))
+        self.assertEqual(stream.adapt_details(cfg,log),(1,20))
+
+    def test_overdue_regions_before_new_sweep(self):
+        import time
+        import avito_flow as flow
+        import avito_stream as stream
+        stream.setup(self.db)
+        flow.prepare(self.db,[self.g],1,{})
+        for rf in (0,1):
+            self.db.execute("INSERT INTO crawl(target,rf,next,head) VALUES(?,?,0,?)",
+                            (self.g["id"],rf,time.time()-5600-rf))
+        self.assertEqual(flow.overdue_head(self.db,1)["rf"],1)
+        self.db.execute("INSERT INTO page_events(run,at,target,rf,requested,actual,state) VALUES(1,?,?,1,1,1,'single')",
+                        (a.now(),self.g["id"]))
+        self.assertEqual(flow.overdue_head(self.db,1)["rf"],0)
+        self.db.execute("UPDATE crawl SET head=?",(time.time(),))
+        self.assertIsNone(flow.overdue_head(self.db,2))
+
+    def test_snippet_hints(self):
+        from avito_preliminary import preview
+        self.assertTrue(preview("RTX 3060","Продаю только коробку")[0])
+        self.assertFalse(preview("RTX 3060","С родной коробкой")[0])
+        self.assertTrue(preview("Xeon E5","Цена за комплект")[1])
+        self.assertEqual(preview("Каталог","RTX 3060 — 22 000 ₽; RTX 3090 — 65 000 ₽")[2],
+                         (("3060",22000),("3090",65000)))
+        self.assertFalse(preview("Каталог","RTX 3060 и RTX 3090 за 55 000 ₽")[2])
+
+    def test_rolling_partial_stop(self):
+        import avito_native as native
+        browser=native.Extension(15)
+        browser.stable_pacing=True
+        browser.rolling_supported=True
+        urls=["https://www.avito.ru/sankt-peterburg/gpu/item_"+str(123456+i) for i in range(6)]
+        calls=[]
+        browser.on_part=lambda i,r:calls.append(i)
+        reply=dict(url=urls[1],data=dict(description="okay"),elapsed=5000)
+        replies=[dict(part=1,reply=reply),dict(pair=[dict(blocked=True,elapsed=9000),reply],
+                    elapsed=15000,starts=[0,1],rollingSupported=True)]
+        with patch.object(native,"send") as send,patch.object(native,"receive",side_effect=replies):
+            timing=browser.pair(*urls[:2],detail=True,extra=urls[2:],interval=15)
+        self.assertTrue(send.call_args[0][0]["rolling"])
+        self.assertEqual(timing["blocked"],1)
+        self.assertEqual(timing["ms"],9000)
+        self.assertEqual(calls,[1])
+        self.assertEqual(set(browser.cached),set(urls[:2]))
+        self.assertFalse(browser.fast_details)
+
+    def test_repeat_sweep_gap_is_recoverable(self):
+        import avito_flow as flow
+        import avito_stream as stream
+        stream.setup(self.db)
+        flow.prepare(self.db,[self.g],1,{})
+        self.db.execute("INSERT INTO crawl(target,rf,next) VALUES(?,0,4)",(self.g["id"],))
+        self.db.execute("UPDATE walk SET state='gap',depth=3 WHERE rf=0")
+        with patch.object(flow,"coverage",return_value={(self.g["id"],0):dict(revisited=True,completed=0)}):
+            self.assertEqual(flow.unfinished(self.db,1)["next"],4)
+
     def test_title_hints_only(self):
         from avito_preliminary import suggest
         for title,expected in [("Коробка от RTX 3060","accessory"),("Райзер Tesla V100","accessory"),

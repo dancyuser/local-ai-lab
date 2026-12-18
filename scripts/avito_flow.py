@@ -330,7 +330,7 @@ def unfinished(db,run,resumed_at=""):
              AND NOT (r.result IN ('error','unconfirmed') AND r.at<?))
              ORDER BY w.state='gap' DESC,c.touched,c.rowid""",(run,resumed_at)):
         chain=chains.get((row["target"],row["rf"]),{})
-        if not chain.get("completed") and not chain.get("revisited"):
+        if row["state"]=="gap" or not chain.get("completed"):
             return row
 
 
@@ -354,6 +354,14 @@ def allow_tail(db):
     return True
 
 
+def overdue_head(db,run):
+    """Across restarts, rescue old region heads before beginning the following sweep."""
+    return db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
+        WHERE c.head>0 AND c.head<? AND NOT EXISTS(
+            SELECT 1 FROM page_events e WHERE e.run=? AND e.target=c.target AND e.rf=c.rf AND e.requested=1)
+        ORDER BY c.head,c.rowid LIMIT 1""",(time.time()-5400,run)).fetchone()
+
+
 def choose_page(db,run,gpu=(),rolling=False):
     cutoff=int(time.time())-3600 if rolling else 0
     # Every enabled keyword before another front page of the same keyword.
@@ -361,8 +369,8 @@ def choose_page(db,run,gpu=(),rolling=False):
         WHERE NOT EXISTS(SELECT 1 FROM page_events e WHERE e.run=? AND e.target=c.target AND e.requested=1)
           AND NOT EXISTS(SELECT 1 FROM page_events h WHERE ? > 0 AND h.target=c.target AND h.rf=c.rf
                          AND h.requested=1 AND h.actual=1 AND h.state NOT IN ('gap','error') AND unixepoch(h.at)>?)
-        ORDER BY c.target IN (SELECT value FROM json_each(?)) DESC,c.head,c.rowid LIMIT 1""",
-        (run,cutoff,cutoff,a.dump(list(gpu)))).fetchone()
+        ORDER BY (? > 0 AND c.head<?) DESC,c.target IN (SELECT value FROM json_each(?)) DESC,c.head,c.rowid LIMIT 1""",
+        (run,cutoff,cutoff,cutoff,cutoff-1800,a.dump(list(gpu)))).fetchone()
     # Give unfinished searches priority and rotate them across categories.
     deeper=db.execute("""SELECT c.* FROM crawl c JOIN walk w USING(target,rf)
         WHERE c.next>1 AND (w.state!='gap' OR NOT EXISTS
