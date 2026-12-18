@@ -100,6 +100,30 @@ def remember(db,run,x,stamp):
     db.execute("INSERT INTO seen VALUES(?,?,?,?,?,?)",(run,x["target"],x["id"],stamp,x["price"],a.dump(x)))
 
 
+def offer_text(value):
+    # Keep model suffixes, numeric punctuation, units and signs intact.
+    return " ".join(str(value or "").casefold().split()).strip()
+
+
+def offer_price(value):
+    text=offer_text(value)
+    if re.fullmatch(r"[\d ]+\s*(?:₽|руб\.?)?",text):
+        return re.sub(r"\D","",text)
+    return text
+
+
+def same_offer(old,raw):
+    if (offer_price(old.get("price"))!=offer_price(raw.get("price"))
+            or offer_text(old.get("title"))!=offer_text(raw.get("title"))):
+        return False
+    earlier,later=(offer_text(x.get("excerpt")) for x in (old,raw))
+    if not earlier or not later or earlier==later:
+        return True
+    shorter,longer=sorted((earlier,later),key=len)
+    prefix=re.sub(r"(?:…|\.{3})$","",shorter).rstrip()
+    return len(prefix)>=60 and prefix!=shorter and longer.startswith(prefix)
+
+
 def enqueue(db,run,raw,groups,source,stamp):
     item = classify(raw,groups)
     if not item:
@@ -107,12 +131,9 @@ def enqueue(db,run,raw,groups,source,stamp):
     lid = item["id"]
     prev = db.execute("SELECT * FROM inbox WHERE id=?",(lid,)).fetchone()
     old = json.loads(prev["raw"]) if prev else {}
-    same = all(str(raw.get(k))==str(old.get(k)) for k in ("price","title"))
-    if same and old.get("excerpt"):
-        if not raw.get("excerpt"):
-            raw=dict(raw,excerpt=old["excerpt"])
-        elif " ".join(raw["excerpt"].split()) != " ".join(old["excerpt"].split()):
-            same=False
+    same = same_offer(old,raw)
+    if same and old.get("excerpt") and len(raw.get("excerpt") or "")<len(old["excerpt"]):
+        raw=dict(raw,excerpt=old["excerpt"])
     if prev and same and prev["at"][:10]==stamp[:10] and raw.get("delivery") is None and old.get("delivery") is not None:
         raw = dict(raw,delivery=old["delivery"],delivery_source=old.get("delivery_source"))
         item.update(delivery=raw["delivery"],delivery_source=raw.get("delivery_source"))
@@ -130,6 +151,7 @@ def enqueue(db,run,raw,groups,source,stamp):
                    (lid,"spb" if urlsplit(raw["url"]).path.startswith("/sankt-peterburg/") else "rf",stamp))
     if run is not None and not db.execute("SELECT 1 FROM details WHERE id=? AND run=?",(lid,run)).fetchone():
         remember(db,run,item,stamp)
+    return lid,item.get("price")
 
 
 def visit(db,run,groups,job,browser,info,partial=None):
@@ -210,7 +232,7 @@ def audit_head(db,run,revision,peer=None):
         (run,revision,revision,revision,peer and peer[0],peer and peer[0],peer and peer[1])).fetchone()
 
 
-def paired_jobs(db,run,cfg,groups,task,deep,browser,log,auditing=False):
+def paired_jobs(db,run,cfg,groups,task,deep,browser,log,auditing=False,sweep_items=None,due_jobs=None):
     if cfg.get("adaptive_details") and log.get("_pacing",{}).get("level")==3:
         return [task]
     if not getattr(browser,"pairing",False) or browser.pending:
@@ -220,6 +242,12 @@ def paired_jobs(db,run,cfg,groups,task,deep,browser,log,auditing=False):
             WHERE e.run=? AND e.target=c.target AND e.rf=c.rf AND e.requested=
             CASE WHEN ? THEN c.next ELSE 1 END)""",
         (task["target"],1-task["rf"],deep,run,deep)).fetchone()
+    if deep and sweep_items is not None:
+        import avito_sweep
+        peer=avito_sweep.peer(db,sweep_items,task)
+    if due_jobs is not None and not auditing:
+        peer=next((r for r in due_jobs if (r["target"],r["rf"])!=(task["target"],task["rf"])
+                   and (not deep or r["state"]!="gap")),None)
     if auditing:
         peer=audit_head(db,run,cfg["audit_revision"],(task["target"],1-task["rf"]))
     if not peer:
@@ -233,7 +261,16 @@ def paired_jobs(db,run,cfg,groups,task,deep,browser,log,auditing=False):
     timing=browser.pair(*urls)
     if timing is None:
         return jobs
-    adapt_details(cfg,log,timing,bool(browser.pending))
+    measured=timing
+    if timing["ms"]<25000 and not timing["blocked"] and timing.get("left") and timing.get("right"):
+        # URL repair includes explicit 2.5 s and 3.5 s waits. Preserve the
+        # measured wall time, excluding only these waits in latency feedback.
+        costs=[]
+        for uri,side in zip(urls,("left","right")):
+            attempts=(browser.cached.get(uri,{}).get("filters") or {}).get("attempts",[])
+            costs.append(max(0,timing[side]-(6000 if any(x.get("method")=="url" for x in attempts) else 0)))
+        measured=dict(timing,ms=max(costs))
+    adapt_details(cfg,log,measured,bool(browser.pending))
     log.setdefault("_pairs",{"events":[]})["events"].append(dict(target=task["target"],at=a.now(),**timing))
     if timing["blocked"]==2:
         del browser.cached[urls[1]]
@@ -273,10 +310,12 @@ def read_search(db,run,key,rf,n,browser,url):
                        (run,a.now(),key,rf,n,int(verified),a.dump(browser.filters)))
 
 
-def page(db,run,cfg,groups,job,deep,browser,log):
+def page(db,run,cfg,groups,job,deep,browser,log,model_path=None):
     import avito_flow as flow
     key,rf=job["target"],job["rf"]
     g,n,url=address(db,cfg,groups,job,deep)
+    if model_path:
+        url=model_page_url(url,model_path)
     stat=log.setdefault(key,{})
     for counter in ("pages","cards","broken","rejected"):
         stat.setdefault(counter,0)
@@ -304,7 +343,7 @@ def page(db,run,cfg,groups,job,deep,browser,log):
     signature=hashlib.sha256(a.dump(sorted({r["url"].rsplit("_",1)[-1] for r in rows})).encode()).hexdigest()
     actual,state=flow.assess_page(browser,n,rows,signature,job["signature"])
     if browser.filters:
-        browser.filters.update(actual=actual,state=state,accepted=state!="gap" and actual==n)
+        browser.filters.update(event_at=stamp,actual=actual,state=state,accepted=state!="gap" and actual==n)
         db.execute("""UPDATE filter_checks SET report=?,verified=verified AND ? WHERE rowid=(
                 SELECT max(rowid) FROM filter_checks WHERE run=? AND target=? AND rf=? AND page=?)""",
                 (a.dump(browser.filters),int(browser.filters["accepted"]),run,key,rf,n))
@@ -325,6 +364,7 @@ def page(db,run,cfg,groups,job,deep,browser,log):
         stat["pages"]+=1
         stat["cards"]+=len(rows)
         stat["rf" if rf else "spb"]=n
+        offers=[]
         counts=dict(low=0,scope=0,price=0,unknown_rating=0,unknown_price=0,malformed=0,passed=0)
         for raw in rows:
             rating=a.metrics(dict(raw)).get("rating")
@@ -355,11 +395,16 @@ def page(db,run,cfg,groups,job,deep,browser,log):
                         continue
                     if not item["price"]:
                         counts["unknown_price"]+=1
-                enqueue(db,run,raw,groups,key,stamp)
+                observed=enqueue(db,run,raw,groups,key,stamp)
+                if observed:
+                    offers.append(observed)
                 counts["passed"]+=1
             except ValueError:
                 counts["malformed"]+=1
                 stat["broken"]+=1
+        if getattr(browser,"rotation",False) and browser.filters.get("accepted"):
+            import avito_rotation
+            avito_rotation.observe(db,key,rf,n,stamp,state in ("next","probe"),offers)
         if browser.filters:
             browser.filters["counts"]=counts
             db.execute("UPDATE filter_checks SET report=? WHERE rowid=(SELECT max(rowid) FROM filter_checks "
@@ -369,7 +414,8 @@ def page(db,run,cfg,groups,job,deep,browser,log):
     db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                (run,stamp,key,rf,n,actual,getattr(browser,"pager","unknown"),state,signature,
                 len(rows),added,a.dump(sorted(missing)),getattr(browser,"last_page",None)))
-    if deep or not job["next"]:
+    if deep or not job["next"] or (n==1 and getattr(browser,"rotation",False) and
+            db.execute("SELECT 1 FROM rotation WHERE target=? AND rf=? AND started=?",(key,rf,stamp)).fetchone()):
         href=flow.next_link(url,getattr(browser,"next_href",None),n)
         if state=="gap":
             db.execute("UPDATE walk SET state='gap',href=NULL,updated=? WHERE target=? AND rf=?",(stamp,key,rf))
@@ -383,32 +429,52 @@ def page(db,run,cfg,groups,job,deep,browser,log):
     return state
 
 
+def model_page_url(url,previous_path):
+    """Use only a model landing path observed under this exact category."""
+    base=urlsplit(url)
+    if not previous_path or not previous_path.startswith(base.path+"/"):
+        return url
+    suffix=previous_path[len(base.path)+1:]
+    if not re.fullmatch(r"(?:category|q)-[a-zA-Z0-9_-]{1,100}",suffix):
+        return url
+    return base._replace(path=previous_path).geturl()
+
+
 def recover(db,run,cfg,groups,job,browser,log):
     """Refresh the preceding page before following the displayed link again."""
     import avito_flow as flow
     key,rf,n=job["target"],job["rf"],job["next"]
-    group=query(next(g for g in groups if g["id"]==key),rf)
-    previous=a.search(cfg,group,n-1)
+    previous=dict(job,next=n-1,signature=None)
     actual=None
     pager="unknown"
     result="unconfirmed"
     try:
         browser.keep_next=True
         try:
-            rows=read_search(db,run,key,rf,n-1,browser,previous)
+            # Record the refreshed predecessor as a real filtered page, with
+            # counts and signature, before attempting the next navigation.
+            state=page(db,run,cfg,groups,previous,True,browser,log)
         finally:
             browser.keep_next=False
-        pager=browser.pager
-        actual,state=flow.assess_page(browser,n-1,rows,"refresh",None)
-        if state=="last" and pager=="last" and actual==n-1:
-            result="verified-last"
-            db.execute("UPDATE walk SET state='last',href=NULL,updated=? WHERE target=? AND rf=?",(a.now(),key,rf))
-            db.execute("UPDATE crawl SET next=0 WHERE target=? AND rf=?",(key,rf))
-            db.execute("INSERT INTO page_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (run,a.now(),key,rf,n-1,actual,pager,result,job["signature"],len(rows),0,
-                a.dump(browser.missing),browser.last_page))
-        elif state!="gap":
-            result=page(db,run,cfg,groups,job,True,browser,log)
+        pager=getattr(browser,"pager","unknown")
+        if state in ("next","probe","single","last","no-next","empty"):
+            actual=n-1
+            if state in ("next","probe"):
+                fresh=db.execute("SELECT * FROM crawl WHERE target=? AND rf=?",(key,rf)).fetchone()
+                # If the original query repeatedly lost p on a canonical
+                # model landing page, retain the observed path on the retry.
+                prior=db.execute("""SELECT 1 FROM filter_checks WHERE run<? AND target=?
+                        AND rf=? AND page=? AND EXISTS (SELECT 1 FROM json_each(report,'$.missing')
+                        WHERE value='p') LIMIT 1""",(run,key,rf,n)).fetchone()
+                landing=getattr(browser,"final_path",None) if prior else None
+                result=page(db,run,cfg,groups,fresh,True,browser,log,model_path=landing)
+            else:
+                result="verified-last" if state=="last" else state
+                db.execute("UPDATE walk SET depth=?,state=?,href=NULL,updated=? WHERE target=? AND rf=?",
+                           (n-1,state,a.now(),key,rf))
+                db.execute("UPDATE crawl SET next=0 WHERE target=? AND rf=?",(key,rf))
+        elif state=="error":
+            result="error"
     except ValueError as exc:
         log.setdefault(key,{})["error"]=str(exc)
     db.execute("INSERT OR REPLACE INTO recoveries VALUES(?,?,?,?,?,?,?,?,?)",
@@ -462,7 +528,7 @@ def adapt_details(cfg,log,timing=None,manual=False):
         state["quick"]=state["quick"]+1 if elapsed<=7000 else 0
         if elapsed>=25000 or state["slow"]>=2:
             state.update(level=min(3 if cfg.get("stable_pacing") else 2,previous+1),slow=0,quick=0)
-            state["slow_only"]=elapsed<25000
+            state["slow_only"]=True
             reason="Долгая загрузка"
         elif state["quick"]>=10 and now-state["since"]>=300:
             state.update(level=max(2 if cfg.get("stable_pacing") else 0,previous-1),slow=0,quick=0)
@@ -481,7 +547,9 @@ def adapt_details(cfg,log,timing=None,manual=False):
 def plan_size(browser,cfg,width):
     if (width==2 and cfg.get("rolling_details") and cfg.get("stable_pacing") and
             getattr(browser,"rolling_supported",False) and getattr(browser,"fast_details",False)):
-        return 6
+        # Keep at most two active tabs. Amortize the search turn over four
+        # pairs when the interval is long, preserving all pacing and stops.
+        return 8 if cfg.get("detail_interval",0)>=18 and not getattr(browser,"heads_due",False) else 6
     return width
 
 
@@ -548,7 +616,7 @@ def resume_pacing(db,run,cfg,log):
     state=json.loads(last[0] or "{}").get("_pacing") if last else None
     if state and state.get("level")==3:
         # Reopening Chrome doesn't cancel an existing recovery window.
-        log["_pacing"]=dict(state,changes=[],quick=0,slow=0)
+        log["_pacing"]=dict(state,changes=[],slow=0)
     adapt_details(cfg,log)
 
 
@@ -582,7 +650,7 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
         previous=db.execute("SELECT coverage FROM scans WHERE run<? ORDER BY run DESC LIMIT 1",(run,)).fetchone()
         if previous:
             log["_queue_position"]=json.loads(previous[0]).get("_queue_position",0)%20
-    if cfg.get("rolling_details") and live_settings:
+    if cfg.get("rolling_details") and live_settings and not (getattr(browser,"resuming_local",False) and "_rolling_baseline" in log):
         log["_rolling_started"]=resumed_at
         log["_rolling_baseline"]=dict(pending=flow.pending(db),total=flow.eligible_count(db),
             flow=db.execute("SELECT coalesce(max(rowid),0) FROM flow_events").fetchone()[0],
@@ -611,6 +679,16 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
     retry_heads=[]
     revision=cfg.get("audit_revision") if live_settings else None
     browser.audit_revision=revision
+    if revision:
+        import avito_sweep
+        import avito_rotation
+        avito_rotation.prepare(db,avito_sweep.inspect(db,groups,revision),revision)
+        browser.rotation=True
+        with db:
+            rewound=avito_sweep.repair(db,avito_sweep.inspect(db,groups,revision))
+            if rewound:
+                log.setdefault("_rewound",[]).extend(rewound)
+
     if cfg.get("require_filters") and live_settings and not revision:
         retry_heads=list(db.execute("""SELECT c.* FROM crawl c JOIN filter_checks f USING(target,rf)
             WHERE f.page=1 AND (f.verified=0 OR json_extract(f.report,'$.evidence.f')='url')
@@ -627,31 +705,52 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
         if hasattr(browser,"progress"):
             browser.progress=dict(run=run,pending=flow.pending(db),saved=info["saved"],
                 pages=db.execute("SELECT count(*) FROM page_events WHERE run=? AND actual=requested AND state NOT IN ('gap','error')",(run,)).fetchone()[0])
-        head,deep,extra=flow.choose_page(db,run,gpu,cfg.get("stable_pacing",False))
-        priority=flow.unfinished(db,run,resumed_at) if first_sweep else None
-        if priority is not None:
+        sweep=None
+        if revision:
+            items=avito_sweep.inspect(db,groups,revision)
+            heads=avito_rotation.due(db,run)
+            tails=avito_rotation.tails(db,run)
+            eligible={(t["target"],t["rf"]) for t in tails}
+            items=[i for i in items if (i["target"],i["rf"]) in eligible]
+            sweep=avito_sweep.pending(db,items,run)
+            head=heads[0] if heads else None
+            browser.heads_due=bool(heads)
+            extra=None
+            priority=sweep or (tails[0] if tails else None)
             deep=priority
+        else:
+            head,deep,extra=flow.choose_page(db,run,gpu,cfg.get("stable_pacing",False))
+            priority=flow.unfinished(db,run,resumed_at) if first_sweep else None
+            if priority is not None:
+                deep=priority
         prefer_gpu=bool(gpu and not getattr(browser,"pending",None) and
                         (getattr(browser,"fast_details",False) and detail_limits(cfg)[0]>1
                          or log.get("_detail_turn",0)%3==0))
         mode=flow.queue_mode(log.get("_queue_position",0)) if cfg.get("fresh_price_first") else "backlog"
         planned=None
-        if cfg.get("weighted_queue"):
+        audit=audit_head(db,run,revision) if revision else None
+        if (audit is not None or sweep is not None or (revision and (head or deep))) and tick%2==0:
+            # This turn always opens a results page. Avoid sorting the inbox.
+            listing=None
+        elif cfg.get("weighted_queue"):
             from avito_queue import schedule
             planned=schedule(db,run,log.get("_queue_position",0),plan_size(browser,cfg,adapt_details(cfg,log)[0]))
             listing=planned[0] if planned else None
         else:
             listing=flow.pick(db,run,gpu_first=prefer_gpu,mode=mode)
-        audit=audit_head(db,run,revision) if revision else None
         if not (head or deep or listing or extra or audit):
             break
         # Protect the first page of every region. Pace only additional pages.
         task=None
-        overdue=flow.overdue_head(db,run) if cfg.get("rolling_details") and tick%2==0 else None
-        if audit is not None and (tick%2==0 or not listing):
-            task=audit
-        elif audit is not None:
-            task=None
+        overdue=flow.overdue_head(db,run) if not revision and cfg.get("rolling_details") and tick%2==0 else None
+        if revision:
+            if tick%2==0 or not listing:
+                if audit is not None:
+                    task=audit
+                elif deep and (not head or tick%6==2):
+                    task=deep
+                else:
+                    task=head
         elif retry_heads and tick%2==0 and not getattr(browser,"pending",None):
             task=retry_heads.pop(0)
         elif overdue is not None and not getattr(browser,"pending",None):
@@ -668,7 +767,10 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
             with db:
                 recover(db,run,cfg,groups,task,browser,log)
         elif task is not None:
-            for job in paired_jobs(db,run,cfg,groups,task,task is deep,browser,log,task is audit):
+            for job in paired_jobs(db,run,cfg,groups,task,task is deep,browser,log,task is audit,
+                                   items if task is sweep else None,
+                                   (heads if task is head else tails if task is deep and not sweep else None)
+                                   if revision else None):
                 with db:
                     result=page(db,run,cfg,groups,job,task is deep,browser,log)
                     flow.record(db,run,"page",str(job["rf"]),job["target"],result)

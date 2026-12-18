@@ -107,7 +107,7 @@ def quantity(row):
 
 
 def database(path):
-    db = sqlite3.connect(path)
+    db = sqlite3.connect(path,timeout=30)
     db.row_factory = sqlite3.Row
     db.executescript("""
     CREATE TABLE IF NOT EXISTS scans(
@@ -641,6 +641,7 @@ def supervised_collect(db,run,cfg,browser,log,owner,collect):
                 if not db.execute("UPDATE scans SET status='running' WHERE run=? AND EXISTS "
                                   "(SELECT 1 FROM scan_owner WHERE run=? AND token=?)",(run,run,owner)).rowcount:
                     return "partial"
+            browser.resuming_local=True
             browser.cached.clear()
             browser.on_part=None
 

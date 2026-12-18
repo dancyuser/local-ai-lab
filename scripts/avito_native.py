@@ -154,6 +154,7 @@ class Extension:
         if url not in self.cached and self.last is not None:
             anchor=self.start_anchor if self.stable_pacing and self.start_anchor is not None else self.last
             time.sleep(max(0, anchor + self.delay - time.monotonic()))
+        tab_retried=False
         while True:
             if self.pending.get("retry_at"):
                 wait = datetime.fromisoformat(self.pending["retry_at"]).timestamp() - time.time()
@@ -169,9 +170,17 @@ class Extension:
                 reply=self.wait_reply(url,detail)
                 self.last=time.monotonic()
             message=str(reply.get("error","")).lower()
-            transient=any(key in message for key in (
+            # Chrome temporarily rejects a tab mutation during a drag. No
+            # successful read has been delivered. Retry once at the normal pace.
+            if ("tabs cannot be edited right now" in message and not tab_retried
+                    and not reply.get("blocked") and not self.pending):
+                tab_retried=True
+                time.sleep(self.delay)
+                continue
+            transient=next((key for key in (
                 "no tab with id","search tab unavailable","is showing error page","нет ответа вкладки",
-                "net::err_connection","net::err_timed_out","net::err_internet_disconnected"))
+                "net::err_connection","net::err_timed_out","net::err_internet_disconnected")
+                if key in message),None)
             if not reply.get("blocked") and not transient:
                 if self.pending:
                     self.pending = {}
@@ -184,6 +193,8 @@ class Extension:
             due = datetime.fromtimestamp(time.time()+pause, timezone.utc)
             self.pending = dict(url=url, detail=detail, attempt=attempt,
                                 seconds=pause, signal=reply.get("signal","navigation" if transient else "restriction"), retry_at=due.isoformat(timespec="seconds"))
+            if transient:
+                self.pending["cause"]=transient
             self.event(self.pending)
         if not detail:
             self.filters=reply.get("filters") or {}

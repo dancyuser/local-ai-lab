@@ -42,6 +42,8 @@ def price_group(category, target, title):
 
 def schedule(db, run, position, width, now=None):
     now=time.time() if now is None else now
+    tracked=db.execute("SELECT 1 FROM sqlite_master WHERE name='presence'").fetchone()
+    missed=dict(db.execute("SELECT id,min(misses) FROM presence GROUP BY id")) if tracked else {}
     available=[]
     reference=defaultdict(list)
     known_dates={}
@@ -77,13 +79,19 @@ def schedule(db, run, position, width, now=None):
             continue
         # Recheck after a week only if the listing is still visible in a recent search.
         refresh=bool(row["checked"] and not row["failed"])
-        if refresh and (row["checked"]>now-7*86400 or freshness(None,None,row["at"])<now-86400):
+        if refresh and (tracked or row["checked"]>now-7*86400 or freshness(None,None,row["at"])<now-86400):
             continue
         stamp=(freshness(None,None,known_dates.get(row["id"])) or
                freshness(raw.get("published"),row["at"],row["since"]) or 0)
-        available.append(dict(row,category=category,target=group,key=key,stamp=stamp,
+        last_seen=freshness(None,None,row["at"]) or now
+        stale=missed.get(row["id"],0)>0 or last_seen<now-86400
+        available.append(dict(row,stale=stale,category=category,target=group,key=key,stamp=stamp,
                               price=price,comparable=comparable,refresh=refresh))
     typical={key:median(prices) for key,prices in reference.items() if len(prices)>=5}
+    # Preserve review slots, but never spend a weekly refresh while any
+    # previously uninspected or changed offer is eligible.
+    if any(not x["failed"] and not x["refresh"] for x in available):
+        available=[x for x in available if not x["refresh"]]
     selected=[]
     for offset in range(width):
         if not available:
@@ -105,6 +113,9 @@ def schedule(db, run, position, width, now=None):
         if not pool:
             pool=fresh or available
             slot="backlog"
+        # Reserve backlog slots for older listings so they are not starved.
+        if slot not in ("review","backlog","other") and any(not x["stale"] for x in pool):
+            pool=[x for x in pool if not x["stale"]]
         def rank(x):
             age=now-x["stamp"]
             band=sum(age>hours*3600 for hours in (1,3,12,24))

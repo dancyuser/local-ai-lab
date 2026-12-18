@@ -47,9 +47,16 @@ async function test(pages, expected) {
 }
 ;(async()=>{
   let alarm,starts=0
-  const wake=vm.createContext({chrome:{runtime:{onInstalled:event,onStartup:event},
+  const wake=vm.createContext({URL,chrome:{runtime:{onInstalled:event,onStartup:event},
     alarms:{onAlarm:{addListener:f=>alarm=f}},action:{onClicked:event}},importScripts:noop})
   vm.runInContext(src,wake)
+  const board={path:"/rossiya/materinskie_platy",controls:{},missing:["f"]}
+  const expected=new URL("https://www.avito.ru/rossiya/materinskie_platy?f=expected")
+  assert.equal(wake.boardWithoutRating(expected,expected.href,board),true)
+  assert.equal(wake.boardWithoutRating(expected,expected.href+"&f=duplicate",board),false)
+  assert.equal(wake.boardWithoutRating(expected,expected.origin,board),false)
+  assert.equal(wake.boardWithoutRating(expected,expected.href,{...board,controls:{f:false}}),false)
+  assert.equal(wake.boardWithoutRating(expected,expected.href,{...board,missing:["p","f"]}),false)
   wake.start=()=>starts++
   alarm({name:"resume-check",scheduledTime:Date.now()})
   assert.equal(starts,0)

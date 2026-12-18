@@ -16,6 +16,9 @@ def render(run, groups, cfg, final_phase=False):
         source.backup(db,pages=256)
         db.row_factory = sqlite3.Row
         flow.status(db, run, a.write)
+        if cfg.get("audit_revision"):
+            import avito_sweep
+            avito_sweep.report(db,cfg)
         flow.regions(db, a.write)
         items = list(a.snapshot(db, run))
         save(db, run, a.write, items)

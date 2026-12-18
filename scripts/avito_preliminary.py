@@ -104,10 +104,12 @@ def build(db):
     present=Counter()
     samples={}
     hints=Counter()
+    import avito_prices
+    annotate,save_prices=avito_prices.build(db)
     path=a.HOME/"preliminary.jsonl"
     tmp=path.with_suffix(f".{os.getpid()}.jsonl.tmp")
     with tmp.open("w",encoding="utf8") as out:
-        for r in db.execute("""SELECT i.*,q.origin,q.since,l.category,
+        for r in db.execute("""SELECT i.*,q.origin,q.since,l.category,l.target,
                 (SELECT max(at) FROM details d WHERE d.id=i.id) detail_at,
                 (SELECT json_extract(d.data,'$.published_at') FROM details d WHERE d.id=i.id
                     ORDER BY run DESC LIMIT 1) published_at
@@ -135,10 +137,12 @@ def build(db):
             todo[cat]+=int(pending)
             fields={k:raw.get(k) for k in ("title","price","url","rating","reviews","published","excerpt","delivery")}
             present.update(k for k,v in fields.items() if v is not None and v!="")
+            fields.update(annotate(r,raw,risk,kit,amounts,pending,cat))
             out.write(a.dump(dict(id=r["id"],category=cat,query=r["source"],first_seen=r["since"],
                               last_seen=r["at"],region=r["origin"],detail_at=r["detail_at"],published_at=r["published_at"],pending=pending,
                               provisional=True,attributes_hint=extracted,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields))+"\n")
     tmp.replace(path)
+    save_prices()
     rows="".join(f"<tr><td>{label}<td>{total[k]}<td>{todo[k]}<td>{unknown[k]}" for k,label in NAMES.items())
     examples="".join(f"<details><summary>{NAMES[k]}</summary><ul>"+ "".join(
         f"<li>{escape(title)}</li>" for title in titles)+"</ul></details>" for k,titles in samples.items())
@@ -147,7 +151,7 @@ def build(db):
     <style>body{{margin:4% auto;padding:0 4%;max-width:940px;font:16px/1.5 system-ui;color:#163855}}
     table{{width:100%;border-collapse:collapse}}th,td{{padding:9px;text-align:left}}th{{background:#164963;color:white}}
     tr:nth-child(even){{background:#eff5f6}}summary{{cursor:pointer;padding:8px}}</style>
-    <h1>Предварительная сортировка</h1><p>{a.now()} · {sum(total.values())} уникальных ID · {sum(todo.values())} в очереди.
+    <h1>Предварительная сортировка</h1><a href="search-prices.html">Цены за 24 часа</a><p>{a.now()} · {sum(total.values())} уникальных ID · {sum(todo.values())} в очереди.
     Категории по заголовку служат для очереди. Модель, состояние, комплект и цена за штуку требуют проверки.</p>
     <p>Есть рейтинг у {present['rating']}, число отзывов у {present['reviews']}, дата в выдаче у {present['published']},
     фрагмент описания у {present['excerpt']}. <a href="preliminary.jsonl">Все записи</a></p>

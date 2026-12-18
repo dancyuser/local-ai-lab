@@ -286,6 +286,8 @@ class Hourly(unittest.TestCase):
         self.assertEqual(queue.schedule(self.db,2,19,1)[0]["slot"],"refresh")
         stream.enqueue(self.db,None,dict(item,excerpt="Изменилось"),[self.g],self.g["id"],a.now())
         self.assertEqual(queue.schedule(self.db,2,0,1)[0]["id"],"200007")
+        jobs=queue.schedule(self.db,2,19,6)
+        self.assertEqual([job["id"] for job in jobs],["200007"])
 
     def test_wall_hour_counts_unique_and_net(self):
         import avito_flow as flow
@@ -484,6 +486,129 @@ class Hourly(unittest.TestCase):
                         ("2026-01-01T00:00:00+00:00",self.g["id"]))
         self.assertIsNotNone(stream.audit_head(self.db,3,5,(self.g["id"],0)))
 
+    def test_browser_busy_retries_once(self):
+        import avito_native as native
+        busy=dict(error="Error: Tabs cannot be edited right now (user may be dragging a tab).")
+        url="https://www.avito.ru/sankt-peterburg?q=cpu"
+        for second in [busy,dict(url=url,data=[dict(title="test")])]:
+            transport=native.Extension(18)
+            with patch.object(native,"send") as send, patch.object(native,"receive",side_effect=[busy,second]), patch.object(native.time,"sleep") as sleep:
+                if second==busy:
+                    with self.assertRaisesRegex(ValueError,"Tabs cannot"):
+                        transport.read(url)
+                else:
+                    self.assertEqual(transport.read(url),second["data"])
+                self.assertEqual(send.call_count,2)
+                sleep.assert_called_once_with(18)
+                self.assertFalse(transport.pending)
+
+    def test_model_page_preserves_controls(self):
+        import avito_stream as stream
+        url=a.search(self.cfg,stream.query(self.g,True),4)
+        base=urlsplit(url)
+        path=base.path+"/category-supermicro-x10"
+        current=urlsplit(stream.model_page_url(url,path))
+        self.assertEqual(current.path,path)
+        self.assertEqual(current.query,base.query)
+        for invalid in [path+"/../../",path+"?p=1",path+"#p=1","//other.invalid",None]:
+            self.assertEqual(stream.model_page_url(url,invalid),url)
+
+    def test_rotation_misses_and_prices(self):
+        import avito_rotation as rot
+        import avito_stream as stream
+        import avito_flow as flow
+        import avito_queue as aq
+        import avito_prices as prices
+        stream.setup(self.db)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        key=self.g["id"]
+        self.db.execute("INSERT INTO crawl(target,rf,next) VALUES(?,0,0)",(key,))
+        flow.prepare(self.db,[self.g],1,{})
+        raw=Source().read("")[0]
+        lid,price=stream.enqueue(self.db,1,raw,[self.g],key,"2026-01-01T00:00:00+00:00")
+        rot.prepare(self.db,[dict(target=key,rf=0,next=1,chain=[])],5)
+        self.db.execute("UPDATE inbox SET at='2026-01-01T00:00:00+00:00',checked=100 WHERE id=?",(lid,))
+        self.db.execute("UPDATE presence SET last_seen='2026-01-01T00:00:00+00:00'")
+        self.assertFalse(aq.schedule(self.db,2,19,2))
+        def observe(day,n,more,rows):
+            rot.observe(self.db,key,0,n,f"2026-01-0{day}T00:00:0{n}+00:00",more,rows)
+        self.db.execute("UPDATE crawl SET next=29")
+        observe(2,1,True,[])
+        self.assertIsNone(self.db.execute("SELECT started FROM rotation").fetchone()[0])
+        self.db.execute("UPDATE crawl SET next=0")
+        observe(2,1,True,[])
+        observe(2,3,False,[])
+        self.assertEqual(prices.histories(self.db)[1][lid],0)
+        observe(2,2,False,[])
+        self.assertEqual(prices.histories(self.db)[1][lid],1)
+        observe(2,1,False,[])
+        self.assertEqual(prices.histories(self.db)[1][lid],1)
+        observe(3,1,False,[(lid,price)])
+        observe(4,1,False,[(lid,20000)])
+        history=prices.histories(self.db)
+        self.assertEqual(history[1][lid],0)
+        self.assertEqual([p for _,p in history[0][lid]][-1],20000)
+        self.db.execute("UPDATE crawl SET head=100,next=2")
+        self.assertFalse(rot.due(self.db,1,3699))
+        self.assertTrue(rot.due(self.db,1,3700))
+        completed=self.db.execute("SELECT completed FROM rotation").fetchone()[0]
+        self.assertFalse(rot.tails(self.db,1,completed+86399))
+        # Once per day, the next head starts the traversal. Never process an
+        # old cursor before validating that head.
+        self.assertFalse(rot.tails(self.db,1,completed+86400))
+        observe(5,1,True,[])
+        self.assertTrue(rot.tails(self.db,1,completed+86400))
+        observe(5,2,False,[])
+        self.assertFalse(rot.tails(self.db,1,completed+86400))
+
+    def test_price_summary_and_light_labels(self):
+        import avito_prices as prices
+        import avito_light as light
+        row=prices.summarize({("gpu","rf"):[(100,True),(200,False),(None,True)]})[0]
+        self.assertEqual((row["median"],row["seen"],row["priced"],row["pending"]),(150,3,2,2))
+        self.assertEqual(light.label("Чипсет: Intel"),"board")
+        self.assertIsNone(light.label("Чипсет: Intel, тип: DDR4"))
+        self.assertIsNone(light.label("Состояние: Б/у"))
+
+    def test_offer_equivalence(self):
+        from avito_stream import same_offer
+        old=dict(price="34 000 ₽",title="RTX 3060",excerpt="Полный текст "*10)
+        self.assertTrue(same_offer(old,dict(old,title="rtx  3060",price=34000,excerpt="Полный текст "*6+"…")))
+        for delta in (dict(price="34001"),dict(title="RTX 3060 Ti"),dict(excerpt="Коробка"),
+                      dict(excerpt="Полный текст "*10+" без карты")):
+            self.assertFalse(same_offer(old,dict(old,**delta)))
+
+    def test_filtered_sweep(self):
+        import avito_stream as stream
+        import avito_sweep as sweep
+        import avito_flow as flow
+        stream.setup(self.db)
+        key=self.g["id"]
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        self.db.execute("INSERT INTO crawl(target,rf,next) VALUES(?,0,0)",(key,))
+        flow.prepare(self.db,[self.g],1,{})
+        path=urlsplit(stream.query(self.g,False)["url"]).path.split("-ASg")[0]
+        def record(n,signature,rev=5):
+            stamp=a.now()
+            state="last" if n==3 else "next"
+            proof=dict(version=rev,path=path,evidence=dict(q="control",pmax="control",f="control",s="url"),
+                       accepted=True,actual=n,state=state,rows=2,counts=dict(passed=2),
+                       controls=dict(q=True,pmax=True,f=True))
+            self.db.execute("INSERT INTO filter_checks VALUES(1,?,?,0,?,1,?)",(stamp,key,n,a.dump(proof)))
+            self.db.execute("INSERT INTO page_events VALUES(1,?,?,0,?,?,'link',?,?,2,0,'[]',3)",
+                            (stamp,key,n,n,state,signature))
+        record(1,"first")
+        record(2,"old",4)
+        record(3,"third")
+        items=sweep.inspect(self.db,[self.g],5)
+        self.assertEqual(items[0]["beyond"],[3])
+        self.assertEqual(sweep.repair(self.db,items),[(key,0,2)])
+        self.assertEqual(sweep.pending(self.db,items,1)["next"],2)
+        record(2,"first")
+        self.assertTrue(sweep.inspect(self.db,[self.g],5)[0]["duplicate"])
+        record(2,"second")
+        self.assertEqual(sweep.inspect(self.db,[self.g],5)[0]["next"],0)
+
     def test_snippet_hints(self):
         from avito_preliminary import preview
         self.assertTrue(preview("RTX 3060","Продаю только коробку")[0])
@@ -645,6 +770,24 @@ class Hourly(unittest.TestCase):
         self.assertEqual(flow.pending(self.db),1)
         s.enqueue(self.db,3,dict(raw,price="18000"),[self.g],self.g["id"],a.now())
         self.assertEqual(flow.pick(self.db,3)["id"],job["id"])
+
+    def test_slow_page_recovery_carries_across_hour(self):
+        import avito_stream as stream
+        cfg=dict(adaptive_details=True,stable_pacing=True,rolling_details=True,
+                 detail_parallelism=4,detail_interval=8)
+        log={}
+        self.assertEqual(stream.adapt_details(cfg,log,dict(ms=35000,blocked=0)),(1,20))
+        for _ in range(9):
+            stream.adapt_details(cfg,log,dict(saved=True,blocked=False))
+        log["_pacing"]["since"]-=301
+        self.db.execute("INSERT INTO scans VALUES(1,?,'partial',?)",(a.now(),a.dump(log)))
+        resumed={}
+        stream.resume_pacing(self.db,2,cfg,resumed)
+        self.assertEqual(stream.adapt_details(cfg,resumed,dict(saved=True,blocked=False)),(2,15))
+        stream.adapt_details(cfg,resumed,dict(blocked=True))
+        resumed["_pacing"]["since"]-=301
+        for _ in range(11):
+            self.assertEqual(stream.adapt_details(cfg,resumed,dict(saved=True,blocked=False)),(1,20))
 
     def test_adaptive_latency_and_warning(self):
         from avito_stream import adapt_details
@@ -1129,7 +1272,10 @@ class Hourly(unittest.TestCase):
                 self.current_page=int(parse_qs(urlsplit(url).query).get("p",[1])[0])
                 self.pager="last" if self.current_page==2 else "link"
                 self.next_page=False if self.current_page==2 else 2
-                return super().read(url)
+                rows=super().read(url)
+                if self.current_page==2:
+                    rows=[dict(row,url=row["url"].replace("123456","123457")) for row in rows]
+                return rows
         job=flow.unfinished(self.db,1)
         stream.recover(self.db,1,self.cfg,[self.g],job,Restore(),{})
         self.assertEqual(tuple(self.db.execute("select previous,result from recoveries").fetchone()),(1,"last"))

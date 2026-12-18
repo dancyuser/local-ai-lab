@@ -182,9 +182,12 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--publish", action="store_true")
     args=parser.parse_args()
-    with closing(sqlite3.connect((a.HOME/"market.sqlite").as_uri()+"?mode=ro",uri=True)) as db:
+    # Only hold the live reader during the incremental backup. ZIP creation,
+    # validation and description preparation can take several seconds.
+    with closing(sqlite3.connect("")) as db:
+        with closing(sqlite3.connect((a.HOME/"market.sqlite").as_uri()+"?mode=ro",uri=True,timeout=30)) as source:
+            source.backup(db,pages=256)
         db.row_factory=sqlite3.Row
-        db.execute("BEGIN")
         daily.export(db)
         files, texts=prepare(db)
     a.write("public-preview.jsonl",files["descriptions.jsonl"].decode())

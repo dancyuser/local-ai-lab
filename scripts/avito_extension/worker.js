@@ -208,6 +208,14 @@ async function nextTab(expected,opened) {
   return createTaskTab(opened)
 }
 
+function boardWithoutRating(expected,actual,filters) {
+  const tokens=new URL(actual).searchParams.getAll("f")
+  return filters.path.endsWith("/materinskie_platy") &&
+    filters.missing.length===1 && filters.missing[0]==="f" &&
+    filters.controls.f===undefined && tokens.length===1 &&
+    !!tokens[0] && tokens[0]===expected.searchParams.get("f")
+}
+
 async function read({url, detail, keepNext}, port) {
   const expected = new URL(url)
   if (!["https://www.avito.ru", "https://avito.ru"].includes(expected.origin))
@@ -263,6 +271,17 @@ async function read({url, detail, keepNext}, port) {
       if (!detail && expected.searchParams.has("pmax")) {
         const inspect=async repair=>(await runScript({target,func:globalThis.avitoFilters,args:[expected.href,repair]}))[0].result
         filters=await inspect(false)
+        // The board search can keep the requested token but offer no rating
+        // control. Recheck the live controls before using per-row screening.
+        if (state.ready && !attempts.length && boardWithoutRating(expected,state.url,filters)) {
+          await wait(1200)
+          filters=await inspect(false)
+          if (boardWithoutRating(expected,state.url,filters)) {
+            attempts.push({method:"reinspect",missing:["f"]})
+            filters.evidence.f="local"
+            filters.missing=[]
+          }
+        }
         if (filters.missing.length && !attempts.length && !handedOff) {
           const check=await inspect(true)
           if (check.edited) {
