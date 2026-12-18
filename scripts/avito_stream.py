@@ -17,7 +17,7 @@ CATEGORIES = {
     "ram": (ROOT+"/operativnaya_pamyat-ASgBAgICAkTGB~pm7gnYZw","ASgBAgICA0TGB~pm7gnYZ6T~F7K5mwM"),
     "ssd": ("/tovary_dlya_kompyutera/komplektuyushie/zhyostkie_diski/ssd-ASgBAgICA0TGB~pm7gmwZ9LpE7LK6xE",
             "ASgBAgICBETGB~pm7gmwZ9LpE7LK6xGk_heyuZsD"),
-    "bundle": (GENERAL,None),
+    "bundle": (GENERAL,"ASgBAgICAkTGB~pmpP8XsrmbAw"),
 }
 
 
@@ -55,6 +55,9 @@ def query(g, nationwide):
 
 def setup(db):
     db.executescript("""
+    CREATE TABLE IF NOT EXISTS filter_checks(run INTEGER,at TEXT,target TEXT,rf INTEGER,page INTEGER,
+        verified INTEGER,report TEXT);
+    CREATE TABLE IF NOT EXISTS read_failures(run INTEGER,at TEXT,id TEXT,reason TEXT,PRIMARY KEY(run,id));
     CREATE TABLE IF NOT EXISTS pages(run INTEGER,target TEXT,page INTEGER,at TEXT,config TEXT,
         missing TEXT,rows_json TEXT,PRIMARY KEY(run,target,page));
     CREATE TABLE IF NOT EXISTS crawl(target TEXT,rf INTEGER,next INTEGER,head REAL DEFAULT 0,
@@ -144,6 +147,11 @@ def visit(db,run,groups,job,browser,info,partial=None):
             detail=completed_detail(raw["url"],partial)
     except ValueError as exc:
         info["errors"][lid]=str(exc)
+        db.execute("INSERT OR REPLACE INTO read_failures VALUES(?,?,?,?)",(run,a.now(),lid,str(exc)[:160]))
+        if str(exc)=="listing unavailable":
+            db.execute("UPDATE inbox SET checked=?,failed=0 WHERE id=?",(time.time(),lid))
+            db.execute("DELETE FROM parse_delays WHERE id=?",(lid,))
+            return
         if job["failed"]:
             db.execute("INSERT OR REPLACE INTO parse_delays VALUES(?,?)",(lid,time.time()+86400))
         db.execute("UPDATE inbox SET failed=?,checked=strftime('%s','now')-82800 WHERE id=?",(run,lid))
@@ -180,8 +188,7 @@ def address(db,cfg,groups,job,deep):
     key,rf=job["target"],job["rf"]
     g=query(next(g for g in groups if g["id"]==key),rf)
     n=job["next"] if deep else 1
-    prior=db.execute("SELECT href FROM walk WHERE target=? AND rf=?",(key,rf)).fetchone()
-    return g,n,(prior["href"] if deep else None) or a.search(cfg,g,n)
+    return g,n,a.search(cfg,g,n)
 
 
 def paired_jobs(db,run,cfg,groups,task,deep,browser,log):
@@ -216,6 +223,26 @@ def paired_jobs(db,run,cfg,groups,task,deep,browser,log):
     return jobs
 
 
+def read_search(db,run,key,rf,n,browser,url):
+    browser.filters={}
+    verified=False
+    try:
+        rows=browser.read(url)
+        proof=browser.filters.get("evidence",{})
+        # A URL token alone did not enforce the rating in real motherboard searches.
+        if proof.get("f")=="url":
+            proof["f"]="local"
+        if proof.get("f")=="local":
+            browser.filters["excluded_rating"]=sum((a.metrics(dict(r)).get("rating") or 0)<4.7 for r in rows)
+        verified=(bool(browser.filters.get("evidence")) and not browser.filters.get("missing")
+                  and "local" not in browser.filters["evidence"].values())
+        return rows
+    finally:
+        if browser.filters or getattr(browser,"require_filters",False):
+            db.execute("INSERT INTO filter_checks VALUES(?,?,?,?,?,?,?)",
+                       (run,a.now(),key,rf,n,int(verified),a.dump(browser.filters)))
+
+
 def page(db,run,cfg,groups,job,deep,browser,log):
     import avito_flow as flow
     key,rf=job["target"],job["rf"]
@@ -224,7 +251,7 @@ def page(db,run,cfg,groups,job,deep,browser,log):
     stat["url"]=url
     column="touched" if deep else "head"
     try:
-        rows=browser.read(url)
+        rows=read_search(db,run,key,rf,n,browser,url)
     except ValueError as exc:
         stat["error"]=str(exc)
         db.execute(f"UPDATE crawl SET {column}=? WHERE target=? AND rf=?",(time.time(),key,rf))
@@ -234,8 +261,12 @@ def page(db,run,cfg,groups,job,deep,browser,log):
                    (run,a.now(),key,rf,n))
         return "error"
     missing=set(getattr(browser,"missing",[]))
+    if browser.filters.get("evidence",{}).get("f")=="local":
+        missing.add("f")
     if missing:
         stat["unverified"]=sorted(set(stat.get("unverified",[]))|missing)
+    if stat.get("error","").startswith("filters unconfirmed"):
+        stat.pop("error")
     stamp=a.now()
     rows=[dict(r,url=(r.get("url") or "").split("?")[0].split("#")[0]) for r in rows]
     signature=hashlib.sha256(a.dump(sorted({r["url"].rsplit("_",1)[-1] for r in rows})).encode()).hexdigest()
@@ -258,6 +289,15 @@ def page(db,run,cfg,groups,job,deep,browser,log):
         stat["cards"]+=len(rows)
         stat["rf" if rf else "spb"]=n
         for raw in rows:
+            rating=a.metrics(dict(raw)).get("rating")
+            if browser.filters.get("evidence",{}).get("f")=="local":
+                if (rating or 0)<4.7:
+                    stat["outside_rating"]=stat.get("outside_rating",0)+1
+                    continue
+                raw["rating_source"]="local"
+            elif browser.filters and rating is not None and rating<4.7:
+                stat["outside_rating"]=stat.get("outside_rating",0)+1
+                continue
             if not flow.accepts(raw,rf,missing):
                 stat["outside_scope"]=stat.get("outside_scope",0)+1
                 continue
@@ -295,7 +335,7 @@ def recover(db,run,cfg,groups,job,browser,log):
     try:
         browser.keep_next=True
         try:
-            rows=browser.read(previous)
+            rows=read_search(db,run,key,rf,n-1,browser,previous)
         finally:
             browser.keep_next=False
         pager=browser.pager
@@ -473,10 +513,15 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
     flow.prepare(db,groups,run,log)
     resume_pacing(db,run,cfg,log)
     browser.stable_pacing=bool(cfg.get("stable_pacing"))
+    browser.require_filters=bool(cfg.get("require_filters"))
     db.execute("""CREATE TABLE IF NOT EXISTS detail_batches(run INTEGER,started REAL,width INTEGER,
         interval REAL,elapsed INTEGER,blocked INTEGER,manual INTEGER,ids TEXT)""")
     live_settings=bool(db.execute("PRAGMA database_list").fetchone()[2]) and hasattr(browser,"fast_details")
     resumed_at=a.now()
+    if cfg.get("prepare_next") and live_settings and "_queue_position" not in log:
+        previous=db.execute("SELECT coverage FROM scans WHERE run<? ORDER BY run DESC LIMIT 1",(run,)).fetchone()
+        if previous:
+            log["_queue_position"]=json.loads(previous[0]).get("_queue_position",0)%20
     if cfg.get("rolling_details") and live_settings:
         log["_rolling_started"]=resumed_at
         log["_rolling_baseline"]=dict(pending=flow.pending(db),total=flow.eligible_count(db),
@@ -502,6 +547,14 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
     if log["_background_reports"]:
         from avito_reports import render
         reports=pool
+    # One recovery per failed head when a newer filter implementation takes over.
+    retry_heads=[]
+    if cfg.get("require_filters") and live_settings:
+        retry_heads=list(db.execute("""SELECT c.* FROM crawl c JOIN filter_checks f USING(target,rf)
+            WHERE f.page=1 AND (f.verified=0 OR json_extract(f.report,'$.evidence.f')='url')
+              AND f.run=? AND f.rowid=(
+              SELECT max(x.rowid) FROM filter_checks x WHERE x.target=c.target AND x.rf=c.rf AND x.page=1)
+              AND coalesce(json_extract(f.report,'$.version'),0)<4 ORDER BY f.verified,f.rowid""",(run,)))
     while time.monotonic()<deadline:
         if cfg.get("adaptive_details") and hasattr(browser,"delay"):
             limit,interval=adapt_details(cfg,log,dict(blocked=True) if browser.pending else None,
@@ -532,7 +585,9 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
         # Protect the first page of every region. Pace only additional pages.
         task=None
         overdue=flow.overdue_head(db,run) if cfg.get("rolling_details") and tick%2==0 else None
-        if overdue is not None and not getattr(browser,"pending",None):
+        if retry_heads and tick%2==0 and not getattr(browser,"pending",None):
+            task=retry_heads.pop(0)
+        elif overdue is not None and not getattr(browser,"pending",None):
             task=overdue
         elif head and head["target"] in gpu and tick==0 and not getattr(browser,"pending",None):
             task=head
@@ -605,7 +660,7 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
                     if future is None or (future.done() and time.monotonic()>=next_report):
                         if future is not None and future.exception():
                             log["_report"]={"error":str(future.exception())[:300]}
-                        future=reports.submit(render,run,groups,cfg)
+                        future=reports.submit(render,run,groups,cfg,deadline-time.monotonic()<240)
                         next_report=time.monotonic()+90
                 else:
                     flow.status(db,run,a.write)

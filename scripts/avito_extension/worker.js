@@ -1,4 +1,4 @@
-importScripts("avito_dom.js")
+importScripts("avito_dom.js","avito_filters.js")
 let active = false
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 let opening=null, anchor=null
@@ -125,14 +125,17 @@ function inspectPage(detail) {
       pager="last"
     } else if (!nodes.length && !numbers.size) pager="no-navigation"
   }
-  return {url:location.href, displayedHref,nextPage,currentPage,lastPage,nextHref,pager, manual, blocked:blocked && !ready, ready, empty,
+  const unavailable=detail && (/объявление (?:снято с публикации|удалено|закрыто|неактивно|завершено|больше не доступно)|срок размещения ист[её]к|товар уже продан/i.test(title+" "+(ready?"":text.slice(0,360))) ||
+    !!document.querySelector('[data-marker="item-view/closed-warning"],[data-marker="item-view/item-closed"]'))
+  const loading=detail && (document.readyState==="loading" || !!document.querySelector('[data-marker="item-view"] [aria-busy="true"]'))
+  return {url:location.href, unavailable,loading, displayedHref,nextPage,currentPage,lastPage,nextHref,pager, manual, blocked:blocked && !ready, ready, empty,
     signal:button?"button":challenge?"captcha":blocked?"restriction":"other"}
 }
 
 // Keep the actual link (including Avito's transient context) only inside this worker.
 const continuation = new Map()
 function routeKey(u) {
-  return JSON.stringify([u.origin,u.pathname,...["q","d","s","pmax"].map(k=>u.searchParams.get(k))])
+  return JSON.stringify([u.origin,u.pathname,...["q","d","s","pmax","f"].map(k=>u.searchParams.get(k))])
 }
 function rememberNext(expected,state) {
   const raw=state.displayedHref
@@ -221,6 +224,8 @@ async function read({url, detail, keepNext}, port) {
     }
     await wait(detail ? 400 : 1400)
     let transient = 0
+    const attempts=[]
+    let filters
     for (;;) {
       const current = await chrome.tabs.get(tab.id).catch(()=>null)
       if (!current || !current.url || new URL(current.url).origin !== expected.origin)
@@ -251,12 +256,67 @@ async function read({url, detail, keepNext}, port) {
         if (transient++<2) {await wait(2000);continue}
         return {blocked:true,signal:state.signal}
       }
+      if (detail && state.unavailable) return {error:"listing unavailable",collectorWindow:tab.windowId}
+      if (!detail && expected.searchParams.has("pmax") && (state.ready||state.empty)) {
+        const inspect=async repair=>(await runScript({target,func:globalThis.avitoFilters,args:[expected.href,repair]}))[0].result
+        filters=await inspect(false)
+        if (filters.missing.length && !attempts.length && !handedOff) {
+          const check=await inspect(true)
+          if (check.edited) {
+            attempts.push({method:"controls",missing:check.missing})
+            await wait(900)
+            const now=await chrome.tabs.get(tab.id)
+            if (now.status==="complete" && now.url===state.url) {
+              const submit=await runScript({target,func:globalThis.applyAvitoFilters,args:[]}).catch(()=>null)
+              if (!submit?.[0]?.result && !now.active) {
+                attempts.push({method:"url",missing:check.missing})
+                await chrome.tabs.update(tab.id,{url:expected.href})
+              }
+            }
+            await wait(3000)
+            transient=0
+            continue
+          }
+          if (!check.missing.includes("p") && (expected.href!==state.url || check.missing.includes("f")) && !current.active) {
+            attempts.push({method:"url",missing:check.missing})
+            await wait(2500)
+            const fresh=await chrome.tabs.get(tab.id)
+            if (fresh.url!==state.url || fresh.active) return {error:"collector tab changed"}
+            await chrome.tabs.update(tab.id,{url:expected.href})
+            await wait(3500)
+            transient=0
+            continue
+          }
+        }
+        if (attempts.length===1 && attempts[0].method==="controls" &&
+            filters.missing.length===1 && filters.missing[0]==="p" && !current.active) {
+          const back=new URL(state.url)
+          back.searchParams.set("p",expected.searchParams.get("p")||"1")
+          attempts.push({method:"page",missing:["p"]})
+          await chrome.tabs.update(tab.id,{url:back.href})
+          await wait(3500)
+          transient=0
+          continue
+        }
+        // Some motherboard pages expose no seller rating control. Keep only
+        // locally verified ratings, with explicit provenance, after URL repair.
+        if (filters.missing.length===1 && filters.missing[0]==="f" &&
+            filters.controls.f===undefined && filters.path.endsWith("/materinskie_platy") &&
+            attempts.some(a=>a.method==="url")) {
+          filters.evidence.f="local"
+          filters.missing=[]
+        }
+        filters.attempts=attempts
+        if (filters.missing.length) return {url:state.url,filters,error:"filters unconfirmed: "+filters.missing.join(",")}
+      }
       if (!state.ready && !state.empty && transient++<4) {await wait(2000);continue}
 
       const [{result:data}] = await runScript({
         target, func:globalThis.readAvito, args:[detail]
       })
       if (!detail) {
+        const currentTab=await chrome.tabs.get(tab.id)
+        if (currentTab.url!==state.url || currentTab.status!=="complete") return {error:"search changed while reading"}
         rememberNext(expected,state)
         const next=continuation.get(routeKey(expected))
         if (keepNext && state.nextPage && next && next.searchParams.get("p")===String(state.nextPage))
@@ -271,7 +331,11 @@ async function read({url, detail, keepNext}, port) {
         if (final.url!==state.url) return {error:"listing redirected"}
         for (const [k,v] of Object.entries(again.result)) if (v!=null && v!=="") data[k]=v
       }
-      return {...state,data,collectorWindow:tab.windowId,via:opened===url?"request":"displayed"}
+      if (detail && !data.description && !data.attributes) {
+        return {error:current.status==="loading"||state.loading?"listing incomplete":
+          state.ready?"listing empty fields":"listing unknown layout"}
+      }
+      return {...state,data,filters,collectorWindow:tab.windowId,via:opened===url?"request":"displayed"}
     }
   } finally {
     if (handedOff) {
@@ -319,7 +383,7 @@ async function loadRequest(request,port) {
         due=Date.now()+request.period
         const answer=await one(urls[index],index)
         pair[index]=answer
-        if (answer.blocked || answer.error || answer.elapsed>=25000 || checks.size) stopped=true
+        if (answer.blocked || (answer.error && !answer.error.startsWith("listing ")) || answer.elapsed>=25000 || checks.size) stopped=true
       }
     }
     await Promise.all([slot(),slot()])
@@ -330,7 +394,7 @@ async function loadRequest(request,port) {
   return {pair,elapsed:Date.now()-started}
 }
 
-let wakePending=0
+let wakePending=0, hourlyPending=false
 function start() {
   if (active) return
   if (globalThis.navigator?.onLine===false) {
@@ -338,6 +402,7 @@ function start() {
     return
   }
   wakePending=0
+  hourlyPending=false
   continuation.clear()
   active = true
   label("…","Сбор объявлений")
@@ -352,7 +417,7 @@ function start() {
       label(({ok:"OK",blocked:"IP",partial:"±"})[request.status] || "ERR",
             "Срез №"+request.run+" · "+request.status+" · Нажмите для запуска")
       port.disconnect()
-      if (wakePending && Date.now()-wakePending<180000 && request.status==="partial")
+      if (hourlyPending || (wakePending && Date.now()-wakePending<180000 && request.status==="partial"))
         chrome.alarms.create("online-retry",{delayInMinutes:1})
       return
     }
@@ -381,7 +446,8 @@ async function schedule() {
 chrome.runtime.onInstalled.addListener(async () => {await schedule(); start()})
 chrome.runtime.onStartup.addListener(async () => {await schedule(); start()})
 chrome.alarms.onAlarm.addListener(a => {
-  if (a.name==="hourly" || a.name==="online-retry") start()
+  if (a.name==="hourly" && active) hourlyPending=true
+  else if (a.name==="hourly" || a.name==="online-retry") start()
   if (a.name==="resume-check" && Date.now()-a.scheduledTime>90000) {
     if (active) wakePending=Date.now()
     else start()

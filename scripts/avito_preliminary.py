@@ -68,6 +68,35 @@ def preview(title,excerpt):
     return risk,kit,tuple(dict.fromkeys(amounts))
 
 
+@lru_cache(maxsize=8192)
+def attributes(title,excerpt):
+    """Local hints only. Keep module size, kit size and seller inventory separate."""
+    text=normalize(title+"\n"+excerpt[:1500])
+    clean=re.sub(r"(?<=\d)\s*гб\b"," gb",text)
+    codes=[]
+    for pat in (
+        r"\b(?:rtx|gtx|quadro|tesla|radeon\s*rx|rx)\s*[- ]?\s*[a-z]?\d{2,4}(?:\s*(?:ti|super|xtx|xt))?\b",
+        r"\b(?:xeon\s*)?[еe][357][- ]?\d{4}[aа]?\s*[vв][1-6]\b",
+        r"\b(?:epyc\s*7[\dafk]\d\d[p]?|i[3579][ -]?\d{4,5}[a-z]{0,3}|ryzen\s*\d\s+\d{4}[a-z0-9]*)\b",
+        r"\b(?:m39[13]|hma|mta|hmt|kvr|mzql|mzvl|skc3000|ssdp)[a-z0-9-]{5,35}\b",
+        r"\b(?:x99|x79|h1[12]|x1[012])[- ]?[a-z][a-z0-9-]{1,16}(?:\.[0-9]+)?\b"):
+        codes.extend(re.sub(r"\s+"," ",m[0]).upper() for m in re.finditer(pat,text))
+    sizes=sorted({int(v) for v in re.findall(r"(?<![\d.,])([1-9]\d{0,3})\s*(?:gb|гб)\b",clean)})
+    kits=[]
+    for n,v in re.findall(r"(?<!\d)(\d{1,2})\s*[xх*×]\s*(\d{1,3})\s*gb\b",clean):
+        if 1<int(n)<=32 and int(v)>0:
+            kits.append(dict(modules=int(n),each_gb=int(v),total_gb=int(n)*int(v)))
+    used=bool(re.search(r"\bб\s*/?\s*у\b|в использовании|сня[тл]\w* с|был[аи]? в эксплуатации",text))
+    new=bool(re.search(r"\bнов(?:ый|ая|ое|ые)\b|не использовал\w*|не вскрывал\w*",text))
+    state="неисправность" if re.search(r"неисправ|не\s*рабоч|на запчаст|артефакты|не работает",text) else (
+        "б/у" if used and not new else "новое" if new and not used else None)
+    unit=bool(re.search(r"за (?:1 |одну )?(?:шт|планк|модул|карт)|за единицу",text))
+    whole=bool(re.search(r"за (?:весь )?(?:комплект|все|набор|пару)",text))
+    quantity=a.quantity(dict(title=title,description=excerpt))
+    return dict(models=list(dict.fromkeys(codes))[:20],memory_gb=sizes,sets=kits,condition=state,
+                quantity=quantity,price_basis=("за штуку" if unit else "за комплект") if unit!=whole else None)
+
+
 def build(db):
     total=Counter()
     unknown=Counter()
@@ -94,6 +123,8 @@ def build(db):
             if kit and not risk and cat not in ("accessory","system"):
                 cat="bundle"
             hints.update(risk=int(risk),kit=int(kit),priced=int(bool(amounts)))
+            extracted=attributes(title,raw.get("excerpt") or "")
+            hints.update(k for k,v in extracted.items() if v)
             total[cat]+=1
             if not r["matched"]:
                 unknown[cat]+=1
@@ -106,7 +137,7 @@ def build(db):
             present.update(k for k,v in fields.items() if v is not None and v!="")
             out.write(a.dump(dict(id=r["id"],category=cat,query=r["source"],first_seen=r["since"],
                               last_seen=r["at"],region=r["origin"],detail_at=r["detail_at"],published_at=r["published_at"],pending=pending,
-                              provisional=True,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields))+"\n")
+                              provisional=True,attributes_hint=extracted,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields))+"\n")
     tmp.replace(path)
     rows="".join(f"<tr><td>{label}<td>{total[k]}<td>{todo[k]}<td>{unknown[k]}" for k,label in NAMES.items())
     examples="".join(f"<details><summary>{NAMES[k]}</summary><ul>"+ "".join(
@@ -122,6 +153,10 @@ def build(db):
     фрагмент описания у {present['excerpt']}. <a href="preliminary.jsonl">Все записи</a></p>
     <p>Признаки дефекта или подмены товара у {hints['risk']}, комплекта у {hints['kit']}.
     Отдельные цены с указанием модели в описании у {hints['priced']}. Это подсказки для проверки.</p>
+    <p>Определены модели или артикулы у {hints['models']}, объёмы памяти у {hints['memory_gb']},
+    состав наборов памяти у {hints['sets']}, состояние у {hints['condition']}, количество у {hints['quantity']},
+    цена за штуку либо комплект у {hints['price_basis']}.</p>
+    <p><a href="collector-health.html">Фильтры и ошибки чтения</a></p>
     <table><tr><th>Категория<th>Всего<th>В очереди<th>Без точного совпадения с запросом</tr>{rows}</table>
     <h2>Примеры без точного совпадения</h2>{examples}</html>""")
     return dict(total=sum(total.values()),pending=sum(todo.values()),unmatched=sum(unknown.values()),

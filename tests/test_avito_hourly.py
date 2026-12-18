@@ -9,6 +9,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import avito_hourly as a
 
 
+def verified_search(url,data):
+    evidence=dict(q="control",pmax="control",f="control",s="url")
+    if parse_qs(urlsplit(url).query).get("d")==["1"]:
+        evidence["d"]="control"
+    return dict(url=url,data=data,nextPage=False,filters=dict(evidence=evidence,missing=[]))
+
+
 class Source:
     price = "36 000 ₽"
 
@@ -160,7 +167,7 @@ class Hourly(unittest.TestCase):
             self.assertIn("d=1",second)
             raw=Source().read(first)[0]
             remote=dict(raw,url=raw["url"].replace("sankt-peterburg","moskva").replace("123456","654321"))
-            replies.append(dict(pair=[dict(url=u,data=[raw,remote],nextPage=False) for u in (first,second)],elapsed=4000))
+            replies.append(dict(pair=[verified_search(u,[raw,remote]) for u in (first,second)],elapsed=4000))
         log={}
         replies=[]
         with patch.object(native,"send",side_effect=respond) as sent, patch.object(
@@ -183,7 +190,7 @@ class Hourly(unittest.TestCase):
             if not msg["detail"]:
                 raw=Source().read(msg["url"])[0]
                 second=dict(raw,url=raw["url"].replace("123456","234567"))
-                replies.append(dict(pair=[dict(url=url,data=[raw,second],nextPage=False)
+                replies.append(dict(pair=[verified_search(url,[raw,second])
                             for url in (msg["url"],msg["pairedUrl"])],elapsed=5000))
             elif "pairedUrl" in msg:
                 self.assertNotEqual(msg["url"],msg["pairedUrl"])
@@ -220,7 +227,7 @@ class Hourly(unittest.TestCase):
             if not msg["detail"]:
                 raw=Source().read(msg["url"])[0]
                 second=dict(raw,url=raw["url"].replace("123456","234567"))
-                replies.append(dict(pair=[dict(url=url,data=[raw,second],nextPage=False)
+                replies.append(dict(pair=[verified_search(url,[raw,second])
                             for url in (msg["url"],msg["pairedUrl"])],elapsed=5000))
             elif "pairedUrl" in msg:
                 self.assertNotEqual(msg["url"],msg["pairedUrl"])
@@ -359,6 +366,63 @@ class Hourly(unittest.TestCase):
         self.db.execute("UPDATE crawl SET head=?",(time.time(),))
         self.assertIsNone(flow.overdue_head(self.db,2))
 
+    def test_preliminary_attributes_are_not_inventory(self):
+        from avito_preliminary import attributes
+        row=attributes("DDR4 2x32 ГБ HMA84GR7CJR4N","Новые, цена за комплект")
+        self.assertEqual(row["sets"],[dict(modules=2,each_gb=32,total_gb=64)])
+        self.assertIsNone(row["quantity"])
+        self.assertIn("HMA84GR7CJR4N",row["models"])
+        self.assertEqual(row["price_basis"],"за комплект")
+        row=attributes("RTX 3060 12 ГБ","Б/у, в наличии 3 шт, цена за штуку")
+        self.assertEqual((row["condition"],row["quantity"],row["memory_gb"]),("б/у",3,[12]))
+
+    def test_strict_search_gate(self):
+        import avito_native as native
+        import avito_stream as stream
+        browser=native.Extension(15)
+        browser.require_filters=True
+        url=a.search(self.cfg,stream.query(self.g,True))
+        reply=dict(url=url,data=Source().read(url))
+        browser.cached[url]=reply
+        with self.assertRaisesRegex(ValueError,"filters unconfirmed"):
+            browser.read(url)
+        proof=dict(q="control",s="url",pmax="control",f="control",d="control")
+        browser.cached[url]=dict(reply,filters=dict(evidence=proof,missing=[]))
+        self.assertTrue(browser.read(url))
+        browser.cached[url]=dict(reply,filters=dict(evidence=proof,missing=["route"]))
+        with self.assertRaisesRegex(ValueError,"filters unconfirmed"):
+            browser.read(url)
+
+    def test_local_rating_and_unavailable(self):
+        import avito_flow as flow
+        import avito_stream as stream
+        stream.setup(self.db)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        flow.prepare(self.db,[self.g],1,{})
+        self.db.execute("INSERT INTO crawl(target,rf,next) VALUES(?,0,0)",(self.g["id"],))
+        class Local(Source):
+            next_page=False
+            missing=["f"]
+            def read(self,url,detail=False):
+                if detail:
+                    raise ValueError("listing unavailable")
+                self.filters=dict(evidence=dict(f="url"))
+                row=super().read(url)[0]
+                return [dict(row,rating=score,url=row["url"].replace("123456",str(123456+n)))
+                        for n,score in enumerate(("4,6","4,7","4,9"))]
+        browser=Local()
+        job=self.db.execute("SELECT * FROM crawl").fetchone()
+        stream.page(self.db,1,self.cfg,[self.g],job,False,browser,{})
+        self.assertEqual({x[0] for x in self.db.execute("SELECT id FROM inbox")},{"123457","123458"})
+        self.assertEqual(self.db.execute("SELECT verified FROM filter_checks").fetchone()[0],0)
+        self.assertEqual(browser.filters["evidence"]["f"],"local")
+        self.assertEqual(browser.filters["excluded_rating"],1)
+        job=self.db.execute("SELECT * FROM inbox LIMIT 1").fetchone()
+        stream.visit(self.db,1,[self.g],job,browser,dict(attempted=0,errors={}))
+        self.assertEqual(flow.pending(self.db),1)
+        self.assertEqual(self.db.execute("SELECT reason FROM read_failures").fetchone()[0],"listing unavailable")
+        self.assertEqual(self.db.execute("SELECT count(*) FROM details").fetchone()[0],0)
+
     def test_snippet_hints(self):
         from avito_preliminary import preview
         self.assertTrue(preview("RTX 3060","Продаю только коробку")[0])
@@ -443,7 +507,7 @@ class Hourly(unittest.TestCase):
             else:
                 raw=Source().read(msg["url"])[0]
                 cards=[dict(raw,url=raw["url"].replace("123456",str(100000+i))) for i in range(7)]
-                group=[dict(url=url,data=cards,nextPage=False) for url in urls]
+                group=[verified_search(url,cards) for url in urls]
             replies.append(dict(pair=group,elapsed=4000))
         with patch.object(native,"send",side_effect=respond),patch.object(
                 native,"receive",side_effect=lambda:replies.pop(0)),patch.object(native.time,"sleep"):
@@ -556,7 +620,7 @@ class Hourly(unittest.TestCase):
             if not msg["detail"]:
                 raw=Source().read(msg["url"])[0]
                 cards=[dict(raw,url=raw["url"].replace("123456",str(100000+i))) for i in range(4)]
-                group=[dict(url=url,data=cards,nextPage=False) for url in [msg["url"],msg["pairedUrl"]]]
+                group=[verified_search(url,cards) for url in [msg["url"],msg["pairedUrl"]]]
                 replies.append(dict(pair=group,elapsed=4000))
             elif msg.get("pairedUrl"):
                 replies.append(dict(pair=[dict(blocked=True)]*4,elapsed=4000))

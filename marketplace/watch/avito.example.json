@@ -2,6 +2,8 @@
   "stream": true,
   "weighted_queue": true,
   "background_reports": true,
+  "require_filters": true,
+  "prepare_next": true,
   "detail_parallelism": 2,
   "finish_initial_sweep": true,
   "base": "https://www.avito.ru/sankt-peterburg",

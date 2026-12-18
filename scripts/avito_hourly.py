@@ -651,7 +651,7 @@ def main():
             from avito_audit import save
             if cfg.get("stream"):
                 from avito_stream import collect as stream_collect
-                status = stream_collect(db,run,cfg,transport,log)
+                status = stream_collect(db,run,cfg,transport,log,seconds=3540 if cfg.get("prepare_next") else 3300)
             else:
                 status = collect(db, run, cfg, transport, log, lambda: save(db,run,write))
         else:
@@ -681,6 +681,15 @@ def main():
         stage(db)
         from avito_daily import export
         export(db)
+        if mode=="native" and cfg.get("stream") and cfg.get("prepare_next"):
+            try:
+                from avito_health import health, prepare
+                from avito_preliminary import build
+                health(db)
+                build(db)
+                prepare(db,run)
+            except (OSError,ValueError,sqlite3.Error,KeyError) as exc:
+                write("next-cycle.json",dump(dict(error=str(exc)[:160],at=now())))
     if mode == "native":
         from avito_native import send
         send(dict(done=True, status=status, run=run))

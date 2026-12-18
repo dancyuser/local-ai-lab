@@ -81,6 +81,48 @@ async function test(pages, expected) {
   assert.deepEqual(launched,["first","second","third","fourth"])
   finishFirst({data:{description:"slow"}})
   assert.equal((await roll).pair.length,4)
+  const filterCode=fs.readFileSync(path.join(__dirname,"../scripts/avito_extension/avito_filters.js"),"utf8")
+  const request="https://www.avito.ru/rossiya/test?q=xeon&pmax=150000&f=rating&d=1&s=104"
+  class FilterField {
+    constructor(name,value,label="") {
+      this.name=name;this.value=value;this.innerText=label;this.type=label?"checkbox":"text"
+      this.checked=false
+    }
+    set value(v) {this.v=v}
+    get value() {return this.v}
+    getClientRects(){return [{}]}
+    getAttribute(){return ""}
+    hasAttribute(){return false}
+    closest(){return null}
+    click(){this.checked=!this.checked}
+    dispatchEvent(){}
+    blur(){}
+  }
+  const price=new FilterField("price-to/input","200000"),rating=new FilterField("","","Рейтинг от ★ 4,7")
+  const ship=new FilterField("","","С Авито Доставкой")
+  const filters=vm.createContext({URL,location:new URL("https://www.avito.ru/all/test?q=xeon&s=104"),
+    HTMLInputElement:FilterField,Event,document:{querySelectorAll:()=>[price,rating,ship]}})
+  vm.runInContext(filterCode,filters)
+  assert.equal(filters.avitoFilters(request).missing.length,3)
+  assert.equal(filters.avitoFilters(request,true).edited,true)
+  assert.equal(price.value,"150000")
+  assert.ok(ship.checked && rating.checked)
+  assert.equal(filters.avitoFilters(request).missing.length,0)
+  assert.equal(filters.avitoFilters(request,true).edited,undefined)
+  filters.location=new URL(request)
+  rating.checked=false
+  assert.ok(filters.avitoFilters(request).missing.includes("f"))
+  filters.location=new URL(request.replace("xeon","ryzen"))
+  assert.ok(filters.avitoFilters(request,true).missing.includes("q"))
+  assert.equal(rating.checked,false)
+  filters.location=new URL(request.replace("/rossiya/test","/all/test-ASgABC/category-xeon"))
+  rating.checked=true
+  assert.equal(filters.avitoFilters(request).missing.length,0)
+  filters.location=new URL(request.replace("/rossiya/test","/all/another/category-xeon"))
+  assert.ok(filters.avitoFilters(request).missing.includes("route"))
+  filters.location=new URL(request)
+  filters.document.querySelectorAll=()=>[price,ship]
+  assert.ok(filters.avitoFilters(request).missing.includes("f"))
   const restriction = "Страница не загрузилась из-за проблем с IP"
   const plain = makePage(restriction)
   const challenge = makePage(restriction,true)

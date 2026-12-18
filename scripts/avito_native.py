@@ -39,7 +39,7 @@ def rolling_latency(replies):
     """A lone empty listing incurs the DOM retry timer, not general server latency."""
     times=[r.get("elapsed",0) for r in replies]
     worst=max(times)
-    if worst>=25000 or len(replies)<3 or any(r.get("blocked") or r.get("error") for r in replies):
+    if worst>=25000 or len(replies)<3 or any(r.get("blocked") or (r.get("error") and not str(r["error"]).startswith("listing ")) for r in replies):
         return worst
     usable=[ms for r,ms in zip(replies,times) if (r.get("data") or {}).get("description")
             or (r.get("data") or {}).get("attributes")]
@@ -183,6 +183,13 @@ class Extension:
             self.pending = dict(url=url, detail=detail, attempt=attempt,
                                 seconds=pause, signal=reply.get("signal","navigation" if transient else "restriction"), retry_at=due.isoformat(timespec="seconds"))
             self.event(self.pending)
+        if not detail:
+            self.filters=reply.get("filters") or {}
+            if getattr(self,"require_filters",False) and not reply.get("error"):
+                expected=dict(parse_qsl(urlsplit(url).query))
+                required={"q","pmax","f","s"}|({"d"} if expected.get("d")=="1" else set())
+                if self.filters.get("missing") or not required.issubset(self.filters.get("evidence",{})):
+                    raise ValueError("filters unconfirmed")
         if reply.get("error"):
             raise ValueError(str(reply["error"])[:160])
         self.collector_window=reply.get("collectorWindow")
@@ -197,7 +204,7 @@ class Extension:
         self.last_page = reply.get("lastPage")
         self.pager = reply.get("pager","unknown")
         actual = dict(parse_qsl(final.query))
-        self.missing = [k for k,v in parse_qsl(urlsplit(url).query) if actual.get(k) != v]
+        self.missing = [k for k,v in parse_qsl(urlsplit(url).query) if actual.get(k) != v and self.filters.get("evidence",{}).get(k) not in ("control","url","path")]
         self.final_path = final.path
         if not data and not reply.get("empty"):
             raise ValueError("unknown search layout")

@@ -398,9 +398,6 @@ def next_link(url,candidate,n):
         nxt.get("p")!=str(n+1) or ("q" in nxt and nxt["q"]!=args.get("q"))):
         return None
     args["p"]=str(n+1)
-    for k in ("f","cd","localPriority"):
-        if k in nxt:
-            args[k]=nxt[k]
     return old._replace(query=urlencode(args),fragment="").geturl()
 
 
