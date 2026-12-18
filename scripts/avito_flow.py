@@ -52,6 +52,7 @@ def prepare(db,groups,run,log):
     CREATE TABLE IF NOT EXISTS recoveries(run INTEGER,target TEXT,rf INTEGER,n INTEGER,at TEXT,
         previous INTEGER,pager TEXT,via TEXT,result TEXT,PRIMARY KEY(run,target,rf,n));
     CREATE TABLE IF NOT EXISTS qualified(id TEXT PRIMARY KEY, origin TEXT, since TEXT);
+    CREATE TABLE IF NOT EXISTS parse_delays(id TEXT PRIMARY KEY,until REAL);
     CREATE TABLE IF NOT EXISTS flow_settings(name TEXT PRIMARY KEY,value TEXT);
     CREATE TABLE IF NOT EXISTS lanes(id TEXT PRIMARY KEY,category TEXT,target TEXT);
     CREATE TABLE IF NOT EXISTS turns(category TEXT,target TEXT,turn INTEGER,PRIMARY KEY(category,target));
@@ -65,6 +66,14 @@ def prepare(db,groups,run,log):
        task TEXT,backlog INTEGER,total INTEGER,result TEXT);
     """)
     with db:
+        # Backfill only consecutive failed reads, with the original failure time.
+        if not db.execute("SELECT 1 FROM flow_settings WHERE name='parse_delays'").fetchone():
+            db.execute("""INSERT OR IGNORE INTO parse_delays
+                WITH recent AS (SELECT task,result,at,row_number() OVER(PARTITION BY task ORDER BY rowid DESC) seq
+                FROM flow_events WHERE kind='detail')
+                SELECT task,unixepoch(max(recent.at))+86400 FROM recent JOIN inbox ON id=task
+                WHERE seq<=2 AND failed<>0 GROUP BY task HAVING sum(result='error')=2""")
+            db.execute("INSERT INTO flow_settings VALUES('parse_delays','1')")
         if not db.execute("SELECT 1 FROM flow_settings WHERE name='geo'").fetchone():
             for row in db.execute("SELECT id,raw,at FROM inbox"):
                 if local(json.loads(row["raw"])):
@@ -153,7 +162,9 @@ def pick(db,run,first=None,gpu_first=False,mode="backlog"):
         LEFT JOIN turns t ON t.category=l.category AND t.target=l.target
         WHERE (i.checked=0 OR i.failed<>0 OR i.checked<?) AND i.failed<>? AND i.id NOT IN (SELECT value FROM json_each(?))
           AND NOT EXISTS(SELECT 1 FROM details d WHERE d.run=? AND d.id=i.id)
+          AND NOT EXISTS(SELECT 1 FROM parse_delays p WHERE p.id=i.id AND p.until>unixepoch())
         ORDER BY CASE WHEN i.checked=0 OR i.failed<>0 THEN 0 ELSE 1 END,
+          CASE WHEN ?<>'backlog' AND i.failed<>0 THEN 1 ELSE 0 END,
           CASE WHEN ? AND l.category='gpu' THEN 0 ELSE 1 END,
           l.category IN (SELECT value FROM json_each(?)),coalesce(c.turn,0),CASE l.category WHEN 'other' THEN 1 ELSE 0 END,
           coalesce(t.turn,0),i.failed<>0,
@@ -164,7 +175,7 @@ def pick(db,run,first=None,gpu_first=False,mode="backlog"):
                WHERE d.id=i.id AND json_extract(d.data,'$.published') IS NOT NULL ORDER BY d.run DESC LIMIT 1),
               freshness(json_extract(i.raw,'$.published'),i.at,qualified.since)) END DESC,
           i.checked,i.rowid LIMIT 1""",
-        (time.time()-86400,run,exclude,run,gpu_first,categories,mode,mode)).fetchone()
+        (time.time()-86400,run,exclude,run,mode,gpu_first,categories,mode,mode)).fetchone()
 
 
 def mark_turn(db,job):

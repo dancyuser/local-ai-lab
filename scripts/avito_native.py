@@ -50,6 +50,8 @@ class Extension:
                                 retry_at=datetime.fromtimestamp(due,timezone.utc).isoformat(timespec="seconds"))
             self.event(self.pending)
 
+        self.stable_pacing=False
+        self.start_anchor=None
         self.progress={}
         self.collector_window=None
         self.cached={}
@@ -71,9 +73,14 @@ class Extension:
             anchor=self.detail_start
             if interval is not None:
                 gap=max(6,interval)
+        if self.stable_pacing and self.start_anchor is not None:
+            anchor=self.start_anchor
+            gap=self.delay
         if anchor is not None:
             time.sleep(max(0,anchor+gap-time.monotonic()))
         self.detail_start=time.monotonic() if detail else None
+        if self.stable_pacing:
+            self.start_anchor=time.monotonic()
         self.started_at=time.time()
         send(dict(url=first,detail=detail,pairedUrl=second,extraUrls=list(extra),progress=self.progress))
         reply=self.wait_reply(first,detail)
@@ -117,7 +124,8 @@ class Extension:
         from avito_hourly import trusted, canonical, metrics
         trusted(url)
         if url not in self.cached and self.last is not None:
-            time.sleep(max(0, self.last + self.delay - time.monotonic()))
+            anchor=self.start_anchor if self.stable_pacing and self.start_anchor is not None else self.last
+            time.sleep(max(0, anchor + self.delay - time.monotonic()))
         while True:
             if self.pending.get("retry_at"):
                 wait = datetime.fromisoformat(self.pending["retry_at"]).timestamp() - time.time()
@@ -127,12 +135,14 @@ class Extension:
                 reply=self.cached.pop(url)
             else:
                 self.detail_start=None
+                if self.stable_pacing:
+                    self.start_anchor=time.monotonic()
                 send(dict(url=url, detail=detail,progress=self.progress))
                 reply=self.wait_reply(url,detail)
                 self.last=time.monotonic()
             message=str(reply.get("error","")).lower()
             transient=any(key in message for key in (
-                "no tab with id","search tab unavailable","нет ответа вкладки",
+                "no tab with id","search tab unavailable","is showing error page","нет ответа вкладки",
                 "net::err_connection","net::err_timed_out","net::err_internet_disconnected"))
             if not reply.get("blocked") and not transient:
                 if self.pending:

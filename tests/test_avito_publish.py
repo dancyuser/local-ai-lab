@@ -20,6 +20,19 @@ class PublicationTests(unittest.TestCase):
         for label in ("вчера в 27:90","31 февраля в 05:05","2 дня назад","сегодня в 14:45",None):
             self.assertFalse(publication(label,ref))
 
+    def test_git_no_console(self):
+        from unittest.mock import patch
+        import subprocess
+        with patch.object(subprocess,"run") as run:
+            publication.git("status",env={"GIT_INDEX_FILE":"temp"})
+        kwargs=run.call_args.kwargs
+        self.assertEqual(kwargs["env"]["GIT_INDEX_FILE"],"temp")
+        self.assertEqual(kwargs["env"]["GCM_INTERACTIVE"],"Never")
+        self.assertEqual(kwargs["stderr"],subprocess.PIPE)
+        if sys.platform=="win32":
+            self.assertTrue(kwargs["creationflags"] & subprocess.CREATE_NO_WINDOW)
+            self.assertEqual(kwargs["startupinfo"].wShowWindow,subprocess.SW_HIDE)
+
     def test_contact_filter(self):
         for item in ("телефон 8 999 555 22 11", "https://example.com", "test@example.com",
                      "ул. Тестовая, 25", "адрес доставки", "+7(999)123-45-67"):

@@ -115,6 +115,8 @@ def enqueue(db,run,raw,groups,source,stamp):
          prev["failed"] if same and prev else 0))
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='lanes'").fetchone():
         from avito_flow import register
+        if not same:
+            db.execute("DELETE FROM parse_delays WHERE id=?",(lid,))
         register(db,lid,item)
         db.execute("INSERT OR IGNORE INTO qualified VALUES(?,?,?)",
                    (lid,"spb" if urlsplit(raw["url"]).path.startswith("/sankt-peterburg/") else "rf",stamp))
@@ -133,6 +135,8 @@ def visit(db,run,groups,job,browser,info):
         detail = browser.read(raw["url"],True)
     except ValueError as exc:
         info["errors"][lid]=str(exc)
+        if job["failed"]:
+            db.execute("INSERT OR REPLACE INTO parse_delays VALUES(?,?)",(lid,time.time()+86400))
         db.execute("UPDATE inbox SET failed=?,checked=strftime('%s','now')-82800 WHERE id=?",(run,lid))
         return
     if detail.get("reviews") is None:
@@ -148,6 +152,7 @@ def visit(db,run,groups,job,browser,info):
     detail.update(publication(detail.get("published"),stamp))
     db.execute("INSERT OR REPLACE INTO details VALUES(?,?,?,?)",(run,lid,stamp,a.dump(detail)))
     db.execute("UPDATE inbox SET checked=?,failed=0 WHERE id=?",(time.time(),lid))
+    db.execute("DELETE FROM parse_delays WHERE id=?",(lid,))
     info["saved"]+=1
     item = classify(raw,groups,detail)
     db.execute("DELETE FROM seen WHERE run=? AND id=?",(run,lid))
@@ -312,6 +317,8 @@ def adapt_details(cfg,log,timing=None,manual=False):
     if not cfg.get("adaptive_details"):
         return width,interval
     state=log.setdefault("_pacing",dict(level=0,slow=0,quick=0,changes=[]))
+    if cfg.get("stable_pacing"):
+        state["level"]=max(2,state["level"])
     previous=state["level"]
     now=time.time()
     state.setdefault("since",now)
@@ -319,19 +326,22 @@ def adapt_details(cfg,log,timing=None,manual=False):
         state.update(level=3,slow=0,quick=0,since=now)
         reason="Ручная проверка" if manual else "Ограничение доступа"
     elif timing and previous==3:
-        state["quick"]=state["quick"]+1 if timing.get("saved") else 0
+        if timing.get("saved"):
+            state["quick"]+=1
+        elif not cfg.get("stable_pacing"):
+            state["quick"]=0
         if state["quick"]>=10 and now-state["since"]>=900:
             state.update(level=2,slow=0,quick=0)
-            reason="15 минут после ограничения и 10 успешных карточек подряд"
+            reason="15 минут после замедления и 10 успешных карточек без новых ограничений"
     elif timing:
         elapsed=timing["ms"]
         state["slow"]=state["slow"]+1 if elapsed>=12000 else 0
         state["quick"]=state["quick"]+1 if elapsed<=7000 else 0
         if elapsed>=25000 or state["slow"]>=2:
-            state.update(level=min(2,previous+1),slow=0,quick=0)
+            state.update(level=min(3 if cfg.get("stable_pacing") else 2,previous+1),slow=0,quick=0)
             reason="Долгая загрузка"
         elif state["quick"]>=10 and now-state["since"]>=300:
-            state.update(level=max(0,previous-1),slow=0,quick=0)
+            state.update(level=max(2 if cfg.get("stable_pacing") else 0,previous-1),slow=0,quick=0)
             reason="5 минут и 10 быстрых загрузок подряд"
     level=state["level"]
     width=min(width,4-level)
@@ -387,6 +397,17 @@ def detail_jobs(db,run,listing,browser,log,cfg):
     return ready+retry
 
 
+def resume_pacing(db,run,cfg,log):
+    if not cfg.get("stable_pacing") or "_pacing" in log:
+        return
+    last=db.execute("SELECT coverage FROM scans WHERE run<? ORDER BY run DESC LIMIT 1",(run,)).fetchone()
+    state=json.loads(last[0] or "{}").get("_pacing") if last else None
+    if state and state.get("level")==3:
+        # Reopening Chrome doesn't cancel an existing recovery window.
+        log["_pacing"]=dict(state,changes=[],quick=0,slow=0)
+    adapt_details(cfg,log)
+
+
 def collect(db,run,cfg,browser,log,seconds=3300):
     import avito_daily
     import avito_flow as flow
@@ -401,6 +422,8 @@ def collect(db,run,cfg,browser,log,seconds=3300):
         db.execute("DELETE FROM crawl WHERE target NOT IN (SELECT json_extract(value,'$.id') FROM json_each(?))",
                    (a.dump(groups),))
     flow.prepare(db,groups,run,log)
+    resume_pacing(db,run,cfg,log)
+    browser.stable_pacing=bool(cfg.get("stable_pacing"))
     db.execute("""CREATE TABLE IF NOT EXISTS detail_batches(run INTEGER,started REAL,width INTEGER,
         interval REAL,elapsed INTEGER,blocked INTEGER,manual INTEGER,ids TEXT)""")
     live_settings=bool(db.execute("PRAGMA database_list").fetchone()[2]) and hasattr(browser,"fast_details")
@@ -440,7 +463,7 @@ def collect(db,run,cfg,browser,log,seconds=3300):
         task=None
         if head and head["target"] in gpu and tick==0 and not getattr(browser,"pending",None):
             task=head
-        elif priority is not None and (not listing or tick%6!=5) and not (head and tick%3==1):
+        elif priority is not None and (not listing or (tick%6==0 if cfg.get("stable_pacing") else tick%6!=5)) and not (head and tick%3==1):
             task=priority
         elif (head or extra) and (not listing or tick%3==1):
             task=head or extra
@@ -506,6 +529,12 @@ def collect(db,run,cfg,browser,log,seconds=3300):
             flow.regions(db,a.write)
         except OSError as exc:
             log["_regions"]={"error":str(exc)[:300]}
+    if live_settings and cfg.get("cycle_audit_since"):
+        try:
+            import avito_cycle_audit
+            avito_cycle_audit.refresh(a.HOME,groups,cfg["cycle_audit_since"],a.write)
+        except (OSError,ValueError) as exc:
+            log["_report"]={"error":str(exc)[:300]}
     return "partial" if (info.get("pending") or info.get("pages_pending") or info["errors"] or
         any(not log.get(g["id"],{}).get("pages") for g in groups) or
         any(v.get("error") or v.get("broken") or v.get("unverified") for v in log.values() if isinstance(v,dict))) else "ok"

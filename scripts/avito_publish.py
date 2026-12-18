@@ -133,8 +133,19 @@ def prepare(db):
 
 
 def git(*args, data=None, env=None):
-    return subprocess.run(["git", *args], cwd=ROOT, input=data, stdout=subprocess.PIPE,
-                          check=True, timeout=120, env=env or dict(os.environ, GIT_TERMINAL_PROMPT="0")).stdout.strip()
+    # pythonw has no console. Explicitly detach every Git child from the desktop.
+    options = {}
+    if os.name == "nt":
+        startup = subprocess.STARTUPINFO()
+        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        startup.wShowWindow = subprocess.SW_HIDE
+        options.update(creationflags=subprocess.CREATE_NO_WINDOW, startupinfo=startup)
+    child_env = dict(env if env is not None else os.environ,
+                     GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="Never", GIT_PAGER="cat")
+    return subprocess.run(["git", *args], cwd=ROOT, input=data,
+                          stdin=subprocess.DEVNULL if data is None else None,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True,
+                          timeout=120, env=child_env, **options).stdout.strip()
 
 
 def publish(files):
@@ -151,9 +162,11 @@ def publish(files):
     with tempfile.TemporaryDirectory(dir=a.HOME) as tmp:
         env = dict(os.environ,GIT_INDEX_FILE=str(Path(tmp)/"index"),GIT_TERMINAL_PROMPT="0")
         git("read-tree",base,env=env)
+        entries = []
         for name, data in files.items():
             oid = git("hash-object","-w","--stdin",data=data).decode()
-            git("update-index","--add","--cacheinfo","100644",oid,PREFIX+name,env=env)
+            entries.append(f"100644 {oid}\t{PREFIX}{name}\n")
+        git("update-index","--index-info",data="".join(entries).encode(),env=env)
         tree = git("write-tree",env=env).decode()
         if tree != git("rev-parse",base+"^{tree}").decode():
             commit = git("commit-tree",tree,"-p",base,"-m","Refresh public Avito review snapshot and listing evidence").decode()

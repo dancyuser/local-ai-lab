@@ -259,6 +259,55 @@ class Hourly(unittest.TestCase):
         self.assertEqual(self.db.execute("select count(*) from inbox where failed=1").fetchone()[0],1)
         self.assertEqual([tuple(r) for r in self.db.execute("select width,interval from detail_batches")],[(4,7),(3,7)])
 
+    def test_stable_cycle_resume_and_recovery(self):
+        import avito_stream as s
+        cfg=dict(adaptive_details=True,stable_pacing=True,detail_parallelism=4,detail_interval=8)
+        log={}
+        self.assertEqual(s.adapt_details(cfg,log),(2,15))
+        self.assertEqual(s.adapt_details(cfg,log,dict(ms=25000,blocked=0)),(1,20))
+        self.db.execute("INSERT INTO scans VALUES(1,?,'partial',?)",(a.now(),a.dump(log)))
+        resumed={}
+        s.resume_pacing(self.db,2,cfg,resumed)
+        self.assertEqual(s.adapt_details(cfg,resumed),(1,20))
+        self.assertEqual(s.adapt_details(cfg,resumed,dict(blocked=False,saved=True)),(1,20))
+        s.adapt_details(cfg,resumed,dict(blocked=False,saved=False))
+        self.assertEqual(resumed["_pacing"]["quick"],1)
+        s.adapt_details(cfg,resumed,dict(blocked=True))
+        self.assertEqual(resumed["_pacing"]["quick"],0)
+        resumed["_pacing"]["since"]-=901
+        for _ in range(10):
+            s.adapt_details(cfg,resumed,dict(blocked=False,saved=True))
+        self.assertEqual(s.adapt_details(cfg,resumed),(2,15))
+
+    def test_stable_interval_counts_loading(self):
+        import avito_native as native
+        browser=native.Extension(15)
+        browser.stable_pacing=True
+        browser.last=107
+        browser.start_anchor=100
+        url=a.search(self.cfg,self.g)
+        with patch.object(native,"send"),patch.object(native,"receive",return_value=dict(url=url,data=Source().read(url))),patch.object(native.time,"monotonic",return_value=108),patch.object(native.time,"sleep") as sleep:
+            browser.read(url)
+        sleep.assert_called_once_with(7)
+
+    def test_repeated_parse_error_defers_only_matching_id(self):
+        import avito_flow as flow
+        import avito_stream as s
+        s.setup(self.db)
+        self.db.execute("INSERT INTO scans VALUES(1,?,'running','{}')",(a.now(),))
+        flow.prepare(self.db,[self.g],1,{})
+        raw=Source().read("")[0]
+        s.enqueue(self.db,1,raw,[self.g],self.g["id"],a.now())
+        job=flow.pick(self.db,1)
+        source=Source()
+        with patch.object(source,"read",side_effect=ValueError("missing")):
+            for run in (1,2):
+                s.visit(self.db,run,[self.g],flow.pick(self.db,run),source,dict(attempted=0,errors={}))
+        self.assertIsNone(flow.pick(self.db,3))
+        self.assertEqual(flow.pending(self.db),1)
+        s.enqueue(self.db,3,dict(raw,price="18000"),[self.g],self.g["id"],a.now())
+        self.assertEqual(flow.pick(self.db,3)["id"],job["id"])
+
     def test_adaptive_latency_and_warning(self):
         from avito_stream import adapt_details
         cfg=dict(adaptive_details=True,detail_parallelism=4,detail_interval=8)
@@ -825,6 +874,10 @@ class Hourly(unittest.TestCase):
         self.assertEqual(flow.pending(self.db),37)
         self.db.execute("UPDATE inbox SET checked=0 WHERE id='board0'")
         self.assertEqual(flow.pick(self.db,1,gpu_first=True)["category"],"gpu")
+        self.db.execute("UPDATE inbox SET failed=2 WHERE id LIKE 'gpu%'")
+        self.assertEqual(flow.pick(self.db,3,gpu_first=True,mode="fresh")["category"],"board")
+        self.assertEqual(flow.pick(self.db,3,gpu_first=True,mode="price")["category"],"board")
+        self.assertEqual(flow.pick(self.db,3,gpu_first=True,mode="backlog")["category"],"gpu")
         for key in ("board","gpu"):
             self.db.execute("INSERT INTO crawl(target,rf,next) VALUES(?,0,0)",(key,))
             self.db.execute("INSERT INTO walk(target,rf,state) VALUES(?,0,'new')",(key,))
