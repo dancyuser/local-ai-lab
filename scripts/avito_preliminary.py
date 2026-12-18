@@ -105,11 +105,16 @@ def build(db):
     samples={}
     hints=Counter()
     import avito_prices
+    import avito_offer_types
+    predict_offer=avito_offer_types.hints(a.HOME/"offer-model.json")
+    intent_counts=Counter()
     annotate,save_prices=avito_prices.build(db)
     path=a.HOME/"preliminary.jsonl"
     tmp=path.with_suffix(f".{os.getpid()}.jsonl.tmp")
     with tmp.open("w",encoding="utf8") as out:
         for r in db.execute("""SELECT i.*,q.origin,q.since,l.category,l.target,
+                (SELECT json_extract(d.data,'$.description') FROM details d WHERE d.id=i.id
+                    ORDER BY run DESC LIMIT 1) offer_body,
                 (SELECT max(at) FROM details d WHERE d.id=i.id) detail_at,
                 (SELECT json_extract(d.data,'$.published_at') FROM details d WHERE d.id=i.id
                     ORDER BY run DESC LIMIT 1) published_at
@@ -138,6 +143,12 @@ def build(db):
             fields={k:raw.get(k) for k in ("title","price","url","rating","reviews","published","excerpt","delivery")}
             present.update(k for k,v in fields.items() if v is not None and v!="")
             fields.update(annotate(r,raw,risk,kit,amounts,pending,cat))
+            if predict_offer:
+                detailed=not pending and bool(r["offer_body"])
+                body=r["offer_body"] if detailed else raw.get("excerpt") or ""
+                offer=predict_offer(title,body)
+                fields["offer_type"]=dict(offer,source="detail" if detailed else "search")
+                intent_counts[offer["kind"]]+=1
             out.write(a.dump(dict(id=r["id"],category=cat,query=r["source"],first_seen=r["since"],
                               last_seen=r["at"],region=r["origin"],detail_at=r["detail_at"],published_at=r["published_at"],pending=pending,
                               provisional=True,attributes_hint=extracted,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields))+"\n")
@@ -146,6 +157,11 @@ def build(db):
     rows="".join(f"<tr><td>{label}<td>{total[k]}<td>{todo[k]}<td>{unknown[k]}" for k,label in NAMES.items())
     examples="".join(f"<details><summary>{NAMES[k]}</summary><ul>"+ "".join(
         f"<li>{escape(title)}</li>" for title in titles)+"</ul></details>" for k,titles in samples.items())
+    offer_summary=""
+    if intent_counts:
+        summary="".join(f"<tr><td>{label}<td>{intent_counts[k]}" for k,label in avito_offer_types.NAMES.items())
+        offer_summary=("<h2>Типы предложений</h2><p>Подсказки по карточкам и выдаче. Не влияют на отбор. "
+                       '<a href="offer-evaluation.html">Проверка на примерах</a></p><table>'+summary+"</table>")
     a.write("preliminary.html",f"""<!doctype html><html lang=ru><meta charset=utf-8>
     <title>Авито · предварительная сортировка</title>
     <style>body{{margin:4% auto;padding:0 4%;max-width:940px;font:16px/1.5 system-ui;color:#163855}}
@@ -162,12 +178,14 @@ def build(db):
     цена за штуку либо комплект у {hints['price_basis']}.</p>
     <p><a href="collector-health.html">Фильтры и ошибки чтения</a></p>
     <table><tr><th>Категория<th>Всего<th>В очереди<th>Без точного совпадения с запросом</tr>{rows}</table>
-    <h2>Примеры без точного совпадения</h2>{examples}</html>""")
+    {offer_summary}<h2>Примеры без точного совпадения</h2>{examples}</html>""")
     return dict(total=sum(total.values()),pending=sum(todo.values()),unmatched=sum(unknown.values()),
                 suggestions=dict(unknown),hints=dict(hints),fields=dict(present))
 
 
 if __name__=="__main__":
-    with closing(sqlite3.connect((a.HOME/"market.sqlite").as_uri()+"?mode=ro",uri=True)) as db:
+    with closing(sqlite3.connect("")) as db:
+        with closing(sqlite3.connect((a.HOME/"market.sqlite").as_uri()+"?mode=ro",uri=True,timeout=30)) as live:
+            live.backup(db,pages=256)
         db.row_factory=sqlite3.Row
         print(build(db))
