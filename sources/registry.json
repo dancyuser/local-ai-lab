@@ -2517,5 +2517,68 @@
     "note": "Mutable benchmark index. Dec 4 RTX 3090 / 7700X 262144 configured, 4K and 16K prefill, speed only.",
     "status": "primary_read",
     "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-LC-20261218-01",
+    "url": "https://github.com/sayomiyori/qwen4-35b-a3b-lab/blob/bae150add551b6699276d62d7abb17e4a7265860/docs/methodology.md",
+    "note": "SP3 rig, three installed GPUs. One GPU per depth request. Same campaign as the next three entries.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-LC-20261218-02",
+    "url": "https://github.com/sayomiyori/qwen4-35b-a3b-lab/blob/bae150add551b6699276d62d7abb17e4a7265860/docs/seppia-512k-tuning.md",
+    "note": "EPYC 7543, single 3090. Repeated technical Markdown, 131906 and 484266 actual input.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-LC-20261218-03",
+    "url": "https://github.com/sayomiyori/qwen4-35b-a3b-lab/blob/bae150add551b6699276d62d7abb17e4a7265860/benchmarks/raw/logs/depth-realtext-490k.txt",
+    "note": "Raw 484266 input, 300 output, TTFT 88.4s, wall 89.7s. No explicit reused count.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-LC-20261218-04",
+    "url": "https://github.com/sayomiyori/qwen4-35b-a3b-lab/blob/bae150add551b6699276d62d7abb17e4a7265860/bench/realdepth_probe.py",
+    "note": "Prompt construction and client timing. Repeats Markdown as needed. Counts first nonempty content.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-LC-20261218-05",
+    "url": "https://github.com/sfumato-ai/seppia/issues/21",
+    "note": "Windows 11, Ryzen 7700. External tester reports 131K and 245K, 5/5 retrieval. Version-specific.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-LC-20261218-06",
+    "url": "https://ai.satyajit.si/articles/qwen4-35b-a3b",
+    "note": "i7-6850K. 131072 cached depth with pp4096 and tg128. Board unspecified.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-LC-20261218-07",
+    "url": "https://lcz.me/topic/3597",
+    "note": "Z390, single 3090. Median 154132 and 308176 actual input. Retrieval failures.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-LC-20261218-08",
+    "url": "https://huggingface.co/matheusbgodoi/Qwen4-35B-A3B-Q4X-GGUF",
+    "note": "Publisher measurements only. 132016 and 254319 prompts, five needles, follow-up decode.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
+  },
+  {
+    "id": "S-LC-20261218-09",
+    "url": "https://www.localmaxxing.com/en/user/jareddotinfo?page=4&tab=runs",
+    "note": "Mutable feed Dec 11, Threadripper 3955WX, qwengine-c1a62a3. Prefill tokens zero. Exclude subsecond TTFT from cold comparisons.",
+    "status": "primary_read",
+    "reviewed": "2026-12-18"
   }
 ]
