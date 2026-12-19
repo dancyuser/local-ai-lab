@@ -129,6 +129,8 @@ def main():
     parser.add_argument("--feedback",type=Path)
     parser.add_argument("--publish",action="store_true")
     args=parser.parse_args()
+    if args.publish and (a.HOME/"learning"/"audit.json").exists():
+        raise ValueError("Managed model: submit corrections via learning/inbox")
     old=snapshot("classifier-input.sqlite")
     latest=snapshot("latest.sqlite")
     before=read("offer-model.json")

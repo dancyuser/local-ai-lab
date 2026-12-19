@@ -251,3 +251,6 @@ if __name__=="__main__":
     args = parser.parse_args()
     db = a.database(a.HOME/"market.sqlite")
     export(db,args.day)
+    if not args.day:
+        from avito_learning import scheduled
+        scheduled()

@@ -106,9 +106,11 @@ def build(db):
     hints=Counter()
     import avito_prices
     import avito_offer_types
+    from avito_facets import inspect_offer
     predict_offer=avito_offer_types.hints(a.HOME/"offer-model.json")
     intent_counts=Counter()
     annotate,save_prices=avito_prices.build(db)
+    comparison=[]
     path=a.HOME/"preliminary.jsonl"
     tmp=path.with_suffix(f".{os.getpid()}.jsonl.tmp")
     with tmp.open("w",encoding="utf8") as out:
@@ -147,13 +149,21 @@ def build(db):
                 detailed=not pending and bool(r["offer_body"])
                 body=r["offer_body"] if detailed else raw.get("excerpt") or ""
                 offer=predict_offer(title,body)
+                fields["offer_facts"]=inspect_offer(title,body)
                 fields["offer_type"]=dict(offer,source="detail" if detailed else "search")
                 intent_counts[offer["kind"]]+=1
-            out.write(a.dump(dict(id=r["id"],category=cat,query=r["source"],first_seen=r["since"],
+            record=dict(id=r["id"],category=cat,query=r["source"],first_seen=r["since"],
+                              target=r["target"],matched=bool(r["matched"]),
                               last_seen=r["at"],region=r["origin"],detail_at=r["detail_at"],published_at=r["published_at"],pending=pending,
-                              provisional=True,attributes_hint=extracted,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields))+"\n")
+                              provisional=True,attributes_hint=extracted,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields)
+            comparison.append(record)
+            out.write(a.dump(record)+"\n")
     tmp.replace(path)
-    save_prices()
+    save_prices(comparison)
+    from avito_configurations import report as configurations
+    from avito_market_history import report as history
+    configurations(a.HOME,a.write)
+    history(db,a.write)
     rows="".join(f"<tr><td>{label}<td>{total[k]}<td>{todo[k]}<td>{unknown[k]}" for k,label in NAMES.items())
     examples="".join(f"<details><summary>{NAMES[k]}</summary><ul>"+ "".join(
         f"<li>{escape(title)}</li>" for title in titles)+"</ul></details>" for k,titles in samples.items())
@@ -167,7 +177,7 @@ def build(db):
     <style>body{{margin:4% auto;padding:0 4%;max-width:940px;font:16px/1.5 system-ui;color:#163855}}
     table{{width:100%;border-collapse:collapse}}th,td{{padding:9px;text-align:left}}th{{background:#164963;color:white}}
     tr:nth-child(even){{background:#eff5f6}}summary{{cursor:pointer;padding:8px}}</style>
-    <h1>Предварительная сортировка</h1><a href="search-prices.html">Цены за 24 часа</a><p>{a.now()} · {sum(total.values())} уникальных ID · {sum(todo.values())} в очереди.
+    <h1>Предварительная сортировка</h1><a href="search-prices.html">Цены за 24 часа</a> · <a href="comparable-prices.html">Сопоставимые предложения</a> · <a href="market-history.html">История рынка</a> · <a href="configurations.html">Подбор сборок</a><p>{a.now()} · {sum(total.values())} уникальных ID · {sum(todo.values())} в очереди.
     Категории по заголовку служат для очереди. Модель, состояние, комплект и цена за штуку требуют проверки.</p>
     <p>Есть рейтинг у {present['rating']}, число отзывов у {present['reviews']}, дата в выдаче у {present['published']},
     фрагмент описания у {present['excerpt']}. <a href="preliminary.jsonl">Все записи</a></p>

@@ -134,6 +134,8 @@ def render(result):
 
 
 def run(db):
+    if (a.HOME/"learning"/"audit.json").exists():
+        raise ValueError("Use avito_learning.py for managed models with reserved control samples")
     import psutil
     path=a.HOME/"offer-review.json"
     review=json.loads(path.read_text(encoding="utf8")) if path.exists() else {}

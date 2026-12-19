@@ -34,8 +34,12 @@ def inspect(db,groups,revision):
     from avito_stream import query
     paths={(g["id"],rf):re.sub(r"-ASg[^/]+$","",urlsplit(query(g,rf)["url"]).path)
            for g in groups if g.get("enabled",True) for rf in (0,1)}
+    starts={}
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='page_restarts'").fetchone():
+        starts={(k,rf):v for k,rf,v in db.execute("SELECT target,rf,max(after_event) FROM page_restarts GROUP BY target,rf")}
     events={(r["run"],r["target"],r["rf"],r["requested"],r["at"]):r
-            for r in db.execute("SELECT * FROM page_events WHERE actual=requested ORDER BY rowid")}
+            for r in db.execute("SELECT rowid,* FROM page_events WHERE actual=requested ORDER BY rowid")
+            if r["rowid"]>starts.get((r["target"],r["rf"]),0)}
     evidence=defaultdict(dict)
     for r in db.execute("""SELECT * FROM filter_checks WHERE json_extract(report,'$.version')=?
                            AND json_extract(report,'$.accepted')=1 ORDER BY rowid""",(revision,)):
@@ -163,8 +167,19 @@ def report(db,cfg):
     summary=dict(short_redirects=sum(i["short_redirects"]>=2 for i in items),at=a.now(),revision=revision,finished=sum(not i["next"] for i in items),
                  no_link=sum(i["redirects"]>=2 for i in items),routes=len(items),pages=sum(len(i["chain"]) for i in items),
                  extra=sum(len(i["beyond"]) for i in items))
+    from avito_flow import coverage
+    from avito_coverage_audit import summarize
+    audit=summarize(db,items,revision,coverage(db))
+    summary.update(status=audit["status"],oldest_page=audit["oldest_page"],
+                   historical_finished=audit["historical_finished"],
+                   routes_with_local_rating=audit["routes_with_local_rating"])
+    a.write("coverage-audit.json",a.dump(audit))
     rows=[]
-    for i in items:
+    labels={"explicit":"явный конец","inferred":"косвенный конец","incomplete":"не завершён"}
+    for i,info in zip(items,audit["items"]):
+        i["audit"]=info
+        check=info.get("last_check_required_page") or {}
+        why=check.get("reason") or (info["reason"] if i["next"] else "")
         chain=i["chain"]
         end=chain[-1]["state"] if chain else ""
         if i["redirects"]>=2:
@@ -174,17 +189,21 @@ def report(db,cfg):
         region="РФ" if i["rf"] else "СПб"
         rows.append(f"""<tr><td>{escape(i['target'])}<td>{region}<td>{len(chain)}
         <td>{i['next'] or 'Готово'}<td>{end}<td>{', '.join(map(str,i['beyond']))}
-        <td>{'повтор' if i['duplicate'] else ''}<td>{chain[-1]['at'] if chain else ''}""")
+        <td>{'повтор' if i['duplicate'] else ''}<td>{labels[info['status']]}<td>{escape(why)}
+        <td>{info['rating_local_pages']}<td>{info['oldest_age_hours'] if chain else '—'}
+        <td>{escape(info['newest'] or '—')}<td>{escape(info['history_ended'] or '—')}""")
     a.write("sweep.json",a.dump(dict(summary=summary,items=items)))
     a.write("sweep.html",f"""<!doctype html><html lang=ru><meta charset=utf-8>
     <title>Авито · полный обход</title><style>body{{font:16px system-ui;margin:4%;color:#173852}}
     td,th{{padding:7px;text-align:left}}th{{position:sticky;top:0;background:#183852;color:white}}
     tr:nth-child(even){{background:#eef5f7}}</style>
     <h1>Полный обход · фильтры {revision}</h1><p>Завершено {summary['finished']} из {len(items)}.
+    Явный конец у {summary['status'].get('explicit',0)}, косвенный у {summary['status'].get('inferred',0)}.
+    Локальная проверка рейтинга применялась на {summary['routes_with_local_rating']} направлениях.
     Без ссылки на продолжение с повторным возвратом к началу — {summary['no_link']}. Возврат по ссылке после короткой страницы — {summary['short_redirects']}. Подтверждено подряд с начала выдачи {summary['pages']} страниц. Обновлено {summary['at']} UTC.</p>
-    <p>Учитывается последняя успешная проверка каждого номера. Страницы после пропуска
+    <p>Учитывается последняя успешная проверка каждого номера после последнего перезапуска маршрута. Страницы после пропуска
     и повторяющиеся наборы объявлений не засчитываются до устранения разрыва.</p>
-    <table><tr><th>Запрос<th>Регион<th>Прочитано подряд<th>Следующая<th>Навигация<th>После пропуска<th>Повтор<th>UTC
+    <table><tr><th>Запрос<th>Регион<th>Прочитано подряд<th>Следующая<th>Навигация<th>После пропуска<th>Повтор<th>Подтверждение<th>Причина<th>Страниц с локальной проверкой рейтинга<th>Возраст старейшей страницы, ч<th>Свежая страница UTC<th>Последнее завершение по журналу UTC
     {''.join(rows)}</table></html>""")
     return summary
 

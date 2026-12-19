@@ -216,6 +216,12 @@ def resume_duplicate(db,run,key,rf):
     return True
 
 
+def _restart(chain):
+    if chain["completed"]:
+        chain.update(previous_completed=chain["completed"],previous_ended=chain["ended"])
+    chain.update(completed=0,ended=None,terminal=None,blocked=None,revisited=True,duplicate_pages=[])
+
+
 def coverage(db):
     """Reconstruct contiguous chains across runs. A refreshed head cannot close a pending tail."""
     progress={}
@@ -232,7 +238,8 @@ def coverage(db):
         x=progress.setdefault(key,dict(depth=0,completed=0,ended=None,blocked=None))
         n=e["requested"]
         if key in starts and e["rowid"]>starts[key]:
-            x.update(depth=0,blocked=None,revisited=True,duplicate_pages=[])
+            _restart(x)
+            x["depth"]=0
             del starts[key]
         if e["rowid"] in duplicates:
             x.setdefault("duplicate_pages",[]).append(n)
@@ -249,6 +256,11 @@ def coverage(db):
         x.update(depth=n,blocked=None)
         if e["state"] in ("empty","last","single","no-next"):
             x.update(depth=0,completed=n,ended=e["at"],terminal=e["state"])
+    # A restart already invalidates the old result before the next page arrives.
+    # Keep the last depth available for cursor diagnostics until that event.
+    for key in starts.keys() & progress.keys():
+        _restart(progress[key])
+        progress[key]["awaiting_head"]=True
     return progress
 
 
@@ -496,7 +508,7 @@ def hourly_progress(db):
     return dict(saved=saved,errors=errors,pages=pages,net=previous[0]-last[0] if previous and last else None)
 
 
-def status(db,run,write):
+def status(db,run,write,cfg=None):
     if not db.execute("SELECT 1 FROM sqlite_master WHERE name='qualified'").fetchone():
         return
     row=db.execute("SELECT coverage FROM scans WHERE run=?",(run,)).fetchone()
@@ -529,10 +541,26 @@ def status(db,run,write):
     reached=len({k for k,_ in heads})
     both=len(heads)-reached
     inferred=sum(w["chain"].get("terminal") in ("single","no-next") for w in walks)
+    audit=None
+    if cfg and cfg.get("audit_revision"):
+        import avito_sweep
+        from avito_coverage_audit import summarize
+        revision=cfg["audit_revision"]
+        audit=summarize(db,avito_sweep.inspect(db,cfg["groups"],revision),revision,chains)
+        finished=audit["revision_finished"]
+        inferred=audit["status"].get("inferred",0)
     data=dict(run=run,at=a.now(),baseline=start,both=both,pairs=pairs,inferred=inferred,added=total-start["total"],pending=left,change=delta,
               saved=dict(counts),deferred=unscoped(db),waiting=waiting,finished=finished,covered=reached,walks=walks,pages=events)
     pacing=log.get("_pacing",{})
     data["pacing"]=pacing
+    if audit:
+        data["coverage_audit"]=audit
+        coverage_text=(f'<a href="sweep.html">Обход с проверкой фильтров</a> · '
+                       f'{finished} из {audit["routes"]} направлений. Явный конец у {finished-inferred}, '
+                       f'косвенный у {inferred}. Хотя бы раз за всю историю завершено {audit["historical_finished"]}. '
+                       f'Самая ранняя учтённая страница · {escape(audit["oldest_page"] or "—")}.')
+    else:
+        coverage_text=f"По журналу переходов завершено {finished} из {len(walks)} направлений. Косвенный конец у {inferred}."
     if log.get("_background_reports"):
         data["queue_modes"]=log.get("_queue_modes",{})
         data["streamed"]=log.get("_streamed",0)
@@ -554,7 +582,7 @@ def status(db,run,write):
     <p>Вне очереди до появления в нужной выдаче · {unscoped(db)} ID. Они не считаются прочитанными.</p>\n    <p>Ответы в этом цикле по {reached} из {len(walks)//2} запросов. Оба региона проверены по {both} запросам.</p>
     <details><summary>Режим карточек · {pacing.get('width','—')} × {pacing.get('interval','—')} с</summary><ul>{history}</ul></details>
     <p>Парных загрузок поиска · {len(pairs)} за {paired_seconds:.1f} с. Вкладок с ограничением · {blocked}.</p>
-    <p>Пройдено до конца хотя бы раз · {finished} из {len(walks)} направлений. Из них для {inferred} конец определён по короткой выдаче без навигации. Ошибки и пропуски не считаются концом выдачи.</p>
+    <p>{coverage_text} Ошибки и пропуски не считаются концом выдачи.</p>
     <table><tr><th>Категория<th>Прочитано<th>В очереди"""]
     for k,v in LABELS.items():
         out.append(f"<tr><td>{v}<td>{counts[k]}<td>{waiting.get(k,0)}")

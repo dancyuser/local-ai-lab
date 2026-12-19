@@ -67,7 +67,11 @@ def build(db):
                       and (not kit or cat=="bundle") and len(amounts)<2)
             groups[key,row["origin"]].append((fields["last_price"] if eligible else None,pending))
         return fields
-    def save():
+    def save(comparison=()):
+        from avito_price_audit import compare, render
+        report=compare(comparison,now)
+        a.write("comparable-prices.json",a.dump(report))
+        a.write("comparable-prices.html",render(report))
         rows=summarize(groups)
         a.write("search-prices.json",a.dump(dict(at=now,status=dict(summary),groups=rows)))
         body=[]
@@ -86,7 +90,7 @@ def build(db):
         из расчёта цен. Отсеяны явные подмены и неоднозначные предложения с несколькими ценами.
         Суммы в рублях за объявление, модели и комплектации могут различаться.
         Описание и состав ещё требуют проверки. Эти цены не публикуются в Market Watch.</p>
-        <a href="preliminary.html">Состав очереди</a> · <a href="sweep.html">Прохождение страниц</a>
+        <a href="comparable-prices.html">Сопоставимые предложения</a> · <a href="preliminary.html">Состав очереди</a> · <a href="sweep.html">Прохождение страниц</a>
         <table><tr><th>Запрос<th>Регион<th>ID<th>В очереди<th>С ценой для расчёта<th>Мин.<th>Медиана<th>Макс.
         {''.join(body)}</table></html>""")
     return add,save

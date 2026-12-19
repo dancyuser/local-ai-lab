@@ -44,6 +44,13 @@ def schedule(db, run, position, width, now=None):
     now=time.time() if now is None else now
     tracked=db.execute("SELECT 1 FROM sqlite_master WHERE name='presence'").fetchone()
     missed=dict(db.execute("SELECT id,min(misses) FROM presence GROUP BY id")) if tracked else {}
+    # Only a positive sighting on a route without misses can justify a repeat.
+    visible=dict(db.execute("SELECT id,max(last_seen) FROM presence WHERE misses=0 GROUP BY id")) if tracked else {}
+    changes={}
+    if tracked and db.execute("SELECT 1 FROM sqlite_master WHERE name='offer_prices'").fetchone():
+        changes=dict(db.execute("SELECT id,max(at) FROM offer_prices GROUP BY id HAVING count(*)>1"))
+    unavailable=dict(db.execute("SELECT id,max(at) FROM read_failures WHERE reason='listing unavailable' GROUP BY id"))
+    attempted={r[0] for r in db.execute("SELECT id FROM read_failures WHERE run=?",(run,))}
     available=[]
     reference=defaultdict(list)
     known_dates={}
@@ -75,22 +82,33 @@ def schedule(db, run, position, width, now=None):
             price=0
         if price>0 and comparable:
             reference[key].append(price)
-        if (row["done"] and row["checked"]) or row["delayed"] or row["failed"]==run:
+        if row["done"] or row["id"] in attempted or row["delayed"] or row["failed"]==run:
             continue
-        # Recheck after a week only if the listing is still visible in a recent search.
+        lid=row["id"]
+        observed=freshness(None,None,row["at"])
         refresh=bool(row["checked"] and not row["failed"])
-        if refresh and (tracked or row["checked"]>now-7*86400 or freshness(None,None,row["at"])<now-86400):
-            continue
+        changed=freshness(None,None,changes.get(lid)) if lid in changes else 0
+        recent=now-86400<=observed<=now
+        if tracked:
+            recent=recent and lid in visible and now-86400<=freshness(None,None,visible[lid])<=now
+        changed=bool(recent and row["checked"]<changed<=observed and not row["failed"])
+        if refresh:
+            if not recent or unavailable.get(lid,"")>=row["at"]:
+                continue
+            # Revalidate comparable candidates when their detailed evidence
+            # expires. Other still-visible cards rotate weekly.
+            age=now-row["checked"]
+            if not changed and age<(86400 if tracked and comparable else 7*86400):
+                continue
         stamp=(freshness(None,None,known_dates.get(row["id"])) or
                freshness(raw.get("published"),row["at"],row["since"]) or 0)
         last_seen=freshness(None,None,row["at"]) or now
         stale=missed.get(row["id"],0)>0 or last_seen<now-86400
         available.append(dict(row,stale=stale,category=category,target=group,key=key,stamp=stamp,
-                              price=price,comparable=comparable,refresh=refresh))
+                              price=price,comparable=comparable,refresh=refresh,changed=changed))
     typical={key:median(prices) for key,prices in reference.items() if len(prices)>=5}
-    # Preserve review slots, but never spend a weekly refresh while any
-    # previously uninspected or changed offer is eligible.
-    if any(not x["failed"] and not x["refresh"] for x in available):
+    # Preserve the untracked legacy policy.
+    if not tracked and any(not x["failed"] and not x["refresh"] for x in available):
         available=[x for x in available if not x["refresh"]]
     selected=[]
     for offset in range(width):
@@ -99,7 +117,16 @@ def schedule(db, run, position, width, now=None):
         slot=SLOTS[(position+offset)%len(SLOTS)]
         fresh=[x for x in available if not x["failed"] and not x["refresh"]]
         pool=[x for x in fresh if x["category"] not in ("accessory","system")]
-        if slot=="review":
+        # Reserve one existing price slot for price changes, and one
+        # slot for oldest-first backlog. Never increase width or cadence.
+        phase=(position+offset)%len(SLOTS)
+        if tracked and phase==6 and any(x["changed"] for x in available):
+            pool=[x for x in available if x["changed"]]
+            slot="changed"
+        elif tracked and phase==16:
+            pool=fresh
+            slot="backlog"
+        elif slot=="review":
             pool=[x for x in available if x["failed"]]
         elif slot=="refresh":
             pool=[x for x in available if x["refresh"]]
@@ -111,7 +138,7 @@ def schedule(db, run, position, width, now=None):
             pool=[x for x in fresh if x["comparable"] and x["price"]>0 and x["key"] in typical
                   and x["category"] not in ("other","system","accessory")]
         if not pool:
-            pool=fresh or available
+            pool=fresh or [x for x in available if x["failed"]] or available
             slot="backlog"
         # Reserve backlog slots for older listings so they are not starved.
         if slot not in ("review","backlog","other") and any(not x["stale"] for x in pool):
@@ -119,6 +146,10 @@ def schedule(db, run, position, width, now=None):
         def rank(x):
             age=now-x["stamp"]
             band=sum(age>hours*3600 for hours in (1,3,12,24))
+            if slot=="changed":
+                return (x["since"],)
+            if slot=="backlog" and tracked:
+                return (x["since"],)
             if slot=="price":
                 return (x["price"]/typical[x["key"]],-x["stamp"])
             if slot=="fresh":

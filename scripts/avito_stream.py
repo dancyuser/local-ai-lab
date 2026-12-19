@@ -832,7 +832,7 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
                         future=reports.submit(render,run,groups,cfg,deadline-time.monotonic()<240)
                         next_report=time.monotonic()+90
                 else:
-                    flow.status(db,run,a.write)
+                    flow.status(db,run,a.write,cfg)
                 if not reports and (tick==1 or tick%15==0):
                     if cfg.get("cycle_audit_since"):
                         import avito_cycle_audit

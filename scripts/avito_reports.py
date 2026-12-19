@@ -15,7 +15,7 @@ def render(run, groups, cfg, final_phase=False):
         # Kit analysis rebuilds derived tables. Keep those writes off the live collector.
         source.backup(db,pages=256)
         db.row_factory = sqlite3.Row
-        flow.status(db, run, a.write)
+        flow.status(db, run, a.write, cfg)
         if cfg.get("audit_revision"):
             import avito_sweep
             avito_sweep.report(db,cfg)

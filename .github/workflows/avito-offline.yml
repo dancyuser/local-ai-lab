@@ -1,0 +1,35 @@
+name: Avito offline checks
+on:
+  push:
+    branches: [codex/avito-hourly]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Collector and reports (standard library)
+        run: python -S -m unittest discover -s tests -p "test_avito*.py" -v
+      - name: Browser worker (Node built-ins)
+        run: node tests/avito_worker.cjs

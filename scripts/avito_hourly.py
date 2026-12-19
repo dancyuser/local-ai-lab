@@ -394,7 +394,9 @@ def report(db):
         from avito_stream import dashboard
         from avito_flow import status as flow_status
         if scans:
-            flow_status(db,scans[0]["run"],write)
+            config_path = HOME / "config.json"
+            cfg = json.loads(config_path.read_text(encoding="utf-8-sig")) if config_path.exists() else {}
+            flow_status(db,scans[0]["run"],write,cfg)
         dashboard(db,run,items,write)
         html.append('<a href="live.html">Очередь и страницы</a> · <a href="market.html">Предложения и продавцы</a> · ')
     html.append('<a href="daily/index.html">Суточные ZIP</a> · <a href="archive.html">Все сохранённые объявления и поиск по архиву</a>')
@@ -662,6 +664,12 @@ def main():
         export(db)
         return 0
     cfg = json.loads(path.read_text(encoding="utf-8-sig"))
+    if mode=="native":
+        try:
+            from avito_learning import launch
+            launch()
+        except Exception as exc:
+            write("learning-launch-error.json",dump(dict(at=now(),error=str(exc))))
     run,log = begin_run(db,cfg,mode=="native")
     # A reloaded extension can connect before the former native port has exited.
     # Its previous process must never finalize the resumed run.

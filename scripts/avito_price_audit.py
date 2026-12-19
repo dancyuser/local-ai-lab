@@ -1,0 +1,193 @@
+"""Read-only audit of a preliminary.jsonl snapshot. Prices are asking prices.
+
+Example: python scripts/avito_price_audit.py 3090-24
+For other products pass --title with an exact model and variant regex.
+"""
+import argparse
+from collections import Counter
+from datetime import datetime, timedelta
+from html import escape
+from urllib.parse import urlsplit
+import json
+from pathlib import Path
+import re
+from statistics import median
+
+
+def gpu_title(model, capacity):
+    return rf"\brtx\s*{model}\b(?![\s-]*(?:ti|super|mobile|laptop)\b).*\b{capacity}\s*(?:gb|гб|g)\b"
+
+
+MODELS = {"3090-24": gpu_title(3090, 24), "3060-12": gpu_title(3060, 12)}
+for model, size in [(r"4060\s*ti",16),(r"5060\s*ti",16),("a5000",24),("a4000",16),
+                    ("a4500",20),("a6000",48),(r"4000\s*ada",20)]:
+    key = model.replace(r"\s*", "")
+    target = "4000-ada" if key=="4000ada" else key if key.startswith("a") else f"{key}-{size}"
+    MODELS[target] = gpu_title(model,size)
+for cpu in ("2699v3","2696v4","2673v4"):
+    MODELS["e5-"+cpu] = rf"\be5[- ]?{cpu[:4]}\s*{cpu[4:]}\b"
+for cpu in ("7302p","7f52","7413"):
+    MODELS[cpu] = rf"\bepyc\s*{cpu}\b"
+for gb, speed in ((16,2133),(16,3200),(32,2400),(32,2666),(32,2933),(32,3200)):
+    MODELS[f"rdimm-{gb}-{speed}"] = (
+        rf"^(?=.*\bddr[- ]?4\b)(?=.*\b(?:rdimm|reg(?:istered)?)\b)(?=.*\becc\b)"
+        rf"(?=.*\b{gb}\s*(?:gb|гб|g)\b)(?=.*\b{speed}(?:mhz|мгц)?\b)")
+for tb in (1,2,4):
+    MODELS[f"kc3000-{tb}"] = rf"\bkc3000\b.*\b{tb}\s*(?:tb|тб)\b"
+for part in ("mta18asf4g72pdz-2g9","m393a1k43db2-cwe"):
+    MODELS[part] = rf"\b{part}\b"
+MODELS.update({"krpa":r"\bkrpa-u16\b","romed8":r"\bromed8-2t\b","mz32":r"\bmz32-ar0\b",
+               "z10pa":r"\bz10pa-d8\b","zx-du":r"\bzx\s*du99d4\b","mr9d":r"\bx99[- ]*mr9d\b",
+               "x99-f8":r"\bx99[- ]*f8\b(?![- ]*(?:d|plus|pro|gaming)\b)"})
+SUSPECT = re.compile(
+    r"обмен|скупк|куплю|выкуп|предзаказ|под заказ|ремонт|разбор|неисправ|не рабоч|"
+    r"запчаст|коробк|райзер|охлаждени|водоблок|вентилятор|термопроклад|радиатор|"
+    r"шлейф|кабель|муляж|аренд|залог|рассроч|за шт|комплект|лот\b|набор|"
+    r"несколько|на выбор|от\s*\d|[2-9]\s*шт|в сборе|игровой пк|ноутбук|laptop|mobile|"
+    r"\b[2-9]\s*[xх×*]\s*|\+|[/,]\s*(?:rtx\s*)?\d{4}\b", re.I)
+
+
+def reason(row, title_pattern):
+    title = row.get("title") or ""
+    facts = row.get("offer_facts") or {}
+    intent = row.get("offer_type") or {}
+    price = row.get("last_price")
+    if row.get("status") != "в выдаче":
+        return "inactive"
+    if not title_pattern.search(title):
+        return "model_unconfirmed"
+    if (SUSPECT.search(title) or len(re.findall(r"\brtx\s*\w+",title,re.I))>1
+            or len(set(re.findall(r"\b(\d+)\s*(?:gb|гб|g)\b",title,re.I)))>1):
+        return "ambiguous_title"
+    if row.get("pending", True) or not row.get("detail_at") or intent.get("source") != "detail":
+        return "missing_detail"
+    if not row.get("url") or type(price) is not int or not 0 < price <= 150000:
+        return "missing_source_or_price"
+    if row.get("risk_hint") or facts.get("condition") != "working" or facts.get("defect"):
+        return "condition_unconfirmed"
+    if (intent.get("kind") != "product" or facts.get("composition") != "product"
+            or row.get("category") in {"system", "accessory", "bundle"}
+            or row.get("kit_hint") or facts.get("contains_bundle")
+            or facts.get("quantity") not in (None, 1) or intent.get("options")
+            or any((qty or 0)>1 for qty in (facts.get("mentions") or {}).values())
+            or facts.get("price_basis") not in (None, "за штуку")):
+        return "lot_or_intent"
+    for amounts in (row.get("price_hints"), intent.get("prices"), facts.get("prices")):
+        if amounts and amounts != [price]:
+            return "conflicting_prices"
+    return "candidate"
+
+
+REASONS = {
+    "candidate":"Кандидат", "inactive":"Нет актуальной выдачи", "model_unconfirmed":"Не подтверждена модель",
+    "ambiguous_title":"Неоднозначный заголовок", "missing_detail":"Нет разбора карточки",
+    "missing_source_or_price":"Нет источника или цены в бюджете", "condition_unconfirmed":"Состояние не подтверждено",
+    "lot_or_intent":"Состав или назначение не подходит", "conflicting_prices":"Цена неоднозначна",
+    "unsupported":"Для группы нет точного правила", "unmatched":"Нет совпадения",
+    "stale_detail":"Карточка старше суток или цена обновилась после чтения",
+}
+
+
+def avito_link(url):
+    try:
+        parsed = urlsplit(url or "")
+        host = parsed.hostname or ""
+        return parsed.scheme=="https" and (host=="avito.ru" or host.endswith(".avito.ru"))
+    except ValueError:
+        return False
+
+
+def compare(rows, now):
+    """One row per qualified ID. Only pool exact variants with recent card evidence."""
+    end = datetime.fromisoformat(now)
+    patterns = {k:re.compile(v,re.I) for k,v in MODELS.items()}
+    groups = {}
+    for row in rows:
+        target = row.get("target") or row["query"]
+        region = row["region"]
+        group = groups.setdefault((target,region),dict(target=target,region=region,counts=Counter(),sources=[]))
+        if not row.get("matched"):
+            decision = "unmatched"
+        elif row.get("kit_hint") or row.get("category")=="bundle":
+            decision="lot_or_intent"
+        elif target not in patterns:
+            decision = "unsupported"
+        else:
+            decision = reason(row,patterns[target])
+        if decision=="candidate":
+            if not avito_link(row["url"]):
+                decision="missing_source_or_price"
+            else:
+                try:
+                    read = datetime.fromisoformat(row["detail_at"])
+                    changed = datetime.fromisoformat(row["price_changed_at"]) if row.get("price_changed_at") else read
+                    if not end-timedelta(hours=24)<=read<=end or changed>read:
+                        decision="stale_detail"
+                except (TypeError,ValueError):
+                    decision="stale_detail"
+        source = {k:row.get(k) for k in ("id","url","title","last_price","last_seen","detail_at",
+                                         "rating","reviews","delivery","price_changed_at")}
+        group["sources"].append(dict(source,decision=decision))
+        group["counts"][decision]+=1
+    for group in groups.values():
+        sources=group["sources"]
+        sources.sort(key=lambda s:(s["decision"]!="candidate",s["last_price"] or 0))
+        prices=[s["last_price"] for s in sources if s["decision"]=="candidate"]
+        group["candidate_median"]=median(prices) if len(prices)>=3 else None
+    return dict(at=now,review_only=True,groups=[groups[k] for k in sorted(groups)])
+
+
+def render(report):
+    html=['<!doctype html><html lang=ru><meta charset=utf-8><title>Сопоставимые предложения</title>',
+          '<style>body{font:16px/1.55 system-ui;margin:4%;color:#163855}summary{cursor:pointer;padding:10px}'
+          'details{border-bottom:1px solid #ccc}li{margin-bottom:6px}</style>',
+          '<h1>Сопоставимые предложения</h1><a href="search-prices.html">Предварительные цены</a>',
+          f'<p>{escape(report["at"])} · выдача и карточки за 24 часа · до 150 000 ₽. '
+          'Медиана по группам от трёх кандидатов. Состояние по описанию продавца. '
+          'Проверьте комплектацию, рейтинг и доставку перед покупкой.</p>']
+    for group in report["groups"]:
+        m=group["candidate_median"]
+        area="СПб" if group["region"]=="spb" else "РФ"
+        html.append(f'<details><summary>{escape(group["target"])} · {area} · кандидатов '
+                    f'{group["counts"].get("candidate",0)} из {len(group["sources"])} · медиана '
+                    f'{str(m)+" ₽" if m is not None else "—"}</summary><ol>')
+        for source in group["sources"]:
+            title=escape(str(source["title"] or source["id"]))
+            if avito_link(source["url"]):
+                title=f'<a href="{escape(source["url"])}">{title}</a>'
+            price=source["last_price"]
+            html.append(f'<li>{title} · {str(price)+" ₽" if price else "—"} · '
+                        f'{REASONS[source["decision"]]} · {escape(str(source["last_seen"]))}</li>')
+        html.append("</ol></details>")
+    return "".join(html)+"</html>"
+
+
+def audit(rows, query, pattern):
+    matcher = re.compile(pattern, re.I)
+    result = {}
+    for row in rows:
+        if row["query"] != query:
+            continue
+        group = result.setdefault(row["region"], {"sources": [], "counts": Counter()})
+        decision = reason(row, matcher)
+        group["counts"][decision] += 1
+        source = {k: row.get(k) for k in ("id", "url", "title", "last_price", "last_seen", "detail_at")}
+        group["sources"].append(dict(source, decision=decision))
+    for group in result.values():
+        prices = [s["last_price"] for s in group["sources"] if s["decision"] == "candidate"]
+        group["candidate_median"] = median(prices) if len(prices) >= 3 else None
+    return dict(query=query, title_pattern=pattern, review_only=True, regions=result)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("query")
+    parser.add_argument("--title")
+    parser.add_argument("--input", type=Path,
+                         default=Path(__file__).resolve().parents[1] / "private/avito/preliminary.jsonl")
+    args = parser.parse_args()
+    pattern = args.title or MODELS.get(args.query)
+    if not pattern:
+        parser.error("--title is required for this query")
+    with args.input.open(encoding="utf-8") as stream:
+        print(json.dumps(audit(map(json.loads, stream), args.query, pattern), indent=2))
