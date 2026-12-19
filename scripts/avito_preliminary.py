@@ -107,6 +107,8 @@ def build(db):
     import avito_prices
     import avito_offer_types
     from avito_facets import inspect_offer
+    from avito_evidence import enrich
+    from avito_target_resolution import resolve
     predict_offer=avito_offer_types.hints(a.HOME/"offer-model.json")
     intent_counts=Counter()
     annotate,save_prices=avito_prices.build(db)
@@ -116,10 +118,12 @@ def build(db):
     with tmp.open("w",encoding="utf8") as out:
         for r in db.execute("""SELECT i.*,q.origin,q.since,l.category,l.target,
                 (SELECT json_extract(d.data,'$.description') FROM details d WHERE d.id=i.id
-                    ORDER BY run DESC LIMIT 1) offer_body,
+                    ORDER BY d.at DESC,d.run DESC LIMIT 1) offer_body,
+                (SELECT json_extract(d.data,'$.attributes') FROM details d WHERE d.id=i.id
+                    ORDER BY d.at DESC,d.run DESC LIMIT 1) offer_attributes,
                 (SELECT max(at) FROM details d WHERE d.id=i.id) detail_at,
                 (SELECT json_extract(d.data,'$.published_at') FROM details d WHERE d.id=i.id
-                    ORDER BY run DESC LIMIT 1) published_at
+                    ORDER BY d.at DESC,d.run DESC LIMIT 1) published_at
                 FROM qualified q JOIN inbox i USING(id) LEFT JOIN lanes l USING(id) ORDER BY i.rowid DESC"""):
             raw=json.loads(r["raw"])
             title=raw.get("title") or ""
@@ -156,6 +160,7 @@ def build(db):
                               target=r["target"],matched=bool(r["matched"]),
                               last_seen=r["at"],region=r["origin"],detail_at=r["detail_at"],published_at=r["published_at"],pending=pending,
                               provisional=True,attributes_hint=extracted,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields)
+            record=resolve(enrich(record,r["offer_attributes"],r["offer_body"]))
             comparison.append(record)
             out.write(a.dump(record)+"\n")
     tmp.replace(path)

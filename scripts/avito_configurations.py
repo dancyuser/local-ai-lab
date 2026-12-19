@@ -31,7 +31,9 @@ def quote(source, review, now, allowed):
     if not review:
         return "needs_review"
     try:
-        if source["decision"] in ("inactive", "missing_detail", "missing_source_or_price",
+        if source["region"]=="rf" and source.get("delivery_refused"):
+            return "delivery"
+        if source["decision"] in ("delivery_refused","attribute_conflict","inactive", "missing_detail", "missing_source_or_price",
                                   "stale_detail", "conflicting_prices", "condition_unconfirmed"):
             return "unconfirmed"
         if source["decision"] != "candidate" and review.get("manual_override") is not True:

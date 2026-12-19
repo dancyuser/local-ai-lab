@@ -20,8 +20,47 @@ WORDS=dict(два=2,две=2,двумя=2,двух=2,три=3,четыре=4,ч�
 FAULT=re.compile(r"сломана?\b|сломанн\w*|с дефектом|перестал[аио]? работать|не выдает картинку|сгорел[аи]? (?:чип|контроллер)|отказ кулера|не работа(?:ет|ют)\b|неисправ(?:ен|на|ны)\b|не запускается|не включается|нет изображения|нерабоч\w*|не рабоч\w*")
 MULTI=re.compile(r"процессоры\b|материнские платы|на выбор|ассортимент|прайс|разные модели|комплектующие для")
 AUX=re.compile(r"^(?:задние планки|оригинальный блок питания|держатель|планка для материнской|рельсы hpe|арктик|arctic cooling|сжо\b|thermalright|корпус\b|задняя планка|рамка крепления|райзер|модуль (?:шифрования|tpm)|блок питания|карта расширения|водяное охлаждение)|\btpm\s*2[.,]0\b")
-EXTRA=re.compile(r"продам комплект\b|состав лота|продаю комплектом|одним лотом|весь лот|две планки|две плашки|связка\b|за обе|набор из|лот \d+|вместе с процессором")
+EXTRA=re.compile(r"в комплекте с процессор|продам комплект\b|состав лота|продаю комплектом|одним лотом|весь лот|две планки|две плашки|связка\b|за обе|набор из|лот \d+|вместе с процессором")
 PRICE=re.compile(r"(?:цена\s*[:=-]?\s*|[-=–—]\s*|\(\s*)(\d[\d ]{2,6})\s*(?:руб|[рp₽]|\)|$)",re.M)
+
+
+# Positive descriptions of appearance alone are not proof of operation.
+POSITIVE_DESCRIPTION = re.compile(
+    r"\b(?:в (?:хорошем|отличном|идеальном) состоянии|в идеале|"
+    r"состояние (?:карты )?[:—-]? *(?:отличное|идеальное|близко к новому|как у новой)|отличного состояния)\b")
+OPERATION = re.compile(
+    r"\b(?:полностью исправ(?:ен|на|ны|но|ная|ный|ное|ные)|в (?:рабочем|исправном) состоянии|все работает|"
+    r"полностью рабоч\w*|работа(?:ет|ют) (?:на отлично|исправно|без (?:проблем|нареканий)|стабильно)|"
+    r"исправно работа(?:ет|ют)|проверен[аоы]?[, ]+работа(?:ет|ют)|"
+    r"проблем и нареканий нет|технически исправ(?:ен|на|ны|но)|"
+    r"(?:видео)?карта (?:исправна|рабочая)|рабочая на 100%)\b")
+DOUBT = re.compile(
+    r"\b(?:условно рабоч|полу ?рабоч|работоспособность.{0,30}не ?знаю|без проверки|"
+    r"не (?:полностью |вполне )?(?:исправ|в (?:исправном|рабочем) состоянии|все работает)|"
+    r"не проверял|не проверен|неизвестно.{0,24}работа|состояние неизвестно|"
+    r"проверить нет возможности|работа(?:ет|ют) (?:только|через раз|с перебоями)|"
+    r"есть нюанс|есть ньюанс|есть скол|иногда вылетает|иногда зависает|"
+    r"не всегда (?:запускается|работает)|с артефактами|нет изо\b|не дает картинку|появляются артефакты|"
+    r"не дает изображени|работает нестабильно|нестабильно работает|под восстановление)")
+DELIVERY_REFUSED = re.compile(
+    r"(?:\bтолько самовывоз|(?:^|[.!?\n])\s*самовывоз\s*[.!]?\s*$|(?:^|(?<=[.!?,\n]))\s*без (?:авито[ -]?)?доставки\s*(?:[.!?,\n]|$)|доставки нет\b|"
+    r"доставк\w*[^.!?\n]{0,50}\bне (?:отправ|пользуюсь|занимаюсь|работаю|могу отправ)|"
+    r"не (?:отправлю|отправляю|высылаю)(?:\s+(?:авито[ -]?)?доставк\w*)?\b|"
+    r"доставк\w*[^.!?\n]{0,50}отправить не могу)")
+# Avoid assigning a fan's or a previous device's condition to the item.
+OTHER_SUBJECT = re.compile(
+    r"\b(?:вентилятор\w*|кулер\w*|подсветк\w*|порт\w*|разъем\w*|старая карта|до поломки|раньше|ранее)"
+    r"[^.!?\n]{0,32}$")
+
+
+def operating_claim(text):
+    for claim in OPERATION.finditer(text):
+        before=text[max(0,claim.start()-60):claim.start()]
+        if OTHER_SUBJECT.search(before) or re.search(r"\b(?:не|если|пока|был[аои]?)\s+$",before):
+            continue
+        if re.match(r"\s*(?:\?|был[аои]?\b|только\b|кроме\b|за исключением)",text[claim.end():]):
+            continue
+        return claim[0]
 
 
 def count(text,pat):
@@ -40,13 +79,17 @@ def inspect_offer(title,body):
     condition=re.sub(denial,"",condition)
     flags,prices=ot.cues(re.sub(denial,"",title,flags=re.I),re.sub(denial,"",body,flags=re.I))
     attr=attributes(title,body)
-    mentions={k:count(lead,p) for k,p in PARTS.items() if re.search(p,lead)}
+    count_text=re.sub(r"\b[vв][eе]ntus\s+[23][xх]\b","ventus",lead)
+    mentions={k:count(count_text,p) for k,p in PARTS.items() if re.search(p,lead)}
     if len(attr["sets"])==1 and "ram" in mentions:
         mentions["ram"]=attr["sets"][0]["modules"]
     bad=FAULT.search(condition)
+    # A single Latin character can be stuck to the first word after copy/paste.
+    evidence=operating_claim(re.sub(r"(?m)^[a-z](?=полностью )","",condition))
     risk="parts" if "parts" in flags or re.search("под донор",lead) else (
-        "broken" if bad or "broken" in flags else "unchecked" if ot.UNKNOWN.search(condition) or re.search(r"условно рабоч|работоспособность.{0,30}не ?знаю|без проверки|не (?:полностью |вполне )?(?:исправ|в рабочем состоянии|все работает)",condition) else
-        "working" if re.search(r"полностью исправ|в рабочем состоянии|все работает|полностью рабоч",lead) else "unknown")
+        "broken" if bad or "broken" in flags else "unchecked" if ot.UNKNOWN.search(condition) or DOUBT.search(condition) else
+        "working" if evidence else "unknown")
+    claim="positive_description" if risk=="unknown" and POSITIVE_DESCRIPTION.search(condition) else None
     pkg="box" in flags
     rows=set()
     for line in text.splitlines()[1:]:
@@ -57,7 +100,7 @@ def inspect_offer(title,body):
     multi="multi" in flags or (len(rows)>=2 and bool(MULTI.search(lead)))
     unit=attr["price_basis"]
     kit=bool("bundle" in flags or EXTRA.search(lead) or unit=="за комплект" or
-             re.search(r"корпус.{0,28}с бп|с (?:двумя |2 )?процессор|процессор с материн|материнка.{0,12}\+ i[3579]|в комплекте с процессорами|платформа intel xeon|[xх]99.{0,25}\+ 26\d\dv|плата.{0,20}\+\s*(?:cpu|xeon|озу)|[xх]99.{0,24}(?:[еe]5[- ]?\d{4}|\d{4}v[34])",t)
+             re.search(r"корпус.{0,28}с бп|с (?:двумя |2 )?процессор|процессор с материн|материнка.{0,12}\+ i[3579]|в комплекте с процессор|платформа intel xeon|[xх]99.{0,25}\+ 26\d\dv|плата.{0,20}\+\s*(?:cpu|xeon|озу)|[xх]99.{0,24}(?:[еe]5[- ]?\d{4}|\d{4}v[34])",t)
              or ("board" in mentions and "cpu" in mentions and
                  re.search(r"(?:плат\w*|[xх]99).{0,50}(?:[+,]\s*(?:проц|xeon)|с двумя процессор)",lead)))
     category=suggest(title)
@@ -69,7 +112,7 @@ def inspect_offer(title,body):
         form="multi"
     elif "system" in flags or re.search(r"^(?:ретро |игровой )?ноутбук\b|^нетбук|^ретро пк|^imac\b|^dell r\d{3}",t):
         form="system"
-    elif kit:
+    elif kit or category=="bundle":
         form="bundle"
     elif AUX.search(t) or category=="accessory":
         form="accessory"
@@ -81,6 +124,8 @@ def inspect_offer(title,body):
     else:
         form="unclear"
     return dict(composition=form,condition=risk,wear=attr["condition"] if attr["condition"] in ("новое","б/у") else None,
+                condition_evidence=evidence if risk=="working" else None,condition_claim=claim,
+                delivery_refused=bool(DELIVERY_REFUSED.search(condition)),
                 mentions=mentions,models=attr["models"],memory_sets=attr["sets"],quantity=attr["quantity"],
                 defect=condition[max(0,bad.start()-18):bad.end()+45] if bad else None,
                 price_basis="по позициям" if multi and not pkg else unit,

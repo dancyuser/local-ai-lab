@@ -15,7 +15,7 @@ from statistics import median
 
 
 def gpu_title(model, capacity):
-    return rf"\brtx\s*{model}\b(?![\s-]*(?:ti|super|mobile|laptop)\b).*\b{capacity}\s*(?:gb|гб|g)\b"
+    return rf"\brtx[\s-]*{model}\b(?![\s-]*(?:ti|super|mobile|laptop)\b).*\b{capacity}\s*(?:gb|гб|g)\b"
 
 
 MODELS = {"3090-24": gpu_title(3090, 24), "3060-12": gpu_title(3060, 12)}
@@ -24,18 +24,34 @@ for model, size in [(r"4060\s*ti",16),(r"5060\s*ti",16),("a5000",24),("a4000",16
     key = model.replace(r"\s*", "")
     target = "4000-ada" if key=="4000ada" else key if key.startswith("a") else f"{key}-{size}"
     MODELS[target] = gpu_title(model,size)
-for cpu in ("2699v3","2696v4","2673v4"):
-    MODELS["e5-"+cpu] = rf"\be5[- ]?{cpu[:4]}\s*{cpu[4:]}\b"
-for cpu in ("7302p","7f52","7413"):
-    MODELS[cpu] = rf"\bepyc\s*{cpu}\b"
-for gb, speed in ((16,2133),(16,3200),(32,2400),(32,2666),(32,2933),(32,3200)):
+# Family queries are not price groups. Keep generation, series and suffix.
+for model in ("1620","1630","1650","1660","1680","2620","2630","2640","2650","2660",
+              "2666","2667","2670","2673","2678","2680","2682","2683","2690","2695",
+              "2696","2697","2698","2699"):
+    for gen in (3,4):
+        prefix = r"(?:xeon\s+)?[eе]5[\s-]*"
+        if model.startswith("26"):
+            prefix = r"(?:[eе]5[\s-]*|xeon\s+)"
+        MODELS[f"e5-{model}v{gen}"] = rf"\b{prefix}{model}[\s-]*[vв]{gen}\b"
+for cpu in ("7302p","7f52","7413","7252","7262","7282","7302","7303","7303p","7313",
+            "7313p","7402","7402p","7443p","7452","7502p","7543p","7642","7f32","7k62"):
+    MODELS[cpu] = rf"\bepyc\s*{cpu}\b" + (r"(?![\s-]*p\b)" if not cpu.endswith("p") else "")
+for cpu in ("5820k","5930k","5960x","6800k","6850k","6900k","6950x"):
+    MODELS["i7-"+cpu] = rf"\bi7[\s-]*{cpu}\b"
+for size in (16,32):
+    MODELS[f"v100-pcie-{size}"] = (
+        rf"^(?=.*\bv100\b)(?=.*\bpci[- ]?e\b)(?!.*\bsxm)(?=.*\b{size}\s*(?:gb|гб|g)\b)")
+for board in ("h11ssl","h12ssl"):
+    MODELS[board+"-i"] = rf"\b{board}[- ]?i\b"
+for gb, speed in ((16,2133),(16,2400),(16,2666),(16,2933),(16,3200),(32,2400),(32,2666),(32,2933),(32,3200)):
     MODELS[f"rdimm-{gb}-{speed}"] = (
-        rf"^(?=.*\bddr[- ]?4\b)(?=.*\b(?:rdimm|reg(?:istered)?)\b)(?=.*\becc\b)"
+        rf"^(?=.*\bddr[- ]?4\b)(?=.*\b(?:rdimm|r[eе]g(?:istered)?)\b)(?=.*\b[eе][cс][cс]\b)"
         rf"(?=.*\b{gb}\s*(?:gb|гб|g)\b)(?=.*\b{speed}(?:mhz|мгц)?\b)")
 for tb in (1,2,4):
     MODELS[f"kc3000-{tb}"] = rf"\bkc3000\b.*\b{tb}\s*(?:tb|тб)\b"
 for part in ("mta18asf4g72pdz-2g9","m393a1k43db2-cwe"):
     MODELS[part] = rf"\b{part}\b"
+MODELS["atermiter-v205"]=r"\batermiter\s+[xх]99[ -]?v205\b"
 MODELS.update({"krpa":r"\bkrpa-u16\b","romed8":r"\bromed8-2t\b","mz32":r"\bmz32-ar0\b",
                "z10pa":r"\bz10pa-d8\b","zx-du":r"\bzx\s*du99d4\b","mr9d":r"\bx99[- ]*mr9d\b",
                "x99-f8":r"\bx99[- ]*f8\b(?![- ]*(?:d|plus|pro|gaming)\b)"})
@@ -47,17 +63,53 @@ SUSPECT = re.compile(
     r"\b[2-9]\s*[xх×*]\s*|\+|[/,]\s*(?:rtx\s*)?\d{4}\b", re.I)
 
 
+PATTERNS = {key: re.compile(pattern, re.I) for key, pattern in MODELS.items()}
+DASHES = str.maketrans("‐‑‒–—−", "------")
+
+
+def normalized(title):
+    return (title or "").translate(DASHES)
+
+
+def ambiguous(title):
+    # Ventus fan-count suffixes are part of a board name. A separate
+    # multiplier elsewhere still disqualifies a lot.
+    clean = re.sub(r"\bi7[- ]?(?:5960|6950)x\b", "i7Extreme", title, flags=re.I)
+    if re.search(r"\brtx", title, re.I):
+        clean = re.sub(r"\bventus\s+[23]x\b", "Ventus", title, flags=re.I)
+    return (SUSPECT.search(clean) or re.search(r"\b[xх×*]\s*[2-9]\b",clean,re.I) or len(re.findall(r"\brtx[\s-]*\w+",title,re.I))>1
+            or len(set(re.findall(r"\b(\d+)\s*(?:gb|гб|g)\b",title,re.I)))>1
+            or len(set(re.findall(r"\b(?:16|26)\d\d[\s-]*[vв][1-4]\b",title,re.I)))>1
+            or len(set(re.findall(r"\b(?:2133|2400|2666|2933|3200)(?=mhz|мгц|\b)",title,re.I)))>1
+            or re.search(r"(?:[vв][34]\s*[/,]\s*[vв]?[34]|\b(?:es|qs|sxm\w*|lrdimm|udimm))\b",title,re.I)
+            or re.search(r"\b(?:[2-9]|\d{2,})\s*(?:шт|[xх×*]\s*\d+)",clean,re.I)
+            or re.search(r"\b(?:3060|3090)\b.*\b(?:ti|super|max[- ]?q)\b", title, re.I)
+            or len(set(re.findall(r"\b(?:16|26)\d\d(?=[vв]|\b)",title,re.I)))>1
+            or re.search(r"\b(?:16|32|64)\s*[xх×*]\s*[2-9]\b",title,re.I))
+
+
+def exact_targets(title):
+    """Return exact model groups only. Callers must reject multiple matches."""
+    title = normalized(title)
+    if ambiguous(title):
+        return set()
+    return {key for key, pattern in PATTERNS.items() if pattern.search(title)}
+
+
 def reason(row, title_pattern):
-    title = row.get("title") or ""
+    title = normalized(row.get("model_title") or row.get("title"))
     facts = row.get("offer_facts") or {}
     intent = row.get("offer_type") or {}
     price = row.get("last_price")
     if row.get("status") != "в выдаче":
         return "inactive"
+    if row.get("region")=="rf" and facts.get("delivery_refused"):
+        return "delivery_refused"
+    if row.get("attribute_conflict"):
+        return "attribute_conflict"
     if not title_pattern.search(title):
         return "model_unconfirmed"
-    if (SUSPECT.search(title) or len(re.findall(r"\brtx\s*\w+",title,re.I))>1
-            or len(set(re.findall(r"\b(\d+)\s*(?:gb|гб|g)\b",title,re.I)))>1):
+    if ambiguous(title) or len(exact_targets(title)) > 1:
         return "ambiguous_title"
     if row.get("pending", True) or not row.get("detail_at") or intent.get("source") != "detail":
         return "missing_detail"
@@ -79,6 +131,8 @@ def reason(row, title_pattern):
 
 
 REASONS = {
+    "delivery_refused":"Продавец отказался от доставки в описании",
+    "attribute_conflict":"Характеристики противоречат названию",
     "candidate":"Кандидат", "inactive":"Нет актуальной выдачи", "model_unconfirmed":"Не подтверждена модель",
     "ambiguous_title":"Неоднозначный заголовок", "missing_detail":"Нет разбора карточки",
     "missing_source_or_price":"Нет источника или цены в бюджете", "condition_unconfirmed":"Состояние не подтверждено",
@@ -100,13 +154,16 @@ def avito_link(url):
 def compare(rows, now):
     """One row per qualified ID. Only pool exact variants with recent card evidence."""
     end = datetime.fromisoformat(now)
-    patterns = {k:re.compile(v,re.I) for k,v in MODELS.items()}
+    patterns = PATTERNS
     groups = {}
     for row in rows:
         target = row.get("target") or row["query"]
         region = row["region"]
         group = groups.setdefault((target,region),dict(target=target,region=region,counts=Counter(),sources=[]))
-        if not row.get("matched"):
+        refused = bool((row.get("offer_facts") or {}).get("delivery_refused"))
+        if region == "rf" and refused:
+            decision = "delivery_refused"
+        elif not row.get("matched"):
             decision = "unmatched"
         elif row.get("kit_hint") or row.get("category")=="bundle":
             decision="lot_or_intent"
@@ -126,8 +183,11 @@ def compare(rows, now):
                 except (TypeError,ValueError):
                     decision="stale_detail"
         source = {k:row.get(k) for k in ("id","url","title","last_price","last_seen","detail_at",
-                                         "rating","reviews","delivery","price_changed_at")}
-        group["sources"].append(dict(source,decision=decision))
+                                         "rating","reviews","delivery","price_changed_at","model_title","attribute_conflict")}
+        facts=row.get("offer_facts") or {}
+        group["sources"].append(dict(source,decision=decision,delivery_refused=refused,
+            model_basis=row.get("model_basis") or "title",condition_evidence=facts.get("condition_evidence"),
+            condition_claim=facts.get("condition_claim"),original_target=row.get("original_target",row.get("target"))))
         group["counts"][decision]+=1
     for group in groups.values():
         sources=group["sources"]
@@ -145,6 +205,17 @@ def render(report):
           f'<p>{escape(report["at"])} · выдача и карточки за 24 часа · до 150 000 ₽. '
           'Медиана по группам от трёх кандидатов. Состояние по описанию продавца. '
           'Проверьте комплектацию, рейтинг и доставку перед покупкой.</p>']
+    review = [s for group in report["groups"] for s in group["sources"]
+              if s["decision"]=="condition_unconfirmed" and s.get("condition_claim")=="positive_description"]
+    if review:
+        html.append(f"<details><summary>Проверить работоспособность · {len(review)}</summary>"
+                    "<p>Есть оценка состояния, но её недостаточно для включения в медиану. Сверьте дату и состав.</p><ol>")
+        for item in review:
+            title=escape(item["title"] or "")
+            if avito_link(item["url"]):
+                title=f'<a href="{escape(item["url"])}">{title}</a>'
+            html.append(f'<li>{title} · {escape(str(item["last_price"]))} ₽')
+        html.append("</ol></details>")
     for group in report["groups"]:
         m=group["candidate_median"]
         area="СПб" if group["region"]=="spb" else "РФ"
@@ -166,7 +237,7 @@ def audit(rows, query, pattern):
     matcher = re.compile(pattern, re.I)
     result = {}
     for row in rows:
-        if row["query"] != query:
+        if (row.get("target") or row["query"]) != query:
             continue
         group = result.setdefault(row["region"], {"sources": [], "counts": Counter()})
         decision = reason(row, matcher)
