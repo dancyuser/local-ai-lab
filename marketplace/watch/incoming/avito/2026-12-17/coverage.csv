@@ -11,7 +11,7 @@ target,region,confirmed_pages,raw_rows_including_repeats,repeated_pages,unavaila
 7f52,rf_delivery,1,4,,,single
 c621,spb,1,65,,,next
 c621,rf_delivery,1,19,,,single
-e5-2673v4,spb,1,34,,2,gap
+e5-2673v4,spb,1,51,,2,gap
 e5-2673v4,rf_delivery,1,28,,,single
 e5-2696v4,spb,1,29,,,single
 e5-2696v4,rf_delivery,1,23,,,single
@@ -27,7 +27,7 @@ epyc-other,spb,1,100,,,next
 epyc-other,rf_delivery,1,50,,,next
 gooxi,spb,1,5,,,single
 gooxi,rf_delivery,1,0,,,empty
-h11ssl,spb,1,5,,,single
+h11ssl,spb,1,6,,,single
 h11ssl,rf_delivery,1,2,,,single
 h12d8d,spb,1,13,,,single
 h12d8d,rf_delivery,1,11,,,single
@@ -56,7 +56,7 @@ rdimm-32-2400,rf_delivery,1,13,,,single
 rdimm-32-2666,spb,1,68,,,next
 rdimm-32-2666,rf_delivery,1,50,,,next
 rdimm-32-2933,spb,1,58,,,next
-rdimm-32-2933,rf_delivery,1,40,,,single
+rdimm-32-2933,rf_delivery,1,50,,,probe
 rdimm-32-3200,spb,1,65,,,next
 rdimm-32-3200,rf_delivery,1,50,,,next
 romed8,spb,1,11,,,single
@@ -78,10 +78,10 @@ x99-kit,rf_delivery,1,50,,,next
 x99-other,spb,1,50,,,next
 x99-other,rf_delivery,1,50,,,next
 xeon-other,spb,1,56,,,next
-xeon-other,rf_delivery,1,33,,,single
-xeon-w,spb,1,50,,,next
-xeon-w,rf_delivery,1,49,,,next
+xeon-other,rf_delivery,1,40,,,single
+xeon-w,spb,1,54,,,next
+xeon-w,rf_delivery,1,50,,,next
 z10pa,spb,1,6,,,single
 z10pa,rf_delivery,1,4,,,single
-zx-du,spb,1,40,,,single
-zx-du,rf_delivery,1,31,,,single
+zx-du,spb,1,43,,,single
+zx-du,rf_delivery,1,34,,,single
