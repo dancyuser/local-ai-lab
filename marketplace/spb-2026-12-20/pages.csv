@@ -1,60 +1,124 @@
 ﻿source,query,page,seen,kept,status
-ali,Huananzhi H12D-8D BMC,1,25,8,end
-ali,Machinist X99 MR9D Plus,1,40,13,next
+28bit,3090,1,32,0,next
+28bit,3090,2,32,0,next
+28bit,3090,3,9,0,end
+28bit,A4000,1,3,0,end
+28bit,A4500,1,2,0,end
+28bit,A5000,1,3,0,end
+28bit,A5500,1,32,0,next
+28bit,A5500,2,32,0,next
+28bit,A5500,3,1,0,end
+28bit,A6000,1,4,0,end
+28bit,RTX 4000 Ada,1,5,0,end
+28bit,RTX 4060 Ti,1,32,0,next
+28bit,RTX 4060 Ti,2,32,0,next
+28bit,RTX 4060 Ti,3,32,0,next
+28bit,RTX 4060 Ti,4,32,0,next
+28bit,RTX 4060 Ti,5,21,0,end
+28bit,RTX 5060 Ti,1,32,10,next
+28bit,RTX 5060 Ti,2,32,1,next
+28bit,RTX 5060 Ti,3,32,0,next
+28bit,RTX 5060 Ti,4,32,0,next
+28bit,RTX 5060 Ti,5,32,0,next
+28bit,RTX 5060 Ti,6,32,0,next
+28bit,RTX 5060 Ti,7,25,0,end
+28bit,RTX 5070 Ti,1,32,0,next
+28bit,RTX 5070 Ti,2,32,0,next
+28bit,RTX 5070 Ti,3,32,0,next
+28bit,RTX 5070 Ti,4,32,0,next
+28bit,RTX 5070 Ti,5,32,0,next
+28bit,RTX 5070 Ti,6,23,0,end
+28bit,RX 7900 XTX,1,17,0,end
+28bit,RX 9060 XT,1,32,3,next
+28bit,RX 9060 XT,2,6,0,end
+28bit,Tesla P40,1,1,0,end
+28bit,V100,1,8,0,end
 ali,AMD EPYC 7302P,1,40,0,next
-ali,AMD EPYC 7F52,1,3,0,end
-ali,AMD EPYC 7413,1,3,1,end
-ali,Machinist X99 MR9D Plus,2,18,0,end
 ali,AMD EPYC 7302P,2,40,0,next
 ali,AMD EPYC 7302P,3,40,0,next
 ali,AMD EPYC 7302P,4,40,0,next
 ali,AMD EPYC 7302P,5,40,0,next
 ali,AMD EPYC 7302P,6,34,0,end
-ali,Huananzhi X99-F8,1,40,13,next
-ali,Huananzhi X99-F8,2,19,0,end
-ali,ASUS KRPA-U16,1,1,0,end
-ali,Supermicro H12SSL-i,1,3,1,end
+ali,AMD EPYC 7413,1,3,1,end
+ali,AMD EPYC 7F52,1,3,0,end
 ali,ASRock Rack ROMED8-2T,1,1,1,end
-ali,RTX 3090 24GB,1,47,0,next
-ali,RTX 3090 24GB,2,1,0,end
-ali,Tesla V100 PCIe 16GB,1,40,0,next
-ali,Tesla V100 PCIe 16GB,2,19,0,end
-ali,Tesla V100 PCIe 32GB,1,40,0,next
-ali,Tesla V100 PCIe 32GB,2,7,0,end
-ali,Xeon E5-2699 v3,1,12,2,end
-ali,Xeon E5-2696 v4,1,40,2,next
-ali,Xeon E5-2696 v4,2,40,0,end
-ali,Xeon E5-2673 v4,1,40,8,next
-ali,Xeon E5-2673 v4,2,18,0,end
-ali,RTX A5000 24GB,1,25,0,end
-ali,RTX A4000 16GB,1,4,1,end
-ali,RTX A4500 20GB,1,40,0,next
-ali,RTX A4500 20GB,2,15,0,end
-ali,RTX 4000 Ada 20GB,1,8,0,end
-ali,RTX A6000 48GB,1,40,0,next
-ali,RTX A6000 48GB,2,40,0,next
-ali,RTX A6000 48GB,3,28,0,end
-ali,RTX 3060 12GB,1,40,0,next
-ali,RTX 3060 12GB,2,20,0,end
-ali,RTX 4060 Ti 16GB,1,40,0,next
-ali,RTX 4060 Ti 16GB,2,8,0,end
-ali,RTX 5060 Ti 16GB,1,41,4,next
-ali,RTX 5060 Ti 16GB,2,16,0,end
-ali,Samsung M393A4K40CB1-CRC,1,15,0,end
+ali,ASUS KRPA-U16,1,1,0,end
+ali,Corsair RM1000x ATX,1,40,3,next
+ali,Corsair RM1000x ATX,2,40,0,next
+ali,Corsair RM1000x ATX,3,40,0,next
+ali,Corsair RM1000x ATX,4,40,0,end
 ali,DDR4 ECC RDIMM 16GB 2133,1,40,8,next
 ali,DDR4 ECC RDIMM 16GB 2133,2,14,0,end
 ali,DDR4 ECC RDIMM 32GB 2666,1,40,1,next
 ali,DDR4 ECC RDIMM 32GB 2666,2,18,0,end
 ali,DDR4 ECC RDIMM 32GB 3200,1,43,1,next
 ali,DDR4 ECC RDIMM 32GB 3200,2,4,0,end
+ali,Fractal Design Meshify 2 XL,1,40,0,next
+ali,Fractal Design Meshify 2 XL,2,3,0,end
+ali,Huananzhi H12D-8D BMC,1,25,8,end
+ali,Huananzhi X99-F8,1,40,13,next
+ali,Huananzhi X99-F8,2,19,0,end
+ali,Kingston KC3000 1 TB,1,40,2,next
+ali,Kingston KC3000 1 TB,2,12,1,end
+ali,Kingston KC3000 2 TB,1,40,2,next
+ali,Kingston KC3000 2 TB,2,6,0,end
+ali,Kingston KC3000 4 TB,1,40,0,next
+ali,Kingston KC3000 4 TB,2,8,0,end
+ali,Machinist X99 MR9D Plus,1,40,13,next
+ali,Machinist X99 MR9D Plus,2,18,0,end
+ali,Noctua NH-U14S TR4 SP3,1,19,2,end
+ali,RTX 3060 12GB,1,40,0,next
+ali,RTX 3060 12GB,2,20,0,end
+ali,RTX 3090 24GB,1,47,0,next
+ali,RTX 3090 24GB,2,1,0,end
+ali,RTX 4000 Ada 20GB,1,8,0,end
+ali,RTX 4060 Ti 16GB,1,40,0,next
+ali,RTX 4060 Ti 16GB,2,8,0,end
+ali,RTX 5060 Ti 16GB,1,41,4,next
+ali,RTX 5060 Ti 16GB,2,16,0,end
+ali,RTX A4000 16GB,1,4,1,end
+ali,RTX A4500 20GB,1,40,0,next
+ali,RTX A4500 20GB,2,15,0,end
+ali,RTX A5000 24GB,1,25,0,end
+ali,RTX A6000 48GB,1,40,0,next
+ali,RTX A6000 48GB,2,40,0,next
+ali,RTX A6000 48GB,3,28,0,end
+ali,SP3 EPYC 7302P DDR4 комплект,1,3,0,end
+ali,Samsung M393A4K40CB1-CRC,1,15,0,end
+ali,Supermicro H12SSL-i,1,3,1,end
+ali,Tesla V100 PCIe 16GB,1,40,0,next
+ali,Tesla V100 PCIe 16GB,2,19,0,end
+ali,Tesla V100 PCIe 32GB,1,40,0,next
+ali,Tesla V100 PCIe 32GB,2,7,0,end
+ali,X99 F8 Xeon 2690 V4 32GB,1,31,0,end
+ali,Xeon E5-2673 v4,1,40,8,next
+ali,Xeon E5-2673 v4,2,18,0,end
+ali,Xeon E5-2696 v4,1,40,1,next
+ali,Xeon E5-2696 v4,2,40,0,end
+ali,Xeon E5-2699 v3,1,12,2,end
+betechno,SSD накопители для серверов,1,44,21,next
+betechno,SSD накопители для серверов,2,16,0,end
+betechno,Блоки питания,1,44,44,next
+betechno,Блоки питания,2,44,44,next
+betechno,Блоки питания,3,44,44,next
+betechno,Блоки питания,4,44,44,next
+betechno,Блоки питания,5,44,44,next
+betechno,Блоки питания,6,44,44,next
+betechno,Блоки питания,7,44,44,next
+betechno,Блоки питания,8,44,44,next
+betechno,Блоки питания,9,44,44,next
+betechno,Блоки питания,10,44,44,next
+betechno,Блоки питания,11,44,44,next
+betechno,Блоки питания,12,44,44,next
+betechno,Блоки питания,13,44,44,next
+betechno,Блоки питания,14,35,35,end
+betechno,Блоки питания для серверов,1,44,44,next
+betechno,Блоки питания для серверов,2,23,23,end
 betechno,Видеокарты,1,44,44,next
 betechno,Видеокарты,2,44,44,next
 betechno,Видеокарты,3,44,44,next
 betechno,Видеокарты,4,44,16,next
 betechno,Видеокарты,5,16,0,end
-betechno,Процессоры,1,44,44,next
-betechno,Процессоры,2,44,44,next
-betechno,Процессоры,3,24,21,end
 betechno,Материнские платы,1,44,44,next
 betechno,Материнские платы,2,44,44,next
 betechno,Материнские платы,3,44,44,next
@@ -65,57 +129,141 @@ betechno,Материнские платы,7,44,44,next
 betechno,Материнские платы,8,44,44,next
 betechno,Материнские платы,9,44,44,next
 betechno,Материнские платы,10,36,34,end
+betechno,Материнские платы для серверов,1,44,44,next
+betechno,Материнские платы для серверов,2,6,6,end
+betechno,Процессоры,1,44,44,next
+betechno,Процессоры,2,44,44,next
+betechno,Процессоры,3,24,21,end
+betechno,Процессоры для серверов,1,44,30,next
+betechno,Процессоры для серверов,2,20,0,end
+bite,RTX A4500 Dell,1,,,blocked
+compstone,Видеокарты и ускорители,1,36,10,next
+compstone,Видеокарты и ускорители,2,36,20,next
+compstone,Видеокарты и ускорители,3,36,12,next
+compstone,Видеокарты и ускорители,4,36,9,next
+compstone,Видеокарты и ускорители,5,36,19,next
+compstone,Видеокарты и ускорители,6,36,4,next
+compstone,Видеокарты и ускорители,7,36,11,next
+compstone,Видеокарты и ускорители,8,36,7,next
+compstone,Видеокарты и ускорители,9,36,19,next
+compstone,Видеокарты и ускорители,10,36,7,next
+compstone,Видеокарты и ускорители,11,36,12,next
+compstone,Видеокарты и ускорители,12,8,0,end
+compstone,Материнские платы,1,36,,next
+compstone,Оперативная память,1,36,,next
+compstone,Процессоры,1,36,,next
+compstone,Серверная память Kingston,1,36,33,next
+compstone,Серверная память Kingston,2,36,30,next
+compstone,Серверная память Kingston,3,36,34,next
+compstone,Серверная память Kingston,4,36,36,next
+compstone,Серверная память Kingston,5,36,27,next
+compstone,Серверная память Kingston,6,36,36,next
+compstone,Серверная память Kingston,7,36,36,next
+compstone,Серверная память Kingston,8,36,26,next
+compstone,Серверная память Kingston,9,36,31,next
+compstone,Серверная память Kingston,10,36,30,next
+compstone,Серверная память Kingston,11,36,24,next
+compstone,Серверная память Kingston,12,32,25,end
+dns,ASRock Rack ROMED8-2T,1,0,0,end
+dns,ASUS KRPA-U16,1,0,0,end
+dns,DDR4 ECC RDIMM 16GB 2133,1,0,0,end
+dns,DDR4 ECC RDIMM 32GB 2666,1,0,0,end
+dns,DDR4 ECC RDIMM 32GB 3200,1,1,0,end
+dns,EPYC 7302P,1,0,0,end
+dns,EPYC 7413,1,1,0,end
+dns,EPYC 7F52,1,0,0,end
+dns,Huananzhi H12D-8D BMC,1,0,0,end
+dns,Huananzhi X99-F8,1,0,0,end
+dns,Kingston KC3000,1,5,3,end
+dns,Machinist X99 MR9D Plus,1,0,0,end
 dns,RTX 3060 12GB,1,17,9,end
 dns,RTX 3090 24GB,1,5,0,end
+dns,RTX 4000 Ada 20GB,1,2,0,end
 dns,RTX 4060 Ti 16GB,1,2,0,end
 dns,RTX 5060 Ti 16GB,1,24,21,next
 dns,RTX 5060 Ti 16GB,2,24,12,end
-dns,Kingston KC3000,1,5,3,end
-dns,Machinist X99 MR9D Plus,1,0,0,end
-dns,Huananzhi X99-F8,1,0,0,end
-dns,Xeon E5-2699 v3,1,0,0,end
-dns,Xeon E5-2696 v4,1,0,0,end
-dns,Xeon E5-2673 v4,1,0,0,end
-dns,EPYC 7302P,1,0,0,end
-dns,EPYC 7F52,1,0,0,end
-dns,EPYC 7413,1,1,0,end
-dns,ASUS KRPA-U16,1,0,0,end
-dns,Supermicro H12SSL-i,1,0,0,end
-dns,ASRock Rack ROMED8-2T,1,0,0,end
-dns,Huananzhi H12D-8D BMC,1,0,0,end
-dns,Комплект X99 Xeon DDR4,1,0,0,end
-dns,Комплект SP3 EPYC DDR4,1,0,0,end
-dns,RTX A5000 24GB,1,0,0,end
 dns,RTX A4000 16GB,1,0,0,end
 dns,RTX A4500 20GB,1,0,0,end
-dns,RTX 4000 Ada 20GB,1,2,0,end
+dns,RTX A5000 24GB,1,0,0,end
 dns,RTX A6000 48GB,1,1,0,end
+dns,Samsung M393A4K40CB1-CRC,1,0,0,end
+dns,Supermicro H12SSL-i,1,0,0,end
 dns,Tesla V100 PCIe 16GB,1,0,0,end
 dns,Tesla V100 PCIe 32GB,1,0,0,end
-dns,DDR4 ECC RDIMM 16GB 2133,1,0,0,end
-dns,Samsung M393A4K40CB1-CRC,1,0,0,end
-dns,DDR4 ECC RDIMM 32GB 2666,1,0,0,end
-dns,DDR4 ECC RDIMM 32GB 3200,1,1,0,end
+dns,Xeon E5-2673 v4,1,0,0,end
+dns,Xeon E5-2696 v4,1,0,0,end
+dns,Xeon E5-2699 v3,1,0,0,end
+dns,Блок питания Cougar GEX X2,1,2,2,end
+dns,Блок питания DEEPCOOL GamerStorm PN,1,24,9,next
+dns,Блок питания DEEPCOOL GamerStorm PN,2,2,0,end
 dns,Блок питания DEEPCOOL GamerStorm PQ,1,20,6,end
+dns,Блок питания Lian Li SX,1,6,6,end
+dns,Блок питания MONTECH TITAN GOLD,1,4,3,end
+dns,Комплект SP3 EPYC DDR4,1,0,0,end
+dns,Комплект X99 Xeon DDR4,1,0,0,end
+dns,Корпус Fractal Design Meshify 2,1,21,10,end
+dns,Корпус Lian Li LANCOOL III,1,8,3,end
 dns,Корпус MONTECH AIR 903,1,4,4,end
-dns,Кулер LGA2011-3 SP3,1,0,0,end
-dns,Кулер SP3,1,7,3,end
-dns,Кулер Noctua TR4-SP3,1,3,0,end
+dns,Корпус Phanteks Enthoo Pro 2,1,5,3,end
 dns,Кулер Dynatron SP3,1,0,0,end
 dns,Кулер LGA2011-3,1,0,0,end
+dns,Кулер LGA2011-3 SP3,1,0,0,end
+dns,Кулер Noctua TR4-SP3,1,3,0,end
+dns,Кулер SP3,1,7,3,end
+eddp,Видеокарты для серверов,1,20,1,next
+eddp,Видеокарты для серверов,2,20,3,next
+eddp,Видеокарты для серверов,3,20,5,next
+eddp,Видеокарты для серверов,4,20,7,next
+eddp,Видеокарты для серверов,5,19,7,end
+farpost,ASUS KRPA-U16,1,44,0,next
+farpost,ASUS KRPA-U16,2,46,0,end
+farpost,EPYC 7302P,1,48,0,next
+farpost,EPYC 7302P,2,49,0,end
+farpost,EPYC 7413,1,48,0,next
+farpost,EPYC 7413,2,49,0,end
+farpost,EPYC 7F52,1,41,4,next
+farpost,EPYC 7F52,2,,0,end
+farpost,H12D-8D,1,42,0,next
+farpost,H12D-8D,2,41,0,end
+farpost,Huananzhi X99-F8,1,38,0,next
+farpost,Huananzhi X99-F8,2,29,0,next
+farpost,Huananzhi X99-F8,3,1,0,end
+farpost,Machinist X99 MR9D Plus,1,50,0,next
+farpost,Machinist X99 MR9D Plus,2,50,0,end
+farpost,RTX 3060 12GB,1,50,12,next
+farpost,RTX 3060 12GB,2,31,5,end
 farpost,RTX 3090,1,49,1,next
 farpost,RTX 3090,2,50,0,next
 farpost,RTX 3090,3,7,0,end
-farpost,RTX A5000,1,48,0,next
-farpost,RTX A5000,2,50,0,end
+farpost,RTX 4000 Ada,1,49,0,next
+farpost,RTX 4000 Ada,2,50,0,end
+farpost,RTX 4060 Ti 16GB,1,50,0,end
+farpost,RTX 5060 Ti 16GB,1,50,1,next
+farpost,RTX 5060 Ti 16GB,2,2,0,end
+farpost,RTX A4000,1,48,1,next
+farpost,RTX A4000,2,50,0,end
 farpost,RTX A4500,1,48,0,next
 farpost,RTX A4500,2,50,0,end
-farpost,H12D-8D,1,42,0,next
-farpost,H12D-8D,2,41,0,end
-farpost,EPYC 7302P,1,48,0,next
-farpost,EPYC 7302P,2,49,0,end
-farpost,EPYC 7F52,1,41,4,next
-farpost,EPYC 7F52,2,,0,end
+farpost,RTX A5000,1,48,0,next
+farpost,RTX A5000,2,50,0,end
+farpost,RTX A6000,1,48,0,next
+farpost,RTX A6000,2,50,0,end
+farpost,Tesla V100 16GB,1,50,0,next
+farpost,Tesla V100 16GB,2,50,0,end
+farpost,Tesla V100 32GB,1,50,0,next
+farpost,Tesla V100 32GB,2,50,0,end
+farpost,Xeon E5-2673 v4,1,50,1,next
+farpost,Xeon E5-2673 v4,2,50,0,end
+farpost,Xeon E5-2696 v4,1,50,0,next
+farpost,Xeon E5-2696 v4,2,50,0,end
+farpost,Xeon E5-2699 v3,1,50,0,next
+farpost,Xeon E5-2699 v3,2,50,0,end
+grace,bloki-pitaniya,1,18,18,next
+grace,bloki-pitaniya,2,18,18,next
+grace,bloki-pitaniya,3,18,18,next
+grace,bloki-pitaniya,4,7,7,end
+grace,komplektuyuschie-k-videokartam,1,18,18,next
+grace,komplektuyuschie-k-videokartam,2,11,11,end
 grace,protsessory,1,18,10,next
 grace,protsessory,2,18,15,next
 grace,protsessory,3,18,16,next
@@ -123,23 +271,13 @@ grace,protsessory,4,18,18,next
 grace,protsessory,5,18,11,next
 grace,protsessory,6,18,10,next
 grace,protsessory,7,12,2,end
-grace,servernye-materinskie-platy,1,16,14,end
 grace,servernaya-operativnaya-pamyat,1,9,9,end
-grace,videokarty-nvidia-tesla,1,17,10,end
-grace,videokarty-nvidia-geforce-rtx,1,17,9,end
-grace,videokarty-nvidia-quadro-rtx,1,11,7,end
-grace,bloki-pitaniya,1,18,18,next
-grace,bloki-pitaniya,2,18,18,next
-grace,bloki-pitaniya,3,18,18,next
-grace,bloki-pitaniya,4,7,7,end
 grace,servernye-komplektuyuschie,1,18,18,next
 grace,servernye-komplektuyuschie,2,18,18,next
 grace,servernye-komplektuyuschie,3,18,18,next
 grace,servernye-komplektuyuschie,4,10,10,end
-grace,zhestkie-diski,1,18,18,end
 grace,servernye-korpusa,1,8,8,end
-grace,komplektuyuschie-k-videokartam,1,18,18,next
-grace,komplektuyuschie-k-videokartam,2,11,11,end
+grace,servernye-materinskie-platy,1,16,14,end
 grace,servery-dlya-ii,1,18,16,next
 grace,servery-dlya-ii,2,18,17,next
 grace,servery-dlya-ii,3,18,13,next
@@ -148,6 +286,50 @@ grace,servery-dlya-ii,5,18,16,next
 grace,servery-dlya-ii,6,18,16,next
 grace,servery-dlya-ii,7,18,15,next
 grace,servery-dlya-ii,8,11,1,end
+grace,videokarty-nvidia-geforce-rtx,1,17,9,end
+grace,videokarty-nvidia-quadro-rtx,1,11,7,end
+grace,videokarty-nvidia-tesla,1,17,10,end
+grace,zhestkie-diski,1,18,18,end
+hyperserver,RAID-контроллеры,1,48,,next
+hyperserver,Блоки питания,1,48,,next
+hyperserver,Видеокарты и GPU-ускорители,1,48,25,next
+hyperserver,Видеокарты и GPU-ускорители,2,48,6,next
+hyperserver,Видеокарты и GPU-ускорители,3,48,25,next
+hyperserver,Видеокарты и GPU-ускорители,4,48,15,next
+hyperserver,Видеокарты и GPU-ускорители,5,48,13,next
+hyperserver,Видеокарты и GPU-ускорители,6,48,13,next
+hyperserver,Видеокарты и GPU-ускорители,7,48,23,next
+hyperserver,Видеокарты и GPU-ускорители,8,48,18,next
+hyperserver,Видеокарты и GPU-ускорители,9,20,4,end
+hyperserver,Оперативная память,1,48,,next
+hyperserver,Охлаждение,1,48,,next
+hyperserver,Процессоры,1,48,,next
+hyperserver,Серверные диски,1,48,,next
+hyperserver,Системные платы,1,48,40,next
+hyperserver,Системные платы,2,48,19,next
+hyperserver,Системные платы,3,48,31,next
+hyperserver,Системные платы,4,48,41,next
+hyperserver,Системные платы,5,48,43,next
+hyperserver,Системные платы,6,48,43,next
+hyperserver,Системные платы,7,48,34,next
+hyperserver,Системные платы,8,48,33,next
+hyperserver,Системные платы,9,48,39,next
+hyperserver,Системные платы,10,48,45,next
+hyperserver,Системные платы,11,48,39,next
+hyperserver,Системные платы,12,48,42,next
+hyperserver,Системные платы,13,48,40,next
+hyperserver,Системные платы,14,48,42,next
+hyperserver,Системные платы,15,48,41,next
+hyperserver,Системные платы,16,48,32,next
+hyperserver,Системные платы,17,48,41,next
+hyperserver,Системные платы,18,48,27,next
+hyperserver,Системные платы,19,48,44,next
+hyperserver,Системные платы,20,25,23,end
+hz,Huananzhi на складе в России,1,4,3,end
+hz,SSD и накопители,1,30,8,next
+hz,SSD и накопители,2,13,0,end
+hz,Видеокарты,1,30,7,next
+hz,Видеокарты,2,23,0,end
 hz,Готовые комплекты,1,30,2,next
 hz,Готовые комплекты,2,30,0,next
 hz,Готовые комплекты,3,30,0,next
@@ -161,6 +343,15 @@ hz,Материнские платы,3,30,21,next
 hz,Материнские платы,4,30,0,next
 hz,Материнские платы,5,30,0,next
 hz,Материнские платы,6,9,0,end
+hz,Материнские платы LGA 2011-3 (X99),1,30,30,next
+hz,Материнские платы LGA 2011-3 (X99),2,9,0,end
+hz,Оперативная память,1,30,29,next
+hz,Оперативная память,2,30,30,next
+hz,Оперативная память,3,30,30,next
+hz,Оперативная память,4,30,30,next
+hz,Оперативная память,5,30,8,next
+hz,Оперативная память,6,30,0,next
+hz,Оперативная память,7,27,0,end
 hz,Процессоры,1,30,30,next
 hz,Процессоры,2,30,30,next
 hz,Процессоры,3,30,30,next
@@ -169,41 +360,140 @@ hz,Процессоры,5,30,30,next
 hz,Процессоры,6,30,22,next
 hz,Процессоры,7,30,0,next
 hz,Процессоры,8,10,0,end
-hz,Оперативная память,1,30,29,next
-hz,Оперативная память,2,30,30,next
-hz,Оперативная память,3,30,30,next
-hz,Оперативная память,4,30,30,next
-hz,Оперативная память,5,30,8,next
-hz,Оперативная память,6,30,0,next
-hz,Оперативная память,7,27,0,end
-hz,SSD и накопители,1,30,8,next
-hz,SSD и накопители,2,13,0,end
-hz,Видеокарты,1,30,7,next
-hz,Видеокарты,2,23,0,end
 hz,Серверные комплектующие,1,30,30,next
 hz,Серверные комплектующие,2,30,30,next
 hz,Серверные комплектующие,3,30,22,next
 hz,Серверные комплектующие,4,30,0,next
 hz,Серверные комплектующие,5,7,0,end
 hz,Системы охлаждения компьютера,1,26,17,end
-hz,Huananzhi на складе в России,1,4,3,end
-hz,Материнские платы LGA 2011-3 (X99),1,30,30,next
-hz,Материнские платы LGA 2011-3 (X99),2,9,0,end
-kns,"Официальный прайс 18.12.2026, строки с ||, USD Москва, только подбор моделей",1,56793,0,end
+kns,AKN3060D6S12GH1,1,0,0,end
+kns,ASUS nVidia GeForce RTX 5060 Ti 16Gb DUAL-RTX5060TI-O16G,1,1,1,end
+kns,ASUS nVidia GeForce RTX 5060 Ti 16Gb DUAL-RTX5060TI-O16G-WHITE,1,1,1,end
+kns,Biostar nVidia GeForce RTX 3060 12Gb VN3606RML9,1,1,1,end
+kns,DUAL-RTX3060-O12G-V2,1,1,0,end
 kns,EPYC 7413,1,1,1,end
+kns,GigaByte nVidia GeForce RTX 5060 Ti 16Gb GV-N506TEAGLEMAX OC-16GD 1.0,1,1,1,end
+kns,GigaByte nVidia GeForce RTX 5060 Ti 16Gb GV-N506TWF2OC-16GD,1,1,1,end
 kns,Kingston KC3000,1,2,1,end
+kns,PRIME-RTX5060TI-O16G,1,0,0,end
+kns,Palit nVidia GeForce RTX 5060 Ti Infinity 3 OC 16Gb NE7506TS19T1-GB2061S,1,1,1,end
 kns,RTX 3060,1,30,0,next
 kns,RTX 3060,2,30,0,next
 kns,RTX 3060,3,26,0,end
+kns,RTX 4060 Ti 16GB,1,1,0,end
+kns,RTX 5060 Ti 16GB,1,30,0,next
+kns,RTX 5060 Ti 16GB,2,2,0,end
+kns,VGA-STX3060-12G-RTL,1,0,0,end
+kns,VN39ASRMF4,1,1,0,end
+kns,"Официальный прайс 18.12.2026, строки с ||, USD Москва, только подбор моделей",1,56793,0,end
+kotofoto,SSD накопители в Санкт-Петербурге,1,51,30,next
+kotofoto,SSD накопители в Санкт-Петербурге,2,51,46,next
+kotofoto,SSD накопители в Санкт-Петербурге,3,51,44,next
+kotofoto,SSD накопители в Санкт-Петербурге,4,51,47,next
+kotofoto,SSD накопители в Санкт-Петербурге,5,51,45,next
+kotofoto,SSD накопители в Санкт-Петербурге,6,51,40,next
+kotofoto,SSD накопители в Санкт-Петербурге,7,51,43,next
+kotofoto,SSD накопители в Санкт-Петербурге,8,51,47,next
+kotofoto,SSD накопители в Санкт-Петербурге,9,51,46,next
+kotofoto,SSD накопители в Санкт-Петербурге,10,51,47,next
+kotofoto,SSD накопители в Санкт-Петербурге,11,51,45,next
+kotofoto,SSD накопители в Санкт-Петербурге,12,51,42,next
+kotofoto,SSD накопители в Санкт-Петербурге,13,51,43,next
+kotofoto,SSD накопители в Санкт-Петербурге,14,51,46,next
+kotofoto,SSD накопители в Санкт-Петербурге,15,51,45,next
+kotofoto,SSD накопители в Санкт-Петербурге,16,51,45,next
+kotofoto,SSD накопители в Санкт-Петербурге,17,51,44,next
+kotofoto,SSD накопители в Санкт-Петербурге,18,51,44,next
+kotofoto,SSD накопители в Санкт-Петербурге,19,51,46,next
+kotofoto,SSD накопители в Санкт-Петербурге,20,35,29,end
+kotofoto,Блоки питания в Санкт-Петербурге,1,49,,next
+kotofoto,Блоки питания для серверов в Санкт-Петербурге,1,20,9,end
+kotofoto,Видеокарты в Санкт-Петербурге,1,49,27,next
+kotofoto,Видеокарты в Санкт-Петербурге,2,49,44,next
+kotofoto,Видеокарты в Санкт-Петербурге,3,49,46,next
+kotofoto,Видеокарты в Санкт-Петербурге,4,49,42,next
+kotofoto,Видеокарты в Санкт-Петербурге,5,49,39,next
+kotofoto,Видеокарты в Санкт-Петербурге,6,49,30,next
+kotofoto,Видеокарты в Санкт-Петербурге,7,49,35,next
+kotofoto,Видеокарты в Санкт-Петербурге,8,49,38,next
+kotofoto,Видеокарты в Санкт-Петербурге,9,49,45,next
+kotofoto,Видеокарты в Санкт-Петербурге,10,36,31,end
+kotofoto,Корпуса в Санкт-Петербурге,1,47,,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,1,50,24,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,2,50,25,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,3,50,32,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,4,50,27,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,5,50,34,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,6,50,34,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,7,50,39,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,8,50,41,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,9,50,42,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,10,50,42,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,11,50,42,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,12,50,43,next
+kotofoto,Кулеры и системы охлаждения в Санкт-Петербурге,13,30,23,end
+kotofoto,Материнские платы в Санкт-Петербурге,1,51,26,next
+kotofoto,Материнские платы в Санкт-Петербурге,2,51,44,next
+kotofoto,Материнские платы в Санкт-Петербурге,3,51,45,next
+kotofoto,Материнские платы в Санкт-Петербурге,4,51,43,next
+kotofoto,Материнские платы в Санкт-Петербурге,5,51,43,next
+kotofoto,Материнские платы в Санкт-Петербурге,6,51,44,next
+kotofoto,Материнские платы в Санкт-Петербурге,7,51,46,next
+kotofoto,Материнские платы в Санкт-Петербурге,8,51,46,next
+kotofoto,Материнские платы в Санкт-Петербурге,9,51,46,next
+kotofoto,Материнские платы в Санкт-Петербурге,10,51,46,next
+kotofoto,Материнские платы в Санкт-Петербурге,11,51,46,next
+kotofoto,Материнские платы в Санкт-Петербурге,12,51,46,next
+kotofoto,Материнские платы в Санкт-Петербурге,13,51,46,next
+kotofoto,Материнские платы в Санкт-Петербурге,14,51,46,next
+kotofoto,Материнские платы в Санкт-Петербурге,15,51,46,next
+kotofoto,Материнские платы в Санкт-Петербурге,16,51,46,next
+kotofoto,Материнские платы в Санкт-Петербурге,17,51,45,next
+kotofoto,Материнские платы в Санкт-Петербурге,18,51,45,next
+kotofoto,Материнские платы в Санкт-Петербурге,19,51,46,next
+kotofoto,Материнские платы в Санкт-Петербурге,20,46,41,end
+kotofoto,Материнские платы для серверов в Санкт-Петербурге,1,5,5,end
+kotofoto,Оперативная память в Санкт-Петербурге,1,51,,next
+kotofoto,Память для серверов в Санкт-Петербурге,1,3,3,end
+kotofoto,Процессоры (CPU) в Санкт-Петербурге,1,51,25,next
+kotofoto,Процессоры (CPU) в Санкт-Петербурге,2,51,36,next
+kotofoto,Процессоры (CPU) в Санкт-Петербурге,3,51,40,next
+kotofoto,Процессоры (CPU) в Санкт-Петербурге,4,51,34,next
+kotofoto,Процессоры (CPU) в Санкт-Петербурге,5,51,37,next
+kotofoto,Процессоры (CPU) в Санкт-Петербурге,6,51,20,next
+kotofoto,Процессоры (CPU) в Санкт-Петербурге,7,51,31,next
+kotofoto,Процессоры (CPU) в Санкт-Петербурге,8,51,29,next
+kotofoto,Процессоры (CPU) в Санкт-Петербурге,9,51,30,next
+kotofoto,Процессоры (CPU) в Санкт-Петербурге,10,41,21,end
+mvideo,4000 Ada,1,60,0,redirect
+mvideo,A4000,1,2,0,end
+mvideo,A4000 16GB,1,60,0,next
+mvideo,A4000 16GB,2,60,0,next
+mvideo,A4000 16GB,3,60,0,next
+mvideo,A4000 16GB,4,60,0,next
+mvideo,A4000 16GB,5,180,0,next
+mvideo,A4000 16GB,6,0,0,next
+mvideo,A4000 16GB,7,60,0,redirect
+mvideo,A4500,1,0,0,end
+mvideo,A5000,1,1,0,end
+mvideo,A6000,1,5,0,end
+mvideo,EATX,1,2,0,end
+mvideo,EPYC,1,0,0,end
+mvideo,H12D8D,1,0,0,end
+mvideo,H12SSL,1,0,0,end
+mvideo,H12SSL-i,1,60,0,redirect
+mvideo,Huananzhi,1,0,0,end
+mvideo,KC3000,1,2,1,end
+mvideo,KRPA-U16,1,0,0,end
+mvideo,LGA2011,1,2,2,end
+mvideo,M393A4K40CB1,1,0,0,end
+mvideo,MR9D,1,0,0,end
+mvideo,RDIMM,1,0,0,end
+mvideo,ROMED8,1,0,0,end
 mvideo,RTX 3060,1,4,3,end
 mvideo,RTX 3090,1,24,0,end
 mvideo,RTX 4060 Ti,1,8,0,end
 mvideo,RTX 5060 Ti,1,2,0,end
-mvideo,KC3000,1,2,1,end
-mvideo,X99,1,23,0,end
-mvideo,Xeon,1,60,0,next
-mvideo,Xeon,2,60,0,next
-mvideo,Xeon,3,12,0,end
 mvideo,RTX A5000,1,60,0,next
 mvideo,RTX A5000,2,60,0,next
 mvideo,RTX A5000,3,120,0,next
@@ -225,32 +515,54 @@ mvideo,RTX A5000,18,60,0,next
 mvideo,RTX A5000,19,60,0,next
 mvideo,RTX A5000,20,60,0,next
 mvideo,RTX A5000,21,0,0,repeated
-mvideo,A4000 16GB,1,60,0,next
-mvideo,A4000 16GB,2,60,0,next
-mvideo,A4000 16GB,3,60,0,next
-mvideo,A4000 16GB,4,60,0,next
-mvideo,A4000 16GB,5,180,0,next
-mvideo,A4000 16GB,6,0,0,next
-mvideo,A4000 16GB,7,60,0,next
-mvideo,A4000 16GB,8,,0,blocked
-mvideo,A4500,1,0,0,end
-mvideo,A6000,1,5,0,end
-mvideo,Tesla V100,1,1,0,end
-mvideo,KRPA-U16,1,0,0,end
-mvideo,H12SSL,1,0,0,end
-mvideo,ROMED8,1,0,0,end
-mvideo,H12D8D,1,0,0,end
-mvideo,MR9D,1,0,0,end
-mvideo,Huananzhi,1,0,0,end
-mvideo,A5000,1,1,0,end
-mvideo,A4000,1,2,0,end
-mvideo,EPYC,1,0,0,end
-mvideo,RDIMM,1,0,0,end
-mvideo,M393A4K40CB1,1,0,0,end
-mvideo,LGA2011,1,2,0,end
+mvideo,RTX4000,1,0,0,end
 mvideo,SP3,1,6,0,end
-mvideo,H12SSL-i,1,60,0,blocked
-mvideo,4000 Ada,1,60,0,blocked
+mvideo,Tesla V100,1,1,0,end
+mvideo,X99,1,23,0,end
+mvideo,Xeon,1,60,0,next
+mvideo,Xeon,2,60,0,next
+mvideo,Xeon,3,12,0,end
+mvideo,блок питания 1000,1,8,7,end
+mvideo,блок питания 1200,1,3,3,end
+mvideo,блок питания 850,1,9,9,end
+mvideo,корпус EATX,1,60,0,redirect
+nevateka,Блоки питания,1,32,,next
+nevateka,Видеокарты,1,32,22,next
+nevateka,Видеокарты,2,32,25,next
+nevateka,Видеокарты,3,32,22,next
+nevateka,Видеокарты,4,32,24,next
+nevateka,Видеокарты,5,32,24,next
+nevateka,Видеокарты,6,32,26,next
+nevateka,Видеокарты,7,32,18,next
+nevateka,Видеокарты,8,32,26,next
+nevateka,Видеокарты,9,32,9,next
+nevateka,Видеокарты,10,32,5,next
+nevateka,Видеокарты,11,32,21,next
+nevateka,Видеокарты,12,32,32,next
+nevateka,Видеокарты,13,32,30,next
+nevateka,Видеокарты,14,32,32,next
+nevateka,Видеокарты,15,32,32,next
+nevateka,Видеокарты,16,31,30,end
+nevateka,Корпуса,1,32,,next
+nevateka,Материнские платы,1,32,,next
+nevateka,Накопители SSD,1,32,,next
+nevateka,Оперативная память,1,32,,next
+nevateka,Процессоры,1,32,20,next
+nevateka,Процессоры,2,32,21,next
+nevateka,Процессоры,3,32,16,next
+nevateka,Процессоры,4,32,19,next
+nevateka,Процессоры,5,32,17,next
+nevateka,Процессоры,6,32,27,next
+nevateka,Процессоры,7,32,13,next
+nevateka,Процессоры,8,32,22,next
+nevateka,Процессоры,9,32,28,next
+nevateka,Процессоры,10,32,25,next
+nevateka,Процессоры,11,32,31,next
+nevateka,Процессоры,12,32,32,next
+nevateka,Процессоры,13,32,32,next
+nevateka,Процессоры,14,32,32,next
+nevateka,Процессоры,15,23,23,end
+nevateka,Устройства охлаждения,1,32,,next
 nix,cases_all,1,100,76,next
 nix,cases_all,2,,,blocked
 nix,cases_chieftec,1,6,6,end
@@ -304,32 +616,46 @@ nix,video_cards_msi,1,43,1,end
 nix,video_cards_nvidia,1,45,4,end
 nix,video_cards_palit,1,28,1,end
 nix,video_cards_zotac,1,3,1,end
+ozon,Huananzhi H12D-8D,1,48,1,next
+ozon,Huananzhi H12D-8D (материнские платы),1,4,2,end
+ozon,Machinist X99 MR9D Plus,1,24,20,next
 ozon,RTX 3090 24GB до 150000 ₽,1,32,0,next
-regard,Процессоры,1,123,123,end
-regard,Материнские платы,1,486,485,end
-regard,Оперативная память,1,847,824,end
-regard,Жёсткие диски (HDD),1,151,145,end
-regard,Видеокарты,1,310,228,end
+ozon,RTX 3090 24GB до 150000 ₽,2,8,0,next
+ozon,RTX 3090 24GB до 150000 ₽,3,8,0,next
+ozon,RTX 3090 24GB до 150000 ₽,4,8,0,next
+regard,NVIDIA Tesla,1,1,1,end
 regard,Блоки питания,1,769,769,end
-regard,Накопители SSD,1,600,595,end
+regard,Вентиляторы для серверных корпусов,1,42,42,end
+regard,Видеокарты,1,310,228,end
+regard,Жёсткие диски (HDD),1,151,145,end
+regard,"Контроллеры RAID, HBA-адаптеры",1,83,69,end
 regard,Корпуса,1,1238,1238,end
-regard,Системы охлаждения,1,3025,3025,end
-regard,Серверные платформы,1,96,1,end
-regard,Серверные материнские платы,1,56,54,end
-regard,Серверные процессоры,1,160,65,end
+regard,Кулеры для серверных процессоров,1,68,68,end
+regard,Материнские платы,1,486,485,end
+regard,Накопители SSD,1,600,595,end
+regard,Оперативная память,1,847,824,end
+regard,Процессоры,1,123,123,end
+regard,Серверная оперативная память,1,111,56,end
+regard,Серверные SSD накопители,1,156,57,end
 regard,Серверные блоки питания,1,129,128,end
 regard,Серверные жёсткие диски (HDD),1,114,109,end
-regard,Серверные SSD накопители,1,156,57,end
-regard,Серверная оперативная память,1,111,56,end
+regard,Серверные корпуса,1,98,94,end
+regard,Серверные материнские платы,1,56,54,end
+regard,Серверные платформы,1,96,1,end
+regard,Серверные процессоры,1,160,65,end
 regard,Серверы,1,7,0,end
 regard,Серверы для ИИ,1,1,0,end
-regard,Серверные корпуса,1,98,94,end
-regard,"Контроллеры RAID, HBA-адаптеры",1,83,69,end
-regard,NVIDIA Tesla,1,1,1,end
-regard,Вентиляторы для серверных корпусов,1,42,42,end
-regard,Кулеры для серверных процессоров,1,68,68,end
-serverbay,71-videokarty,1,12,12,next
-serverbay,71-videokarty,2,2,2,end
+regard,Системы охлаждения,1,3025,3025,end
+serverbay,101-oxlazhdenie-dlya-proczessora,1,12,12,next
+serverbay,101-oxlazhdenie-dlya-proczessora,2,12,12,next
+serverbay,101-oxlazhdenie-dlya-proczessora,3,2,2,end
+serverbay,102-oxlazhdenie-dlya-videokarty,1,9,9,end
+serverbay,103-oxlazhdenie-dlya-korpusa,1,12,11,next
+serverbay,103-oxlazhdenie-dlya-korpusa,2,1,1,end
+serverbay,14-ddr4,1,12,12,next
+serverbay,14-ddr4,2,12,11,next
+serverbay,14-ddr4,3,12,12,next
+serverbay,14-ddr4,4,8,8,end
 serverbay,18-bloki-pitaniya,1,12,12,next
 serverbay,18-bloki-pitaniya,2,12,12,next
 serverbay,18-bloki-pitaniya,3,4,4,end
@@ -338,33 +664,22 @@ serverbay,3-proczessory,2,12,12,next
 serverbay,3-proczessory,3,12,12,next
 serverbay,3-proczessory,4,12,12,next
 serverbay,3-proczessory,5,9,9,end
-serverbay,14-ddr4,1,12,12,next
-serverbay,14-ddr4,2,12,11,next
-serverbay,14-ddr4,3,12,12,next
-serverbay,14-ddr4,4,8,8,end
 serverbay,44-materinskie-platy-microatx,1,4,4,end
 serverbay,47-materinskie-platy-mini-itx,1,12,12,next
 serverbay,47-materinskie-platy-mini-itx,2,12,12,next
 serverbay,47-materinskie-platy-mini-itx,3,4,4,end
+serverbay,52-nakopiteli-fusion-iodrive-ioscale,1,5,5,end
 serverbay,54-servernye-materinskie-platy,1,12,11,next
 serverbay,54-servernye-materinskie-platy,2,12,12,next
 serverbay,54-servernye-materinskie-platy,3,11,10,end
-serverbay,102-oxlazhdenie-dlya-videokarty,1,9,9,end
-serverbay,103-oxlazhdenie-dlya-korpusa,1,12,11,next
-serverbay,103-oxlazhdenie-dlya-korpusa,2,1,1,end
-serverbay,101-oxlazhdenie-dlya-proczessora,1,12,12,next
-serverbay,101-oxlazhdenie-dlya-proczessora,2,12,12,next
-serverbay,101-oxlazhdenie-dlya-proczessora,3,2,2,end
-serverbay,77-ssd-nakopiteli,1,12,11,next
-serverbay,77-ssd-nakopiteli,2,12,7,next
-serverbay,77-ssd-nakopiteli,3,11,11,end
 serverbay,7-zhestkie-diski-hdd,1,12,12,next
 serverbay,7-zhestkie-diski-hdd,2,12,12,next
 serverbay,7-zhestkie-diski-hdd,3,6,6,end
-serverbay,52-nakopiteli-fusion-iodrive-ioscale,1,5,5,end
-serverflow,videokarty/nvidia-tesla,1,18,1,next
-serverflow,videokarty/nvidia-tesla,2,18,0,next
-serverflow,videokarty/nvidia-tesla,3,4,0,end
+serverbay,71-videokarty,1,12,12,next
+serverbay,71-videokarty,2,2,2,end
+serverbay,77-ssd-nakopiteli,1,12,11,next
+serverbay,77-ssd-nakopiteli,2,12,7,next
+serverbay,77-ssd-nakopiteli,3,11,11,end
 serverflow,ssd-nakopiteli/servernye-m-2-ssd,1,18,2,next
 serverflow,ssd-nakopiteli/servernye-m-2-ssd,2,18,0,next
 serverflow,ssd-nakopiteli/servernye-m-2-ssd,3,18,0,next
@@ -380,47 +695,157 @@ serverflow,videokarty,8,18,0,next
 serverflow,videokarty,9,18,0,next
 serverflow,videokarty,10,18,0,next
 serverflow,videokarty,11,18,0,end
-wb,RTX 3090 24GB,1,40,0,end
-wb,RTX A5000 24GB,1,3,0,end
-wb,RTX A4500 20GB,1,5,0,end
-wb,Tesla V100 PCIe 16GB,1,20,3,end
-wb,Tesla V100 PCIe 32GB,1,35,1,end
-wb,H12D-8D BMC,1,9,7,end
-wb,MR9D Plus,1,3,3,end
-wb,2699v3,1,40,27,end
-wb,2696v4,1,40,17,end
+serverflow,videokarty/nvidia-tesla,1,18,1,next
+serverflow,videokarty/nvidia-tesla,2,18,0,next
+serverflow,videokarty/nvidia-tesla,3,4,0,end
 wb,2673v4,1,40,27,end
-wb,EPYC 7302P,1,7,7,end
-wb,EPYC 7413,1,25,2,end
-wb,EPYC 7F52,1,7,4,end
-wb,RTX A4000 16GB,1,3,0,end
-wb,RTX 4000 Ada 20GB,1,1,0,end
-wb,RTX A6000 48GB,1,1,0,end
-wb,Huananzhi X99-F8,1,40,21,end
-wb,ASUS KRPA-U16,1,26,1,end
-wb,Supermicro H12SSL-i,1,10,0,end
-wb,ROMED8-2T,1,2,0,end
-wb,Samsung M393A4K40CB1-CRC,1,40,0,end
+wb,2696v4,1,40,17,end
+wb,2699v3,1,40,27,end
+wb,ASUS KRPA-U16,1,5,1,end
+wb,Corsair RM850x,1,40,1,end
 wb,DDR4 ECC RDIMM 16GB 2133,1,40,6,end
 wb,DDR4 ECC RDIMM 32GB 2666,1,40,4,end
 wb,DDR4 ECC RDIMM 32GB 3200,1,40,0,end
+wb,DeepCool PQ1000M,1,23,16,end
+wb,EPYC 7302P,1,7,7,end
+wb,EPYC 7413,1,4,2,end
+wb,EPYC 7F52,1,7,4,end
+wb,EPYC SP3 комплект DDR4,1,3,0,end
+wb,Fractal Design Meshify,1,12,10,end
+wb,H12D-8D BMC,1,9,7,end
+wb,Huananzhi X99-F8,1,40,21,end
 wb,Kingston KC3000 1TB,1,23,18,end
 wb,Kingston KC3000 2TB,1,40,4,end
 wb,Kingston KC3000 4TB,1,40,14,end
+wb,MR9D Plus,1,3,3,end
+wb,Montech Air 903,1,4,4,end
+wb,P40 24GB,1,22,11,end
+wb,ROMED8-2T,1,2,0,end
 wb,RTX 3060 12GB,1,40,34,end
+wb,RTX 3090 24GB,1,40,0,end
+wb,RTX 4000 Ada 20GB,1,1,0,end
 wb,RTX 4060 Ti 16GB,1,40,3,end
-yandex,RTX 3090 24GB,1,8,0,end
-yandex,RTX A5000 24GB,1,2,0,end
+wb,RTX 5060 Ti 16GB,1,40,26,end
+wb,RTX A4000 16GB,1,3,0,end
+wb,RTX A4500 20GB,1,5,0,end
+wb,RTX A5000,1,40,0,end
+wb,RTX A5000 24GB,1,3,0,end
+wb,RTX A6000 48GB,1,1,0,end
+wb,RTX3090,1,40,0,end
+wb,Samsung M393A4K40CB1-CRC,1,40,0,end
+wb,Supermicro H12SSL-i,1,10,0,end
+wb,Tesla T4,1,2,0,end
+wb,Tesla V100 PCIe 16GB,1,20,3,end
+wb,Tesla V100 PCIe 32GB,1,35,1,end
+wb,X99 комплект Xeon DDR4 32GB,1,40,38,end
+wb,блок питания FSP 1000W,1,25,13,end
+wb,корпус Zalman E-ATX,1,40,30,end
+wb,кулер SP3 EPYC,1,40,14,end
+xcom,SSD накопители в Санкт-Петербургe,1,24,7,next
+xcom,SSD накопители в Санкт-Петербургe,2,24,6,next
+xcom,SSD накопители в Санкт-Петербургe,3,24,7,next
+xcom,SSD накопители в Санкт-Петербургe,4,24,6,next
+xcom,SSD накопители в Санкт-Петербургe,5,24,8,next
+xcom,SSD накопители в Санкт-Петербургe,6,24,8,next
+xcom,SSD накопители в Санкт-Петербургe,7,24,12,next
+xcom,SSD накопители в Санкт-Петербургe,8,24,11,next
+xcom,SSD накопители в Санкт-Петербургe,9,24,20,next
+xcom,SSD накопители в Санкт-Петербургe,10,24,16,next
+xcom,SSD накопители в Санкт-Петербургe,11,24,16,next
+xcom,SSD накопители в Санкт-Петербургe,12,24,17,next
+xcom,SSD накопители в Санкт-Петербургe,13,24,18,next
+xcom,SSD накопители в Санкт-Петербургe,14,24,22,next
+xcom,SSD накопители в Санкт-Петербургe,15,24,18,next
+xcom,SSD накопители в Санкт-Петербургe,16,24,22,next
+xcom,SSD накопители в Санкт-Петербургe,17,24,21,next
+xcom,SSD накопители в Санкт-Петербургe,18,24,22,next
+xcom,SSD накопители в Санкт-Петербургe,19,24,13,next
+xcom,SSD накопители в Санкт-Петербургe,20,24,13,next
+xcom,SSD накопители в Санкт-Петербургe,21,24,20,next
+xcom,SSD накопители в Санкт-Петербургe,22,24,22,next
+xcom,SSD накопители в Санкт-Петербургe,23,24,22,next
+xcom,SSD накопители в Санкт-Петербургe,24,4,4,end
+xcom,Блоки питания для ПК в Санкт-Петербургe,1,24,,next
+xcom,Видеокарты в Санкт-Петербургe,1,24,8,next
+xcom,Видеокарты в Санкт-Петербургe,2,24,10,next
+xcom,Видеокарты в Санкт-Петербургe,3,24,15,next
+xcom,Видеокарты в Санкт-Петербургe,4,24,15,next
+xcom,Видеокарты в Санкт-Петербургe,5,24,19,next
+xcom,Видеокарты в Санкт-Петербургe,6,24,16,next
+xcom,Видеокарты в Санкт-Петербургe,7,24,23,next
+xcom,Видеокарты в Санкт-Петербургe,8,24,20,next
+xcom,Видеокарты в Санкт-Петербургe,9,24,23,next
+xcom,Видеокарты в Санкт-Петербургe,10,7,6,end
+xcom,Корпуса в Санкт-Петербургe,1,24,,next
+xcom,Материнские платы в Санкт-Петербургe,1,24,7,next
+xcom,Материнские платы в Санкт-Петербургe,2,24,9,next
+xcom,Материнские платы в Санкт-Петербургe,3,24,16,next
+xcom,Материнские платы в Санкт-Петербургe,4,24,14,next
+xcom,Материнские платы в Санкт-Петербургe,5,24,17,next
+xcom,Материнские платы в Санкт-Петербургe,6,24,22,next
+xcom,Материнские платы в Санкт-Петербургe,7,24,17,next
+xcom,Материнские платы в Санкт-Петербургe,8,24,19,next
+xcom,Материнские платы в Санкт-Петербургe,9,24,18,next
+xcom,Материнские платы в Санкт-Петербургe,10,24,20,next
+xcom,Материнские платы в Санкт-Петербургe,11,24,23,next
+xcom,Материнские платы в Санкт-Петербургe,12,24,23,next
+xcom,Материнские платы в Санкт-Петербургe,13,24,22,next
+xcom,Материнские платы в Санкт-Петербургe,14,24,23,next
+xcom,Материнские платы в Санкт-Петербургe,15,24,22,next
+xcom,Материнские платы в Санкт-Петербургe,16,24,22,next
+xcom,Материнские платы в Санкт-Петербургe,17,24,20,next
+xcom,Материнские платы в Санкт-Петербургe,18,17,16,end
+xcom,Оперативная память в Санкт-Петербургe,1,24,,next
+xcom,Охлаждение компьютера в Санкт-Петербургe,1,24,,next
+xcom,Процессоры в Санкт-Петербургe,1,24,9,next
+xcom,Процессоры в Санкт-Петербургe,2,24,9,next
+xcom,Процессоры в Санкт-Петербургe,3,24,14,next
+xcom,Процессоры в Санкт-Петербургe,4,24,16,next
+xcom,Процессоры в Санкт-Петербургe,5,24,17,next
+xcom,Процессоры в Санкт-Петербургe,6,12,8,end
 yandex,ASRock Rack ROMED8-2T,1,0,0,end
-yandex,Huananzhi H12D-8D,1,0,0,end
-yandex,Machinist X99 MR9D Plus,1,0,0,end
-yandex,Xeon E5-2699 v3,1,6,1,end
-yandex,Xeon E5-2696 v4,1,0,0,end
-yandex,Xeon E5-2673 v4,1,0,0,end
-yandex,EPYC 7302P,1,3,3,end
-yandex,EPYC 7F52,1,0,0,end
-yandex,EPYC 7413,1,1,1,end
 yandex,ASUS KRPA-U16,1,0,0,end
-yandex,Supermicro H12SSL-i,1,0,0,end
+yandex,EPYC 7302P,1,3,3,end
+yandex,EPYC 7413,1,1,1,end
+yandex,EPYC 7F52,1,0,0,end
+yandex,Huananzhi H12D-8D,1,0,0,end
 yandex,Huananzhi X99-F8,1,19,4,next
 yandex,Huananzhi X99-F8,2,27,15,end
+yandex,Kingston KC3000 1TB,1,19,5,next
+yandex,Kingston KC3000 1TB,2,41,8,next
+yandex,Kingston KC3000 1TB,3,16,1,next
+yandex,Kingston KC3000 1TB,4,16,0,next
+yandex,Kingston KC3000 1TB,5,16,0,next
+yandex,Kingston KC3000 1TB,6,16,0,next
+yandex,Kingston KC3000 1TB,7,16,0,next
+yandex,Kingston KC3000 1TB,8,16,0,next
+yandex,Kingston KC3000 1TB,9,16,0,next
+yandex,Kingston KC3000 1TB,10,16,0,next
+yandex,Kingston KC3000 1TB,11,16,0,next
+yandex,Kingston KC3000 1TB,12,16,0,next
+yandex,Kingston KC3000 1TB,13,16,0,next
+yandex,Kingston KC3000 1TB,14,16,0,next
+yandex,Kingston KC3000 1TB,15,16,0,next
+yandex,Kingston KC3000 1TB,16,16,0,next
+yandex,Kingston KC3000 1TB,17,16,1,next
+yandex,Kingston KC3000 1TB,18,16,0,next
+yandex,Kingston KC3000 1TB,19,16,0,next
+yandex,Kingston KC3000 1TB,20,16,0,next
+yandex,Kingston KC3000 1TB,21,16,0,next
+yandex,Kingston KC3000 1TB,22,16,0,next
+yandex,Kingston KC3000 1TB,23,16,0,next
+yandex,Kingston KC3000 1TB,24,16,0,next
+yandex,Kingston KC3000 1TB,25,16,0,blocked
+yandex,Machinist X99 MR9D Plus,1,0,0,end
+yandex,RTX 3090 24GB,1,8,0,end
+yandex,RTX 4000 Ada 20GB,1,2,0,end
+yandex,RTX A4000 16GB,1,1,0,end
+yandex,RTX A4500 20GB,1,2,0,end
+yandex,RTX A5000 24GB,1,2,0,end
+yandex,RTX A6000 48GB,1,1,0,end
+yandex,Supermicro H12SSL-i,1,0,0,end
+yandex,Tesla V100 PCIe 16GB,1,6,6,end
+yandex,Tesla V100 PCIe 32GB,1,7,3,end
+yandex,Xeon E5-2673 v4,1,0,0,end
+yandex,Xeon E5-2696 v4,1,0,0,end
+yandex,Xeon E5-2699 v3,1,6,1,end
