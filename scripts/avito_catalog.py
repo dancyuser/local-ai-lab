@@ -6,6 +6,7 @@ from pathlib import Path
 
 import avito_catalog_lots as lots
 import avito_catalog_multi as multi
+from avito_adaptive import plan
 from avito_price_audit import REASONS, avito_link
 
 LABELS = dict(strict="Строгий отбор", promising="Перспективные", lot="Комплекты",
@@ -100,7 +101,7 @@ def classify(r,decision,now):
     fields={k:r.get(k) for k in ("id","title","target","query","category","last_seen","detail_at",
                                  "rating","region","delivery","status","pending","model_basis")}
     url=r.get("url")
-    return dict(fields,tier=tier,reason=why,decision=decision,form=form,price=r.get("last_price"),
+    return dict(fields,adaptive=plan(r,tier,now),tier=tier,reason=why,decision=decision,form=form,price=r.get("last_price"),
                 condition=condition,lot=lot,multi=positions,notes=notes,
                 delivery_restricted=bool(facts.get("delivery_restricted") and r["region"]=="rf"),
                 url=url if avito_link(url) else None,review_only=True)
@@ -122,7 +123,12 @@ def build(records,prices):
         rows.append(classify(r,decision,now))
     if decisions:
         raise ValueError("Incomplete catalog")
-    return dict(at=prices["at"],review_only=True,labels=LABELS,counts=Counter(r["tier"] for r in rows),
+    due=[r for r in rows if r["adaptive"]["due"]]
+    if any(r["tier"]=="archive" for r in due):
+        raise ValueError("Archived listing in adaptive queue")
+    schedule=dict(due=len(due),by_priority=Counter(r["adaptive"]["priority"] for r in due),
+                  by_tier=Counter(r["tier"] for r in due))
+    return dict(adaptive=schedule,at=prices["at"],review_only=True,labels=LABELS,counts=Counter(r["tier"] for r in rows),
                 forms=Counter(r["form"] for r in rows),rows=rows)
 
 

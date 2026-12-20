@@ -1,11 +1,13 @@
 """Priority policy for the local inbox. Category guesses are routing hints only."""
 from collections import defaultdict
+from pathlib import Path
 import json
 import re
 from statistics import median
 import time
 
 from avito_flow import freshness
+from avito_adaptive import WINDOWS, catalog_hints
 from avito_preliminary import suggest, preview
 
 SLOTS = ("fresh","price","gpu","other","fresh","bundle","price","gpu","fresh","review",
@@ -41,6 +43,7 @@ def price_group(category, target, title):
 
 
 def schedule(db, run, position, width, now=None):
+    from avito_stream import offer_price
     now=time.time() if now is None else now
     tracked=db.execute("SELECT 1 FROM sqlite_master WHERE name='presence'").fetchone()
     missed=dict(db.execute("SELECT id,min(misses) FROM presence GROUP BY id")) if tracked else {}
@@ -51,6 +54,8 @@ def schedule(db, run, position, width, now=None):
         changes=dict(db.execute("SELECT id,max(at) FROM offer_prices GROUP BY id HAVING count(*)>1"))
     unavailable=dict(db.execute("SELECT id,max(at) FROM read_failures WHERE reason='listing unavailable' GROUP BY id"))
     attempted={r[0] for r in db.execute("SELECT id FROM read_failures WHERE run=?",(run,))}
+    database_path=db.execute("PRAGMA database_list").fetchone()[2]
+    hints=catalog_hints(Path(database_path).with_name("catalog.json"),now) if tracked and database_path else {}
     available=[]
     reference=defaultdict(list)
     known_dates={}
@@ -77,7 +82,7 @@ def schedule(db, run, position, width, now=None):
         comparable=bool(model)
         key=(category,model)
         try:
-            price=int(raw.get("price") or 0)
+            price=int(offer_price(raw.get("price")) or 0)
         except (ValueError,TypeError):
             price=0
         if price>0 and comparable:
@@ -91,21 +96,27 @@ def schedule(db, run, position, width, now=None):
         recent=now-86400<=observed<=now
         if tracked:
             recent=recent and lid in visible and now-86400<=freshness(None,None,visible[lid])<=now
-        changed=bool(recent and row["checked"]<changed<=observed and not row["failed"])
+        changed_at=changed
+        changed=bool(recent and row["checked"]<changed_at<=observed and not row["failed"])
+        hint=hints.get(lid)
+        hours=hint[2] if hint and hint[:2]==(title,price) else (24 if tracked and comparable else 168)
+        deadline=row["checked"]+hours*3600
+        priority=0 if changed or not refresh else WINDOWS[hours][0]
+        if priority==0:
+            hours=0
+            deadline=changed_at if changed else observed
         if refresh:
             if not recent or unavailable.get(lid,"")>=row["at"]:
                 continue
-            # Revalidate comparable candidates when their detailed evidence
-            # expires. Other still-visible cards rotate weekly.
-            age=now-row["checked"]
-            if not changed and age<(86400 if tracked and comparable else 7*86400):
+            if not changed and now<deadline:
                 continue
         stamp=(freshness(None,None,known_dates.get(row["id"])) or
                freshness(raw.get("published"),row["at"],row["since"]) or 0)
         last_seen=freshness(None,None,row["at"]) or now
         stale=missed.get(row["id"],0)>0 or last_seen<now-86400
         available.append(dict(row,stale=stale,category=category,target=group,key=key,stamp=stamp,
-                              price=price,comparable=comparable,refresh=refresh,changed=changed))
+                              price=price,comparable=comparable,refresh=refresh,changed=changed,
+                              deadline=deadline,priority=priority,interval_hours=hours))
     typical={key:median(prices) for key,prices in reference.items() if len(prices)>=5}
     # Preserve the untracked legacy policy.
     if not tracked and any(not x["failed"] and not x["refresh"] for x in available):
@@ -123,6 +134,14 @@ def schedule(db, run, position, width, now=None):
         if tracked and phase==6 and any(x["changed"] for x in available):
             pool=[x for x in available if x["changed"]]
             slot="changed"
+        elif tracked and phase in (2,8,12,17):
+            # Reassign existing turns only. Keep fresh, oldest-unread,
+            # oldest-refresh and retry turns independent of this ranking.
+            pool=[x for x in available if (x["changed"] or x["refresh"] and x["priority"]<=3)]
+            slot="adaptive"
+            if not pool:
+                pool=fresh
+                slot="fresh"
         elif tracked and phase==16:
             pool=fresh
             slot="backlog"
@@ -146,6 +165,8 @@ def schedule(db, run, position, width, now=None):
         def rank(x):
             age=now-x["stamp"]
             band=sum(age>hours*3600 for hours in (1,3,12,24))
+            if slot=="adaptive":
+                return (x["priority"],x["deadline"],x["since"])
             if slot=="changed":
                 return (x["since"],)
             if slot=="backlog" and tracked:

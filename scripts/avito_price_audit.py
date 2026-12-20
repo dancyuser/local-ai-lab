@@ -34,7 +34,7 @@ for model in ("1620","1630","1650","1660","1680","2620","2630","2640","2650","26
             prefix = r"(?:[eе]5[\s-]*|xeon\s+)"
         MODELS[f"e5-{model}v{gen}"] = rf"\b{prefix}{model}[\s-]*[vв]{gen}\b"
 for cpu in ("7302p","7f52","7413","7252","7262","7282","7302","7303","7303p","7313",
-            "7313p","7402","7402p","7443p","7452","7502p","7543p","7642","7f32","7k62","7f72","7643","7r32","7d12","74f3","75f3","7713","7663"):
+            "7313p","7402","7402p","7443p","7452","7502p","7543p","7642","7f32","7k62","7f72","7643","7r32","7d12","74f3","75f3","7713","7663","7251","7261","7351p","7713p","7352","7443","7543"):
     MODELS[cpu] = rf"\bepyc\s*{cpu}\b" + (r"(?![\s-]*p\b)" if not cpu.endswith("p") else "")
 for cpu in ("5820k","5930k","5960x","6800k","6850k","6900k","6950x"):
     MODELS["i7-"+cpu] = rf"\bi7[\s-]*{cpu}\b"
@@ -43,7 +43,7 @@ for size in (16,32):
         rf"^(?=.*\bv100\b)(?=.*\bpci[- ]?e\b)(?!.*\bsxm)(?=.*\b{size}\s*(?:gb|гб|g)\b)")
 for board in ("h11ssl","h12ssl"):
     MODELS[board+"-i"] = rf"\b{board}[- ]?i\b"
-for gb, speed in ((16,2133),(16,2400),(16,2666),(16,2933),(16,3200),(32,2400),(32,2666),(32,2933),(32,3200)):
+for gb, speed in ((64,2133),(64,2400),(64,2666),(64,2933),(64,3200),(32,2133),(16,2133),(16,2400),(16,2666),(16,2933),(16,3200),(32,2400),(32,2666),(32,2933),(32,3200)):
     MODELS[f"rdimm-{gb}-{speed}"] = (
         rf"^(?=.*\bddr[- ]?4\b)(?=.*\b(?:rdimm|r[eе]g(?:istered)?)\b)(?=.*\b[eе][cс][cс]\b)"
         rf"(?=.*\b{gb}\s*(?:gb|гб|g)\b)(?=.*\b{speed}(?:mhz|мгц)?\b)")
@@ -58,8 +58,13 @@ for gb in (32,64):
         MODELS[f"lrdimm-{gb}-{speed}"] = rf"\bDDR4 load-reduced ECC {gb}GB {speed}\b"
 for variant in ("8m", "8m-f", "qd4", "bd4", "tf"):
     MODELS[f"huananzhi-x99-{variant}"]=rf"\bhuananzhi\s+[xх]99[ -]?{variant}\b(?![- ]*(?:f\b|plus|pro|gaming|[a-z]\b)|-)"
-for variant in ("x10sri-f", "x10srl-f", "x10srw-f", "x10dri", "x10dri-t", "x10dai", "x10drw-i", "x10drw-it"):
+for variant in ("x10drh-c", "x10sri-f", "x10srl-f", "x10srw-f", "x10dri", "x10dri-t", "x10dai", "x10drw-i", "x10drw-it"):
     MODELS["supermicro-"+variant]=rf"\bsupermicro\s+{variant}\b(?!-)"
+for variant, name in (("titanium",r"(?:titanium|ti)"),("m-plus",r"m[ -]?plus"),("m-g",r"m[ -]?g")):
+    for suffix in ("","plus","argb"):
+        tail = r"[\s-]*"+suffix if suffix else ""
+        key = f"jginyue-x99-{variant}-d4" + ("-"+suffix if suffix else "")
+        MODELS[key] = rf"\bjginyue\s+[xх]99[\s-]*{name}[\s-]*d4{tail}\b(?![- ]*(?:plus|pro|argb|v\d)|-)"
 MODELS["msi-x99a-raider"]=r"\bmsi\s+x99a\s+raider\b"
 MODELS["atermiter-v205"]=r"\batermiter\s+[xх]99[ -]?v205\b"
 MODELS.update({"krpa":r"\bkrpa-u16\b","romed8":r"\bromed8-2t\b","mz32":r"\bmz32-ar0\b",

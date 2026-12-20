@@ -62,10 +62,42 @@ def replay(records, baseline, details, *, write=None):
     return result,summary,changes
 
 
+def compare_catalogs(prior,current):
+    """Compare recognition only, never mix snapshots or interpret scheduling as new reads."""
+    def index(data):
+        result={r["id"]:r for r in data["rows"]}
+        if len(result)!=len(data["rows"]):
+            raise ValueError("Duplicate catalog ID")
+        return result
+    a,b=index(prior),index(current)
+    if a.keys()!=b.keys() or prior["at"]!=current["at"]:
+        raise ValueError("Different catalog snapshots")
+    def stats(items):
+        lots=[r["lot"] for r in items if r["tier"]=="lot"]
+        return dict(tiers=Counter(r["tier"] for r in items),
+                    unresolved=sum(r["reason"]=="Сверить модель и соответствие поисковому запросу" for r in items),
+                    basis=Counter(lot["price_basis"] for lot in lots),
+                    lot_prices=sum(bool(lot.get("lot_price")) for lot in lots),
+                    modeled_lots=sum(any(part.get("model") for part in lot.get("parts",())) for lot in lots),
+                    variants=sum(bool(lot.get("variants")) for lot in lots))
+    changes=[]
+    for lid,x in a.items():
+        y=b[lid]
+        if any(x.get(k)!=y.get(k) for k in ("detail_at","last_seen","status","price","title","region","pending")):
+            raise ValueError("Observations changed")
+        if (x["tier"],x["target"],x["reason"])!=(y["tier"],y["target"],y["reason"]):
+            changes.append(dict(id=lid,title=y["title"],before=x["tier"],after=y["tier"],
+                                old_model=x["target"],new_model=y["target"],reason=y["reason"]))
+    return dict(at=current["at"],total=len(a),before=stats(a.values()),after=stats(b.values()),
+                retained_strict=sum(a[k]["tier"]==b[k]["tier"]=="strict" for k in a),
+                plan=current["adaptive"],changes=changes)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot",type=Path)
     parser.add_argument("output",type=Path)
+    parser.add_argument("--prior-catalog",type=Path,help="catalog.json from the same frozen observations")
     args=parser.parse_args()
     base=args.snapshot
     baseline=json.loads((base/"comparable-prices.json").read_text(encoding="utf8"))
@@ -74,6 +106,10 @@ def main():
     files={}
     with (base/"preliminary.jsonl").open(encoding="utf8") as f:
         result,summary,changes=replay(map(json.loads,f),baseline,details,write=files.__setitem__)
+    if args.prior_catalog:
+        prior=json.loads(args.prior_catalog.read_text(encoding="utf-8-sig"))
+        delta=compare_catalogs(prior,json.loads(files["catalog.json"]))
+        files["catalog-delta.json"]=json.dumps(delta,ensure_ascii=False,indent=2)
     out=args.output
     out.mkdir(parents=True,exist_ok=False)
     for name,content in files.items():
