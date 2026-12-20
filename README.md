@@ -10,7 +10,7 @@
 |---|---|
 | [hardware](hardware/registry.json) | Кандидаты GPU и платформ |
 | [marketplace](marketplace/registry.json) | Обезличенные наблюдения цен |
-| [Цены для Санкт-Петербурга](marketplace/spb-2026-12-20/) | 20.12.2026 · 1 274 позиции из каталогов и 751 архивный ориентир |
+| [Цены для Санкт-Петербурга](marketplace/spb-2026-12-20/) | 20.12.2026 · 54 региональные проверки, цены маркетплейсов и архив каталогов |
 | [models](models/registry.json) | Модели, артефакты и квантизации |
 | [engines](engines/registry.json) | Движки и инструменты |
 | [optimizations](optimizations/registry.json) | Методы оптимизации |
