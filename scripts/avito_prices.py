@@ -93,4 +93,5 @@ def build(db):
         <a href="comparable-prices.html">Сопоставимые предложения</a> · <a href="preliminary.html">Состав очереди</a> · <a href="sweep.html">Прохождение страниц</a>
         <table><tr><th>Запрос<th>Регион<th>ID<th>В очереди<th>С ценой для расчёта<th>Мин.<th>Медиана<th>Макс.
         {''.join(body)}</table></html>""")
+        return report
     return add,save

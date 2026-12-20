@@ -5,13 +5,13 @@ import re
 def category_for(target):
     if target.startswith(("e5-", "i7-")) or re.fullmatch(r"7[0-9a-z]{3}p?", target):
         return "cpu"
-    if target.startswith(("rdimm-", "mta", "m393", "hma")):
+    if target.startswith(("lrdimm-", "rdimm-", "mta", "m393", "hma")):
         return "ram"
     if target.startswith("kc3000-"):
         return "ssd"
     if target.startswith(("v100-", "3060-", "3090-", "4060ti-", "5060ti-", "4000-ada")) or re.fullmatch(r"a\d{4}", target):
         return "gpu"
-    if target.startswith(("h11ssl", "h12ssl")) or target in {
+    if target.startswith(("supermicro-", "huananzhi-", "msi-x99a-", "h11ssl", "h12ssl")) or target in {
         "atermiter-v205", "krpa", "romed8", "mz32", "z10pa", "zx-du", "mr9d", "x99-f8",
     }:
         return "board"

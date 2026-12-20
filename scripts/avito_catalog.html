@@ -1,0 +1,82 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Каталог предложений · Local AI Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#132e3a;font:15px/1.5 system-ui}
+main{max-width:1360px;margin:auto;padding:28px}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1px;margin:8px 0}
+#date,small{color:#526674}button,select,input{font:inherit;color:inherit;border:1px solid #becbd1;background:white;border-radius:8px;padding:8px}
+button{cursor:pointer}button:disabled{cursor:default;opacity:.5}button:hover:not(:disabled),button[aria-pressed=true]{background:#13485b;color:white}
+nav,.filters,footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+input{min-width:190px;flex:1}article{padding:16px 18px;background:white;border:1px solid #dce4e7;border-radius:10px;margin:8px 0}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}a{color:#006779;text-decoration-thickness:1px;text-underline-offset:3px}
+.top a{font-size:17px;font-weight:600}.price{white-space:nowrap;font-size:18px}p{margin:6px 0}small{display:block}
+summary{cursor:pointer;color:#006779}#label{font-weight:600}footer{justify-content:center}
+@media(max-width:640px){main{padding:14px}.top{display:block}select,input{width:100%}article{padding:12px}}
+</style>
+<main><small>LOCAL AI LAB · АВИТО</small><h1>Каталог предложений</h1><div id="date"></div>
+<p>У каждого объявления один раздел. Фильтр состава работает и для архива, и для очереди. Состояние указано со слов продавца. Цены без доставки.</p>
+<nav id="tabs" aria-label="Разделы"></nav>
+<div class="filters"><input type="search" id="term" placeholder="Модель, артикул, ID" aria-label="Поиск">
+<select id="form" aria-label="Состав"><option value="">Любой состав</option><option value="single">Отдельные товары</option><option value="lot">Комплекты</option><option value="multi">Несколько позиций</option><option value="unknown">Состав неясен</option></select>
+<select id="area" aria-label="Регион"><option value="">Все регионы</option><option value="spb">Санкт-Петербург</option><option value="rf">Поиск по России</option></select>
+<select id="order" aria-label="Порядок"><option value="fresh">Недавние наблюдения</option><option value="low">Сначала дешевле</option><option value="high">Сначала дороже</option></select>
+<button id="clear">Сбросить</button></div>
+<div id="label" aria-live="polite"></div><section id="list"></section>
+<footer><button id="prev">Назад</button><span id="pos"></span><button id="next">Далее</button></footer>
+<a href="catalog.json">Каталог JSON</a> · <a href="comparable-prices.html">Сопоставимые цены</a>
+</main>
+<script id="payload" type="application/json">__DATA__</script>
+<script>
+const el=id=>document.getElementById(id),data=JSON.parse(el('payload').textContent);
+const money=n=>Number.isInteger(n)?n.toLocaleString('ru-RU')+' ₽':'цена не указана';
+const when=t=>t?new Date(t).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'}):'нет';
+const add=(p,k,t)=>{const n=document.createElement(k);n.textContent=t;p.append(n);return n};
+const titles={all:'Все',...data.labels},size=40;
+let tab=data.counts.strict?'strict':'all',page=0;
+el('date').textContent='Снимок '+when(data.at)+' МСК · '+data.rows.length+' уникальных объявлений';
+for(const [id,name] of Object.entries(titles)){
+ const b=add(el('tabs'),'button',name+' · '+(id==='all'?data.rows.length:data.counts[id]||0));
+ b.dataset.id=id;b.onclick=()=>{tab=id;refresh()};
+}
+function card(r){
+ const a=add(el('list'),'article',''),head=add(a,'div','');head.className='top';
+ const link=add(head,r.url?'a':'strong',r.title||r.id);
+ if(r.url){link.href=r.url;link.target='_blank';link.rel='noopener noreferrer'}
+ add(head,'b',(r.lot||r.multi?'В объявлении · ':'')+money(r.price)).className='price';
+ add(a,'small',[titles[r.tier],r.target!=='other'?r.target:r.query,r.region==='spb'?'СПб':'РФ','Рейтинг '+(r.rating||'—'),r.status,'ID '+r.id].join(' · '));
+ add(a,'p',r.reason);
+ if(r.condition==='unchecked')add(a,'small','Работоспособность под вопросом');
+ if(r.tier==='reread'||r.tier==='archive')add(a,'small','Состав и цена требуют нового наблюдения');
+ const lot=r.lot,m=r.multi;
+ if(lot){
+  add(a,'p','Состав · '+(lot.components.join(', ')||'уточнить')+(lot.quantity?' × '+lot.quantity:'')+' · '+({unit:'за единицу',lot:'за комплект',unknown:'уточнить цену'}[lot.price_basis]||''));
+  if(lot.quoted_totals?.length)add(a,'p','За комплект в описании · '+lot.quoted_totals.map(money).join(' / '));
+  for(const w of lot.warnings||[])add(a,'small',w);
+ }
+ if(m){
+  const ul=add(a,'ul','');
+  for(const item of m.items||[])add(ul,'li',[item.name,money(item.price),item.basis].filter(Boolean).join(' · '));
+  for(const w of m.caveats||[])add(a,'small',w);
+ }
+ if(r.delivery_restricted)add(a,'small','Согласуйте способ доставки');
+ const d=add(a,'details','');add(d,'summary','Основания и время проверки');
+ for(const value of r.notes)add(d,'p',value);
+ add(d,'small','Выдача '+when(r.last_seen)+' · карточка '+when(r.detail_at)+' МСК');
+}
+function refresh(reset=true){
+ if(reset)page=0;
+ for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(tab===b.dataset.id));
+ const q=el('term').value.trim().toLowerCase().split(/\s+/),order=el('order').value;
+ const rows=data.rows.filter(r=>(tab==='all'||r.tier===tab)&&(!el('area').value||el('area').value===r.region)
+ &&(!el('form').value||el('form').value===r.form)&&q.every(t=>[r.title,r.id,r.target,JSON.stringify(r.multi||''),JSON.stringify(r.lot||'')].join(' ').toLowerCase().includes(t)));
+ rows.sort((a,b)=>order==='fresh'?(b.last_seen||'').localeCompare(a.last_seen||''):((a.price==null)-(b.price==null))||(order==='low'?a.price-b.price:b.price-a.price));
+ el('label').textContent=titles[tab]+' · найдено '+rows.length;
+ el('list').replaceChildren();rows.slice(page*size,page*size+size).forEach(card);
+ el('pos').textContent=(rows.length?page+1:0)+' / '+Math.ceil(rows.length/size);
+ el('prev').disabled=!page;el('next').disabled=(page+1)*size>=rows.length;
+}
+for(const k of ['term','area','form','order'])el(k).oninput=()=>refresh();
+el('prev').onclick=()=>{page--;refresh(false)};el('next').onclick=()=>{page++;refresh(false)};
+el('clear').onclick=()=>{for(const k of ['term','area','form'])el(k).value='';el('order').value='fresh';tab='all';refresh()};
+refresh();
+</script></html>

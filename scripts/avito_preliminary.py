@@ -107,6 +107,7 @@ def build(db):
     import avito_prices
     import avito_offer_types
     from avito_facets import inspect_offer
+    import avito_catalog as catalog
     from avito_evidence import enrich
     from avito_target_resolution import resolve
     predict_offer=avito_offer_types.hints(a.HOME/"offer-model.json")
@@ -161,10 +162,11 @@ def build(db):
                               last_seen=r["at"],region=r["origin"],detail_at=r["detail_at"],published_at=r["published_at"],pending=pending,
                               provisional=True,attributes_hint=extracted,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields)
             record=resolve(enrich(record,r["offer_attributes"],r["offer_body"]))
-            comparison.append(record)
             out.write(a.dump(record)+"\n")
+            comparison.append(catalog.prepare(record,r["offer_body"],r["offer_attributes"]))
     tmp.replace(path)
-    save_prices(comparison)
+    prices=save_prices(comparison)
+    catalog.publish(comparison,prices,a.write)
     from avito_configurations import report as configurations
     from avito_market_history import report as history
     configurations(a.HOME,a.write)
@@ -182,7 +184,7 @@ def build(db):
     <style>body{{margin:4% auto;padding:0 4%;max-width:940px;font:16px/1.5 system-ui;color:#163855}}
     table{{width:100%;border-collapse:collapse}}th,td{{padding:9px;text-align:left}}th{{background:#164963;color:white}}
     tr:nth-child(even){{background:#eff5f6}}summary{{cursor:pointer;padding:8px}}</style>
-    <h1>Предварительная сортировка</h1><a href="search-prices.html">Цены за 24 часа</a> · <a href="comparable-prices.html">Сопоставимые предложения</a> · <a href="market-history.html">История рынка</a> · <a href="configurations.html">Подбор сборок</a><p>{a.now()} · {sum(total.values())} уникальных ID · {sum(todo.values())} в очереди.
+    <h1>Предварительная сортировка</h1><a href="catalog.html">Каталог предложений</a> · <a href="search-prices.html">Цены за 24 часа</a> · <a href="comparable-prices.html">Сопоставимые предложения</a> · <a href="market-history.html">История рынка</a> · <a href="configurations.html">Подбор сборок</a><p>{a.now()} · {sum(total.values())} уникальных ID · {sum(todo.values())} в очереди.
     Категории по заголовку служат для очереди. Модель, состояние, комплект и цена за штуку требуют проверки.</p>
     <p>Есть рейтинг у {present['rating']}, число отзывов у {present['reviews']}, дата в выдаче у {present['published']},
     фрагмент описания у {present['excerpt']}. <a href="preliminary.jsonl">Все записи</a></p>

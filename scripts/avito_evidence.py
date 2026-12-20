@@ -12,6 +12,9 @@ def enrich(record, attributes, body):
     fields = {}
     for line in re.split(r"Разместить похожее объявление", attributes, maxsplit=1)[0].splitlines():
         key, sep, val = line.partition(":")
+        # Some Avito motherboard pages concatenate label and value.
+        if not sep and re.match(r"^модель(?:x99|x10)",line.strip(),re.I):
+            fields["модель"]=line.strip()[6:].casefold()
         if sep and val.strip():
             fields[key.strip().casefold()] = val.strip().casefold()
     title = record.get("title") or ""
@@ -36,9 +39,38 @@ def enrich(record, attributes, body):
         return conflict("cpu_variant")
     if CPU.search(title) and CPU.search(model) and CPU.search(title).groups()!=CPU.search(model).groups():
         return conflict("cpu_variant")
+    if record.get("category")=="board" and model and fields.get("производитель"):
+        vendor = fields["производитель"]
+        board = f"{vendor} {model}"
+        from avito_price_audit import exact_targets
+        if (vendor in ("huananzhi","supermicro","msi") and len(exact_targets(board))==1
+                and re.fullmatch(r"материнская плата(?: "+re.escape(vendor)+r")?(?: x99)?",title,re.I)
+                and ("x99" not in title.casefold() or model.startswith("x99"))
+                and fields.get("сокет") in ("lga2011-3","lga2011-v3")
+                and fields.get("тип поддерживаемой памяти")=="ddr4"
+                and not re.search(r"процессор|xeon|комплект|вос+танов|не запуска|ремонт",body or "",re.I)):
+            facts=record.get("offer_facts") or {}
+            # Only clarify the object of a positive product prediction.
+            if (facts.get("composition")=="unclear" and (record.get("offer_type") or {}).get("kind")=="product"
+                    and not facts.get("contains_bundle") and set(facts.get("mentions",{}))=={"board"}):
+                facts=dict(facts,composition="product")
+            return dict(record,model_title=f"{title} {board}",model_basis="board_attributes",offer_facts=facts)
     form = fields.get("форм-фактор")
     if record.get("category")!="ram" or not form:
         return record
+    if form=="lrdimm":
+        gb=fields.get("объём одного модуля, гб")
+        speed=fields.get("тактовая частота, мгц")
+        detail=(body or "").casefold().translate(str.maketrans("мес","mec"))
+        if (fields.get("тип")=="ddr4" and gb in ("32","64") and sizes(title)=={gb}
+                and speed in ("2133","2400","2666","2933","3200")
+                and fields.get("количество модулей в комплекте")=="1"
+                and re.search(r"\becc\s+lrdimm\b",detail)
+                and not re.search(r"\b(?:rdimm|udimm|reg|registered)\b|non[- ]?ecc",title+" "+detail,re.I)
+                and not re.search(r"комплект|набор|одним лотом|без ecc|ddr[ -]?[35]",title+" "+(body or ""),re.I)
+                and set(re.findall(r"\b(?:2133|2400|2666|2933|3200)(?=mhz|мгц|\b)",title,re.I))<={speed}
+                and re.search(r"\b"+speed+r"\s*(мгц|mhz)\b",body or "",re.I)):
+            return dict(record,model_title=f"{title} DDR4 load-reduced ECC {gb}GB {speed}",model_basis="lrdimm_attributes")
     if form!="rdimm":
         if re.search(r"\b(?:rdimm|reg|registered)\b",title,re.I):
             return conflict("memory_type")

@@ -34,7 +34,7 @@ for model in ("1620","1630","1650","1660","1680","2620","2630","2640","2650","26
             prefix = r"(?:[eе]5[\s-]*|xeon\s+)"
         MODELS[f"e5-{model}v{gen}"] = rf"\b{prefix}{model}[\s-]*[vв]{gen}\b"
 for cpu in ("7302p","7f52","7413","7252","7262","7282","7302","7303","7303p","7313",
-            "7313p","7402","7402p","7443p","7452","7502p","7543p","7642","7f32","7k62"):
+            "7313p","7402","7402p","7443p","7452","7502p","7543p","7642","7f32","7k62","7f72","7643","7r32","7d12","74f3","75f3","7713","7663"):
     MODELS[cpu] = rf"\bepyc\s*{cpu}\b" + (r"(?![\s-]*p\b)" if not cpu.endswith("p") else "")
 for cpu in ("5820k","5930k","5960x","6800k","6850k","6900k","6950x"):
     MODELS["i7-"+cpu] = rf"\bi7[\s-]*{cpu}\b"
@@ -51,6 +51,16 @@ for tb in (1,2,4):
     MODELS[f"kc3000-{tb}"] = rf"\bkc3000\b.*\b{tb}\s*(?:tb|тб)\b"
 for part in ("mta18asf4g72pdz-2g9","m393a1k43db2-cwe"):
     MODELS[part] = rf"\b{part}\b"
+# Keep load-reduced memory separate from standard RDIMM pricing. This
+# designation is supplied by verified structured attributes in enrich().
+for gb in (32,64):
+    for speed in (2133,2400,2666,2933,3200):
+        MODELS[f"lrdimm-{gb}-{speed}"] = rf"\bDDR4 load-reduced ECC {gb}GB {speed}\b"
+for variant in ("8m", "8m-f", "qd4", "bd4", "tf"):
+    MODELS[f"huananzhi-x99-{variant}"]=rf"\bhuananzhi\s+[xх]99[ -]?{variant}\b(?![- ]*(?:f\b|plus|pro|gaming|[a-z]\b)|-)"
+for variant in ("x10sri-f", "x10srl-f", "x10srw-f", "x10dri", "x10dri-t", "x10dai", "x10drw-i", "x10drw-it"):
+    MODELS["supermicro-"+variant]=rf"\bsupermicro\s+{variant}\b(?!-)"
+MODELS["msi-x99a-raider"]=r"\bmsi\s+x99a\s+raider\b"
 MODELS["atermiter-v205"]=r"\batermiter\s+[xх]99[ -]?v205\b"
 MODELS.update({"krpa":r"\bkrpa-u16\b","romed8":r"\bromed8-2t\b","mz32":r"\bmz32-ar0\b",
                "z10pa":r"\bz10pa-d8\b","zx-du":r"\bzx\s*du99d4\b","mr9d":r"\bx99[- ]*mr9d\b",
@@ -117,7 +127,8 @@ def reason(row, title_pattern):
         return "missing_source_or_price"
     if row.get("risk_hint") or facts.get("condition") != "working" or facts.get("defect"):
         return "condition_unconfirmed"
-    if (intent.get("kind") != "product" or facts.get("composition") != "product"
+    if (row.get("catalog_lot") or row.get("catalog_multi")
+            or intent.get("kind") != "product" or facts.get("composition") != "product"
             or row.get("category") in {"system", "accessory", "bundle"}
             or row.get("kit_hint") or facts.get("contains_bundle")
             or facts.get("quantity") not in (None, 1) or intent.get("options")
