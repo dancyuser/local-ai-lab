@@ -1,0 +1,350 @@
+{
+  "schema": "avito-daily-v1",
+  "timezone": "UTC+03:00",
+  "currency": "RUB",
+  "price_cap": 150000,
+  "group_minimum": 3,
+  "days": [
+    {
+      "day": "2026-12-16",
+      "listings": 870,
+      "new_listings": 870,
+      "observed_times": 1003,
+      "priced_times": 238,
+      "conflicting_times": 0,
+      "priced_listings": 153,
+      "price_increases": 0,
+      "price_decreases": 0,
+      "unchanged": 85,
+      "groups": []
+    },
+    {
+      "day": "2026-12-17",
+      "listings": 5293,
+      "new_listings": 5034,
+      "observed_times": 11598,
+      "priced_times": 7785,
+      "conflicting_times": 0,
+      "priced_listings": 2643,
+      "price_increases": 31,
+      "price_decreases": 83,
+      "unchanged": 5176,
+      "groups": [
+        {
+          "model": "3060-12",
+          "region": "Прочие города",
+          "count": 95,
+          "median": 38000,
+          "q1": 35000.0,
+          "q3": 40000.0
+        },
+        {
+          "model": "3060-12",
+          "region": "СПб",
+          "count": 19,
+          "median": 45990,
+          "q1": 38495.0,
+          "q3": 47760.0
+        },
+        {
+          "model": "3090-24",
+          "region": "Прочие города",
+          "count": 24,
+          "median": 142495.0,
+          "q1": 139997.5,
+          "q3": 145500.0
+        },
+        {
+          "model": "3090-24",
+          "region": "СПб",
+          "count": 4,
+          "median": 141000.0,
+          "q1": 139999.75,
+          "q3": 142748.75
+        },
+        {
+          "model": "e5-2673v4",
+          "region": "Прочие города",
+          "count": 9,
+          "median": 1890,
+          "q1": 1500.0,
+          "q3": 2500.0
+        },
+        {
+          "model": "e5-2696v4",
+          "region": "Прочие города",
+          "count": 14,
+          "median": 7800.0,
+          "q1": 6850.0,
+          "q3": 16927.0
+        },
+        {
+          "model": "e5-2699v3",
+          "region": "Прочие города",
+          "count": 10,
+          "median": 2645.0,
+          "q1": 2025.0,
+          "q3": 3875.0
+        },
+        {
+          "model": "kc3000-2",
+          "region": "Прочие города",
+          "count": 5,
+          "median": 37000,
+          "q1": 35000.0,
+          "q3": 38900.0
+        },
+        {
+          "model": "rdimm-16-2133",
+          "region": "Прочие города",
+          "count": 8,
+          "median": 5423.0,
+          "q1": 5394.5,
+          "q3": 5501.25
+        },
+        {
+          "model": "rdimm-16-3200",
+          "region": "Прочие города",
+          "count": 5,
+          "median": 12000,
+          "q1": 6900.0,
+          "q3": 14500.0
+        },
+        {
+          "model": "rdimm-16-3200",
+          "region": "СПб",
+          "count": 7,
+          "median": 15968,
+          "q1": 15906.0,
+          "q3": 19988.5
+        },
+        {
+          "model": "rdimm-32-2400",
+          "region": "Прочие города",
+          "count": 4,
+          "median": 25491.5,
+          "q1": 16062.25,
+          "q3": 34500.0
+        },
+        {
+          "model": "rdimm-32-2666",
+          "region": "Прочие города",
+          "count": 3,
+          "median": 19000,
+          "q1": null,
+          "q3": null
+        },
+        {
+          "model": "rdimm-32-2666",
+          "region": "СПб",
+          "count": 5,
+          "median": 22000,
+          "q1": 18000.0,
+          "q3": 22490.0
+        },
+        {
+          "model": "rdimm-32-2933",
+          "region": "Прочие города",
+          "count": 12,
+          "median": 22250.0,
+          "q1": 17500.0,
+          "q3": 24250.0
+        },
+        {
+          "model": "rdimm-32-3200",
+          "region": "Прочие города",
+          "count": 6,
+          "median": 25700.0,
+          "q1": 17499.25,
+          "q3": 27600.0
+        },
+        {
+          "model": "x99-f8",
+          "region": "Прочие города",
+          "count": 4,
+          "median": 8830.0,
+          "q1": 6775.0,
+          "q3": 16220.0
+        }
+      ]
+    },
+    {
+      "day": "2026-12-18",
+      "listings": 3533,
+      "new_listings": 239,
+      "observed_times": 11134,
+      "priced_times": 9750,
+      "conflicting_times": 0,
+      "priced_listings": 2965,
+      "price_increases": 55,
+      "price_decreases": 94,
+      "unchanged": 8402,
+      "groups": [
+        {
+          "model": "3060-12",
+          "region": "Прочие города",
+          "count": 18,
+          "median": 37500.0,
+          "q1": 35000.0,
+          "q3": 40000.0
+        },
+        {
+          "model": "3060-12",
+          "region": "СПб",
+          "count": 13,
+          "median": 47190,
+          "q1": 40650.0,
+          "q3": 47990.0
+        },
+        {
+          "model": "3090-24",
+          "region": "Прочие города",
+          "count": 4,
+          "median": 120000.0,
+          "q1": 77777.75,
+          "q3": 142500.0
+        },
+        {
+          "model": "e5-2699v3",
+          "region": "Прочие города",
+          "count": 10,
+          "median": 1550.0,
+          "q1": 1550.0,
+          "q3": 2243.75
+        },
+        {
+          "model": "rdimm-16-2133",
+          "region": "Прочие города",
+          "count": 24,
+          "median": 7050.0,
+          "q1": 5486.75,
+          "q3": 7350.0
+        },
+        {
+          "model": "rdimm-16-3200",
+          "region": "Прочие города",
+          "count": 15,
+          "median": 16100,
+          "q1": 14952.5,
+          "q3": 17000.0
+        },
+        {
+          "model": "rdimm-32-2666",
+          "region": "Прочие города",
+          "count": 25,
+          "median": 21000,
+          "q1": 20000.0,
+          "q3": 22000.0
+        },
+        {
+          "model": "rdimm-32-2933",
+          "region": "Прочие города",
+          "count": 11,
+          "median": 26300,
+          "q1": 25400.0,
+          "q3": 43000.0
+        },
+        {
+          "model": "rdimm-32-3200",
+          "region": "Прочие города",
+          "count": 30,
+          "median": 27508.5,
+          "q1": 25250.0,
+          "q3": 29628.25
+        },
+        {
+          "model": "rdimm-32-3200",
+          "region": "СПб",
+          "count": 3,
+          "median": 49590,
+          "q1": null,
+          "q3": null
+        }
+      ]
+    },
+    {
+      "day": "2026-12-19",
+      "listings": 2647,
+      "new_listings": 114,
+      "observed_times": 6424,
+      "priced_times": 5047,
+      "conflicting_times": 0,
+      "priced_listings": 2143,
+      "price_increases": 71,
+      "price_decreases": 101,
+      "unchanged": 4191,
+      "groups": [
+        {
+          "model": "3060-12",
+          "region": "Прочие города",
+          "count": 22,
+          "median": 37750.0,
+          "q1": 36125.0,
+          "q3": 40674.75
+        },
+        {
+          "model": "3060-12",
+          "region": "СПб",
+          "count": 6,
+          "median": 39500.0,
+          "q1": 38250.0,
+          "q3": 40000.0
+        },
+        {
+          "model": "3090-24",
+          "region": "Прочие города",
+          "count": 3,
+          "median": 145000,
+          "q1": null,
+          "q3": null
+        }
+      ]
+    },
+    {
+      "day": "2026-12-20",
+      "listings": 2380,
+      "new_listings": 113,
+      "observed_times": 4536,
+      "priced_times": 2746,
+      "conflicting_times": 0,
+      "priced_listings": 1492,
+      "price_increases": 40,
+      "price_decreases": 57,
+      "unchanged": 2266,
+      "groups": [
+        {
+          "model": "3060-12",
+          "region": "Прочие города",
+          "count": 15,
+          "median": 37000,
+          "q1": 33749.5,
+          "q3": 39490.0
+        },
+        {
+          "model": "3060-12",
+          "region": "СПб",
+          "count": 6,
+          "median": 37495.0,
+          "q1": 33747.5,
+          "q3": 39750.0
+        },
+        {
+          "model": "3090-24",
+          "region": "Прочие города",
+          "count": 6,
+          "median": 142500.0,
+          "q1": 140000.0,
+          "q3": 146800.0
+        },
+        {
+          "model": "rdimm-32-3200",
+          "region": "Прочие города",
+          "count": 3,
+          "median": 20500,
+          "q1": null,
+          "q3": null
+        }
+      ]
+    }
+  ]
+}
