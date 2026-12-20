@@ -17,7 +17,7 @@ PARTS = {
 }
 NUM=r"(?:\d{1,2}|дв[ае]|двумя|двух|три|четыре|четырьмя|четырех|восемь)"
 WORDS=dict(два=2,две=2,двумя=2,двух=2,три=3,четыре=4,четырьмя=4,четырех=4,восемь=8)
-FAULT=re.compile(r"сломана?\b|сломанн\w*|с дефектом|имеются дефекты|под запчасти|перестал[аио]? работать|не выдает картинку|сгорел[аи]? (?:чип|контроллер)|отказ кулера|не работа(?:ет|ют)\b|неисправ(?:ен|на|ны)\b|не запускается|не завел(?:ась|ся|ись)|не включается|нет изображения|картинки нет(?:у)?\b|изображение не выводится|погнуты \d+ ножки|нерабоч\w*|не рабоч\w*")
+FAULT=re.compile(r"сломана?\b|сломанн\w*|с дефектом|имеются дефекты|под запчасти|перестал[аио]? работать|не выдает картинку|сгорел[аи]? (?:чип|контроллер)|отказ кулера|не работа(?:ет|ют)\b|неисправ(?:ен|на|ны)\b|не запускается|плата не запустилась\b|не завел(?:ась|ся|ись)|не включается|нет изображения|картинки нет(?:у)?\b|изображение не выводится|погнуты \d+ ножки|нерабоч\w*|не рабоч\w*")
 MULTI=re.compile(r"процессоры\b|материнские платы|на выбор|ассортимент|прайс|разные модели|комплектующие для")
 AUX=re.compile(r"^(?:задние планки|оригинальный блок питания|держатель|планка для материнской|рельсы hpe|арктик|arctic cooling|сжо\b|thermalright|корпус\b|задняя планка|рамка крепления|райзер|модуль (?:шифрования|tpm)|блок питания|карта расширения|водяное охлаждение)|\btpm\s*2[.,]0\b")
 EXTRA=re.compile(r"в комплекте с процессор|продам комплект\b|состав лота|продаю комплектом|одним лотом|весь лот|две планки|две плашки|связка\b|за обе|набор из|лот \d+|вместе с процессором")
@@ -47,7 +47,7 @@ DOUBT = re.compile(
     r"не видится в биосе|не проходит тест|тесты не проходит|ошибки в тестах|тесты с ошибками|"
     r"результат отрицательный|до поломки|после этого не запуска|коротнуло)")
 DELIVERY_REFUSED = re.compile(
-    r"(?:\bтолько самовывоз|(?:^|[.!?\n])\s*самовывоз\s*[.!]?\s*$|(?:^|(?<=[.!?,\n]))\s*без (?:авито[ -]?)?доставки\s*(?:[.!?,\n]|$)|доставки нет\b|"
+    r"(?:\bтолько самовывоз|(?:^|[.!?\n])\s*самовывоз\s*[.!]?\s*$|(?:^|(?<=[.!?,\n]))\s*без (?:авито[ -]?)?доставки\s*(?:[.!?,\n]|$)|доставки нет\b|доставки в другие регионы нет\b|"
     r"доставк\w*[^.!?\n]{0,50}\bне (?:отправ|пользуюсь|занимаюсь|работаю|могу отправ)|"
     r"не (?:отправлю|отправляю|высылаю)(?:\s+(?:авито[ -]?)?доставк\w*)?\b|"
     r"доставк\w*[^.!?\n]{0,50}отправить не могу)")
@@ -89,6 +89,10 @@ def inspect_offer(title,body):
     flags,prices=ot.cues(re.sub(denial,"",title,flags=re.I),re.sub(denial,"",body,flags=re.I))
     attr=attributes(title,body)
     count_text=re.sub(r"\b[vв][eе]ntus\s+[23][xх]\b","ventus",lead)
+    if (re.search(r"\bsupermicro\s+x10",t) and "материнская плата" in t
+            and not re.search(r"в комплекте|с памятью|с озу|планк|модулями",lead)):
+        # In a board specification, 8xDDR4 denotes slots, not eight memory modules.
+        count_text=re.sub(r"\b\d{1,2}[xх]ddr4(?=\s*[,/])","ddr4",count_text)
     mentions={k:count(count_text,p) for k,p in PARTS.items() if re.search(p,lead)}
     if len(attr["sets"])==1 and "ram" in mentions:
         mentions["ram"]=attr["sets"][0]["modules"]
@@ -134,7 +138,11 @@ def inspect_offer(title,body):
         form="unclear"
     stock=STOCK.search(condition)
     restrictions=list(LIMITED.finditer(condition))
-    delivery=LIMITED.sub(" ",condition) if restrictions else condition
+    delivery_text=condition.translate(str.maketrans("aceopx","асеорх"))
+    # A seller may contradict a pickup-only headline with a conditional delivery offer.
+    conditional=r"\bтолько самовывоз(?:ом)?[, ]+доставкой отправлю\b"
+    restrictions=restrictions or LIMITED.search(delivery_text) or re.search(conditional,delivery_text)
+    delivery=LIMITED.sub(" ",re.sub(conditional," ",delivery_text))
     return dict(composition=form,condition=risk,wear=attr["condition"] if attr["condition"] in ("новое","б/у") else None,
                 condition_evidence=evidence if risk=="working" else None,condition_claim=claim,
                 delivery_refused=bool(DELIVERY_REFUSED.search(delivery)),delivery_restricted=bool(restrictions),

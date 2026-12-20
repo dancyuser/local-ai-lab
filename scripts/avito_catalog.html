@@ -19,7 +19,7 @@ summary{cursor:pointer;color:#006779}#label{font-weight:600}footer{justify-conte
 <div class="filters"><input type="search" id="term" placeholder="Модель, артикул, ID" aria-label="Поиск">
 <select id="form" aria-label="Состав"><option value="">Любой состав</option><option value="single">Отдельные товары</option><option value="lot">Комплекты</option><option value="multi">Несколько позиций</option><option value="unknown">Состав неясен</option></select>
 <select id="due" aria-label="План чтения"><option value="">Все сроки</option><option value="now">Срок наступил</option><option value="later">Запланировано позже</option></select>
-<select id="basis" aria-label="Цена комплекта"><option value="">Все цены</option><option value="known">Есть цена комплекта</option><option value="unit">За единицу</option><option value="options">Варианты</option><option value="check">Уточнить итог</option></select>
+<select id="basis" aria-label="Цена комплекта"><option value="">Все цены</option><option value="known">Есть цена комплекта</option><option value="likely">Вероятно за комплект</option><option value="unit">За единицу</option><option value="options">Варианты</option><option value="check">Уточнить итог</option></select>
 <select id="area" aria-label="Регион"><option value="">Все регионы</option><option value="spb">Санкт-Петербург</option><option value="rf">Поиск по России</option></select>
 <select id="order" aria-label="Порядок"><option value="fresh">Недавние наблюдения</option><option value="priority">По приоритету чтения</option><option value="low">Сначала дешевле</option><option value="high">Сначала дороже</option></select>
 <button id="clear">Сбросить</button></div>
@@ -52,7 +52,7 @@ function card(r){
  if(r.tier==='reread'||r.tier==='archive')add(a,'small','Состав и цена требуют нового наблюдения');
  const lot=r.lot,m=r.multi;
  if(lot){
-  add(a,'p','Состав · '+(lot.components.join(', ')||'уточнить')+(lot.quantity?' × '+lot.quantity:'')+' · '+({unit:'за единицу',lot:'за комплект',unknown:'уточнить цену'}[lot.price_basis]||''));
+  add(a,'p','Состав · '+(lot.components.join(', ')||'уточнить')+(lot.quantity?' × '+lot.quantity:'')+' · '+({unit:'за единицу',lot:'за комплект',likely:'вероятно за комплект',unknown:'уточнить цену'}[lot.price_basis]||''));
   for(const part of lot.parts||[]){
    if(part.model||part.quantity)add(a,'p',[part.name,part.model,part.quantity?'× '+part.quantity:''].filter(Boolean).join(' · '));
   }
@@ -82,7 +82,7 @@ function matchesPlan(r){
  if(!l)return false;
  if(b==='known')return Boolean(l.lot_price);
  if(b==='options')return Boolean(l.variants?.length);
- if(b==='unit')return l.price_basis==='unit';
+ if(b==='unit'||b==='likely')return l.price_basis===b;
  return !l.lot_price;
 }
 function refresh(reset=true){
@@ -90,7 +90,7 @@ function refresh(reset=true){
  for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(tab===b.dataset.id));
  const q=el('term').value.trim().toLowerCase().split(/\s+/),order=el('order').value;
  const rows=data.rows.filter(r=>matchesPlan(r)&&(tab==='all'||r.tier===tab)&&(!el('area').value||el('area').value===r.region)
- &&(!el('form').value||el('form').value===r.form)&&q.every(t=>[r.title,r.id,r.target,JSON.stringify(r.multi||''),JSON.stringify(r.lot||'')].join(' ').toLowerCase().includes(t)));
+ &&(!el('form').value||el('form').value===r.form)&&q.every(t=>[r.title,r.id,r.target,r.reason,r.model_review?.evidence,JSON.stringify(r.multi||''),JSON.stringify(r.lot||'')].join(' ').toLowerCase().includes(t)));
  if(order==='priority')rows.sort((a,b)=>Number(b.adaptive.due)-Number(a.adaptive.due)||a.adaptive.priority-b.adaptive.priority||(a.adaptive.deadline||'z').localeCompare(b.adaptive.deadline||'z'));
  else rows.sort((a,b)=>order==='fresh'?(b.last_seen||'').localeCompare(a.last_seen||''):((a.price==null)-(b.price==null))||(order==='low'?a.price-b.price:b.price-a.price));
  el('label').textContent=titles[tab]+' · найдено '+rows.length;

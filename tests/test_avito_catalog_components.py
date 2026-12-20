@@ -12,6 +12,31 @@ def kit(body,title="Комплект X99-QD4 + Xeon E5 2670 v3 + DDR4 2x8GB"):
 
 
 class Components(unittest.TestCase):
+    def test_scope(self):
+        for line in ("Продажа комплектом", "Комплект продается целиком", "Продаю всё комплектом!"):
+            self.assertEqual(kit(line)["lot_price"],8000)
+        for line in ("В приоритете продажа комплектом", "Не продаю комплектом", "Продаю комплектом или по частям"):
+            self.assertIsNone(kit(line)["lot_price"])
+        data=kit("Продам комплект из материнской платы и процессора")
+        self.assertEqual(data["price_basis"],"likely")
+        self.assertIsNone(data["lot_price"])
+        self.assertEqual(kit("Стоимость указана за 1шт.")["price_basis"],"unit")
+        self.assertIsNone(kit("Продажа комплектом\nЦена:2990₽\nПродам комплект")["lot_price"])
+
+    def test_addons(self):
+        data=kit("Добавить оперативной памяти DDR4 16GB + 4500\nКулер 6 медных трубок + 1500\nCPU 6 ядер + 1200")
+        self.assertEqual([v["price"] for v in data["variants"]],[4500,1500])
+        self.assertTrue(all(v["conditional"] for v in data["variants"]))
+
+    def test_silent_kits(self):
+        self.assertIn("СЖО",kit("","Intel core i7 6900k + СЖО")["components"])
+        self.assertEqual(kit("","Память DDR4 16GB(2x8)")["quantity"],2)
+        self.assertIsNone(kit("","Память DDR4 32GB(2x8)"))
+        self.assertIsNone(kit("","Память DDR4 16GB(16x1)"))
+        self.assertIn("Память",kit("Плата X99, поддержка M2. Процессор Inтеl E5 2698bv3. Оперативная память 32GB DDR3","X99xd3, 2698bv3 DDR3")["components"])
+        self.assertIsNone(kit("Поддерживает два процессора Xeon","X99 dual"))
+        self.assertEqual(kit("Два процессора Xeon E5 2680 v4 и две башни","X99 dual")["parts"][1]["quantity"],2)
+
     def test_models(self):
         data=kit("Цена за комплект 8000 рублей")
         self.assertEqual(data["lot_price"],8000)

@@ -799,6 +799,9 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
                         log["_queue_position"]=pos+1
                         counts=log.setdefault("_queue_modes",{})
                         counts[mode]=counts.get(mode,0)+1
+                        if planned:
+                            from avito_adaptive import record_outcome
+                            record_outcome(log,job,info["saved"]>prev)
                     flow.mark_turn(db,job)
                     flow.record(db,run,"detail",job["category"],job["id"],
                                 "saved" if info["saved"]>prev else "error")

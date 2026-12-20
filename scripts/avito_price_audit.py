@@ -65,6 +65,8 @@ for variant, name in (("titanium",r"(?:titanium|ti)"),("m-plus",r"m[ -]?plus"),(
         tail = r"[\s-]*"+suffix if suffix else ""
         key = f"jginyue-x99-{variant}-d4" + ("-"+suffix if suffix else "")
         MODELS[key] = rf"\bjginyue\s+[xх]99[\s-]*{name}[\s-]*d4{tail}\b(?![- ]*(?:plus|pro|argb|v\d)|-)"
+MODELS["szmz-x99s-d4-plus"]=r"^szmz x99s d4 plus$"
+MODELS["machinist-x99-pr8-h"]=r"^machinist x99 pr8-h$"
 MODELS["msi-x99a-raider"]=r"\bmsi\s+x99a\s+raider\b"
 MODELS["atermiter-v205"]=r"\batermiter\s+[xх]99[ -]?v205\b"
 MODELS.update({"krpa":r"\bkrpa-u16\b","romed8":r"\bromed8-2t\b","mz32":r"\bmz32-ar0\b",

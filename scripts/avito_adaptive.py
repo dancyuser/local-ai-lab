@@ -89,3 +89,12 @@ def catalog_hints(path,clock):
     except (OSError,ValueError,KeyError,AttributeError,TypeError):
         pass
     return {}
+
+
+def record_outcome(log,job,saved):
+    """Count executed weighted jobs only, including failures and fallback slots."""
+    summary=log.setdefault("_adaptive_reads",{})
+    group=summary.setdefault(job["slot"],{})
+    window=str(job.get("interval_hours","unknown"))
+    outcome=group.setdefault(window,{"saved":0,"failed":0})
+    outcome["saved" if saved else "failed"]+=1

@@ -12,7 +12,7 @@ def category_for(target):
     if target.startswith(("v100-", "3060-", "3090-", "4060ti-", "5060ti-", "4000-ada")) or re.fullmatch(r"a\d{4}", target):
         return "gpu"
     if target.startswith(("jginyue-", "supermicro-", "huananzhi-", "msi-x99a-", "h11ssl", "h12ssl")) or target in {
-        "atermiter-v205", "krpa", "romed8", "mz32", "z10pa", "zx-du", "mr9d", "x99-f8",
+        "szmz-x99s-d4-plus", "machinist-x99-pr8-h", "atermiter-v205", "krpa", "romed8", "mz32", "z10pa", "zx-du", "mr9d", "x99-f8",
     }:
         return "board"
     return None

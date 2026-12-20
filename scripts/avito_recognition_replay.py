@@ -9,6 +9,7 @@ import json
 import sqlite3
 
 import avito_catalog as catalog
+from avito_model_review import audit, unresolved
 from avito_evidence import enrich
 from avito_facets import inspect_offer
 from avito_price_audit import compare, render, REASONS, avito_link
@@ -75,7 +76,7 @@ def compare_catalogs(prior,current):
     def stats(items):
         lots=[r["lot"] for r in items if r["tier"]=="lot"]
         return dict(tiers=Counter(r["tier"] for r in items),
-                    unresolved=sum(r["reason"]=="Сверить модель и соответствие поисковому запросу" for r in items),
+                    unresolved=sum(unresolved(r) for r in items),
                     basis=Counter(lot["price_basis"] for lot in lots),
                     lot_prices=sum(bool(lot.get("lot_price")) for lot in lots),
                     modeled_lots=sum(any(part.get("model") for part in lot.get("parts",())) for lot in lots),
@@ -88,9 +89,41 @@ def compare_catalogs(prior,current):
         if (x["tier"],x["target"],x["reason"])!=(y["tier"],y["target"],y["reason"]):
             changes.append(dict(id=lid,title=y["title"],before=x["tier"],after=y["tier"],
                                 old_model=x["target"],new_model=y["target"],reason=y["reason"]))
+    cohort=audit(a,b)
     return dict(at=current["at"],total=len(a),before=stats(a.values()),after=stats(b.values()),
+                model_tiers=Counter(r["tier"] for r in cohort),
+                model_audit=cohort,model_results=Counter(r["result"] for r in cohort),
                 retained_strict=sum(a[k]["tier"]==b[k]["tier"]=="strict" for k in a),
                 plan=current["adaptive"],changes=changes)
+
+
+def render_audit(delta):
+    rows=delta["model_audit"]
+    results={"conflict":"Противоречие","platform":"Другая платформа","capacity":"Объём",
+             "order":"Под заказ","range":"Ассортимент","quantity":"Состав и количество",
+             "gpu":"Другая видеокарта","board":"Маркировка платы","memory":"Параметры модуля",
+             "unrelated":"Другое устройство","generation":"Поколение памяти","variant":"Вариант",
+             "sample":"Образец","missing":"Нет маркировки","matched":"Группа определена",
+             "pending":"Без заключения",**catalog.LABELS}
+    html=['<!doctype html><html lang=ru><meta charset=utf-8><title>Разбор моделей</title>',
+          '<style>body{font:16px/1.5 system-ui;margin:4%;color:#123451}table{border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}a{color:#075995}small{display:block}</style>',
+          f'<a href="catalog.html">Все предложения</a><h1>Разбор моделей · {len(rows)}</h1>',
+          f'<p>Исходная группа ручной проверки · {escape(delta["at"])}. Упоминание в описании может относиться к совместимости. Решение о покупке требует проверки.</p>']
+    for code,n in sorted(delta["model_results"].items(),key=lambda item:-item[1]):
+        html.append(f'<h2>{escape(results.get(code,code))} · {n}</h2><table><tr><th>Объявление<th>Запрос<th>Результат<th>Основания')
+        for row in rows:
+            if row["result"]!=code:
+                continue
+            name=escape(row["title"] or row["id"])
+            if avito_link(row["url"]):
+                name=f'<a href="{escape(row["url"])}">{name}</a>'
+            note=escape(catalog.LABELS[row["tier"]])
+            if code=="matched":
+                note+=" · "+escape(row["target"])
+            html.append(f'<tr><td>{name}<small>{escape(str(row["id"]))}</small><td>{escape(row["query"] or "—")}<td>{note}<td>'+
+                        escape(row["reason"])+"".join("<small>"+escape(value)+"</small>" for value in row["evidence"]))
+        html.append("</table>")
+    return "".join(html)+"</html>"
 
 
 def main():
@@ -109,6 +142,7 @@ def main():
     if args.prior_catalog:
         prior=json.loads(args.prior_catalog.read_text(encoding="utf-8-sig"))
         delta=compare_catalogs(prior,json.loads(files["catalog.json"]))
+        files["model-audit.html"]=render_audit(delta)
         files["catalog-delta.json"]=json.dumps(delta,ensure_ascii=False,indent=2)
     out=args.output
     out.mkdir(parents=True,exist_ok=False)

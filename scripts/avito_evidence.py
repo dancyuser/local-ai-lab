@@ -8,9 +8,9 @@ CPU = re.compile(r"\b(?:[еe]5[- ]*|xeon\s+)((?:16|26)\d\d)[ -]*[vв]([34])\b",r
 
 # Canonicalize visually mixed letters only in tokens for hardware identification.
 LATIN = str.maketrans("авекмнорстухі‐‑–—","abekmhopctyxi----")
-SKU = re.compile(r"\b(?:mta[a-z0-9]{8,}-[a-z0-9]+|hma[a-z0-9]{7,}-[a-z0-9]+|m39[3a][a-z0-9]{6,}-[a-z0-9]+|ksm[a-z0-9]{4,}/[a-z0-9]+)\b")
+SKU = re.compile(r"\b(?:mta[a-z0-9]{8,}-[a-z0-9]+|hma[a-z0-9]{7,}-[a-z0-9]+|ct64g4[a-z0-9]+\.[a-z0-9]+|nt32ga72[a-z0-9]+-[a-z0-9]+|m386[a-z0-9]{6,}-[a-z0-9]+|m39[3a][a-z0-9]{6,}-[a-z0-9]+|ksm[a-z0-9]{4,}/[a-z0-9]+)\b")
 SPEED = re.compile(r"\b(2133|2400|2666|2933|3200)(?:mhz|мгц)?\b")
-EPYC = re.compile(r"\bepyc\s*(7[a-z0-9]\d\d[p]?)\b")
+EPYC = re.compile(r"\bepyc\s*([479][a-z0-9]\d\d(?:px|p)?)\b")
 
 
 def memory_identity(title, fields, body):
@@ -20,29 +20,48 @@ def memory_identity(title, fields, body):
     name=title.casefold().translate(LATIN)
     lead=(body or "")[:320].casefold().replace("мгц","mhz").replace("гб","gb").translate(LATIN)
     codes=set(SKU.findall(name))
+    code=fields.get("код производителя","").translate(LATIN)
+    form=fields.get("форм-фактор")
+    # A generic DIMM label alone does not establish a registered module.
+    # Require an explicit RDIMM designation next to the same part number.
+    if (not codes and form=="dimm" and SKU.fullmatch(code)
+            and fields.get("тип")=="ddr4" and fields.get("тактовая частота, мгц")
+            and SIZE.findall(title)==[fields.get("объём одного модуля, гб")]
+            and fields.get("производитель") in ("samsung","hynix","micron","kingston")
+            and fields["производитель"] in name and re.search(r"\brdimm\b",lead)):
+        codes={code}
+        form="rdimm"
+    if (not codes and form=="lrdimm" and SKU.fullmatch(code)
+            and fields.get("тип")=="ddr4" and fields.get("тактовая частота, мгц")
+            and SIZE.findall(title)==[fields.get("объём одного модуля, гб")]
+            and fields.get("производитель") in ("samsung","hynix","micron")
+            and fields["производитель"] in lead and re.search(r"\blrdimm\b",lead)):
+        codes={code}
     if len(codes)!=1 or codes!=set(SKU.findall(lead)):
         return
-    code=fields.get("код производителя","").translate(LATIN)
     if code and code not in codes:
         return
+    if re.search(r"\b(?:non[ -]?ecc|udimm|ddr[35])\b",name+" "+lead):
+        return
+    reduced=bool(re.search(r"\b(?:load[ -]?reduced|lrdimm)\b",lead))
     if not (re.search(r"\bddr4\b",lead) and re.search(r"\becc\b",lead)
-            and re.search(r"\b(?:reg(?:istered)?|rdimm)\b",lead)):
+            and (reduced or re.search(r"\b(?:reg(?:istered)?|rdimm)\b",lead))):
         return
-    if re.search(r"\b(?:non[ -]?ecc|udimm|lrdimm|ddr[35])\b",name+" "+lead):
+    if not reduced and re.search(r"\b(?:load[ -]?reduced|lrdimm)\b",name):
         return
-    reduced=bool(re.search(r"\bload[ -]?reduced\b",lead))
     if reduced and re.search(r"\brdimm\b",lead+" "+name):
         return
     sizes=set(SIZE.findall(lead))
     speeds=set(SPEED.findall(lead))
+    speeds.update(re.findall(r"\bpc4-(3200)aa\b",lead))
     if len(sizes)!=1 or len(speeds)!=1:
         return
     gb,speed=next(iter(sizes)),next(iter(speeds))
-    form="lrdimm" if reduced else "rdimm"
+    expected="lrdimm" if reduced else "rdimm"
     if gb not in ("16","32","64"):
         return
     if (not set(SIZE.findall(title))<=sizes or not set(SPEED.findall(name))<=speeds
-            or fields.get("тип","ddr4")!="ddr4" or fields.get("форм-фактор",form)!=form
+            or fields.get("тип","ddr4")!="ddr4" or form not in (None,expected)
             or fields.get("объём одного модуля, гб",gb)!=gb or fields.get("тактовая частота, мгц",speed)!=speed):
         return
     kind="load-reduced" if reduced else "RDIMM"
@@ -68,6 +87,14 @@ def enrich(record, attributes, body):
         return set(SIZE.findall(text))
     def gpu(text):
         return {(a.lower(),b,c.lower()) for a,b,c in GPU.findall(text)}
+    if record.get("category")=="gpu" and len(gpu(title))==1 and len(sizes(title))==1:
+        # A capacity directly after the same GPU in the seller's introduction
+        # describes that card. Avoid system RAM and comparison tables.
+        lead=(body or "")[:160].casefold().replace("гб","gb").translate(LATIN)
+        for match in GPU.finditer(lead):
+            capacity=re.match(r"\s*(\d+)\s*(?:gb|g)\b",lead[match.end():])
+            if capacity and gpu(match[0])==gpu(title) and capacity[1] not in sizes(title):
+                return conflict("gpu_memory")
     if gpu(title) and gpu(model):
         if gpu(title)!=gpu(model) or len(gpu(title))!=1:
             return conflict("gpu_variant")
@@ -97,10 +124,28 @@ def enrich(record, attributes, body):
                 return dict(record,model_title=f"{title} EPYC {chip}",model_basis="cpu_attributes",offer_facts=facts)
     if record.get("category")=="board" and re.search(r"\bsupermicro\s+x10",title,re.I):
         # Ports and DIMM slots describe the board, not the number of boards.
-        cleaned=re.sub(r"\b\d{1,2}[xх](?=rj45|ggb|gbe|ddr4|sata|10gbe)", "", title,flags=re.I)
+        cleaned=re.sub(r"\b\d{1,2}[xх](?=rj45|ggb|(?:1|10)?gbe|ddr4|sata)", "", title,flags=re.I)
         if cleaned!=title:
             record=dict(record,model_title=cleaned,model_basis="board_ports")
+    if record.get("category")=="board" and re.search(r"\b[xх]99",title,re.I):
+        socket=fields.get("сокет","")
+        if re.fullmatch(r"lga\s*(?:115[0156]|1200|1700)",socket):
+            return conflict("board_socket")
+        chip=re.search(r"\b([bhq]\d{2})\b",title,re.I)
+        stated_chip=re.search(r"\b([bhq]\d{2})\b",fields.get("чипсет",""))
+        if chip and stated_chip and chip[1].lower()!=stated_chip[1]:
+            return conflict("board_chipset")
     if record.get("category")=="board" and model and fields.get("производитель"):
+        # Require agreement of the selling title, specification and seller's description.
+        if (fields.get("сокет")=="lga2011-3" and not record.get("kit_hint")
+                and not record.get("matched") and not record.get("attribute_conflict")):
+            for make,variant,chip,ram in (("machinist","x99 pr8-h","intel h55","ddr3"),
+                                          ("szmz","x99s d4 plus","intel q87","ddr4")):
+                if (fields["производитель"]==make and model==variant and fields.get("чипсет")==chip
+                        and fields.get("тип поддерживаемой памяти")==ram
+                        and re.fullmatch(r"(?:материнская плата )?(?:lga ?2011[ -]v?3 )?(?:"+make+r" )?"+variant,title.casefold())
+                        and re.search(r"\b"+make+r"\s+"+variant+r"\b(?!-)",(body or "")[:240].casefold().translate(LATIN))):
+                    return dict(record,model_title=f"{make} {variant}", model_basis="board_attributes")
         vendor = fields["производитель"]
         board = f"{vendor} {model}"
         from avito_price_audit import exact_targets
@@ -125,6 +170,14 @@ def enrich(record, attributes, body):
     form = fields.get("форм-фактор")
     if record.get("category")!="ram":
         return record
+    module=fields.get("объём одного модуля, гб")
+    if (fields.get("количество модулей в комплекте")=="1" and module and
+            len(sizes(title))==1 and sizes(title)!={module}):
+        return conflict("memory_capacity")
+    speed=fields.get("тактовая частота, мгц")
+    stated_speeds=set(SPEED.findall(title.casefold()))
+    if speed and stated_speeds and speed not in stated_speeds:
+        return conflict("memory_speed")
     brands=set(re.findall(r"\b(?:samsung|micron|hynix|kingston)\b",title.casefold().translate(LATIN)))
     if len(brands)>1:
         return conflict("memory_assortment")

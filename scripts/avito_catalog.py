@@ -7,6 +7,7 @@ from pathlib import Path
 import avito_catalog_lots as lots
 import avito_catalog_multi as multi
 from avito_adaptive import plan
+from avito_model_review import explain, UNRESOLVED
 from avito_price_audit import REASONS, avito_link
 
 LABELS = dict(strict="Строгий отбор", promising="Перспективные", lot="Комплекты",
@@ -20,7 +21,10 @@ def prepare(row, body, attributes):
         body, attributes = "", ""
     positions = multi.classify(row,body or "",attributes or "")
     lot = None if positions else lots.classify(row,body or "",attributes or "")
-    return dict(row,catalog_multi=positions,catalog_lot=lot)
+    review=None
+    if not row.get("matched") and not lot and not positions and not row.get("pending") and row.get("detail_at"):
+        review=explain(row,body or "",attributes if isinstance(attributes,str) else "")
+    return dict(row,catalog_multi=positions,catalog_lot=lot,model_review=review)
 
 
 def seller_issue(r):
@@ -96,12 +100,17 @@ def classify(r,decision,now):
             elif condition=="unchecked":
                 why="Уточнить работоспособность и возможность проверки"
             elif not r.get("matched"):
-                why="Сверить модель и соответствие поисковому запросу"
+                why=UNRESOLVED
         tier,why=("promising",hint) if hint else ("review",why)
+    review=r.get("model_review") if why in (UNRESOLVED,"Противоречие в характеристиках") else None
+    if review:
+        review=dict(review,from_unresolved=why==UNRESOLVED)
+        why=review["reason"]
+        notes.extend(review["evidence"])
     fields={k:r.get(k) for k in ("id","title","target","query","category","last_seen","detail_at",
-                                 "rating","region","delivery","status","pending","model_basis")}
+                                 "rating","region","delivery","status","pending","model_basis","matched","attribute_conflict")}
     url=r.get("url")
-    return dict(fields,adaptive=plan(r,tier,now),tier=tier,reason=why,decision=decision,form=form,price=r.get("last_price"),
+    return dict(fields,model_review=review,adaptive=plan(r,tier,now),tier=tier,reason=why,decision=decision,form=form,price=r.get("last_price"),
                 condition=condition,lot=lot,multi=positions,notes=notes,
                 delivery_restricted=bool(facts.get("delivery_restricted") and r["region"]=="rf"),
                 url=url if avito_link(url) else None,review_only=True)
