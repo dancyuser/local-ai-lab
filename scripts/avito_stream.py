@@ -620,6 +620,25 @@ def resume_pacing(db,run,cfg,log):
     adapt_details(cfg,log)
 
 
+def register_control(db,run,owner):
+    with db:
+        db.execute("""CREATE TABLE IF NOT EXISTS stream_control(
+            run INTEGER PRIMARY KEY,owner TEXT NOT NULL,finish_at TEXT)""")
+        db.execute("INSERT OR REPLACE INTO stream_control VALUES(?,?,NULL)",(run,owner))
+
+
+def finish_requested(db,run,browser,log):
+    owner=getattr(browser,"control_owner",None)
+    if not owner or browser.pending or browser.cached:
+        return False
+    signal=db.execute("""SELECT c.finish_at FROM stream_control c JOIN scan_owner o USING(run)
+        WHERE c.run=? AND c.owner=? AND c.owner=o.token AND c.finish_at IS NOT NULL""",(run,owner)).fetchone()
+    if not signal:
+        return False
+    log["_early_finish"]=dict(requested=signal[0],accepted=a.now())
+    return True
+
+
 def collect(db,run,cfg,browser,log,seconds=3300):
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -696,6 +715,8 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
               SELECT max(x.rowid) FROM filter_checks x WHERE x.target=c.target AND x.rf=c.rf AND x.page=1)
               AND coalesce(json_extract(f.report,'$.version'),0)<4 ORDER BY f.verified,f.rowid""",(run,)))
     while time.monotonic()<deadline:
+        if live_settings and finish_requested(db,run,browser,log):
+            break
         if cfg.get("adaptive_details") and hasattr(browser,"delay"):
             limit,interval=adapt_details(cfg,log,dict(blocked=True) if browser.pending else None,
                                      bool(browser.pending.get("manual")))
@@ -860,7 +881,7 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
             avito_cycle_audit.refresh(a.HOME,groups,cfg["cycle_audit_since"],a.write)
         except (OSError,ValueError) as exc:
             log["_report"]={"error":str(exc)[:300]}
-    return "partial" if (info.get("pending") or info.get("pages_pending") or info["errors"] or
+    return "partial" if (log.get("_early_finish") or info.get("pending") or info.get("pages_pending") or info["errors"] or
         any(not log.get(g["id"],{}).get("pages") for g in groups) or
         any(v.get("error") or v.get("broken") or v.get("unverified") for v in log.values() if isinstance(v,dict))) else "ok"
 

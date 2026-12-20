@@ -648,10 +648,35 @@ def supervised_collect(db,run,cfg,browser,log,owner,collect):
             browser.on_part=None
 
 
+def request_finish(db,run):
+    """Signal only the specified running native owner, never a subsequent connection."""
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='stream_control'").fetchone():
+        return False
+    with db:
+        return bool(db.execute("""UPDATE stream_control SET finish_at=?
+            WHERE run=? AND run=(SELECT max(run) FROM scans)
+            AND EXISTS (SELECT 1 FROM scans s JOIN scan_owner o USING(run)
+                WHERE s.run=stream_control.run AND s.status='running'
+                  AND o.token=stream_control.owner)""",(now(),run)).rowcount)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["scan", "interactive", "report", "native"])
-    mode = parser.parse_args().mode
+    parser.add_argument("mode", choices=["scan", "interactive", "report", "native", "finish"])
+    parser.add_argument("--run-id",type=int)
+    args=parser.parse_args()
+    mode=args.mode
+    if mode=="finish":
+        if args.run_id is None:
+            parser.error("finish requires --run-id")
+        from contextlib import closing
+        with closing(sqlite3.connect((HOME/"market.sqlite").as_uri()+"?mode=rw",uri=True,timeout=15)) as control:
+            if not request_finish(control,args.run_id):
+                parser.error("No matching running stream with finish support")
+        print("Finish requested after the current batch",args.run_id)
+        return 0
+    if args.run_id is not None:
+        parser.error("--run-id is for finish only")
     HOME.mkdir(parents=True, exist_ok=True)
     path = HOME / "config.json"
     if not path.exists():
@@ -698,6 +723,9 @@ def main():
             from avito_audit import save
             if cfg.get("stream"):
                 from avito_stream import collect as stream_collect
+                from avito_stream import register_control
+                register_control(db,run,owner)
+                transport.control_owner=owner
                 status = supervised_collect(db,run,cfg,transport,log,owner,stream_collect)
             else:
                 status = collect(db, run, cfg, transport, log, lambda: save(db,run,write))
