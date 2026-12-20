@@ -12,6 +12,31 @@ def kit(body,title="Комплект X99-QD4 + Xeon E5 2670 v3 + DDR4 2x8GB"):
 
 
 class Components(unittest.TestCase):
+    def test_suffixed_models(self):
+        for cpu,model in [("2697AV4","2697A v4"),("2630L v3","2630L v3"),("2680-v3","2680 v3")]:
+            data=kit("Рабочий комплект",f"Комплект X99-AR9 + Xeon E5 {cpu} + DDR4 2x8GB")
+            models={p["model"] for p in data["parts"]}
+            self.assertIn("E5-"+model,models)
+            self.assertIn("X99-AR9",models)
+
+    def test_distinct_kit_and_module_prices(self):
+        data=kit("Комплект из 4 модулей. Цена за 1 модуль.\nКомплект отдам за 29К.", "Память DDR4 4x16GB")
+        self.assertEqual(data["price_basis"],"unit")
+        self.assertEqual(data["quoted_totals"],[29000])
+        self.assertIsNone(data["lot_price"])
+        data=kit("4 модуля LRDIMM. Каждый модуль имеет объём 32ГБ. Цена за весь комплект.", "Комплект DDR4")
+        self.assertEqual(data["parts"][0]["model"],"DDR4 LRDIMM 32 ГБ за модуль")
+
+    def test_explicit_memory(self):
+        data=kit("Продаю материнскую плату X99 с 12-ядерным процессором Intel Xeon E5 2680 v3. "
+                 "Ко всему этому идёт 16 гигабайт оперативной памяти.", "X99 + Xeon E5 2680 v3")
+        self.assertEqual(data["parts"][-1]["model"],"16 ГБ в комплекте")
+        self.assertEqual(data["lot_price"],8000)
+        data=kit("Комплект из 4 модулей. Объём одного модуля 64 ГБ. Суммарный объём комплекта 256 ГБ. "
+                 "2 модуля Hynix. 2 модуля Micron. Цена за 1 модуль.", "DDR4 ECC 64 ГБ")
+        self.assertEqual(data["quantity"],4)
+        self.assertIsNone(data["lot_price"])
+
     def test_scope(self):
         for line in ("Продажа комплектом", "Комплект продается целиком", "Продаю всё комплектом!"):
             self.assertEqual(kit(line)["lot_price"],8000)
@@ -72,4 +97,47 @@ class Components(unittest.TestCase):
         data=kit("Цена 12900 рублей действительна при условии оплаты через терминал.\nЦена при условии оплаты наличными – 11900 рублей")
         self.assertEqual([v["price"] for v in data["variants"]],[12900,11900])
         self.assertTrue(all(v["conditional"] for v in data["variants"]))
+        self.assertIsNone(data["lot_price"])
+
+    def test_bundle_includes_processor(self):
+        title="Материнская плата X99 с процессором"
+        text="Материнская плата X99 в комплекте с процессором Xeon E5-2660 v4."
+        self.assertEqual(kit(text,title)["lot_price"],8000)
+        for qualifier in ("В наличии 2 штуки", "Покупал раньше", "По желанию", "Доплата 500р", "Цена от 1000р"):
+            self.assertIsNone(kit(text+" "+qualifier,title)["lot_price"])
+        data=kit("Памяти нет только процессор и плата",title)
+        self.assertNotIn("Память",data["components"])
+
+    def test_compatibility_not_bundle(self):
+        self.assertIsNone(kit("Плата для работы с процессорами сокета LGA1150","Материнская плата X10"))
+        self.assertIsNone(kit("В наличии так же мат. платы и процессоры","AMD EPYC 7543"))
+        self.assertIsNone(kit("Процессоры, оперативная память и видеокарты в комплект не входят.","Материнская плата X99"))
+
+    def test_price_issue(self):
+        for text,code in [
+            ("Цена за комплект 8000 рублей","resolved"),
+            ("Цена за комплект 9000 рублей","conflict"),
+            ("Продам рабочий комплект","likely"),
+            ("Предоплата","prepay"),
+            ("Могу продать по отдельности","separate"),
+            ("Цену предлагайте","negotiable"),
+            ("Цена с доставкой","delivery"),
+            ("Могу добавить кулер","options"),
+            ("","unspecified")]:
+            with self.subTest(text=text):
+                data=kit(text)
+                self.assertEqual(data["price_issue"],code)
+                self.assertTrue(data["price_action"])
+                self.assertEqual(bool(data["lot_price"]),code=="resolved")
+        data=kit("Продам по отдельности.\nПроцессор — 7 500 ₽\nСЖО — 1500 ₽")
+        self.assertEqual([v["price"] for v in data["variants"]],[7500,1500])
+        self.assertIsNone(data["lot_price"])
+
+    def test_extra_price_lists(self):
+        data=kit("Цена 7тысяч торг (≈7600 цена с доставкой)")
+        self.assertEqual([v["price"] for v in data["variants"]],[7000,7600])
+        self.assertEqual(data["price_issue"],"delivery")
+        data=kit("Комплект из процессора и платы.\n1) X99 - 5000 💰\n2) Ryzen - 4500 💰")
+        self.assertEqual([v["price"] for v in data["variants"]],[5000,4500])
+        self.assertEqual(data["price_issue"],"separate")
         self.assertIsNone(data["lot_price"])

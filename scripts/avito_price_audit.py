@@ -73,6 +73,7 @@ MODELS.update({"krpa":r"\bkrpa-u16\b","romed8":r"\bromed8-2t\b","mz32":r"\bmz32-
                "z10pa":r"\bz10pa-d8\b","zx-du":r"\bzx\s*du99d4\b","mr9d":r"\bx99[- ]*mr9d\b",
                "x99-f8":r"\bx99[- ]*f8\b(?![- ]*(?:d|plus|pro|gaming)\b)"})
 SUSPECT = re.compile(
+    r"\b(?:как|аналог|уровня|вместо)\s+(?:geforce\s+)?rtx\b|"
     r"обмен|скупк|куплю|выкуп|предзаказ|под заказ|ремонт|разбор|неисправ|не рабоч|"
     r"запчаст|коробк|райзер|охлаждени|водоблок|вентилятор|термопроклад|радиатор|"
     r"шлейф|кабель|муляж|аренд|залог|рассроч|за шт|комплект|лот\b|набор|"
@@ -114,11 +115,20 @@ def exact_targets(title):
 
 
 def reason(row, title_pattern):
+    return _check(row,title_pattern,history=False)
+
+
+def historical_reason(row,title_pattern):
+    """Validate an observed asking price. A positive result has no purchase status."""
+    return _check(row,title_pattern,history=True)
+
+
+def _check(row,title_pattern,*,history):
     title = normalized(row.get("model_title") or row.get("title"))
     facts = row.get("offer_facts") or {}
     intent = row.get("offer_type") or {}
     price = row.get("last_price")
-    if row.get("status") != "в выдаче":
+    if not history and row.get("status") != "в выдаче":
         return "inactive"
     if row.get("region")=="rf" and facts.get("delivery_refused"):
         return "delivery_refused"
@@ -132,7 +142,8 @@ def reason(row, title_pattern):
         return "missing_detail"
     if not row.get("url") or type(price) is not int or not 0 < price <= 150000:
         return "missing_source_or_price"
-    if row.get("risk_hint") or facts.get("condition") != "working" or facts.get("defect"):
+    states=("working","unknown") if history else ("working",)
+    if row.get("risk_hint") or facts.get("condition") not in states or facts.get("defect"):
         return "condition_unconfirmed"
     if (row.get("catalog_lot") or row.get("catalog_multi")
             or intent.get("kind") != "product" or facts.get("composition") != "product"
@@ -145,7 +156,7 @@ def reason(row, title_pattern):
     for amounts in (row.get("price_hints"), intent.get("prices"), facts.get("prices")):
         if amounts and amounts != [price]:
             return "conflicting_prices"
-    return "candidate"
+    return "observation" if history else "candidate"
 
 
 REASONS = {

@@ -25,7 +25,7 @@ summary{cursor:pointer;color:#006779}#label{font-weight:600}footer{justify-conte
 <button id="clear">Сбросить</button></div>
 <div id="label" aria-live="polite"></div><section id="list"></section>
 <footer><button id="prev">Назад</button><span id="pos"></span><button id="next">Далее</button></footer>
-<a href="catalog.json">Каталог JSON</a> · <a href="comparable-prices.html">Сопоставимые цены</a>
+<a href="orientation.html">Ориентиры по ценам с архивом</a> · <a href="catalog.json">Каталог JSON</a> · <a href="comparable-prices.html">Сопоставимые цены</a>
 </main>
 <script id="payload" type="application/json">__DATA__</script>
 <script>
@@ -57,6 +57,7 @@ function card(r){
    if(part.model||part.quantity)add(a,'p',[part.name,part.model,part.quantity?'× '+part.quantity:''].filter(Boolean).join(' · '));
   }
   if(lot.lot_price)add(a,'b','За комплект · '+money(lot.lot_price));
+  if(lot.price_action)add(a,'p',lot.price_action);
   if(lot.basis_reason)add(a,'small',lot.basis_reason);
   for(const v of lot.variants||[])add(a,'p',[v.name,money(v.price),v.conditional?'условия уточнить':''].filter(Boolean).join(' · '));
   if(!lot.variants?.length&&lot.quoted_totals?.length)add(a,'p','За комплект в описании · '+lot.quoted_totals.map(money).join(' / '));

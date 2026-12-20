@@ -8,6 +8,24 @@ import json
 import sqlite3
 
 
+def verify_run(log,totals):
+    """Validate full-run, per-slot counters against persisted observations, never planned reads."""
+    modes=log.get("_queue_modes",{})
+    outcomes=log.get("_adaptive_reads") or {}
+    if not outcomes:
+        return dict(consistent=None,verified_intervals=[])
+    actual=Counter()
+    slots=Counter()
+    for slot,windows in outcomes.items():
+        for counts in windows.values():
+            actual.update(counts)
+            slots[slot]+=sum(counts.values())
+    consistent=slots==Counter(modes) and actual==Counter(totals)
+    intervals=[hours for hours in (18,22)
+               if consistent and outcomes.get("adaptive",{}).get(str(hours),{}).get("saved",0)>0]
+    return dict(consistent=consistent,verified_intervals=intervals)
+
+
 def report(db, baseline, now):
     start=datetime.fromisoformat(baseline["at"])
     if start>now:
@@ -25,15 +43,29 @@ def report(db, baseline, now):
         if datetime.fromisoformat(started)>now:
             continue
         counts=Counter()
+        totals=Counter()
+        cohort=set()
+        last=None
         for table,ids,key in (("details",saved,"saved"),("read_failures",failed,"failed")):
             for lid,at in db.execute(f"SELECT id,at FROM {table} WHERE run=?",(run,)):
-                if start<datetime.fromisoformat(at)<=now:
+                stamp=datetime.fromisoformat(at)
+                if stamp>now:
+                    continue
+                totals[key]+=1
+                if last is None or stamp>last:
+                    last=stamp
+                if start<stamp:
+                    if key=="saved" and lid in rows:
+                        cohort.add(lid)
                     counts[key]+=1
                     ids.add(lid)
         if not counts and datetime.fromisoformat(started)<start:
             continue
         log=json.loads(coverage or "{}")
-        runs.append(dict(run=run,status=status,after_snapshot=counts,
+        runs.append(dict(run=run,status=status,started=started,after_snapshot=counts,
+                         snapshot_ids_saved=len(cohort),
+                         last_observation=last.isoformat() if last else None,
+                         full_run_totals=totals,full_run_check=verify_run(log,totals),
                          full_run_adaptive_attempts=log.get("_queue_modes",{}).get("adaptive",0),
                          full_run_outcomes=log.get("_adaptive_reads",{}).get("adaptive")))
     return dict(snapshot=baseline["at"],at=now.isoformat(),total=len(rows),

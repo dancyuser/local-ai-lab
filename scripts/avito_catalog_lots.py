@@ -19,8 +19,8 @@ WORDS = {"две":2,"два":2,"четыре":4,"восемь":8}
 
 
 
-CHIP = re.compile(r"(?<!\d)(?:(2)\s*[xх×*]\s*)?(?:[еe]5\s*[-‑–]?\s*)?((?:16|26)\d\d)\s*[vв]([34])\b")
-BOARD_MODEL = re.compile(r"\b[xх]99[ -]?(8[mм](?:[- ]f)?|qd4|rs9|d4m4|d4(?:[- ]v\d)?|tf|bd4|turbo(?: v\d+\.\d+)?|f[48]d?|titanium d4 plus|mr9[aа](?: pro max)?)\b(?![- ](?:plus|pro|max)\b|-)")
+CHIP = re.compile(r"(?<!\d)(?:(2)\s*[xх×*]\s*)?(?:[еe]5\s*[-‑–]?\s*)?((?:16|26)\d\d[alа]?)\s*[-‑–]?\s*[vв]([34])\b")
+BOARD_MODEL = re.compile(r"\b[xх]99[ -]?(8[mм](?:[- ]f)?|qd[34]|ar9|pr9-h|v203|g667fo|b[49]|k9|rs9|d4m4|d4(?:[- ]v\d)?|tf|bd4|turbo(?: v\d+\.\d+)?|f[48]d?|titanium d4 plus|mr9[aа](?: pro max)?)\b(?![- ](?:plus|pro|max)\b|-)")
 RAM_SIZE = re.compile(r"(?<![\w.])(4|8|16|32|64|128|256|512)\s*(?:[gг][bбв])\b")
 RUB_AMOUNT = re.compile(r"(?<![\w.,])([1-9]\d{0,2} \d{3}|[1-9]\d{2,5}|[1-9]\d{0,2}(?=\s*[кk]\b))\s*(руб(?:ля|лей)?\b|₽|[рpкk]\b)")
 PRICE_FOR = re.compile(r"\bцена (?:указана )?за (\d{1,2})\s*(?:шт|планк|модул)")
@@ -37,6 +37,65 @@ ADDON = re.compile(r"(добавить оперативной памяти ddr[3
                    r"\s*\+\s*(\d{3,5})\s*$")
 
 
+
+# Match sales prose separately from the part codes. A package contents claim
+# requires the actual board and processor in one offer, without optional items.
+BUNDLED = re.compile(
+    r"\bматеринская плата [^.!?\n]{0,75}в комплекте с процессором\b|"
+    r"\b(?:продам|продаю) материнскую плату [^.!?\n]{1,60} с (?:\d{1,2}-ядерным )?процессором (?:intel |xeon |e5\b)|"
+    r"\bтолько (?:процессор и плата|плата и процессор)\b")
+PRESENTED = re.compile(
+    r"\b(?:продаю|продам|продается|в продаже|в наличии) (?:[\w,/-]+ ){0,5}(?:комплект|набор|связку)\b|"
+    r"^(?:комплект\b|рабочий комплект\b|готовый комплект\b)|"
+    r"\bрабочий комплект\b|\bкомплект (?:полностью )?рабочий\b|\bв комплект входит\b")
+PRICE_ACTIONS = {
+    "resolved":"Цена относится ко всему набору. Проверить наличие и состояние.",
+    "unit":"Уточнить число единиц и стоимость при покупке всего набора.",
+    "likely":"Продавец описывает один набор. Подтвердить, что сумма указана за него целиком.",
+    "conflict":"Сумма в описании отличается от карточки. Запросить актуальную цену.",
+    "options":"Есть варианты или доплаты. Запросить итог для выбранной конфигурации.",
+    "separate":"Предлагаются отдельные позиции. Запросить стоимость совместной покупки.",
+    "delivery":"Цена зависит от способа получения или оплаты. Уточнить сумму с доставкой.",
+    "prepay":"Указана предоплата. Проверить условия и полную стоимость товара.",
+    "composition":"Состав неоднозначен. Сверить модели и перечень включённых компонентов.",
+    "quantity":"Уточнить число модулей и единицу расчёта перед сравнением цен.",
+    "negotiable":"Цена договорная. Запросить итоговую сумму у продавца.",
+    "missing":"Нет допустимой цены объявления. Запросить стоимость набора.",
+    "unspecified":"Продавец не указал, за что взимается сумма. Подтвердить цену за весь состав.",
+}
+
+
+def price_issue(amount,basis,variants,warnings,text,parts):
+    if not amount:
+        return "missing"
+    if basis=="lot" and not warnings:
+        return "resolved"
+    if basis=="unit":
+        return "unit"
+    if any(v["name"] in ("За весь комплект","Цена в описании") and v["price"]!=amount for v in variants):
+        return "conflict"
+    if re.search(r"цену предлагайте|цены договорные|за договорную цену",text):
+        return "negotiable"
+    if re.search(r"пред[о0]плат",text):
+        return "prepay"
+    if re.search(r"\b(?:по отдельности|по частям|продать отдельно|идет отдельно)",text):
+        return "separate"
+    if (any(v["name"] in ("Наличными","Безналичная оплата","Самовывоз","С доставкой","С доставкой, примерно") for v in variants)
+            or re.search(r"(?:цена|стоимость).{0,24}(?:доставк|самовывоз|комисси)|на доставку цена|доставка .{0,12}\+\d+%",text)):
+        return "delivery"
+    if any(v["name"].startswith("Отдельно ·") for v in variants):
+        return "separate"
+    if variants or "Есть варианты состава или доплата" in warnings:
+        return "options"
+    if basis=="likely":
+        return "likely"
+    if len(parts)==1 or "Сверить количество и объём" in warnings or re.search(r"в наличии\s*[✅ ]*\d+ шт",text):
+        return "quantity"
+    if any(w.startswith(("Сверить","В описании")) for w in warnings) or re.search(r"наугад|не верно|возможно|осталась от комплекта",text):
+        return "composition"
+    return "unspecified"
+
+
 def component_details(names, title, detail, qty, pairs, warnings):
     """Retain a single model only when unambiguous. Do not count slots as modules."""
     result=[]
@@ -47,7 +106,7 @@ def component_details(names, title, detail, qty, pairs, warnings):
         if name in ("Процессор","Процессоры"):
             if re.search(r"\b(?:[eе]5|[xх]99|[xх][eе][oо]n|процессор|cpu)",text):
                 chips=list(CHIP.finditer(text))
-                models={f"E5-{m[2]} v{m[3]}" for m in chips}
+                models={f"E5-{m[2].replace('а','a').upper()} v{m[3]}" for m in chips}
                 if len(models)==1:
                     model=models.pop()
                     if any(m[1] for m in chips):
@@ -69,11 +128,27 @@ def component_details(names, title, detail, qty, pairs, warnings):
                 model=types.pop()
             elif len(types)>1:
                 warnings.append("Сверить поколение памяти")
+            if len(names)==1:
+                # Compare the seller's main description before compatibility notes.
+                intro=re.split(r"подходит|совместим|не смешива|не будет",text,maxsplit=1)[0]
+                intro=intro.translate(str.maketrans("мір","mip"))
+                kinds=set(re.findall(r"\b(l?rdimm)\b",intro))
+                if len(kinds)==1:
+                    model=((model or "")+" "+kinds.pop().upper()).strip()
+                elif kinds:
+                    warnings.append("Сверить тип модулей памяти")
             quantity=qty if len(names)==1 else None
             if len(pairs)==1 and (quantity is not None or len(names)>1):
                 n,gb=next(iter(pairs))
                 quantity=n
                 model=((model or "")+f" {gb} ГБ за модуль").strip()
+            elif not pairs and quantity and (per:=re.search(
+                    r"\b(?:[кk]аждый модуль имеет объем|объем одного модуля)\s*(4|8|16|32|64|128)\s*(?:гб|gb)\b",
+                    text.translate(str.maketrans("aceopxy","асеорху")))):
+                model=((model or "")+f" {per[1]} ГБ за модуль").strip()
+            elif not pairs and (included:=re.search(
+                    r"ко всему этому идет (4|8|16|32|64|128) гигабайт\w* оперативной памяти",detail)):
+                model=((model or "")+f" {included[1]} ГБ в комплекте").strip()
             elif not pairs:
                 sizes=set(RAM_SIZE.findall(title))
                 if len(sizes)==1 and not re.search(r"видео|ssd|m\.2|rtx|gtx",title):
@@ -87,6 +162,14 @@ def alternatives(text):
     variants=[]
     for line in re.split(r"[\n;]|(?<=[.!?])\s+",text):
         if re.search(r"покупал|раньше|стоил|пример|аналог|обмен|цена от|не прода|вместо|продан",line):
+            continue
+        if pricelist:=re.fullmatch(r"\s*\d{1,2}\) (.{2,65}) - (\d{3,5}) 💰\s*",line):
+            variants.append(dict(name="Отдельно · "+pricelist[1],price=int(pricelist[2]),conditional=True))
+            continue
+        if split:=re.fullmatch(r"\s*(процессор|сжо)\s*[—-]\s*([\d ]{3,7})\s*₽\s*",line):
+            value=int(split[2].replace(" ","") or "0")
+            if 0<value<=150000:
+                variants.append(dict(name="Отдельно "+split[1],price=value,conditional=True))
             continue
         if extra:=ADDON.search(line):
             item=dict(name="Доплата · "+extra[1].strip(),price=int(extra[2]),conditional=True)
@@ -106,6 +189,8 @@ def alternatives(text):
                 label="Состав "+config[1].upper()
             elif re.search(r"новые кулеры, \d+ тепловые трубки [—-]\s*$",before):
                 label="Дополнительно кулер"
+            elif len(amounts)==1 and re.fullmatch(r"\s*(?:весь )?комплект (?:отдам|продам) за\s*",before):
+                label="За весь комплект"
             elif re.search(r"цена пары\s*$",before):
                 label="За пару"
             elif len(amounts)==1 and EXTRA_COST.search(line) and re.search(r"(?:плюс|\+|доплата)\s*$",before):
@@ -149,6 +234,17 @@ def classify(row, body, attributes):
     if re.search(r"под вос+тановление|под ремонт|на запчасти|неисправн",title+"\n"+text[:500]):
         return None
     lead = text[:650]
+    prose=text.translate(str.maketrans("aceopxy","асеорху"))
+    if not KIT.search(title) and not JOIN.search(title):
+        if (BOARD.search(title) and
+                (re.search(r"процессоры, оперативная память и видеокарты в комплект не входят",prose)
+                 or (re.search(r"для работы с процессорами|для использования с процессорами",prose)
+                     and not re.search(r"в комплекте с процессором\b|в комплект входит",prose)))):
+            return None
+        if CPU.search(title) and re.search(r"в наличии так же (?:мат\. платы|другие процессоры)|также есть .{0,30}можно с кулером",prose):
+            return None
+        if len(set(re.findall(r"\bddr[2345]\b",title)))>=3 and text.count("✅")>=3:
+            return None
     # Exclude optional upgrades and specification/compatibility prose from composition.
     evidence = []
     for s in (title, lead):
@@ -173,11 +269,14 @@ def classify(row, body, attributes):
     parts = []
     if "доукомплектовать" in detail:
         detail=detail.split("доукомплектовать",1)[0]
-    if re.search(r"без кулера|кулер (?:новый )?если нужен",text):
+    if re.search(r"без кулера|кулер (?:новый )?(?:если нужен|можно подобрать)",text):
         detail=re.sub(r"кулер\w*","",detail)
     for pat,name in ((BOARD,"Плата"),(CPU,"Процессор"),(MEM,"Память"),(COOL,"Кулер")):
         if pat.search(head) or (detail_kit or KIT.search(head)) and pat.search(detail):
             parts.append(name)
+    if (set(parts)>={"Плата","Процессор"} and "Память" not in parts
+            and re.search(r"ко всему этому идет \d+ гигабайт\w* оперативной памяти",detail)):
+        parts.append("Память")
     if liquid:
         parts.append("СЖО")
     if listed and "Процессор" not in parts:
@@ -189,8 +288,13 @@ def classify(row, body, attributes):
     if ("Память" not in parts and "Плата" in parts and
             re.search(r"\b\d+\s*(?:gb|гб)\b",head) and not re.search("rtx|gtx|видеокарт",head)):
         parts.append("Память")
-    if re.search(r"без (?:оперативной )?(?:памяти|озу)",main) and "Память" in parts:
+    if re.search(r"памяти нет|без (?:оперативной )?(?:памяти|озу)",main) and "Память" in parts:
         parts.remove("Память")
+    if ("Память" in parts and re.search(r"поддержка оперативной памяти|под ddr4 память|тип памяти ddr4",main)
+            and not RAM_SIZE.search(main) and not re.search(r"с памятью|и памятью|оперативная память",main)):
+        parts.remove("Память")
+    if "Кулер" not in parts and re.search(r"отдаю вместе с охлаждением|трубчатым охлаждением",detail):
+        parts.append("Кулер")
     mixed = len(parts)>=2 and (KIT.search(main) or JOIN.search(main) or explicit)
     memory = bool(re.search(r"памят|озу|рам\b|ddr[345]|rdimm|ecc",head))
     pairs = {(int(n),int(v)) for n,v in SKU.findall(main) if int(n)>=2}
@@ -220,6 +324,15 @@ def classify(row, body, attributes):
                     counts.discard(numbers[0])
                     counts.add(sum(numbers))
                     break
+        if memory_only and (bundle_count:=re.search(
+                r"\bкомплект из (\d{1,2}) модулей\b",prose)):
+            # A unit price and counts for the individual brands are not alternative kit sizes.
+            declared=int(bundle_count[1])
+            size=re.search(r"объем одного модуля (\d+) гб\b",prose)
+            total=re.search(r"суммарный объем комплекта (\d+) гб\b",prose)
+            if (2<=declared<=16 and size and total and not pairs
+                    and declared*int(size[1])==int(total[1])):
+                counts={declared}
         if memory_only and isinstance(attributes,str):
             count = re.search(r"количество модулей в комплекте:\s*(\d+)", normalize(attributes))
             if count:
@@ -243,6 +356,10 @@ def classify(row, body, attributes):
     if any(values and values != [amount] for values in (intent.get("prices"),facts.get("prices"),row.get("price_hints"))):
         warnings.append("Уточнить привязку цены")
     variants=alternatives(text)
+    if (pair:=re.search(
+            r"\bцена (\d{1,2})тысяч торг \(≈(\d{3,5}) цена с доставкой\)",text)):
+        variants.extend([dict(name="Цена с торгом",price=int(pair[1])*1000,conditional=True),
+                         dict(name="С доставкой, примерно",price=int(pair[2]),conditional=True)])
     if SALE.search(text) and (price:=re.search(r"(?:^|\n)[💲 ]*цена:\s*(\d{3,6})\s*₽\s*(?:\n|$)",text)):
         if 0<int(price[1])<=150000:
             variants.append(dict(name="Цена в описании",price=int(price[1]),conditional=True))
@@ -263,14 +380,21 @@ def classify(row, body, attributes):
         whole=True
     if re.search(r"цена за (?:материнскую )?плату и процессор|стоимость вместе с процессором",text) and set(parts)=={"Плата","Процессор"}:
         whole=True
+    package=(set(parts)>={"Плата","Процессор"} and BUNDLED.search(text.replace(" c "," с ").replace("процессop","процессор")))
+    if (package and not warnings and not variants and not separable and not unit
+            and not re.search(r"в наличии|не прода|не входит|отдельно|если|возможно|могу(?! (?:направить|отправить) тесты| направить по запросу)|цен[ауы]|доплат|вместо|комисси|по желанию|можно|только при|раньше|покупал|\bили |совместим|без процессора|на выбор",prose)
+            and not RUB_AMOUNT.search(text)):
+        whole=True
     basis = "lot" if whole and not unit else "unit" if unit and not whole else "unknown"
-    if (not whole and not unit and SALE.search(text[:300]) and not separable and not warnings
-            and not variants and not re.search(r"\b(?:цена|стоимость|не прода|если|за \d)|вместо|не комплект",text)):
+    if (not whole and not unit and (SALE.search(text[:300]) or (len(parts)>1 and PRESENTED.search(text[:240]))) and not separable and not warnings
+            and not variants and not RUB_AMOUNT.search(text)
+            and not re.search(r"наугад|не верно|в наличии\s*[✅ ]*\d+ шт|вариант[ыа] комплекта|или [0-9]|добавить|отсутствует|пред[о0]плат|доукомплектовать",prose)
+            and not re.search(r"\b(?:цена|стоимость|не прода|если|за \d)|вместо|не комплект",text)):
         basis="likely"
         warnings.append("Подтвердить цену всего набора")
     if any(v["conditional"] for v in variants):
         warnings.append("Есть отдельные цены или условия оплаты")
-    if quoted and quoted!={amount}:
+    if quoted and quoted!={amount} and basis!="unit":
         warnings.append("Цена комплекта в описании отличается от цены объявления")
         basis="unknown"
     if re.search(r"\b(?:можно|могу продать) вместе с\b",text):
@@ -284,6 +408,7 @@ def classify(row, body, attributes):
     explanation={"unit":"Указана цена за единицу","lot":"Есть указание на весь набор",
                  "likely":"Продавец предлагает комплект, привязку цены нужно подтвердить",
                  "unknown":"Неясно, к чему относится цена объявления"}[basis]
-    return dict(reason=reason,components=parts,quantity=qty,price=amount,price_basis=basis,quoted_totals=sorted(quoted),
+    issue=price_issue(amount,basis,variants,warnings,prose,parts)
+    return dict(price_issue=issue,price_action=PRICE_ACTIONS[issue],reason=reason,components=parts,quantity=qty,price=amount,price_basis=basis,quoted_totals=sorted(quoted),
                 parts=parts_detail,variants=variants,basis_reason=explanation,
                 lot_price=amount if whole and not warnings else None,warnings=warnings,review_only=True)

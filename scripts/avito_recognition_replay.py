@@ -9,6 +9,7 @@ import json
 import sqlite3
 
 import avito_catalog as catalog
+import avito_orientation as orientation
 from avito_model_review import audit, unresolved
 from avito_evidence import enrich
 from avito_facets import inspect_offer
@@ -25,6 +26,7 @@ def replay(records, baseline, details, *, write=None):
     before = sources(baseline)
     cutoff = datetime.fromisoformat(baseline["at"])-timedelta(days=1)
     rows = {}
+    metadata = {}
     fresh = set()
     for r in records:
         lid = r["id"]
@@ -40,6 +42,8 @@ def replay(records, baseline, details, *, write=None):
             if body and r.get("offer_type",{}).get("source")=="detail":
                 r=dict(r,offer_facts=inspect_offer(r["title"],body))
             r=enrich(r,detail.get("attributes"),body)
+        if write and detail and not r["pending"]:
+            metadata[lid]=orientation.evidence(detail.get("description"),detail.get("attributes"),detail.get("author"))
         rows[lid]=catalog.prepare(resolve(r),(detail or {}).get("description"),(detail or {}).get("attributes"))
     if rows.keys()!=before.keys():
         raise ValueError("Incomplete replay")
@@ -59,8 +63,58 @@ def replay(records, baseline, details, *, write=None):
                  before=count(before.values()),after=count(after.values()),
                  fresh_before=count(before[k] for k in fresh),fresh_after=count(after[k] for k in fresh))
     if write:
-        summary["tiers"]=catalog.publish(rows.values(),result,write)["counts"]
+        report=catalog.publish(rows.values(),result,write)
+        summary["tiers"]=report["counts"]
+        orientation.publish(rows.values(),report,metadata,write)
     return result,summary,changes
+
+
+def price_audit(prior,current):
+    """Follow the exact unresolved kit cohort. A changed classification is not a price."""
+    result=[]
+    for lid,old in prior.items():
+        if old.get("tier")!="lot" or old["lot"].get("price_basis")!="unknown":
+            continue
+        row=current[lid]
+        lot=row.get("lot") if row["tier"]=="lot" else None
+        result.append(dict(id=lid,title=row["title"],url=row.get("url"),tier=row["tier"],
+                           price=row["price"],total=lot.get("lot_price") if lot else None,
+                           basis=lot["price_basis"] if lot else "reclassified",
+                           issue=lot["price_issue"] if lot else "reclassified",
+                           action=lot["price_action"] if lot else row["reason"],
+                           variants=lot.get("variants",[]) if lot else []))
+    return result
+
+
+def render_kit_prices(delta):
+    from avito_orientation import money
+    names=dict(resolved="Цена всего комплекта",likely="Вероятно за весь набор",
+               reclassified="Перенесены из комплектов",unit="За единицу",quantity="Количество",
+               unspecified="Цена объявления без привязки",separate="Позиции продаются отдельно",
+               conflict="Расхождение сумм",prepay="Предоплата",delivery="Оплата или доставка",
+               composition="Состав",negotiable="Договорная цена",missing="Нет цены",options="Варианты")
+    entries=delta["price_audit"]
+    out=['<!doctype html><html lang=ru><meta charset=utf-8><title>Разбор цен комплектов</title>',
+         '<style>body{font:16px/1.5 system-ui;margin:4%;color:#193753}table{border-collapse:collapse;width:100%}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}a{color:#00665d}small{display:block}td:first-child{width:40%}</style>',
+         '<a href="catalog.html">Каталог</a> · <a href="orientation.html">Цены компонентов с архивом</a>',
+         f'<h1>Разбор спорных цен · {len(entries)} ID</h1><p>{escape(delta["at"])}. '
+         'Исходная группа фиксирована. Цена из заголовка карточки может относиться к одной позиции. '
+         'Итог показан только при однозначной привязке суммы. Состояние требует отдельной проверки.</p>']
+    for issue,label in names.items():
+        matches=[x for x in entries if x["issue"]==issue]
+        if not matches:
+            continue
+        out.append(f'<h2>{label} · {len(matches)}</h2><table><tr><th>Объявление<th>Цена, ₽<th>Итог, ₽<th>Что проверить')
+        for x in sorted(matches,key=lambda x:x["price"] or 0):
+            title=escape(x["title"])
+            if avito_link(x["url"]):
+                title=f'<a href="{escape(x["url"])}" rel="noreferrer">{title}</a>'
+            out.append(f'<tr><td>{title}<small>{escape(x["id"])} · {catalog.LABELS[x["tier"]]}</small>'
+                       f'<td>{money(x["price"])}<td>{money(x["total"])}<td>{escape(x["action"])}')
+            for v in x["variants"]:
+                out.append(f'<small>{escape(v["name"])} · {money(v["price"])} ₽</small>')
+        out.append("</table>")
+    return "".join(out)+"</html>"
 
 
 def compare_catalogs(prior,current):
@@ -90,7 +144,10 @@ def compare_catalogs(prior,current):
             changes.append(dict(id=lid,title=y["title"],before=x["tier"],after=y["tier"],
                                 old_model=x["target"],new_model=y["target"],reason=y["reason"]))
     cohort=audit(a,b)
+    kits=price_audit(a,b)
     return dict(at=current["at"],total=len(a),before=stats(a.values()),after=stats(b.values()),
+                price_audit=kits,price_results=Counter(r["issue"] for r in kits),
+                price_basis=Counter(r["basis"] for r in kits),
                 model_tiers=Counter(r["tier"] for r in cohort),
                 model_audit=cohort,model_results=Counter(r["result"] for r in cohort),
                 retained_strict=sum(a[k]["tier"]==b[k]["tier"]=="strict" for k in a),
@@ -143,6 +200,7 @@ def main():
         prior=json.loads(args.prior_catalog.read_text(encoding="utf-8-sig"))
         delta=compare_catalogs(prior,json.loads(files["catalog.json"]))
         files["model-audit.html"]=render_audit(delta)
+        files["kit-prices.html"]=render_kit_prices(delta)
         files["catalog-delta.json"]=json.dumps(delta,ensure_ascii=False,indent=2)
     out=args.output
     out.mkdir(parents=True,exist_ok=False)
@@ -158,6 +216,8 @@ def main():
           '<p>Цена объявления на дату снимка. Состояние со слов продавца. Наличие и доставку проверьте отдельно.</p>',
           '<a href="catalog.html">Каталог предложений</a> · <a href="comparable-prices.html">Все решения</a> · <a href="summary.json">Счётчики</a>',
           '<table><tr><th>Модель<th>Цена, ₽<th>Рейтинг<th>Ранее<th>Теперь<th>Объявление']
+    if args.prior_catalog:
+        html.insert(-1,'<p><a href="orientation.html">Ориентиры по ценам</a> · <a href="kit-prices.html">Спорные цены комплектов</a> · <a href="model-audit.html">Модели</a></p>')
     for s in sorted(changes,key=lambda x:(x["target"],x["last_price"])):
         link=escape(s["title"])
         if avito_link(s["url"]):

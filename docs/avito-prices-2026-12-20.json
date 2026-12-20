@@ -1,0 +1,428 @@
+{
+  "at": "2026-12-19T21:21:57+00:00",
+  "total": 4927,
+  "sources": 453,
+  "review_only": true,
+  "unit": "RUB",
+  "window_days": 30,
+  "price_cap": 150000,
+  "units": "One advertised component per ID. Kits excluded. No delivery fees.",
+  "models": {
+    "3060-12": {
+      "n": 120,
+      "tiers": {
+        "promising": 13,
+        "strict": 6,
+        "archive": 40,
+        "reread": 61
+      },
+      "q1": 36000.0,
+      "median": 38500.0,
+      "q3": 41992.5,
+      "current_n": 19,
+      "current_median": 38000,
+      "working": 30,
+      "names": 95,
+      "unknown_name": 0,
+      "largest_name": 4,
+      "by_name": 39000,
+      "cap_hits": 0,
+      "wear": {
+        "новое": {
+          "n": 23,
+          "median": 44990
+        },
+        "б/у": {
+          "n": 97,
+          "median": 38000
+        }
+      }
+    },
+    "3090-24": {
+      "n": 27,
+      "tiers": {
+        "promising": 3,
+        "archive": 9,
+        "strict": 2,
+        "reread": 13
+      },
+      "q1": 140000.0,
+      "median": 145000,
+      "q3": 149745.0,
+      "current_n": 5,
+      "current_median": 150000,
+      "working": 7,
+      "names": 22,
+      "unknown_name": 0,
+      "largest_name": 3,
+      "by_name": 145600.0,
+      "cap_hits": 6,
+      "wear": {
+        "новое": {
+          "n": 1,
+          "median": 140000
+        },
+        "б/у": {
+          "n": 26,
+          "median": 146000.0
+        }
+      }
+    },
+    "rdimm-32-3200": {
+      "n": 44,
+      "tiers": {
+        "promising": 11,
+        "reread": 25,
+        "archive": 7,
+        "strict": 1
+      },
+      "q1": 25082.5,
+      "median": 27977.5,
+      "q3": 30000.0,
+      "current_n": 12,
+      "current_median": 27500.0,
+      "working": 6,
+      "names": 23,
+      "unknown_name": 0,
+      "largest_name": 12,
+      "by_name": 28000,
+      "cap_hits": 0,
+      "wear": {
+        "новое": {
+          "n": 10,
+          "median": 30000.0
+        },
+        "б/у": {
+          "n": 34,
+          "median": 27645.0
+        }
+      }
+    },
+    "rdimm-32-2666": {
+      "n": 33,
+      "tiers": {
+        "reread": 22,
+        "archive": 9,
+        "promising": 1,
+        "strict": 1
+      },
+      "q1": 20000.0,
+      "median": 22000,
+      "q3": 24091.0,
+      "current_n": 2,
+      "current_median": 26550.0,
+      "working": 4,
+      "names": 17,
+      "unknown_name": 0,
+      "largest_name": 11,
+      "by_name": 21500,
+      "cap_hits": 0,
+      "wear": {
+        "новое": {
+          "n": 4,
+          "median": 40625.0
+        },
+        "б/у": {
+          "n": 29,
+          "median": 21000
+        }
+      }
+    },
+    "rdimm-16-2133": {
+      "n": 26,
+      "tiers": {
+        "archive": 9,
+        "reread": 16,
+        "promising": 1
+      },
+      "q1": 5450.0,
+      "median": 6000.0,
+      "q3": 7300.0,
+      "current_n": 1,
+      "current_median": 6500,
+      "working": 3,
+      "names": 21,
+      "unknown_name": 0,
+      "largest_name": 3,
+      "by_name": 6250.0,
+      "cap_hits": 0,
+      "wear": {
+        "новое": {
+          "n": 3,
+          "median": 9892
+        },
+        "б/у": {
+          "n": 23,
+          "median": 6000
+        }
+      }
+    },
+    "rdimm-16-3200": {
+      "n": 22,
+      "tiers": {
+        "archive": 1,
+        "reread": 19,
+        "promising": 2
+      },
+      "q1": 15446.25,
+      "median": 15937.0,
+      "q3": 17000.0,
+      "current_n": 2,
+      "current_median": 16250.0,
+      "working": 0,
+      "names": 12,
+      "unknown_name": 0,
+      "largest_name": 6,
+      "by_name": 16018.5,
+      "cap_hits": 0,
+      "wear": {
+        "новое": {
+          "n": 10,
+          "median": 15906.0
+        },
+        "б/у": {
+          "n": 12,
+          "median": 16100.0
+        }
+      }
+    },
+    "rdimm-32-2933": {
+      "n": 16,
+      "tiers": {
+        "reread": 11,
+        "archive": 5
+      },
+      "q1": 24750.0,
+      "median": 25400.0,
+      "q3": 43000.0,
+      "current_n": 0,
+      "current_median": null,
+      "working": 0,
+      "names": 6,
+      "unknown_name": 0,
+      "largest_name": 5,
+      "by_name": 25200.0,
+      "cap_hits": 0,
+      "wear": {
+        "новое": {
+          "n": 5,
+          "median": 43000
+        },
+        "б/у": {
+          "n": 11,
+          "median": 25000
+        }
+      }
+    },
+    "rdimm-64-3200": {
+      "n": 8,
+      "tiers": {
+        "reread": 6,
+        "promising": 1,
+        "archive": 1
+      },
+      "q1": 48500.0,
+      "median": 52950.0,
+      "q3": 56975.0,
+      "current_n": 1,
+      "current_median": 44000,
+      "working": 3,
+      "names": 6,
+      "unknown_name": 0,
+      "largest_name": 2,
+      "by_name": 53625.0,
+      "cap_hits": 0,
+      "wear": {
+        "б/у": {
+          "n": 8,
+          "median": 52950.0
+        }
+      }
+    },
+    "rdimm-32-2400": {
+      "n": 6,
+      "tiers": {
+        "promising": 1,
+        "reread": 4,
+        "archive": 1
+      },
+      "q1": 22125.0,
+      "median": 34500.0,
+      "q3": 34500.0,
+      "current_n": 1,
+      "current_median": 18000,
+      "working": 0,
+      "names": 3,
+      "unknown_name": 0,
+      "largest_name": 4,
+      "by_name": 18000,
+      "cap_hits": 0,
+      "wear": {
+        "новое": {
+          "n": 4,
+          "median": 34500.0
+        },
+        "б/у": {
+          "n": 2,
+          "median": 16500.0
+        }
+      }
+    },
+    "e5-2699v3": {
+      "n": 13,
+      "tiers": {
+        "reread": 9,
+        "archive": 4
+      },
+      "q1": 1550.0,
+      "median": 2325,
+      "q3": 5250.0,
+      "current_n": 0,
+      "current_median": null,
+      "working": 2,
+      "names": 11,
+      "unknown_name": 0,
+      "largest_name": 2,
+      "by_name": 2490,
+      "cap_hits": 0,
+      "wear": {
+        "б/у": {
+          "n": 13,
+          "median": 2325
+        }
+      }
+    },
+    "i7-5930k": {
+      "n": 10,
+      "tiers": {
+        "reread": 7,
+        "archive": 3
+      },
+      "q1": 2867.5,
+      "median": 2909.0,
+      "q3": 3750.0,
+      "current_n": 0,
+      "current_median": null,
+      "working": 0,
+      "names": 9,
+      "unknown_name": 0,
+      "largest_name": 2,
+      "by_name": 2900,
+      "cap_hits": 0,
+      "wear": {
+        "новое": {
+          "n": 1,
+          "median": 3000
+        },
+        "б/у": {
+          "n": 9,
+          "median": 2900
+        }
+      }
+    },
+    "e5-2696v4": {
+      "n": 8,
+      "tiers": {
+        "reread": 5,
+        "archive": 3
+      },
+      "q1": 6850.0,
+      "median": 8300.0,
+      "q3": 16909.0,
+      "current_n": 0,
+      "current_median": null,
+      "working": 0,
+      "names": 7,
+      "unknown_name": 0,
+      "largest_name": 2,
+      "by_name": 9000,
+      "cap_hits": 0,
+      "wear": {
+        "б/у": {
+          "n": 8,
+          "median": 8300.0
+        }
+      }
+    },
+    "i7-6800k": {
+      "n": 8,
+      "tiers": {
+        "promising": 1,
+        "reread": 7
+      },
+      "q1": 3350.0,
+      "median": 3650.0,
+      "q3": 3922.5,
+      "current_n": 1,
+      "current_median": 3990,
+      "working": 1,
+      "names": 8,
+      "unknown_name": 0,
+      "largest_name": 1,
+      "by_name": 3650.0,
+      "cap_hits": 0,
+      "wear": {
+        "б/у": {
+          "n": 8,
+          "median": 3650.0
+        }
+      }
+    },
+    "7f32": {
+      "n": 5,
+      "tiers": {
+        "archive": 2,
+        "reread": 3
+      },
+      "q1": 7740.0,
+      "median": 7885,
+      "q3": 7890.0,
+      "current_n": 0,
+      "current_median": null,
+      "working": 0,
+      "names": 5,
+      "unknown_name": 0,
+      "largest_name": 1,
+      "by_name": 7885,
+      "cap_hits": 0,
+      "wear": {
+        "новое": {
+          "n": 2,
+          "median": 7925.0
+        },
+        "б/у": {
+          "n": 3,
+          "median": 7740
+        }
+      }
+    },
+    "kc3000-2": {
+      "n": 8,
+      "tiers": {
+        "archive": 2,
+        "reread": 6
+      },
+      "q1": 27997.5,
+      "median": 32495.0,
+      "q3": 39050.0,
+      "current_n": 0,
+      "current_median": null,
+      "working": 2,
+      "names": 8,
+      "unknown_name": 0,
+      "largest_name": 1,
+      "by_name": 32495.0,
+      "cap_hits": 0,
+      "wear": {
+        "новое": {
+          "n": 3,
+          "median": 39500
+        },
+        "б/у": {
+          "n": 5,
+          "median": 28000
+        }
+      }
+    }
+  }
+}

@@ -102,6 +102,12 @@ def inspect_offer(title,body):
     risk="parts" if "parts" in flags or re.search("под донор",lead) else (
         "broken" if bad or "broken" in flags else "unchecked" if ot.UNKNOWN.search(condition) or DOUBT.search(condition) else
         "working" if evidence else "unknown")
+    # Do not let a generic working claim override a disclosed intermittent issue.
+    if risk in ("working","unknown") and re.search(
+            r"полу[ -]?рабоч\w+|выкидыва\w* (?:разные )?фокусы|дребезжит (?:один из )?(?:вентилятор|кулер)|"
+            r"(?:стабильно |работает )только при (?:минус |[-−])\s*\d+\s*мгц",
+            condition.translate(str.maketrans("aceopx","асеорх"))):
+        risk="unchecked"
     claim="positive_description" if risk=="unknown" and POSITIVE_DESCRIPTION.search(condition) else None
     pkg="box" in flags
     rows=set()
@@ -137,6 +143,8 @@ def inspect_offer(title,body):
     else:
         form="unclear"
     stock=STOCK.search(condition)
+    if not stock and not unit and re.search(r"в наличии несколько\b",condition):
+        unit="уточнить количество и цену"
     restrictions=list(LIMITED.finditer(condition))
     delivery_text=condition.translate(str.maketrans("aceopx","асеорх"))
     # A seller may contradict a pickup-only headline with a conditional delivery offer.

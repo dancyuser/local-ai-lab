@@ -113,7 +113,9 @@ def build(db):
     predict_offer=avito_offer_types.hints(a.HOME/"offer-model.json")
     intent_counts=Counter()
     annotate,save_prices=avito_prices.build(db)
+    import avito_orientation as orientation
     comparison=[]
+    metadata={}
     path=a.HOME/"preliminary.jsonl"
     tmp=path.with_suffix(f".{os.getpid()}.jsonl.tmp")
     with tmp.open("w",encoding="utf8") as out:
@@ -122,6 +124,8 @@ def build(db):
                     ORDER BY d.at DESC,d.run DESC LIMIT 1) offer_body,
                 (SELECT json_extract(d.data,'$.attributes') FROM details d WHERE d.id=i.id
                     ORDER BY d.at DESC,d.run DESC LIMIT 1) offer_attributes,
+                (SELECT json_extract(d.data,'$.author') FROM details d WHERE d.id=i.id
+                    ORDER BY d.at DESC,d.run DESC LIMIT 1) offer_author,
                 (SELECT max(at) FROM details d WHERE d.id=i.id) detail_at,
                 (SELECT json_extract(d.data,'$.published_at') FROM details d WHERE d.id=i.id
                     ORDER BY d.at DESC,d.run DESC LIMIT 1) published_at
@@ -163,10 +167,13 @@ def build(db):
                               provisional=True,attributes_hint=extracted,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields)
             record=resolve(enrich(record,r["offer_attributes"],r["offer_body"]))
             out.write(a.dump(record)+"\n")
+            if not pending and r["detail_at"]:
+                metadata[r["id"]]=orientation.evidence(r["offer_body"],r["offer_attributes"],r["offer_author"])
             comparison.append(catalog.prepare(record,r["offer_body"],r["offer_attributes"]))
     tmp.replace(path)
     prices=save_prices(comparison)
-    catalog.publish(comparison,prices,a.write)
+    report=catalog.publish(comparison,prices,a.write)
+    orientation.publish(comparison,report,metadata,a.write)
     from avito_configurations import report as configurations
     from avito_market_history import report as history
     configurations(a.HOME,a.write)
