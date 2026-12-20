@@ -64,17 +64,23 @@ betechno,Материнские платы для серверов,2,50,50,end,,
 betechno,Процессоры,3,112,109,end,,
 betechno,Процессоры для серверов,2,64,30,end,,
 bite,"Видеокарты: A4500, A5000, A6000, 3090, V100",38,897,26,end,,
-citilink,ASRock ROMED8-2T,1,12,0,next,2,9
-citilink,ASUS KRPA-U16,1,36,0,next,2,314
+citilink,ASRock ROMED8-2T,9,307,0,end,,9
+citilink,ASUS KRPA-U16,1,36,0,redirect,1,314
+citilink,ASUS KRPA-U16 (категория «Материнские платы»),11,367,0,end,,11
 citilink,EPYC 7302P,2,63,0,end,,2
 citilink,EPYC 7413,1,1,1,end,,1
 citilink,EPYC 7F52,5,148,8,end,,5
-citilink,Huananzhi H12D-8D,1,12,0,next,2,52
-citilink,Huananzhi X99-F8,1,36,0,next,2,42
+citilink,H12D-8D,1,21,0,end,,1
+citilink,Huananzhi H12D-8D,1,36,0,redirect,1,52
+citilink,Huananzhi X99-F8,1,36,0,redirect,1,42
+citilink,KRPA-U16,1,36,0,redirect,1,309
 citilink,Kingston KC3000,1,2,1,end,,1
-citilink,Machinist X99 MR9D Plus,1,36,0,next,2,41
+citilink,M393A4K40CB1,1,0,0,end,,1
+citilink,MR9D,1,0,0,end,,1
+citilink,Machinist X99 MR9D Plus,1,36,0,redirect,1,41
+citilink,NVIDIA Tesla V100 PCIe,1,36,0,redirect,1,681
 citilink,RTX 3060 12,1,6,0,end,,1
-citilink,RTX 3090,1,36,0,next,2,108
+citilink,RTX 3090,1,36,0,redirect,1,108
 citilink,RTX 3090 (категория «Видеокарты»),4,114,5,end,,4
 citilink,RTX 3090 24GB,1,8,0,end,,1
 citilink,RTX 4000 Ada,1,2,0,end,,1
@@ -85,12 +91,13 @@ citilink,RTX A4000,1,24,0,end,,1
 citilink,RTX A4500,1,1,0,end,,1
 citilink,RTX A5000,1,2,1,end,,1
 citilink,RTX A6000,1,4,0,end,,1
-citilink,Samsung M393A4K40CB1-CRC,1,36,0,next,2,120
+citilink,Samsung M393A4K40CB1-CRC,1,36,0,redirect,1,120
 citilink,Supermicro H12SSL-i,1,1,0,end,,1
-citilink,Tesla V100,1,36,0,next,2,480
-citilink,Tesla V100 16GB,1,36,0,next,2,306
-citilink,Tesla V100 32GB,1,36,0,next,2,294
-citilink,Xeon E5-2673 v4,1,36,1,next,2,26
+citilink,Tesla V100,1,36,0,redirect,1,480
+citilink,Tesla V100 16GB,1,36,0,redirect,1,306
+citilink,Tesla V100 32GB,1,36,0,redirect,1,294
+citilink,X99-F8,1,1,0,end,,1
+citilink,Xeon E5-2673 v4,26,929,1,end,,26
 citilink,Xeon E5-2696 v4,1,1,1,end,,1
 citilink,Xeon E5-2699 v3,1,1,0,end,,1
 compstone,16 ГБ 2133 RDIMM,1,0,0,end,,
