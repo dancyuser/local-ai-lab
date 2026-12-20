@@ -138,6 +138,13 @@ def schedule(db, run, position, width, now=None):
             # Reassign existing turns only. Keep fresh, oldest-unread,
             # oldest-refresh and retry turns independent of this ranking.
             pool=[x for x in available if (x["changed"] or x["refresh"] and x["priority"]<=3)]
+            # A constant stream of changed prices must not consume all timed reads.
+            if phase in (2,12):
+                timed=[x for x in pool if x["refresh"] and not x["changed"]]
+                if phase==2:
+                    strict=[x for x in timed if x["interval_hours"]==18]
+                    timed=strict or timed
+                pool=timed or pool
             slot="adaptive"
             if not pool:
                 pool=fresh

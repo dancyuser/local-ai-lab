@@ -71,5 +71,13 @@ class Adaptive(unittest.TestCase):
             self.assertEqual(pick(Live(),2),["strict"])
             self.assertEqual(pick(Live(),19),["oldest"])
             self.assertCountEqual(pick(Live(),2,9),["new","strict","daily","oldest"])
+            db.execute("CREATE TABLE IF NOT EXISTS offer_prices(id TEXT,at TEXT,price INTEGER,PRIMARY KEY(id,at))")
+            for age,price in ((48,41000),(1,40000)):
+                db.execute("INSERT INTO offer_prices VALUES(?,?,?)",("daily",at(age),price))
+            hints["oldest"]=("RTX 3090 24GB",40000,22)
+            self.assertEqual(pick(Live(),2),["strict"])
+            self.assertEqual(pick(Live(),12),["oldest"])
+            for phase in (6,8,17):
+                self.assertEqual(pick(Live(),phase),["daily"])
             hints["strict"]=("RTX 3090 24GB",39000,18)
             self.assertNotIn("strict",pick(Live(),2,9))
