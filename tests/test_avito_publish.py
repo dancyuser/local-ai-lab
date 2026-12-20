@@ -10,6 +10,35 @@ import avito_publish as publication
 
 
 class PublicationTests(unittest.TestCase):
+    def test_report_privacy(self):
+        publication.validate_station("[Данные](../docs/data.md) 100 000 ₽ 2026-12-20")
+        for value in ("", "https://avito.ru/foo", "user@example.com", "private/avito",
+                      "seller_id: 99", "1234567890", "+7 (900) 123-45-67"):
+            with self.assertRaises(ValueError):
+                publication.validate_station(value)
+
+    def test_history_rollback(self):
+        def payload(n):
+            return dict(days=[dict(day="2026-12-01", observed_times=n)])
+        publication.check_history(payload(1), payload(2))
+        for current in (payload(1), dict(days=[])):
+            with self.assertRaises(ValueError):
+                publication.check_history(payload(2), current)
+
+    def test_reports_only_paths(self):
+        from unittest.mock import patch
+        reports = {publication.HISTORY: b"{}", publication.STATION: b"ok"}
+        with self.assertRaises(ValueError):
+            publication.publish({}, dict(reports, extra=b"x"))
+        with patch.object(publication, "git") as git, patch.object(publication.tempfile, "TemporaryDirectory") as temp:
+            temp.return_value.__enter__.return_value = "mock-dir"
+            git.side_effect = [publication.REMOTE.encode()]*2 + [
+                b"", b"abc", b"", b"", b"1", b"2", b"", b"tree", b"tree", b"abc ref"]
+            self.assertEqual(publication.publish({}, reports), "abc")
+        updates = [c.kwargs["data"] for c in git.call_args_list if c.args[0] == "update-index"]
+        self.assertEqual(updates, [b"100644 1\treports/avito-price-history.json\n"
+                                  b"100644 2\treports/avito-station.md\n"])
+
     def test_actual_publication_dates(self):
         from avito_dates import publication
         ref="2026-12-31T21:15:00+00:00"

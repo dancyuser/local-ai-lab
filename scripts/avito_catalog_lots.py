@@ -157,11 +157,28 @@ def component_details(names, title, detail, qty, pairs, warnings):
     return result
 
 
+CONFIG_PRICE = re.compile(
+    r"\s*(?:вариант\s*\d{1,2}\s*[:.)-]\s*)?(?:комплект\s+)?"
+    r"(?:с\s+)?(?:озу\s+|память\s+)?(ddr[345]\s+)?"
+    r"(?:([2-9]|1[0-6])\s*[хx×*]\s*)?(4|8|16|32|64|128|256|512)\s*(?:гб|gb)"
+    r"(?:\s+(?:озу|памяти))?\s*(?:[-–—:=]|за)\s*" + RUB_AMOUNT.pattern + r"\s*[.!]?\s*")
+
+
 def alternatives(text):
     """Extract only offers with explicit price context. Keep terms separate."""
     variants=[]
     for line in re.split(r"[\n;]|(?<=[.!?])\s+",text):
         if re.search(r"покупал|раньше|стоил|пример|аналог|обмен|цена от|не прода|вместо|продан",line):
+            continue
+        if choice:=CONFIG_PRICE.fullmatch(line):
+            generation,count,size,value,currency=choice.groups()
+            price=int(value.replace(" ",""))*(1000 if currency in {"к","k"} else 1)
+            if 0<price<=150000:
+                label=(generation or "").upper()+(count+"×" if count else "")+size+" ГБ"
+                option=dict(name="Вариант · "+label,price=price,conditional=True,
+                            memory_gb=int(count or 1)*int(size),modules=int(count) if count else None)
+                if option not in variants:
+                    variants.append(option)
             continue
         if pricelist:=re.fullmatch(r"\s*\d{1,2}\) (.{2,65}) - (\d{3,5}) 💰\s*",line):
             variants.append(dict(name="Отдельно · "+pricelist[1],price=int(pricelist[2]),conditional=True))
@@ -212,6 +229,8 @@ def alternatives(text):
                     label="Самовывоз"
                 elif "с доставкой" in line:
                     label="С доставкой"
+            elif re.fullmatch(r"\s*(?:итого\s+)?(?:за весь комплект|весь комплект|все вместе|за все|стоимость комплекта)\s*[:=–—-]?\s*",before) and re.fullmatch(r"\s*[.!]?\s*",line[m.end():]):
+                label="За весь комплект"
             elif re.search(r"цена за (?:весь )?(?:комплект|лот|все)\s*[:=–—-]?\s*$",before) or re.match(r"\s*за весь комплект",line[m.end():]):
                 label="За весь комплект"
             if label:
@@ -364,6 +383,10 @@ def classify(row, body, attributes):
         if 0<int(price[1])<=150000:
             variants.append(dict(name="Цена в описании",price=int(price[1]),conditional=True))
     quoted={v["price"] for v in variants if v["name"]=="За весь комплект" and not v["conditional"]}
+    if quoted=={amount} and not unit and not SPLIT.search(text):
+        whole=True
+    if len(pairs)>1 and len(parts)>1 and "Память" in parts:
+        warnings.append("Сверить количество и объём")
     parts_detail=component_details(parts,head,detail,qty,pairs,warnings)
     if dual:
         for part in parts_detail:
@@ -392,6 +415,14 @@ def classify(row, body, attributes):
             and not re.search(r"\b(?:цена|стоимость|не прода|если|за \d)|вместо|не комплект",text)):
         basis="likely"
         warnings.append("Подтвердить цену всего набора")
+    if whole and not unit:
+        if any(int(m[1].replace(" ",""))*(1000 if m[2] in {"к","k"} else 1)!=amount
+               for line in text.splitlines()
+               if not re.search(r"на маркетплейсах|покупал за|раньше стоил",line)
+               for m in RUB_AMOUNT.finditer(line)):
+            warnings.append("Сверить суммы в описании")
+        if re.search(r"\b(?:если (?:брать|купить|забрать)|цена от|не за (?:весь )?комплект|только при|по частям|на выбор)\b",text):
+            warnings.append("Сверить условия продажи комплекта")
     if any(v["conditional"] for v in variants):
         warnings.append("Есть отдельные цены или условия оплаты")
     if quoted and quoted!={amount} and basis!="unit":

@@ -12,6 +12,22 @@ def kit(body,title="Комплект X99-QD4 + Xeon E5 2670 v3 + DDR4 2x8GB"):
 
 
 class Components(unittest.TestCase):
+    def test_capacity_choices_are_separate(self):
+        data=kit("Вариант 1: с DDR4 2х8 ГБ — 8 000 ₽\nС 32 ГБ ОЗУ - 11к")
+        self.assertEqual([(v["memory_gb"],v["modules"],v["price"]) for v in data["variants"]],
+                         [(16,2,8000),(32,None,11000)])
+        self.assertIsNone(data["lot_price"])
+        self.assertFalse(kit("Раньше с 32 ГБ - 11к")["variants"])
+
+    def test_single_total_and_conflicting_evidence(self):
+        for text in ("Всё вместе — 8 000 ₽","Стоимость комплекта: 8к"):
+            self.assertEqual(kit(text)["lot_price"],8000)
+        for text in ("Цена за комплект 8000 ₽\nС 32 ГБ - 11к",
+                     "Цена за комплект 8000 ₽\nТолько при покупке на 9000 ₽",
+                     "Не за комплект", "Весь комплект — 9000 ₽",
+                     "Цена за комплект. DDR4 4x8GB"):
+            self.assertIsNone(kit(text)["lot_price"],text)
+
     def test_suffixed_models(self):
         for cpu,model in [("2697AV4","2697A v4"),("2630L v3","2630L v3"),("2680-v3","2680 v3")]:
             data=kit("Рабочий комплект",f"Комплект X99-AR9 + Xeon E5 {cpu} + DDR4 2x8GB")

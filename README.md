@@ -6,6 +6,10 @@
 
 ## Навигация
 
+**Станция до 100 000 ₽** · [Последний автоматический расчёт](https://github.com/dancyuser/local-ai-lab/blob/codex/avito-incoming-20261217/reports/avito-station.md) · [История цен по дням](https://github.com/dancyuser/local-ai-lab/blob/codex/avito-incoming-20261217/reports/avito-price-history.json) · [Контрольный срез этой ветки](reports/avito-station.md)
+
+Расчёт обновляется при успешной публикации с компьютера сборщика. Сверяйте дату последнего наблюдения. Для локальной проверки выполните `python scripts/avito_publish.py --reports-only`. Добавление `--publish` отправляет только два отчёта в ветку данных.
+
 | Раздел | Содержимое |
 |---|---|
 | [hardware](hardware/registry.json) | Кандидаты GPU и платформ |

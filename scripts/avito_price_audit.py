@@ -180,10 +180,10 @@ def avito_link(url):
         return False
 
 
-def compare(rows, now):
+def compare(rows, now, *, extra_patterns=None):
     """One row per qualified ID. Only pool exact variants with recent card evidence."""
     end = datetime.fromisoformat(now)
-    patterns = PATTERNS
+    patterns = {**PATTERNS, **extra_patterns} if extra_patterns else PATTERNS
     groups = {}
     for row in rows:
         target = row.get("target") or row["query"]

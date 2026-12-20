@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Descriptive platform cohorts from the normalized evidence DB (standard library)."""
+from contextlib import closing
 import argparse
 import csv
 import json
@@ -100,7 +101,7 @@ def discovery_queue(db):
 
 def run(db_path,out):
     out.mkdir(parents=True,exist_ok=True)
-    with sqlite3.connect(f"file:{db_path.resolve()}?mode=ro",uri=True) as db:
+    with closing(sqlite3.connect(f"file:{db_path.resolve()}?mode=ro",uri=True)) as db:
         rows=list(platform_rows(db))
         if not rows:raise ValueError("empty analytical database")
         write_csv(out/"platform_observations.csv",rows,list(rows[0]))

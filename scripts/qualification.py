@@ -1,4 +1,5 @@
 """Conservative evidence reconciliation, source triage and validated local baselines."""
+from contextlib import closing
 import argparse, csv, hashlib, ipaddress, json, math, re, socket, sqlite3
 from collections import defaultdict, Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -115,7 +116,7 @@ def bom_check(db,out):
 
 def run(db_path,out,network=False):
     out.mkdir(parents=True,exist_ok=True)
-    with sqlite3.connect(f"file:{db_path.resolve()}?mode=ro",uri=True) as db:
+    with closing(sqlite3.connect(f"file:{db_path.resolve()}?mode=ro",uri=True)) as db:
         db.row_factory=sqlite3.Row
         rows=list(platform_rows(db));recon=reconcile(db,rows)
         write_csv(out/"raw_reconciliation.csv",recon,list(recon[0]) if recon else ["path"])

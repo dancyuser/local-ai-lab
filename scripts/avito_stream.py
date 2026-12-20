@@ -21,6 +21,11 @@ CATEGORIES = {
 }
 
 
+# Use the existing components route and rating token until dedicated paths are verified.
+for category in ("psu", "cooling", "case"):
+    CATEGORIES[category] = CATEGORIES["bundle"]
+
+
 def grade(count):
     if count is None:
         return "нет данных"

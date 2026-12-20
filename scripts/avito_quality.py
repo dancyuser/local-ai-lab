@@ -158,6 +158,8 @@ def assess(x):
     def result(reason):
         return dict(reason=reason, condition=condition, offers=offers)
 
+    if x.get("category") in ("psu", "case", "cooling") or target in ("a4000", "a4500", "a5000"):
+        return result("проверить модель и исполнение вручную")
     gpu = MODELS.get(target)
     sku = gpu[0] if gpu else None
     rows = list(lines(x.get("description") or ""))

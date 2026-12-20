@@ -10,7 +10,8 @@ import time
 
 import avito_hourly as a
 
-LABELS={"ram":"ОЗУ","cpu":"Процессоры","ssd":"SSD","board":"Платы","bundle":"Комплекты","gpu":"Видеокарты","other":"Без группы"}
+LABELS={"ram":"ОЗУ","cpu":"Процессоры","ssd":"SSD","board":"Платы","bundle":"Комплекты","gpu":"Видеокарты","other":"Без группы",
+        "psu":"Блоки питания","cooling":"Охлаждение","case":"Корпуса"}
 
 
 def local(raw):

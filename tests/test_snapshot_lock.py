@@ -1,3 +1,4 @@
+from contextlib import closing
 import hashlib, json, sqlite3, sys, tempfile, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,12 +51,12 @@ class SnapshotLockTest(unittest.TestCase):
         community.build(community.BASE/"snapshots",a)
         community.build(community.BASE/"snapshots",b)
         self.assertEqual(lock.check_database(a,manifest),lock.check_database(b,manifest))
-        with sqlite3.connect(a) as x,sqlite3.connect(b) as y:
+        with closing(sqlite3.connect(a)) as x, closing(sqlite3.connect(b)) as y:
             self.assertEqual(list(x.iterdump()),list(y.iterdump()))
             x.execute("PRAGMA user_version=999")
         with self.assertRaisesRegex(ValueError,"version"):lock.check_database(a,manifest)
     def test_coverage_regression(self):
         db=self.root/"empty.sqlite"
         manifest=json.loads(lock.LOCK.read_text(encoding="utf-8"))
-        with sqlite3.connect(db) as d: d.executescript(community.SCHEMA)
+        with closing(sqlite3.connect(db)) as d: d.executescript(community.SCHEMA)
         with self.assertRaisesRegex(ValueError,"coverage regression"):lock.check_database(db,manifest)

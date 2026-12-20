@@ -1,6 +1,7 @@
 """Stage-2 provenance ledger: source review and exact raw-sample bindings.
 Never creates a second benchmark from an aggregate's raw requests.
 """
+from contextlib import closing
 import argparse, json, sqlite3
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -98,7 +99,7 @@ def bind_raw(db,bindings):
 
 def run(db_path,out):
     out.mkdir(parents=True,exist_ok=True)
-    with sqlite3.connect(db_path.resolve().as_uri()+"?mode=ro",uri=True) as db:
+    with closing(sqlite3.connect(db_path.resolve().as_uri()+"?mode=ro",uri=True)) as db:
         db.row_factory=sqlite3.Row
         sources=primary(db,load("primary-reviews-stage2.json")["reviews"])
         samples,bound=bind_raw(db,load("raw-bindings-stage2.json")["bindings"])

@@ -131,8 +131,9 @@
     {
       "id": "kc3000-1",
       "query": "Kingston KC3000 1TB",
-      "enabled": false,
-      "category": "ssd"
+      "enabled": true,
+      "category": "ssd",
+      "title_pattern": "(?=.*kc[ -]?3000)(?=.*(?<!\\d)1\\s*(?:тб|tb))"
     },
     {
       "id": "kc3000-2",
@@ -144,8 +145,9 @@
     {
       "id": "psu-1000",
       "query": "блок питания 1000 вт",
-      "enabled": false,
-      "category": "psu"
+      "enabled": true,
+      "category": "psu",
+      "title_pattern": "(?=.*(?:блок\\s+питания|\\bбп\\b|\\bpsu\\b))(?=.*(?<!\\d)1000\\s*(?:w|вт))"
     },
     {
       "id": "x99-kit",
@@ -157,32 +159,37 @@
     {
       "id": "4060ti-16",
       "query": "RTX 4060 Ti 16GB",
-      "enabled": false,
-      "category": "gpu"
+      "enabled": true,
+      "category": "gpu",
+      "title_pattern": "(?<!\\d)4060\\s*[тt][иi](?![a-z]|[ -]*8\\s*(?:гб|gb))"
     },
     {
       "id": "5060ti-16",
       "query": "RTX 5060 Ti 16GB",
-      "enabled": false,
-      "category": "gpu"
+      "enabled": true,
+      "category": "gpu",
+      "title_pattern": "(?<!\\d)5060\\s*[тt][иi](?![a-z]|[ -]*8\\s*(?:гб|gb))"
     },
     {
       "id": "a5000",
       "query": "RTX A5000 24GB",
-      "enabled": false,
-      "category": "gpu"
+      "enabled": true,
+      "category": "gpu",
+      "title_pattern": "(?=.*(?:rtx|quadro|видеокарт|nvidia))(?=.*[aа]\\s*5000(?!\\d))(?=.*\\b24\\s*(?:gb|гб))"
     },
     {
       "id": "a4000",
       "query": "RTX A4000 16GB",
-      "enabled": false,
-      "category": "gpu"
+      "enabled": true,
+      "category": "gpu",
+      "title_pattern": "(?=.*(?:rtx|quadro|видеокарт|nvidia))(?=.*[aа]\\s*4000(?!\\d))(?=.*\\b16\\s*(?:gb|гб))"
     },
     {
       "id": "a4500",
       "query": "RTX A4500 20GB",
-      "enabled": false,
-      "category": "gpu"
+      "enabled": true,
+      "category": "gpu",
+      "title_pattern": "(?=.*(?:rtx|quadro|видеокарт|nvidia))(?=.*[aа]\\s*4500(?!\\d))(?=.*\\b20\\s*(?:gb|гб))"
     },
     {
       "id": "4000-ada",
@@ -248,20 +255,23 @@
     {
       "id": "kc3000-4",
       "query": "Kingston KC3000 4TB",
-      "enabled": false,
-      "category": "ssd"
+      "enabled": true,
+      "category": "ssd",
+      "title_pattern": "(?=.*kc[ -]?3000)(?=.*(?<!\\d)4\\s*(?:тб|tb))"
     },
     {
       "id": "case",
       "query": "корпус E-ATX",
-      "enabled": false,
-      "category": "case"
+      "enabled": true,
+      "category": "case",
+      "title_pattern": "(?=.*корпус)(?=.*\\be[ -]?atx\\b)"
     },
     {
       "id": "cooler",
       "query": "кулер 2011-3",
-      "enabled": false,
-      "category": "cooling"
+      "enabled": true,
+      "category": "cooling",
+      "title_pattern": "(?=.*(?:кулер|cooler|охлажден))(?=.*2011[ -]?(?:v|в)?3)"
     },
     {
       "id": "sp3-kit",
@@ -465,6 +475,48 @@
       "title_pattern": "krpa[ -]?u16",
       "category": "board",
       "url": "https://www.avito.ru/sankt-peterburg/tovary_dlya_kompyutera"
+    },
+    {
+      "id": "990-2tb",
+      "category": "ssd",
+      "query": "Samsung 990 PRO 2TB",
+      "enabled": true,
+      "title_pattern": "(?=.*990[ -]?pro)(?=.*(?<!\\d)2\\s*(?:тб|tb))"
+    },
+    {
+      "id": "sn850x-2tb",
+      "category": "ssd",
+      "query": "WD SN850X 2TB",
+      "enabled": true,
+      "title_pattern": "(?=.*sn[ -]?850x)(?=.*(?<!\\d)2\\s*(?:тб|tb))"
+    },
+    {
+      "id": "980-2tb",
+      "category": "ssd",
+      "query": "Samsung 980 PRO 2TB",
+      "enabled": true,
+      "title_pattern": "(?=.*980[ -]?pro)(?=.*(?<!\\d)2\\s*(?:тб|tb))"
+    },
+    {
+      "id": "psu-850",
+      "category": "psu",
+      "query": "блок питания 850 вт",
+      "enabled": true,
+      "title_pattern": "(?=.*(?:блок\\s+питания|\\bбп\\b|\\bpsu\\b))(?=.*(?<!\\d)850\\s*(?:w|вт))"
+    },
+    {
+      "id": "psu-1200",
+      "category": "psu",
+      "query": "блок питания 1200 вт",
+      "enabled": true,
+      "title_pattern": "(?=.*(?:блок\\s+питания|\\bбп\\b|\\bpsu\\b))(?=.*(?<!\\d)1200\\s*(?:w|вт))"
+    },
+    {
+      "id": "cooler-sp3",
+      "category": "cooling",
+      "query": "кулер SP3",
+      "enabled": true,
+      "title_pattern": "(?=.*(?:кулер|cooler|охлажден))(?=.*\\bsp3\\b)"
     }
   ],
   "city_slug": "sankt-peterburg"

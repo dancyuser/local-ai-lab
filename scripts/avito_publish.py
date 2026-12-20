@@ -1,4 +1,4 @@
-"""Explicit hourly publication of the public Market Watch review snapshot only."""
+"""Publish aggregate reports alongside the existing Market Watch snapshot."""
 import argparse
 from contextlib import closing
 from datetime import datetime, timezone
@@ -148,28 +148,64 @@ def git(*args, data=None, env=None):
                           timeout=120, env=child_env, **options).stdout.strip()
 
 
-def publish(files):
+HISTORY = "reports/avito-price-history.json"
+STATION = "reports/avito-station.md"
+
+
+def validate_station(markdown):
+    text = unicodedata.normalize("NFKC", markdown)
+    text = text.replace("https://github.com/dancyuser/local-ai-lab/", "")
+    if not text.strip() or re.search(
+            r"(?i)(?:@|://|//|www\.|avito\.ru|private[/\\]|[a-z]:\\|"
+            r"\b(?:seller|listing|item)_?id\b|\d{9,}|(?:\+7|8)(?:[() .-]*\d){10}\b)", text):
+        raise ValueError("Unsafe station report")
+
+
+def prepare_reports(db):
+    from avito_price_history import public_history, validate_history
+    from avito_station import station_markdown
+    history = public_history(db)
+    validate_history(history)
+    data = (json.dumps(history, ensure_ascii=False, indent=2, allow_nan=False)+"\n").encode()
+    markdown = station_markdown(db, history)
+    validate_station(markdown)
+    return {HISTORY: data, STATION: markdown.encode()}
+
+
+def check_history(previous, current):
+    totals = {row["day"]: row["observed_times"] for row in current["days"]}
+    for row in previous["days"]:
+        if totals.get(row["day"], 0) < row["observed_times"]:
+            raise ValueError("Published observation history would shrink")
+
+
+def publish(files, reports):
+    if set(reports) != {HISTORY, STATION}:
+        raise ValueError("Unexpected report paths")
     if git("remote","get-url","origin").decode()!=REMOTE or git("remote","get-url","--push","origin").decode()!=REMOTE:
         raise ValueError("Unexpected origin")
     ref = "refs/heads/"+BRANCH
     git("fetch","--no-tags","origin",ref+":refs/remotes/origin/"+BRANCH)
     base = git("rev-parse","refs/remotes/origin/"+BRANCH).decode()
-    old = git("show",base+":"+PREFIX+"events.jsonl")
     def ids(data):
         return {a.canonical(json.loads(line)["url"]) for line in data.splitlines()}
-    if not ids(old) <= ids(files["events.jsonl"]):
+    if files and not ids(git("show",base+":"+PREFIX+"events.jsonl")) <= ids(files["events.jsonl"]):
         raise ValueError("Previously published ID missing, review manually")
+    if git("ls-tree","--name-only",base,"--",HISTORY):
+        check_history(json.loads(git("show",base+":"+HISTORY)), json.loads(reports[HISTORY]))
     with tempfile.TemporaryDirectory(dir=a.HOME) as tmp:
         env = dict(os.environ,GIT_INDEX_FILE=str(Path(tmp)/"index"),GIT_TERMINAL_PROMPT="0")
         git("read-tree",base,env=env)
         entries = []
-        for name, data in files.items():
+        paths = {PREFIX+name: data for name, data in files.items()}
+        paths.update(reports)
+        for name, data in paths.items():
             oid = git("hash-object","-w","--stdin",data=data).decode()
-            entries.append(f"100644 {oid}\t{PREFIX}{name}\n")
+            entries.append(f"100644 {oid}\t{name}\n")
         git("update-index","--index-info",data="".join(entries).encode(),env=env)
         tree = git("write-tree",env=env).decode()
         if tree != git("rev-parse",base+"^{tree}").decode():
-            commit = git("commit-tree",tree,"-p",base,"-m","Refresh public Avito review snapshot and listing evidence").decode()
+            commit = git("commit-tree",tree,"-p",base,"-m","Refresh Avito market reports and price history").decode()
             git("push","origin",commit+":"+ref)
         else:
             commit = base
@@ -181,6 +217,8 @@ def publish(files):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--reports-only", action="store_true",
+                        help="Skip all individual listings, descriptions and review exports")
     args=parser.parse_args()
     # Only hold the live reader during the incremental backup. ZIP creation,
     # validation and description preparation can take several seconds.
@@ -188,15 +226,20 @@ def main():
         with closing(sqlite3.connect((a.HOME/"market.sqlite").as_uri()+"?mode=ro",uri=True,timeout=30)) as source:
             source.backup(db,pages=256)
         db.row_factory=sqlite3.Row
-        daily.export(db)
-        files, texts=prepare(db)
-    a.write("public-preview.jsonl",files["descriptions.jsonl"].decode())
+        reports = prepare_reports(db)
+        files, texts = {}, []
+        if not args.reports_only:
+            daily.export(db)
+            files, texts=prepare(db)
+            a.write("public-preview.jsonl",files["descriptions.jsonl"].decode())
     status=dict(at=datetime.now(timezone.utc).isoformat(),ids=len(texts),
                 missing=sum("нет описания" in x["review_hints"] for x in texts),
-                events=len(files["events.jsonl"].splitlines()))
+                events=len(files.get("events.jsonl", b"").splitlines()),
+                reports={name: hashlib.sha256(data).hexdigest() for name,data in reports.items()})
     if args.publish:
-        status["commit"]=publish(files)
-        a.write("github-status.json",json.dumps(status,indent=2))
+        status["commit"]=publish(files, reports)
+        a.write("github-reports-status.json" if args.reports_only else "github-status.json",
+                json.dumps(status,indent=2))
     print(status)
 
 

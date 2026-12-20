@@ -1,3 +1,4 @@
+from contextlib import closing
 import sys, tempfile, sqlite3, unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -27,20 +28,20 @@ class Stage2Test(unittest.TestCase):
     def test_tampered_identity(self):
         b=stage2.load("raw-bindings-stage2.json")["bindings"]
         b[0]["blob_sha"]="invalid"
-        with sqlite3.connect(self.db) as d:
+        with closing(sqlite3.connect(self.db)) as d:
             d.row_factory=sqlite3.Row
             with self.assertRaisesRegex(ValueError,"raw identity"):stage2.bind_raw(d,b)
     def test_overlapping_indices(self):
         b=stage2.load("raw-bindings-stage2.json")["bindings"]
         b[0]["groups"]*=2
-        with sqlite3.connect(self.db) as d:
+        with closing(sqlite3.connect(self.db)) as d:
             d.row_factory=sqlite3.Row
             with self.assertRaisesRegex(ValueError,"overlapping"):stage2.bind_raw(d,b)
     def test_median_mismatch(self):
         with self.assertRaisesRegex(ValueError,"median mismatch"):
             stage2.verify_group([{"actual_tokens":69,"decode_tps":5}], [{"actual_tokens":69,"metric":"decode","value":1}], "single_request")
     def test_stage2_no_raw_promotion(self):
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db:
             self.assertEqual(db.execute("select count(*) from benchmark_runs").fetchone()[0],1073)
             self.assertEqual(db.execute("select count(*) from benchmark_metrics").fetchone()[0],9451)
             self.assertEqual(db.execute("select count(*) from paired_deltas").fetchone()[0],34)

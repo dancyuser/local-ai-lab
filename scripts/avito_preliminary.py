@@ -97,7 +97,8 @@ def attributes(title,excerpt):
                 quantity=quantity,price_basis=("за штуку" if unit else "за комплект") if unit!=whole else None)
 
 
-def build(db):
+def build(db, *, catalog_only=False):
+    from contextlib import nullcontext
     total=Counter()
     unknown=Counter()
     todo=Counter()
@@ -118,7 +119,7 @@ def build(db):
     metadata={}
     path=a.HOME/"preliminary.jsonl"
     tmp=path.with_suffix(f".{os.getpid()}.jsonl.tmp")
-    with tmp.open("w",encoding="utf8") as out:
+    with (nullcontext(None) if catalog_only else tmp.open("w",encoding="utf8")) as out:
         for r in db.execute("""SELECT i.*,q.origin,q.since,l.category,l.target,
                 (SELECT json_extract(d.data,'$.description') FROM details d WHERE d.id=i.id
                     ORDER BY d.at DESC,d.run DESC LIMIT 1) offer_body,
@@ -166,10 +167,17 @@ def build(db):
                               last_seen=r["at"],region=r["origin"],detail_at=r["detail_at"],published_at=r["published_at"],pending=pending,
                               provisional=True,attributes_hint=extracted,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields)
             record=resolve(enrich(record,r["offer_attributes"],r["offer_body"]))
-            out.write(a.dump(record)+"\n")
-            if not pending and r["detail_at"]:
+            if out is not None:
+                out.write(a.dump(record)+"\n")
+            if not catalog_only and not pending and r["detail_at"]:
                 metadata[r["id"]]=orientation.evidence(r["offer_body"],r["offer_attributes"],r["offer_author"])
             comparison.append(catalog.prepare(record,r["offer_body"],r["offer_attributes"]))
+    if catalog_only:
+        from avito_price_audit import compare
+        from avito_builder import identify_extra, EXTRA_PATTERNS
+        comparison = [identify_extra(r) for r in comparison]
+        prices = compare(comparison, a.now(), extra_patterns=EXTRA_PATTERNS)
+        return catalog.build(comparison, prices)
     tmp.replace(path)
     prices=save_prices(comparison)
     report=catalog.publish(comparison,prices,a.write)
