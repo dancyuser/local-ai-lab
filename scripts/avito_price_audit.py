@@ -48,7 +48,13 @@ for gb, speed in ((64,2133),(64,2400),(64,2666),(64,2933),(64,3200),(32,2133),(1
         rf"^(?=.*\bddr[- ]?4\b)(?=.*\b(?:rdimm|r[eе]g(?:istered)?)\b)(?=.*\b[eе][cс][cс]\b)"
         rf"(?=.*\b{gb}\s*(?:gb|гб|g)\b)(?=.*\b{speed}(?:mhz|мгц)?\b)")
 for tb in (1,2,4):
-    MODELS[f"kc3000-{tb}"] = rf"\bkc3000\b.*\b{tb}\s*(?:tb|тб)\b"
+    MODELS[f"kc3000-{tb}"] = rf"^(?=.*\bkc3000\b)(?=.*\b{tb}\s*(?:tb|тб)\b)(?!.*\b(?!{tb}\s*(?:tb|тб)\b)\d+\s*(?:tb|тб|gb|гб)\b)"
+SSD_MODELS = {"990-2tb": r"samsung\s+990[ -]?pro", "980-2tb": r"samsung\s+980[ -]?pro",
+              "sn850x-2tb": r"(?:wd(?:[ _-]?black)?|western digital)\s+sn[ -]?850x"}
+for key, sku in SSD_MODELS.items():
+    MODELS[key] = (rf"^(?=.*\b{sku}\b)(?=.*\b2\s*(?:tb|тб)\b)"
+                   r"(?!.*(?:\b(?:oem|р[еи]плик[аи]|аналоги?|не оригинал|неоригинал|копи[ия]|подделка|корпус|бокс)\b|и другие|на выбор))"
+                   r"(?!.*\b(?!2\s*(?:тб|tb)\b)\d+\s*(?:tb|тб|gb|гб)\b)")
 for part in ("mta18asf4g72pdz-2g9","m393a1k43db2-cwe"):
     MODELS[part] = rf"\b{part}\b"
 # Keep load-reduced memory separate from standard RDIMM pricing. This
@@ -95,7 +101,8 @@ def ambiguous(title):
     clean = re.sub(r"\bi7[- ]?(?:5960|6950)x\b", "i7Extreme", title, flags=re.I)
     if re.search(r"\brtx", title, re.I):
         clean = re.sub(r"\bventus\s+[23]x\b", "Ventus", title, flags=re.I)
-    return (SUSPECT.search(clean) or re.search(r"\b[xх×*]\s*[2-9]\b",clean,re.I) or len(re.findall(r"\brtx[\s-]*\w+",title,re.I))>1
+    return (re.search(r"\b(?:без\s+(?:чипа|гпу|gpu)|нерабоч\w*|не\s+включается|донор\w*|сгорел\w*)\b", title, re.I)
+            or SUSPECT.search(clean) or re.search(r"\b[xх×*]\s*[2-9]\b",clean,re.I) or len(re.findall(r"\brtx[\s-]*\w+",title,re.I))>1
             or len(set(re.findall(r"\b(\d+)\s*(?:gb|гб|g)\b",title,re.I)))>1
             or len(set(re.findall(r"\b(?:16|26)\d\d[\s-]*[vв][1-4]\b",title,re.I)))>1
             or len(set(re.findall(r"\b(?:2133|2400|2666|2933|3200)(?=mhz|мгц|\b)",title,re.I)))>1

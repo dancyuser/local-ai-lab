@@ -57,7 +57,8 @@ def inspect(db,groups,revision):
         if not event or event["state"]!=x["state"] or event["rows"]!=x["rows"]:
             continue
         evidence[key][n]=dict(page=n,at=event["at"],state=event["state"],last=event["last"],
-                              signature=event["signature"],rows=x["rows"],rating=x["evidence"]["f"])
+                              signature=event["signature"],rows=x["rows"],rating=x["evidence"]["f"],
+                              passed=x.get("counts",{}).get("passed",0))
     # A redirect is not a visited page. Record the distinct case where the
     # site has stopped offering a next link on multiple independent visits.
     ends=defaultdict(set)

@@ -64,7 +64,14 @@ def schedule(db, run, position, width, now=None):
         known_dates[lid]=stamp
     target_turns={(r[0],r[1]):r[2] for r in db.execute("SELECT category,target,turn FROM turns")}
     last=dict(db.execute("SELECT category,max(turn) FROM turns GROUP BY category"))
-    for row in db.execute("""SELECT i.*,q.since,l.target,l.category,
+    cover = tracked and any((position+i)%len(SLOTS)==14 for i in range(width))
+    reads = {}
+    if cover:
+        reads = {(t,rf):n for t,rf,n in db.execute("""SELECT target,rf,count(*) FROM presence p
+            WHERE misses=0 AND unixepoch(last_seen)>=? AND EXISTS(
+                SELECT 1 FROM details d WHERE d.id=p.id AND unixepoch(d.at)>=?)
+            GROUP BY target,rf""", (now-86400,now-86400))}
+    for row in db.execute("""SELECT i.*,q.since,q.origin,l.target,l.category,
         EXISTS(SELECT 1 FROM details d WHERE d.id=i.id AND d.run=?) done,
         EXISTS(SELECT 1 FROM parse_delays p WHERE p.id=i.id AND p.until>?) delayed
         FROM inbox i JOIN qualified q USING(id) JOIN lanes l USING(id) ORDER BY i.rowid""",(run,now)):
@@ -114,7 +121,9 @@ def schedule(db, run, position, width, now=None):
                freshness(raw.get("published"),row["at"],row["since"]) or 0)
         last_seen=freshness(None,None,row["at"]) or now
         stale=missed.get(row["id"],0)>0 or last_seen<now-86400
+        evidence=reads.get((row["source"], int(row["origin"]=="rf")),0)
         available.append(dict(row,stale=stale,category=category,target=group,key=key,stamp=stamp,
+                              route_reads=evidence,route_risk=bool(risk),
                               price=price,comparable=comparable,refresh=refresh,changed=changed,
                               deadline=deadline,priority=priority,interval_hours=hours))
     typical={key:median(prices) for key,prices in reference.items() if len(prices)>=5}
@@ -149,6 +158,14 @@ def schedule(db, run, position, width, now=None):
             if not pool:
                 pool=fresh
                 slot="fresh"
+        elif cover and phase==14:
+            # Use one fresh turn in twenty for recent routes with fewer
+            # than three successful reads. Keep all dedicated turns intact.
+            sparse=[x for x in pool if not x["stale"] and not x["route_risk"]
+                    and x["route_reads"]<3 and x["id"] in visible and x["source"]]
+            if sparse:
+                pool=sparse
+                slot="coverage"
         elif tracked and phase==16:
             pool=fresh
             slot="backlog"
@@ -176,6 +193,9 @@ def schedule(db, run, position, width, now=None):
                 return (x["priority"],x["deadline"],x["since"])
             if slot=="changed":
                 return (x["since"],)
+            if slot=="coverage":
+                return (x["route_reads"],not x["matched"],target_turns.get((x["category"],x["target"]),0),
+                        -x["stamp"],x["since"])
             if slot=="backlog" and tracked:
                 return (x["since"],)
             if slot=="price":

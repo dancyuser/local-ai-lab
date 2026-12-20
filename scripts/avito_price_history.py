@@ -32,6 +32,24 @@ def public_history(db):
         db.execute("BEGIN")
     try:
         points = read_points(db)
+        from avito_observation_quality import rubles, unreliable
+        blocked = set()
+        card_prices = defaultdict(set)
+        search_prices = defaultdict(set)
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='search_observations'").fetchone():
+            for lid,at,price in db.execute("SELECT id,at,price FROM search_observations"):
+                search_prices[local_time(at).date().isoformat(), lid].add(price)
+        if "data" in {r[1] for r in db.execute("PRAGMA table_info(details)")}:
+            for lid,at,blob in db.execute("SELECT id,at,data FROM details"):
+                data = json.loads(blob or "{}")
+                key = (local_time(at).date().isoformat(), lid)
+                if unreliable((data.get("currentTitle") or "")+"\n"+(data.get("description") or "")):
+                    blocked.add(key)
+                if data.get("currentPrice"):
+                    card_prices[key].add(rubles(data["currentPrice"]))
+        for key, prices in card_prices.items():
+            if key in search_prices and search_prices[key] != prices:
+                blocked.add(key)
         models = defaultdict(set)
         for lid, at, _, model, region, *_ in model_points(db):
             if lid and at:
@@ -78,6 +96,11 @@ def public_history(db):
         match = models.get((lid, stamp))
         if match and len(match) == 1:
             latest[lid] = (next(iter(match)), price)
+        # A conflicting search and card price must not become a buy signal.
+        # Keep the observed series intact, including all real price changes.
+        key = day, lid
+        if key in blocked or (key in card_prices and card_prices[key] != {price}):
+            latest.pop(lid, None)
 
     for row in days.values():
         groups = defaultdict(list)
@@ -135,7 +158,9 @@ def validate_history(payload):
 
 
 def build_history(db_path):
-    with closing(sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
+    with closing(sqlite3.connect("")) as db:
+        with closing(sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)) as source:
+            source.backup(db, pages=128)
         return public_history(db)
 
 

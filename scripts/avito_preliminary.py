@@ -12,7 +12,7 @@ import avito_hourly as a
 from avito_quality import normalize, BAD, SAFE_BOX, lines, models, CPU_CODE
 
 NAMES = dict(gpu="Видеокарты", board="Платы", cpu="Процессоры", ram="ОЗУ",
-             bundle="Комплекты", ssd="SSD", accessory="Аксессуары и упаковка",
+             bundle="Комплекты", ssd="SSD", psu="Блоки питания", cooling="Охлаждение", case="Корпуса", accessory="Аксессуары и упаковка",
              system="Готовые системы", other="Требуется разбор")
 AUX = re.compile(r"^(?:только |пустая )?(?:коробк[аи]|упаковка|кулер|радиатор|вентилятор|креплени|универсальное крепление|переходник|рамка|заглушка|кабель|водоблок|термопаст|стойка|блок питания|tpm\b|планка задн|ремонт\b|скальпирован)")
 CPU = re.compile(r"\b(?:процессор\w*|cpu|xeon|зеон|epyc|ryzen|i[3579]\s*[- ]?\d{3,5}|e[357]-?\s*\d{4})")
@@ -23,6 +23,15 @@ PLATFORM = re.compile(r"\b(?:[xх]79|[xх]99|z[xх]\s*99|x1[012][a-z]{2}|h1[12][
 @lru_cache(maxsize=8192)
 def suggest(title):
     s=normalize(title).strip()
+    if not re.search(r"коробк|упаковк|креплен|переходник|^(?:кабель|рамка|заглушка|запчасти|ремонт)",s):
+        if re.search(r"^(?:(?:оригинальный|новый|модульный) )?(?:блок питания|бп\b)",s) and re.search(
+                r"\b(?:850|1000|1200)\s*(?:w|вт)\b|\b(?:rm|hx|px)(?:850|1000|1200)[xig]?\b",s):
+            return "psu"
+        if re.search(r"^(?:башенный |новый )?кулер\b",s) and re.search(
+                r"\b(?:для процессора|lga\s*2011|2011[- ]?3|sp3|ak620|nh-u14s)\b",s):
+            return "cooling"
+        if re.search(r"^(?:игровой )?корпус\b.*\be[ -]?atx\b",s):
+            return "case"
     if AUX.search(s) or re.search(r"коробк\w* из под|^(?:райзер|riser|адаптер|термопроклад|шлейф|вентилятор)|набор.*кулер",s):
         return "accessory"
     if re.search(r"^(?:игровой пк|системный блок|компьютер\b|сервер |рабочая станция|ноутбук)",s):
@@ -112,6 +121,9 @@ def build(db, *, catalog_only=False):
     from avito_evidence import enrich
     from avito_target_resolution import resolve
     predict_offer=avito_offer_types.hints(a.HOME/"offer-model.json")
+    if predict_offer is None:
+        # A new checkout can still use explicit rules before training a model.
+        predict_offer=avito_offer_types.classify
     intent_counts=Counter()
     annotate,save_prices=avito_prices.build(db)
     import avito_orientation as orientation
@@ -123,6 +135,8 @@ def build(db, *, catalog_only=False):
         for r in db.execute("""SELECT i.*,q.origin,q.since,l.category,l.target,
                 (SELECT json_extract(d.data,'$.description') FROM details d WHERE d.id=i.id
                     ORDER BY d.at DESC,d.run DESC LIMIT 1) offer_body,
+                (SELECT json_extract(d.data,'$.currentPrice') FROM details d WHERE d.id=i.id
+                    ORDER BY d.at DESC,d.run DESC LIMIT 1) card_price,
                 (SELECT json_extract(d.data,'$.attributes') FROM details d WHERE d.id=i.id
                     ORDER BY d.at DESC,d.run DESC LIMIT 1) offer_attributes,
                 (SELECT json_extract(d.data,'$.author') FROM details d WHERE d.id=i.id
@@ -167,6 +181,13 @@ def build(db, *, catalog_only=False):
                               last_seen=r["at"],region=r["origin"],detail_at=r["detail_at"],published_at=r["published_at"],pending=pending,
                               provisional=True,attributes_hint=extracted,risk_hint=risk,kit_hint=kit,price_hints=amounts,**fields)
             record=resolve(enrich(record,r["offer_attributes"],r["offer_body"]))
+            if not pending:
+                from avito_observation_quality import conflict
+                problem=conflict(record["last_price"],r["card_price"],title,r["offer_body"])
+                if problem == "price":
+                    record.update(card_price_conflict=True,attribute_conflict="цены в выдаче и карточке различаются")
+                elif problem == "risk":
+                    record.update(risk_hint=True,attribute_conflict="проверить состояние и подлинность")
             if out is not None:
                 out.write(a.dump(record)+"\n")
             if not catalog_only and not pending and r["detail_at"]:

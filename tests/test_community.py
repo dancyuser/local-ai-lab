@@ -1,3 +1,4 @@
+from contextlib import closing
 import importlib.util, json, sqlite3, tempfile, unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -49,7 +50,7 @@ class Pipeline(unittest.TestCase):
         clean=c.sanitize_strata(data)
         self.assertEqual(clean["machine"]["gpu_detail"],[])
         self.assertEqual(clean["results"]["agent"]["decode_tps"]["median"],50)
-        with sqlite3.connect(":memory:") as db:
+        with closing(sqlite3.connect(":memory:")) as db:
             db.execute("create table test(value text)")
             c.insert(db,"test",(["NVMe"],))
             self.assertEqual(json.loads(db.execute("select value from test").fetchone()[0]),["NVMe"])
@@ -62,7 +63,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(result["samples"][0]["prefill_tps"],9000)
         self.assertEqual(result["samples"][0]["actual_tokens"],1000)
         self.assertNotIn("private",c.dump(result))
-        with sqlite3.connect(":memory:") as db:
+        with closing(sqlite3.connect(":memory:")) as db:
             db.executescript(c.SCHEMA)
             c.insert(db,"benchmark_sources",("strata","https://example.org","adapter",None,"{}"))
             c.normalize(db,{"source":"strata","path":"x","blob_sha":"y","revision":"z","data":result})

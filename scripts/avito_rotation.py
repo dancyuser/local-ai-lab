@@ -33,6 +33,15 @@ def prepare(db,items,revision):
                   ON CONFLICT(target,rf) DO UPDATE SET revision=excluded.revision,
                   completed=excluded.completed,started=NULL,expected=1
                   WHERE rotation.revision<>excluded.revision""",(*key,revision,end))
+            # The site can shorten a route after a gap/restart. If the
+            # cursor is closed but a partial rotation expects a later page,
+            # force a new head. Never infer misses from this broken prefix.
+            reset=db.execute("""UPDATE rotation SET started=NULL,expected=1
+                WHERE target=? AND rf=? AND started IS NOT NULL AND expected>1
+                AND EXISTS (SELECT 1 FROM crawl WHERE target=? AND rf=? AND next=0)""",
+                (*key,*key))
+            if reset.rowcount:
+                db.execute("UPDATE crawl SET head=0 WHERE target=? AND rf=?", key)
 
 
 def observe(db,key,rf,n,stamp,more,offers):

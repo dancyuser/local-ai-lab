@@ -7,7 +7,8 @@ def category_for(target):
         return "cpu"
     if target.startswith(("lrdimm-", "rdimm-", "mta", "m393", "hma")):
         return "ram"
-    if target.startswith("kc3000-"):
+    from avito_price_audit import SSD_MODELS
+    if target.startswith("kc3000-") or target in SSD_MODELS:
         return "ssd"
     if target.startswith(("v100-", "3060-", "3090-", "4060ti-", "5060ti-", "4000-ada")) or re.fullmatch(r"a\d{4}", target):
         return "gpu"

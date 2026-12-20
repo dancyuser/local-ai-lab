@@ -105,14 +105,16 @@ def cues(title,description):
         flags.append("multi")
     if UNKNOWN.search(t+" "+lead):
         flags.append("unclear")
-    if ACCESSORY.search(t):
+    from avito_preliminary import suggest
+    standalone = suggest(title) in ("psu","cooling","case")
+    if ACCESSORY.search(t) and not standalone:
         flags.append("accessory")
     if SYSTEM.search(t) and not re.search(r"пк комплект|комплект для",t):
         flags.append("system")
     if (re.search(r"\+\s*(?:корпус|кулер|озу|проц|xeon|ryzen|r[3579]\s*\d{4}|i[3579]-\d{4})",t)
             or KIT.search(t) or re.search(r"(?:х99|x99).{0,20}(?:dual|дуал) xeon",t) or re.search(r"^(?:продам |продаю |новый )?(?:комплект|связка|набор)\b(?! (?:полный|поставки|коробка))|состав комплекта|готовый комплект|готовую сборку|плата в комплекте с процессором|за весь комплект",lead)):
         flags.append("bundle")
-    if not flags and (PRODUCT.search(t) or re.match(r"модуль памяти|мат\.\s*плата",t)) and re.search(
+    if not flags and (standalone or PRODUCT.search(t) or re.match(r"модуль памяти|мат\.\s*плата",t)) and re.search(
             r"продам (?:видеокарту|процессор|материнскую плату)|полностью (?:рабоч|исправ)|в отличном состоянии|без дефектов|рабочая плата|серверный модуль|полностью проверен",lead):
         flags.append("product")
     return flags,rows

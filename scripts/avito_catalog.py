@@ -110,7 +110,7 @@ def classify(r,decision,now):
     fields={k:r.get(k) for k in ("id","title","target","query","category","last_seen","detail_at",
                                  "rating","region","delivery","status","pending","model_basis","matched","attribute_conflict")}
     url=r.get("url")
-    return dict(fields,model_review=review,adaptive=plan(r,tier,now),tier=tier,reason=why,decision=decision,form=form,price=r.get("last_price"),
+    return dict(fields,card_price_conflict=bool(r.get("card_price_conflict")),model_review=review,adaptive=plan(r,tier,now),tier=tier,reason=why,decision=decision,form=form,price=r.get("last_price"),
                 condition=condition,lot=lot,multi=positions,notes=notes,
                 delivery_restricted=bool(facts.get("delivery_restricted") and r["region"]=="rf"),
                 url=url if avito_link(url) else None,review_only=True)

@@ -366,6 +366,10 @@ def page(db,run,cfg,groups,job,deep,browser,log,model_path=None):
     else:
         db.execute("INSERT OR REPLACE INTO pages VALUES(?,?,?,?,?,?,?)",
                    (run,key,-n if rf else n,stamp,a.dump(g),a.dump(sorted(missing)),a.dump(rows)))
+        if browser.filters.get("accepted") and browser.filters.get("evidence",{}).get("f") in ("local","control"):
+            from avito_observations import archive_page, SCHEMA
+            db.execute(SCHEMA)
+            archive_page(db,run,key,-n if rf else n,stamp,rows,missing)
         stat["pages"]+=1
         stat["cards"]+=len(rows)
         stat["rf" if rf else "spb"]=n
@@ -654,6 +658,10 @@ def _collect(db,run,cfg,browser,log,seconds,pool):
     import avito_flow as flow
     from avito_audit import save
     setup(db)
+    from avito_observations import backfill
+    recovered = backfill(db)
+    if recovered:
+        log["_recovered_observations"] = recovered
     groups=[g for g in cfg["groups"] if g.get("enabled",True)]
     with db:
         db.execute("INSERT OR REPLACE INTO plans VALUES(?,?)",(run,a.dump(dict(cfg,groups=groups))))

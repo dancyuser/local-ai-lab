@@ -15,8 +15,9 @@ DEFAULT = Path(__file__).resolve().parents[1] / "private/avito/market.sqlite"
 
 def audit(path, listing=None):
     """Load a consistent snapshot. Release the reader before aggregation."""
-    with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
-        db.execute("BEGIN")
+    with closing(sqlite3.connect("")) as db:
+        with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as source:
+            source.backup(db, pages=128)
         points = read_points(db)
     return summarize(points, listing)
 
@@ -75,7 +76,7 @@ def summarize(points, listing=None):
 def read_points(db):
     tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     points = []
-    for table, fields in (("seen","at,price"), ("offer_prices","at,price"), ("details","at,NULL"),
+    for table, fields in (("search_observations","at,price"), ("seen","at,price"), ("offer_prices","at,price"), ("details","at,NULL"),
                           ("presence","last_seen,NULL"), ("inbox","at,NULL"), ("qualified","since,NULL")):
         if table in tables:
             points.extend(db.execute(f"SELECT id,{fields} FROM {table}"))
@@ -83,26 +84,41 @@ def read_points(db):
 
 
 def model_points(db):
-    """Only a historical observation with its own title can establish the model."""
-    from avito_price_audit import MODELS, SUSPECT
-    patterns = {k: re.compile(v, re.I) for k,v in MODELS.items()}
-    if not {"data","target"} <= {r[1] for r in db.execute("pragma table_info(seen)")}:
+    """Use evidence from that exact sighting, never a later listing title."""
+    from functools import lru_cache
+    from avito_price_audit import exact_targets
+
+    from avito_observation_quality import unreliable
+
+    @lru_cache(maxsize=16384)
+    def identify(title):
+        title = " ".join(title.casefold().split())
+        if unreliable(title) or re.search(r"\b(?:с процессором|с памятью|с материнской платой|пк|компьютер|системный блок|ryzen|i[3579][ -]?\d{4,5}|ферма|майнинг ферма|на запчасти|муляж)\b",title):
+            return None
+        matches = exact_targets(title)
+        return next(iter(matches)) if len(matches)==1 else None
+
+    def point(lid,at,price,city,title):
+        if not city or type(price) is not int or not 0 < price <= 150000:
+            return
+        model = identify(title)
+        if model:
+            region = "СПб" if city == "sankt-peterburg" else "Прочие города"
+            yield lid,at,price,model,region,city," ".join(title.casefold().split())
+
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='search_observations'").fetchone():
+        for row in db.execute("SELECT id,at,price,city,title FROM search_observations"):
+            yield from point(*row)
+    if "data" not in {r[1] for r in db.execute("pragma table_info(seen)")}:
         return
-    for lid, at, price, target, data in db.execute("SELECT id,at,price,target,data FROM seen"):
-        if target not in patterns or type(price) is not int or not 0 < price <= 150000:
-            continue
+    for lid,at,price,data in db.execute("SELECT id,at,price,data FROM seen"):
         item = json.loads(data or "{}")
-        title = " ".join((item.get("title") or "").casefold().split())
-        if (item.get("mixed") or item.get("seller_issue") or not patterns[target].search(title)
-            or SUSPECT.search(title) or len(re.findall(r"\brtx\s*\w+", title)) > 1
-            or len(set(re.findall(r"\b(\d+)\s*(?:gb|гб|g)\b",title))) > 1
-            or any(k != target and pattern.search(title) for k,pattern in patterns.items())):
+        if item.get("mixed") or item.get("seller_issue"):
             continue
-        city = item.get("city")
-        if not city:
+        if item.get("stream") and (not 4.7 <= (item.get("rating") or 0) <= 5 or
+                item.get("city") != "sankt-peterburg" and item.get("delivery") is not True):
             continue
-        region = "СПб" if city == "sankt-peterburg" else "Прочие города"
-        yield lid, at, price, target, region, city, title
+        yield from point(lid,at,price,item.get("city"),item.get("title") or "")
 
 
 def windows(db, end):

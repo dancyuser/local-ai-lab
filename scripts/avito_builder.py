@@ -9,9 +9,13 @@ from station_compat import check_station
 ROLES = ("board", "cpu", "ram", "gpu", "ssd", "psu", "cooler", "case")
 KIT = {"Плата": "board", "Процессор": "cpu", "Память": "ram", "Кулер": "cooler"}
 EXTRA = {
-    "psu": {"Corsair RM850x": r"corsair rm850x", "Corsair RM1000x": r"corsair rm1000x",
+    "psu": {"Corsair HX1000": r"corsair hx1000(?![ -]?i\b)",
+            "Chieftec APS-850C": r"chieftec aps[ -]?850c",
+            "Chieftec Vega M 1000W": r"chieftec vega m 1000\s*(?:w|вт)",
+            "Corsair RM850x": r"corsair rm850x", "Corsair RM1000x": r"corsair rm1000x",
             "DeepCool PX1000G": r"deepcool px1000g", "DeepCool PX850G": r"deepcool px850g"},
-    "case": {"Fractal Design Define 7 XL": r"fractal (?:design )?define 7 xl",
+    "case": {"MSI Gungnir 100": r"msi (?:mpg )?gungnir 100",
+             "Fractal Design Define 7 XL": r"fractal (?:design )?define 7 xl",
              "Phanteks Enthoo Pro 2": r"phanteks enthoo pro 2"},
     "cooler": {"Noctua NH-U14S TR4-SP3": r"noctua nh[- ]u14s tr4[- ]sp3",
                "DeepCool AK620": r"deepcool ak620(?![ -](?:digital|zero))"},
@@ -26,6 +30,8 @@ def identify_extra(record):
     """Search lanes alone do not establish the SKU. Require a single explicit match."""
     from avito_price_audit import normalized, reason, exact_targets
     title = normalized(record.get("title") or "")
+    if re.search(r"\b(?:кабель|рамка|адаптер|крепление|кронштейн|запчасти|вентилятор|крышка|стекло)\b", title,re.I):
+        return record
     if not any(p.search(title) for p in EXTRA_PATTERNS.values()) or exact_targets(title):
         return record
     matches = []
@@ -58,7 +64,9 @@ def extract(r, now):
     parts = {}
     if r["tier"] == "lot":
         lot = r["lot"]
-        if (lot.get("lot_price") != price or lot.get("warnings") or lot.get("variants")
+        if (lot.get("lot_price") != price or lot.get("warnings")
+                or any(v.get("conditional") is not False or v.get("price") != price
+                       or v.get("name") != "За весь комплект" for v in lot.get("variants", []))
                 or lot.get("price_basis") != "lot" or lot.get("price_issue") != "resolved"):
             return
         for item in lot["parts"]:
@@ -159,7 +167,14 @@ def build_report(rows, now=None):
     offers = [o for r in rows if counts[str(r["id"])] == 1 and (o := extract(r, now))]
     one, m1 = search(offers)
     two, m2 = search(offers, True)
-    return dict(tier1=one, tier2=two, missing_tier1=m1, missing_tier2=m2,
+    active = [r for r in rows if r.get("status")=="в выдаче"]
+    lots = [r["lot"] for r in active if r.get("tier")=="lot" and r.get("lot")]
+    quality = dict(active=len(active), pending=sum(bool(r.get("pending")) for r in active),
+                   price_conflicts=sum(bool(r.get("card_price_conflict")) for r in active),
+                   lots=len(lots), resolved=sum(bool(x.get("lot_price")) for x in lots),
+                   variants=sum(bool(x.get("variants")) for x in lots),
+                   admitted_lots=sum(len(x["parts"])>1 for x in offers))
+    return dict(tier1=one, tier2=two, missing_tier1=m1, missing_tier2=m2, quality=quality,
                 eligible=len(offers), review_only=True)
 
 

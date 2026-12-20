@@ -13,6 +13,8 @@ def reason(row, now):
     """Return one actionable reason for a visible listing, without scheduling I/O."""
     if row.get("status") != "в выдаче":
         return None
+    if row.get("card_price_conflict"):
+        return "Цена в выдаче расходится с карточкой"
     if row.get("pending"):
         return "Карточка ожидает обработки"
     if not row.get("detail_at") or (row.get("offer_type") or {}).get("source") != "detail":

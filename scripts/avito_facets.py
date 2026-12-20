@@ -133,6 +133,8 @@ def inspect_offer(title,body):
         form="system"
     elif kit or category=="bundle":
         form="bundle"
+    elif category in ("psu","cooling","case") and not MULTI.search(t):
+        form="product"
     elif AUX.search(t) or category=="accessory":
         form="accessory"
     elif MULTI.search(t) or re.search(r"запчасти|на выбор|несколько|разборк|наборы|только обмен",t):
