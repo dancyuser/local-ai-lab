@@ -38,6 +38,9 @@ def public_text(value):
     value = unicodedata.normalize("NFKC", value or "")
     value = value.replace("\u2028","\n").replace("\u2029","\n")
     value = "".join(c for c in value if c in "\n\t" or unicodedata.category(c)[0] != "C")
+    # Keep line-based masking for normal descriptions, but fail closed for
+    # contacts split across lines or disguised with Unicode dash characters.
+    value = "".join("-" if unicodedata.category(c) == "Pd" or c == "−" else c for c in value)
     parts = re.split(r"(\n)", value)
     def mask(s):
         folded=s.lower().translate(str.maketrans("acekopxtymhb","асекорхтумнв"))
@@ -55,6 +58,11 @@ def public_text(value):
             return "[контакты скрыты]"
         return s
     text = "".join(mask(s) for s in parts)
+    # Scan the remaining text, so a masked phone on the next line cannot
+    # absorb the preceding GPU number.
+    if any("\n" in hit.group().rstrip() for hit in re.finditer(
+            r"(?<!\d)(?:\+?\d[\s.()\-]*){9,}(?!\d)", text)):
+        return "[контакты скрыты]"
     return daily.clean(text).strip()
 
 

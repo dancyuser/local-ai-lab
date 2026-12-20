@@ -14,7 +14,9 @@ PATTERN = re.compile(
     r"|scripts/avito_extension/(?:avito_dom\.js|avito_filters\.js|monitor\.js|monitor\.html|manifest\.json|worker\.js)"
     r"|tests/(?:test_avito_[a-z0-9_]+\.py|avito_worker\.cjs)"
     r"|docs/avito-[a-z0-9-]+\.md|\.github/workflows/avito-offline\.yml"
-    r"|marketplace/watch/avito\.example\.json"
+    r"|(?:scripts/station_|tests/test_station_)[a-z0-9_]+\.py"
+    r"|docs/station_[a-z0-9_]+\.md|datasets/station_[a-z0-9_]+\.json"
+    r"|marketplace/watch/avito\.example\.json|README\.md"
 )
 
 

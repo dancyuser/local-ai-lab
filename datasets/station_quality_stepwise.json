@@ -1,0 +1,376 @@
+{
+  "prefill": "stepwise",
+  "control": {
+    "batch": {
+      "text": "You can't do is, what you're doing is what you're\ndoing. The past is a record of what you've been doing. It's a good way to\nkeep track of your progress and to stay motivated. It's also a way to\nshow how far you've come. It's a reminder of what you've accomplished.\nIt's",
+      "answer": null,
+      "input_tokens": 37,
+      "generated_tokens": 72,
+      "truncated": true,
+      "ttft_ms": 668.81,
+      "decode_tps": 5.35
+    },
+    "stepwise": {
+      "text": "Paris",
+      "answer": null,
+      "input_tokens": 37,
+      "generated_tokens": 1,
+      "truncated": false,
+      "ttft_ms": 6764.87,
+      "decode_tps": null
+    }
+  },
+  "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+  "hashes": {
+    "model_int8.onnx": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+    "tokenizer.json": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf"
+  },
+  "tokens_limit": 72,
+  "threads": 1,
+  "decoding": "greedy",
+  "peak_ram_mib": 1278.17,
+  "trials": [
+    {
+      "version": "station-quality-v1",
+      "model": "onnx-community/Qwen2.5-0.5B-Instruct",
+      "quant": "int8",
+      "engine": "onnxruntime-1.22.0",
+      "station": "local-cpu-1t",
+      "answers": {
+        "audit": null,
+        "regulation": null,
+        "coding": null,
+        "avito": null,
+        "russian": {
+          "text": "Срок сдачи отчёта — среда."
+        },
+        "rag": null,
+        "agent": null,
+        "long_32": null
+      },
+      "metrics": {
+        "context_tokens": 512,
+        "ttft_ms": 14381.96,
+        "decode_tps": 4.98
+      },
+      "detail": {
+        "audit": {
+          "text": "```json\n{\n  \"implemented_proven\": false,\n  \"source\": \"R1\"\n}\n```",
+          "answer": null,
+          "input_tokens": 79,
+          "generated_tokens": 22,
+          "truncated": false,
+          "ttft_ms": 14450.75,
+          "decode_tps": 4.48
+        },
+        "regulation": {
+          "text": "```json\n{\n  \"days\": 90,\n  \"section_number\": 1\n}\n```",
+          "answer": null,
+          "input_tokens": 72,
+          "generated_tokens": 22,
+          "truncated": false,
+          "ttft_ms": 14313.17,
+          "decode_tps": 4.8
+        },
+        "coding": {
+          "text": "```json\n{\n  \"ok(x)\": \"return x < 150000\",\n  \"tests\": [\n    {\n      \"x\": 149999,\n      \"expected\": false\n    },\n    {\n      \"x\": 150000,\n      \"expected\": true\n    },\n    {\n",
+          "answer": null,
+          "input_tokens": 102,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 19592.68,
+          "decode_tps": 5.09
+        },
+        "avito": {
+          "text": "```json\n{\n  \"model\": \"RTX 3090\",\n  \"price_rub\": 8000,\n  \"bundle\": false,\n  \"defective\": false\n}\n```",
+          "answer": null,
+          "input_tokens": 70,
+          "generated_tokens": 44,
+          "truncated": false,
+          "ttft_ms": 13126.85,
+          "decode_tps": 4.88
+        },
+        "pdf": {
+          "skip": "modality"
+        },
+        "russian": {
+          "text": "{\n    \"text\": \"Срок сдачи отчёта — среда.\"\n}",
+          "answer": {
+            "text": "Срок сдачи отчёта — среда."
+          },
+          "input_tokens": 84,
+          "generated_tokens": 19,
+          "truncated": false,
+          "ttft_ms": 15892.21,
+          "decode_tps": 5.78
+        },
+        "rag": {
+          "text": "```json\n{\n  \"rub\": \"7\",\n  \"source\": \"б\"\n}\n```",
+          "answer": null,
+          "input_tokens": 73,
+          "generated_tokens": 20,
+          "truncated": false,
+          "ttft_ms": 12835.56,
+          "decode_tps": 5.36
+        },
+        "agent": {
+          "text": "```json\n[\n    \"read(5)\",\n    \"check(5)\",\n    \"send(5)\"\n]\n```",
+          "answer": null,
+          "input_tokens": 66,
+          "generated_tokens": 24,
+          "truncated": false,
+          "ttft_ms": 11577.43,
+          "decode_tps": 5.79
+        },
+        "vision": {
+          "skip": "modality"
+        },
+        "long_32": {
+          "text": "```json\n{\"x\": 95}\n```",
+          "answer": null,
+          "input_tokens": 374,
+          "generated_tokens": 11,
+          "truncated": false,
+          "ttft_ms": 65948.03,
+          "decode_tps": 4.42
+        },
+        "long_512": {
+          "skip": "context",
+          "input_tokens": 5174
+        },
+        "long_4096": {
+          "skip": "context",
+          "input_tokens": 41014
+        }
+      }
+    },
+    {
+      "version": "station-quality-v1",
+      "model": "onnx-community/Qwen2.5-0.5B-Instruct",
+      "quant": "int8",
+      "engine": "onnxruntime-1.22.0",
+      "station": "local-cpu-1t",
+      "answers": {
+        "audit": null,
+        "regulation": null,
+        "coding": null,
+        "avito": null,
+        "russian": {
+          "text": "Срок сдачи отчёта — среда."
+        },
+        "rag": null,
+        "agent": null,
+        "long_32": null
+      },
+      "metrics": {
+        "context_tokens": 512,
+        "ttft_ms": 14414.65,
+        "decode_tps": 5.77
+      },
+      "detail": {
+        "audit": {
+          "text": "```json\n{\n  \"implemented_proven\": false,\n  \"source\": \"R1\"\n}\n```",
+          "answer": null,
+          "input_tokens": 79,
+          "generated_tokens": 22,
+          "truncated": false,
+          "ttft_ms": 14866.91,
+          "decode_tps": 6.13
+        },
+        "regulation": {
+          "text": "```json\n{\n  \"days\": 90,\n  \"section_number\": 1\n}\n```",
+          "answer": null,
+          "input_tokens": 72,
+          "generated_tokens": 22,
+          "truncated": false,
+          "ttft_ms": 13962.39,
+          "decode_tps": 5.08
+        },
+        "coding": {
+          "text": "```json\n{\n  \"ok(x)\": \"return x < 150000\",\n  \"tests\": [\n    {\n      \"x\": 149999,\n      \"expected\": false\n    },\n    {\n      \"x\": 150000,\n      \"expected\": true\n    },\n    {\n",
+          "answer": null,
+          "input_tokens": 102,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 18351.0,
+          "decode_tps": 6.13
+        },
+        "avito": {
+          "text": "```json\n{\n  \"model\": \"RTX 3090\",\n  \"price_rub\": 8000,\n  \"bundle\": false,\n  \"defective\": false\n}\n```",
+          "answer": null,
+          "input_tokens": 70,
+          "generated_tokens": 44,
+          "truncated": false,
+          "ttft_ms": 12231.4,
+          "decode_tps": 5.74
+        },
+        "pdf": {
+          "skip": "modality"
+        },
+        "russian": {
+          "text": "{\n    \"text\": \"Срок сдачи отчёта — среда.\"\n}",
+          "answer": {
+            "text": "Срок сдачи отчёта — среда."
+          },
+          "input_tokens": 84,
+          "generated_tokens": 19,
+          "truncated": false,
+          "ttft_ms": 15379.0,
+          "decode_tps": 6.06
+        },
+        "rag": {
+          "text": "```json\n{\n  \"rub\": \"7\",\n  \"source\": \"б\"\n}\n```",
+          "answer": null,
+          "input_tokens": 73,
+          "generated_tokens": 20,
+          "truncated": false,
+          "ttft_ms": 13072.22,
+          "decode_tps": 5.52
+        },
+        "agent": {
+          "text": "```json\n[\n    \"read(5)\",\n    \"check(5)\",\n    \"send(5)\"\n]\n```",
+          "answer": null,
+          "input_tokens": 66,
+          "generated_tokens": 24,
+          "truncated": false,
+          "ttft_ms": 11989.56,
+          "decode_tps": 5.8
+        },
+        "vision": {
+          "skip": "modality"
+        },
+        "long_32": {
+          "text": "```json\n{\"x\": 95}\n```",
+          "answer": null,
+          "input_tokens": 374,
+          "generated_tokens": 11,
+          "truncated": false,
+          "ttft_ms": 72040.8,
+          "decode_tps": 4.12
+        },
+        "long_512": {
+          "skip": "context",
+          "input_tokens": 5174
+        },
+        "long_4096": {
+          "skip": "context",
+          "input_tokens": 41014
+        }
+      }
+    },
+    {
+      "version": "station-quality-v1",
+      "model": "onnx-community/Qwen2.5-0.5B-Instruct",
+      "quant": "int8",
+      "engine": "onnxruntime-1.22.0",
+      "station": "local-cpu-1t",
+      "answers": {
+        "audit": null,
+        "regulation": null,
+        "coding": null,
+        "avito": null,
+        "russian": {
+          "text": "Срок сдачи отчёта — среда."
+        },
+        "rag": null,
+        "agent": null,
+        "long_32": null
+      },
+      "metrics": {
+        "context_tokens": 512,
+        "ttft_ms": 12337.97,
+        "decode_tps": 5.95
+      },
+      "detail": {
+        "audit": {
+          "text": "```json\n{\n  \"implemented_proven\": false,\n  \"source\": \"R1\"\n}\n```",
+          "answer": null,
+          "input_tokens": 79,
+          "generated_tokens": 22,
+          "truncated": false,
+          "ttft_ms": 12612.74,
+          "decode_tps": 4.98
+        },
+        "regulation": {
+          "text": "```json\n{\n  \"days\": 90,\n  \"section_number\": 1\n}\n```",
+          "answer": null,
+          "input_tokens": 72,
+          "generated_tokens": 22,
+          "truncated": false,
+          "ttft_ms": 12063.2,
+          "decode_tps": 6.13
+        },
+        "coding": {
+          "text": "```json\n{\n  \"ok(x)\": \"return x < 150000\",\n  \"tests\": [\n    {\n      \"x\": 149999,\n      \"expected\": false\n    },\n    {\n      \"x\": 150000,\n      \"expected\": true\n    },\n    {\n",
+          "answer": null,
+          "input_tokens": 102,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 16594.34,
+          "decode_tps": 5.93
+        },
+        "avito": {
+          "text": "```json\n{\n  \"model\": \"RTX 3090\",\n  \"price_rub\": 8000,\n  \"bundle\": false,\n  \"defective\": false\n}\n```",
+          "answer": null,
+          "input_tokens": 70,
+          "generated_tokens": 44,
+          "truncated": false,
+          "ttft_ms": 10977.42,
+          "decode_tps": 6.36
+        },
+        "pdf": {
+          "skip": "modality"
+        },
+        "russian": {
+          "text": "{\n    \"text\": \"Срок сдачи отчёта — среда.\"\n}",
+          "answer": {
+            "text": "Срок сдачи отчёта — среда."
+          },
+          "input_tokens": 84,
+          "generated_tokens": 19,
+          "truncated": false,
+          "ttft_ms": 13586.29,
+          "decode_tps": 5.96
+        },
+        "rag": {
+          "text": "```json\n{\n  \"rub\": \"7\",\n  \"source\": \"б\"\n}\n```",
+          "answer": null,
+          "input_tokens": 73,
+          "generated_tokens": 20,
+          "truncated": false,
+          "ttft_ms": 11781.95,
+          "decode_tps": 6.56
+        },
+        "agent": {
+          "text": "```json\n[\n    \"read(5)\",\n    \"check(5)\",\n    \"send(5)\"\n]\n```",
+          "answer": null,
+          "input_tokens": 66,
+          "generated_tokens": 24,
+          "truncated": false,
+          "ttft_ms": 11310.52,
+          "decode_tps": 5.41
+        },
+        "vision": {
+          "skip": "modality"
+        },
+        "long_32": {
+          "text": "```json\n{\"x\": 95}\n```",
+          "answer": null,
+          "input_tokens": 374,
+          "generated_tokens": 11,
+          "truncated": false,
+          "ttft_ms": 69211.14,
+          "decode_tps": 5.6
+        },
+        "long_512": {
+          "skip": "context",
+          "input_tokens": 5174
+        },
+        "long_4096": {
+          "skip": "context",
+          "input_tokens": 41014
+        }
+      }
+    }
+  ]
+}

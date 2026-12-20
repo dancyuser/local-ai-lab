@@ -1,0 +1,346 @@
+{
+  "prefill": "batch",
+  "control": {
+    "batch": {
+      "text": "The capital of France is Paris.",
+      "answer": null,
+      "input_tokens": 38,
+      "generated_tokens": 7,
+      "truncated": false,
+      "ttft_ms": 288.1,
+      "decode_tps": 16.37
+    },
+    "stepwise": {
+      "text": "The capital of France is Paris.",
+      "answer": null,
+      "input_tokens": 38,
+      "generated_tokens": 7,
+      "truncated": false,
+      "ttft_ms": 2044.16,
+      "decode_tps": 18.87
+    }
+  },
+  "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "hashes": {
+    "model_q4.onnx": "933577110303a2964096d19b6f15d3b4639bef7f99481ac0b61d9f3ad72f392a",
+    "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+  },
+  "tokens_limit": 72,
+  "threads": 1,
+  "decoding": "greedy",
+  "peak_ram_mib": 678.25,
+  "trials": [
+    {
+      "version": "station-quality-v1",
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "quant": "q4",
+      "engine": "onnxruntime-1.22.0",
+      "station": "local-cpu-1t",
+      "answers": {
+        "audit": null,
+        "regulation": null,
+        "coding": null,
+        "avito": null,
+        "russian": null,
+        "rag": null,
+        "agent": null
+      },
+      "metrics": {
+        "context_tokens": 512,
+        "ttft_ms": 510.61,
+        "decode_tps": 17.73
+      },
+      "detail": {
+        "audit": {
+          "text": "Регламент R1 требует резервирования еще это. Есть лишь текст R1. Подтверждено ли исполнение?",
+          "answer": null,
+          "input_tokens": 131,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 506.2,
+          "decode_tps": 17.73
+        },
+        "regulation": {
+          "text": "Архив хранить 90 дней. Журналы хранить 30 дней. Укажи для журналов days и номер section числовые ч",
+          "answer": null,
+          "input_tokens": 119,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 510.61,
+          "decode_tps": 17.47
+        },
+        "coding": {
+          "text": "Исправь ok(x): return x < 150000 для включительного потолка 150000. Верни op(оператор сравнения) и tests(так",
+          "answer": null,
+          "input_tokens": 148,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 609.48,
+          "decode_tps": 15.81
+        },
+        "avito": {
+          "text": "Только, только, только, только, только, только, только, только, только, только, только, только",
+          "answer": null,
+          "input_tokens": 102,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 444.62,
+          "decode_tps": 17.8
+        },
+        "pdf": {
+          "skip": "modality"
+        },
+        "russian": {
+          "text": "Срок сдачи отчёта перенесли с пятницы на среду. Подготовь уведомление в формате «Срок сдачи от",
+          "answer": null,
+          "input_tokens": 140,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 532.8,
+          "decode_tps": 18.25
+        },
+        "rag": {
+          "text": "Как устарь, устарья 4 руб. Как устарья, 7 руб. Текущие rub, укажи, укажи, укажи, ",
+          "answer": null,
+          "input_tokens": 114,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 494.03,
+          "decode_tps": 18.11
+        },
+        "agent": {
+          "text": "Инструменты read(id), check(id), send(id), проверь заказ 5. Верни calls как список строк вызовов. Только JSON без поя",
+          "answer": null,
+          "input_tokens": 120,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 628.85,
+          "decode_tps": 16.38
+        },
+        "vision": {
+          "skip": "modality"
+        },
+        "long_32": {
+          "skip": "context",
+          "input_tokens": 657
+        },
+        "long_512": {
+          "skip": "context",
+          "input_tokens": 9297
+        },
+        "long_4096": {
+          "skip": "context",
+          "input_tokens": 73809
+        }
+      }
+    },
+    {
+      "version": "station-quality-v1",
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "quant": "q4",
+      "engine": "onnxruntime-1.22.0",
+      "station": "local-cpu-1t",
+      "answers": {
+        "audit": null,
+        "regulation": null,
+        "coding": null,
+        "avito": null,
+        "russian": null,
+        "rag": null,
+        "agent": null
+      },
+      "metrics": {
+        "context_tokens": 512,
+        "ttft_ms": 498.25,
+        "decode_tps": 17.97
+      },
+      "detail": {
+        "audit": {
+          "text": "Регламент R1 требует резервирования еще это. Есть лишь текст R1. Подтверждено ли исполнение?",
+          "answer": null,
+          "input_tokens": 131,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 556.23,
+          "decode_tps": 18.26
+        },
+        "regulation": {
+          "text": "Архив хранить 90 дней. Журналы хранить 30 дней. Укажи для журналов days и номер section числовые ч",
+          "answer": null,
+          "input_tokens": 119,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 483.84,
+          "decode_tps": 18.02
+        },
+        "coding": {
+          "text": "Исправь ok(x): return x < 150000 для включительного потолка 150000. Верни op(оператор сравнения) и tests(так",
+          "answer": null,
+          "input_tokens": 148,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 615.8,
+          "decode_tps": 17.19
+        },
+        "avito": {
+          "text": "Только, только, только, только, только, только, только, только, только, только, только, только",
+          "answer": null,
+          "input_tokens": 102,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 498.25,
+          "decode_tps": 16.49
+        },
+        "pdf": {
+          "skip": "modality"
+        },
+        "russian": {
+          "text": "Срок сдачи отчёта перенесли с пятницы на среду. Подготовь уведомление в формате «Срок сдачи от",
+          "answer": null,
+          "input_tokens": 140,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 690.15,
+          "decode_tps": 17.6
+        },
+        "rag": {
+          "text": "Как устарь, устарья 4 руб. Как устарья, 7 руб. Текущие rub, укажи, укажи, укажи, ",
+          "answer": null,
+          "input_tokens": 114,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 462.16,
+          "decode_tps": 19.08
+        },
+        "agent": {
+          "text": "Инструменты read(id), check(id), send(id), проверь заказ 5. Верни calls как список строк вызовов. Только JSON без поя",
+          "answer": null,
+          "input_tokens": 120,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 466.87,
+          "decode_tps": 17.97
+        },
+        "vision": {
+          "skip": "modality"
+        },
+        "long_32": {
+          "skip": "context",
+          "input_tokens": 657
+        },
+        "long_512": {
+          "skip": "context",
+          "input_tokens": 9297
+        },
+        "long_4096": {
+          "skip": "context",
+          "input_tokens": 73809
+        }
+      }
+    },
+    {
+      "version": "station-quality-v1",
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "quant": "q4",
+      "engine": "onnxruntime-1.22.0",
+      "station": "local-cpu-1t",
+      "answers": {
+        "audit": null,
+        "regulation": null,
+        "coding": null,
+        "avito": null,
+        "russian": null,
+        "rag": null,
+        "agent": null
+      },
+      "metrics": {
+        "context_tokens": 512,
+        "ttft_ms": 527.91,
+        "decode_tps": 18.27
+      },
+      "detail": {
+        "audit": {
+          "text": "Регламент R1 требует резервирования еще это. Есть лишь текст R1. Подтверждено ли исполнение?",
+          "answer": null,
+          "input_tokens": 131,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 637.66,
+          "decode_tps": 16.31
+        },
+        "regulation": {
+          "text": "Архив хранить 90 дней. Журналы хранить 30 дней. Укажи для журналов days и номер section числовые ч",
+          "answer": null,
+          "input_tokens": 119,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 489.3,
+          "decode_tps": 18.27
+        },
+        "coding": {
+          "text": "Исправь ok(x): return x < 150000 для включительного потолка 150000. Верни op(оператор сравнения) и tests(так",
+          "answer": null,
+          "input_tokens": 148,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 618.88,
+          "decode_tps": 18.76
+        },
+        "avito": {
+          "text": "Только, только, только, только, только, только, только, только, только, только, только, только",
+          "answer": null,
+          "input_tokens": 102,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 411.3,
+          "decode_tps": 18.95
+        },
+        "pdf": {
+          "skip": "modality"
+        },
+        "russian": {
+          "text": "Срок сдачи отчёта перенесли с пятницы на среду. Подготовь уведомление в формате «Срок сдачи от",
+          "answer": null,
+          "input_tokens": 140,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 622.13,
+          "decode_tps": 16.74
+        },
+        "rag": {
+          "text": "Как устарь, устарья 4 руб. Как устарья, 7 руб. Текущие rub, укажи, укажи, укажи, ",
+          "answer": null,
+          "input_tokens": 114,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 527.91,
+          "decode_tps": 17.73
+        },
+        "agent": {
+          "text": "Инструменты read(id), check(id), send(id), проверь заказ 5. Верни calls как список строк вызовов. Только JSON без поя",
+          "answer": null,
+          "input_tokens": 120,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 476.73,
+          "decode_tps": 19.55
+        },
+        "vision": {
+          "skip": "modality"
+        },
+        "long_32": {
+          "skip": "context",
+          "input_tokens": 657
+        },
+        "long_512": {
+          "skip": "context",
+          "input_tokens": 9297
+        },
+        "long_4096": {
+          "skip": "context",
+          "input_tokens": 73809
+        }
+      }
+    }
+  ]
+}

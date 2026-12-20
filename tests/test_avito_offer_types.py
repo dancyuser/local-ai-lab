@@ -8,6 +8,33 @@ from avito_train_offers import split
 
 
 class OfferTypes(unittest.TestCase):
+    def test_disclosures_and_complete_lists(self):
+        for body,expected in [
+            ("Работоспособность под вопросом","unclear"),
+            ("Не работают два слота","broken"),
+            ("В комплекте отдам процессор","bundle"),
+            ("Сборка на Xeon 2673 v3 с 4 каналом DDR3","bundle"),
+            ("Возврат в случае неисправности","product"),
+            ("Нет изображения, в ремонт или на запчасти","broken")]:
+            self.assertEqual(offers.classify("Материнская плата",body)["kind"],expected)
+        lot=offers.classify("Видеокарты","RTX 3060 26000 ₽\nRTX 3090 не работает 42000 ₽")
+        self.assertEqual(lot["kind"],"multi")
+        self.assertIn("broken",lot["flags"])
+
+    def test_tail_disclosures_and_prices(self):
+        for disclosure,kind in [
+                ("Без графического чипа","parts"),("GPU выпаян","parts"),("нет чипа","parts"),
+                ("Под доноры","parts"),("Перестала работать","broken"),
+                ("Только коробка от видеокарты","box"),
+                ("Цена условная","unclear"),("Всё работает, кроме слота памяти","unclear"),
+                ("RTX 3060 за 24000 ₽ или 22000 ₽","multi")]:
+            body="Полностью исправна. "+"Комплектация. "*650+"\n"+disclosure
+            with self.subTest(disclosure=disclosure):
+                self.assertEqual(offers.classify("RTX 3090",body)["kind"],kind)
+        for body in ("Не сломана, не на запчасти","Не донор, не сломана",
+                     "Без неисправностей","Нет чипсета на плате"):
+            self.assertEqual(offers.classify("RTX 3090",body)["kind"],"product")
+
     def test_classes(self):
         # Constructed tests only. These never enter the archive or training data.
         examples={

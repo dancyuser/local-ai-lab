@@ -59,9 +59,13 @@ def public_history(db):
             db.rollback()
 
     observations = defaultdict(set)
+    quotes = set()
     for lid, at, price in points:
         if lid and at:
-            prices = observations[local_time(at), lid]
+            key = local_time(at), lid
+            prices = observations[key]
+            if price is not None:
+                quotes.add(key)
             if type(price) is int and 0 < price <= META["price_cap"]:
                 prices.add(price)
 
@@ -82,6 +86,10 @@ def public_history(db):
         seen.add(lid)
         daily_ids.add(lid)
         row["listings"] = len(daily_ids)
+        # A newer ambiguous, conflicting or unrecognized price supersedes
+        # the previous quote. Unpriced administrative events do not.
+        if (stamp,lid) in quotes:
+            latest.pop(lid, None)
         if len(prices) != 1:
             row["conflicting_times"] += len(prices) > 1
             continue

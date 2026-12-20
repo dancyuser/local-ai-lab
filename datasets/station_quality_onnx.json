@@ -1,0 +1,345 @@
+{
+  "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+  "hashes": {
+    "model_int8.onnx": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+    "tokenizer.json": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf"
+  },
+  "tokens_limit": 72,
+  "threads": 1,
+  "decoding": "greedy",
+  "peak_ram_mib": 1354.06,
+  "trials": [
+    {
+      "version": "station-quality-v1",
+      "model": "onnx-community/Qwen2.5-0.5B-Instruct",
+      "quant": "int8",
+      "engine": "onnxruntime-1.22.0",
+      "station": "local-cpu-1t",
+      "answers": {
+        "audit": null,
+        "regulation": null,
+        "coding": null,
+        "avito": null,
+        "russian": null,
+        "rag": null,
+        "agent": null,
+        "long_32": null
+      },
+      "metrics": {
+        "context_tokens": 512,
+        "ttft_ms": 1080.42,
+        "decode_tps": 2.5
+      },
+      "detail": {
+        "audit": {
+          "text": "R1: Find-Command\n Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-",
+          "answer": null,
+          "input_tokens": 79,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 886.57,
+          "decode_tps": 2.6
+        },
+        "regulation": {
+          "text": "§1. If the sum of the first three terms of the sequence is 10, what is the 30th term of the sequence? To find the 30th term of the sequence, we need to first understand the sequence and then find the term that is the 30th term. Let's break it down step by step",
+          "answer": null,
+          "input_tokens": 72,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 964.1,
+          "decode_tps": 2.4
+        },
+        "coding": {
+          "text": "Исправлени поток, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интер",
+          "answer": null,
+          "input_tokens": 102,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 2011.06,
+          "decode_tps": 2.19
+        },
+        "avito": {
+          "text": "RT 3 system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are",
+          "answer": null,
+          "input_tokens": 70,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1046.06,
+          "decode_tps": 2.52
+        },
+        "pdf": {
+          "skip": "modality"
+        },
+        "russian": {
+          "text": ".Skeleton is a library for parsing and manipulating XML files.\nParsing and manipulating XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\n",
+          "answer": null,
+          "input_tokens": 84,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1158.22,
+          "decode_tps": 2.49
+        },
+        "rag": {
+          "text": "Й\nYou are a helpful assistant. Return to the main menu.\nReturn to the main menu.\nReturn to the main menu.\n回答问题。\n回答问题。\n请逐步推理。这道题要求我们找出一个列表中的最大值。列表中的最大值是通过以下代码实现的：\n\n```python\nmax_value = max(list)\n```\n\n请逐步",
+          "answer": null,
+          "input_tokens": 73,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 993.76,
+          "decode_tps": 2.61
+        },
+        "agent": {
+          "text": "You can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create",
+          "answer": null,
+          "input_tokens": 66,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1114.79,
+          "decode_tps": 2.76
+        },
+        "vision": {
+          "skip": "modality"
+        },
+        "long_32": {
+          "text": ".Y\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n",
+          "answer": null,
+          "input_tokens": 374,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 4334.81,
+          "decode_tps": 2.16
+        },
+        "long_512": {
+          "skip": "context",
+          "input_tokens": 5174
+        },
+        "long_4096": {
+          "skip": "context",
+          "input_tokens": 41014
+        }
+      }
+    },
+    {
+      "version": "station-quality-v1",
+      "model": "onnx-community/Qwen2.5-0.5B-Instruct",
+      "quant": "int8",
+      "engine": "onnxruntime-1.22.0",
+      "station": "local-cpu-1t",
+      "answers": {
+        "audit": null,
+        "regulation": null,
+        "coding": null,
+        "avito": null,
+        "russian": null,
+        "rag": null,
+        "agent": null,
+        "long_32": null
+      },
+      "metrics": {
+        "context_tokens": 512,
+        "ttft_ms": 1535.2,
+        "decode_tps": 2.36
+      },
+      "detail": {
+        "audit": {
+          "text": "R1: Find-Command\n Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-",
+          "answer": null,
+          "input_tokens": 79,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1314.55,
+          "decode_tps": 2.49
+        },
+        "regulation": {
+          "text": "§1. If the sum of the first three terms of the sequence is 10, what is the 30th term of the sequence? To find the 30th term of the sequence, we need to first understand the sequence and then find the term that is the 30th term. Let's break it down step by step",
+          "answer": null,
+          "input_tokens": 72,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1546.51,
+          "decode_tps": 2.38
+        },
+        "coding": {
+          "text": "Исправлени поток, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интер",
+          "answer": null,
+          "input_tokens": 102,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1672.17,
+          "decode_tps": 2.34
+        },
+        "avito": {
+          "text": "RT 3 system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are",
+          "answer": null,
+          "input_tokens": 70,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1523.88,
+          "decode_tps": 2.26
+        },
+        "pdf": {
+          "skip": "modality"
+        },
+        "russian": {
+          "text": ".Skeleton is a library for parsing and manipulating XML files.\nParsing and manipulating XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\n",
+          "answer": null,
+          "input_tokens": 84,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1140.71,
+          "decode_tps": 2.23
+        },
+        "rag": {
+          "text": "Й\nYou are a helpful assistant. Return to the main menu.\nReturn to the main menu.\nReturn to the main menu.\n回答问题。\n回答问题。\n请逐步推理。这道题要求我们找出一个列表中的最大值。列表中的最大值是通过以下代码实现的：\n\n```python\nmax_value = max(list)\n```\n\n请逐步",
+          "answer": null,
+          "input_tokens": 73,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1216.83,
+          "decode_tps": 2.26
+        },
+        "agent": {
+          "text": "You can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create",
+          "answer": null,
+          "input_tokens": 66,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1602.62,
+          "decode_tps": 2.52
+        },
+        "vision": {
+          "skip": "modality"
+        },
+        "long_32": {
+          "text": ".Y\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n",
+          "answer": null,
+          "input_tokens": 374,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 4277.17,
+          "decode_tps": 2.47
+        },
+        "long_512": {
+          "skip": "context",
+          "input_tokens": 5174
+        },
+        "long_4096": {
+          "skip": "context",
+          "input_tokens": 41014
+        }
+      }
+    },
+    {
+      "version": "station-quality-v1",
+      "model": "onnx-community/Qwen2.5-0.5B-Instruct",
+      "quant": "int8",
+      "engine": "onnxruntime-1.22.0",
+      "station": "local-cpu-1t",
+      "answers": {
+        "audit": null,
+        "regulation": null,
+        "coding": null,
+        "avito": null,
+        "russian": null,
+        "rag": null,
+        "agent": null,
+        "long_32": null
+      },
+      "metrics": {
+        "context_tokens": 512,
+        "ttft_ms": 1184.06,
+        "decode_tps": 2.61
+      },
+      "detail": {
+        "audit": {
+          "text": "R1: Find-Command\n Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-Command\n (1) Find-",
+          "answer": null,
+          "input_tokens": 79,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1073.16,
+          "decode_tps": 2.51
+        },
+        "regulation": {
+          "text": "§1. If the sum of the first three terms of the sequence is 10, what is the 30th term of the sequence? To find the 30th term of the sequence, we need to first understand the sequence and then find the term that is the 30th term. Let's break it down step by step",
+          "answer": null,
+          "input_tokens": 72,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1033.06,
+          "decode_tps": 2.38
+        },
+        "coding": {
+          "text": "Исправлени поток, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интервал, интер",
+          "answer": null,
+          "input_tokens": 102,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1359.8,
+          "decode_tps": 2.51
+        },
+        "avito": {
+          "text": "RT 3 system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are a system\nYou are",
+          "answer": null,
+          "input_tokens": 70,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1022.95,
+          "decode_tps": 2.26
+        },
+        "pdf": {
+          "skip": "modality"
+        },
+        "russian": {
+          "text": ".Skeleton is a library for parsing and manipulating XML files.\nParsing and manipulating XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\nParse and manipulate XML files.\n",
+          "answer": null,
+          "input_tokens": 84,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1478.78,
+          "decode_tps": 2.76
+        },
+        "rag": {
+          "text": "Й\nYou are a helpful assistant. Return to the main menu.\nReturn to the main menu.\nReturn to the main menu.\n回答问题。\n回答问题。\n请逐步推理。这道题要求我们找出一个列表中的最大值。列表中的最大值是通过以下代码实现的：\n\n```python\nmax_value = max(list)\n```\n\n请逐步",
+          "answer": null,
+          "input_tokens": 73,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 840.79,
+          "decode_tps": 2.73
+        },
+        "agent": {
+          "text": "You can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create a table of the table.\nYou can use the following to create",
+          "answer": null,
+          "input_tokens": 66,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 1294.96,
+          "decode_tps": 2.71
+        },
+        "vision": {
+          "skip": "modality"
+        },
+        "long_32": {
+          "text": ".Y\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n",
+          "answer": null,
+          "input_tokens": 374,
+          "generated_tokens": 72,
+          "truncated": true,
+          "ttft_ms": 3681.24,
+          "decode_tps": 2.88
+        },
+        "long_512": {
+          "skip": "context",
+          "input_tokens": 5174
+        },
+        "long_4096": {
+          "skip": "context",
+          "input_tokens": 41014
+        }
+      }
+    }
+  ],
+  "prefill": "batch",
+  "control": {}
+}

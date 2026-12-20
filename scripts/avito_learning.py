@@ -65,7 +65,10 @@ def metrics(rows):
     result["classes"]={}
     for kind in c.ot.NAMES:
         actual=[r for r in rows if r["target"]==kind]
-        result["classes"][kind]=dict(total=len(actual),**{
+        result["classes"][kind]=dict(total=len(actual),
+            distinct=len({r.get("signature",i) for i,r in enumerate(actual)}),
+            false_products=sum(r["new"]=="product" and kind!="product" for r in actual),
+            introduced=sum(r["new"]=="product" and kind!="product" and r["old"]!="product" for r in actual),**{
             key:sum(r[key]==kind for r in actual) for key in ("old","new")})
     for key in ("old","new"):
         products=[r for r in rows if r[key]=="product"]
@@ -74,39 +77,75 @@ def metrics(rows):
     return result
 
 
+def compare(rows,gold,before,after):
+    # A repeated text prefix does not justify silently dropping a different ID.
+    if not set(gold.values()) <= c.ot.NAMES.keys():
+        raise ValueError("Unknown control label")
+    result=[]
+    for i,target in sorted(gold.items()):
+        r=rows[i]
+        old,new=(c.ot.classify(r["title"],r["body"],m) for m in (before,after))
+        result.append(dict(target=target,old=old["kind"],new=new["kind"],
+                           raw_old=old["model"],raw_new=new["model"],signature=r["text"][:150]))
+    return metrics(result)
+
+
+CRITICAL = ("broken", "parts", "product")
+
+
 def passes(stats):
     if set(stats)!={"original","fresh"}:
         return False
+    improved=False
     for x in stats.values():
         if not (x.get("total",0)>0 and x["new"]>=x["old"]
                 and "raw_new" in x and "raw_old" in x and x["raw_new"]>=x["raw_old"]):
             return False
-        for kind in ("broken","parts","product"):
-            counts=x.get("classes",{}).get(kind)
-            if not counts or counts["new"]<counts["old"]:
-                return False
-        if x["new_false"]*max(1,x["old_products"])>x["old_false"]*max(1,x["new_products"]):
+        improved |= x["new"]>x["old"]
+        if set(x.get("classes",{}))!=set(c.ot.NAMES):
             return False
-    return True
+        for kind in CRITICAL:
+            counts=x.get("classes",{}).get(kind)
+            if not counts or counts.get("distinct",0)<1 or counts["new"]<counts["old"]:
+                return False
+        for kind,counts in x["classes"].items():
+            if counts.get("introduced")!=0:
+                return False
+            if kind in ("parts","broken","box","service","wanted") and counts.get("false_products")!=0:
+                return False
+        if (x["new_false"]>x["old_false"] or
+                x["new_false"]*max(1,x["old_products"])>x["old_false"]*max(1,x["new_products"])):
+            return False
+    return improved
 
 
 def fingerprint(obj):
     return sha256(json.dumps(obj,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 
 
-def evaluation_key(train,checks,reserved,active):
-    code={name:sha256(c.Path(__file__).with_name(name).read_bytes()).hexdigest() for name in
+def code_key():
+    return fingerprint({name:sha256(c.Path(__file__).with_name(name).read_bytes()).hexdigest() for name in
           ("avito_learning.py","avito_train_offers.py","avito_offer_types.py",
-           "avito_corrections.py","avito_facets.py","avito_preliminary.py")}
-    return fingerprint(dict(code=code,train=train,active=fingerprint(active),
+           "avito_corrections.py","avito_facets.py","avito_preliminary.py","avito_quality.py")})
+
+
+def control_key():
+    return fingerprint([c.read("offer-review.json"),c.read("gold.json"),
+                        load("blind-labels.json"),load("blind.json")])
+
+
+def evaluation_key(train,checks,reserved,active):
+    return fingerprint(dict(code=code_key(),train=train,active=fingerprint(active),
         tests=[(key,[(i,gold[i],c.fingerprint(rows[i])) for i in gold]) for key,rows,gold in checks],
         reserved=sorted((r["id"],c.fingerprint(r)) for r in reserved)))
 
 
 def reserve(checks,blind,blind_ids,*snapshots):
-    if not blind or {r["id"] for r in blind}!=set(blind_ids):
+    if not blind or len(blind)!=len(blind_ids) or {r["id"] for r in blind}!=set(blind_ids):
         raise ValueError("Missing or incomplete blind sample")
     ids=set().union(*(set(g) for _,_,g in checks))
+    if len(ids)!=sum(len(g) for _,_,g in checks):
+        raise ValueError("Overlapping model-selection IDs")
     if ids.intersection(blind_ids):
         raise ValueError("Blind IDs used for model selection")
     ids.update(blind_ids)
@@ -117,13 +156,8 @@ def reserve(checks,blind,blind_ids,*snapshots):
 
 
 def verify_split(train,reserved):
-    ids={r["id"] for r in reserved}
-    norm=lambda s:" ".join(c.ot.normalize(s).split())
-    titles={norm(r["title"]) for r in reserved}
-    bodies={norm(r["body"]) for r in reserved}-{""}
-    for row in train:
-        if row["id"] in ids or norm(row["title"]) in titles or norm(row["body"]) in bodies:
-            raise ValueError("Control sample in training data")
+    if sum(1 for _ in c.tr.independent(train,reserved))!=len(train):
+        raise ValueError("Control sample in training data")
 
 
 def archive(model):
@@ -138,6 +172,49 @@ def archive(model):
     return key
 
 
+def archived(key):
+    if not isinstance(key,str) or len(key)!=64 or any(ch not in "0123456789abcdef" for ch in key):
+        raise ValueError("Invalid model digest")
+    model=load("versions/"+key+".json")
+    if not model or fingerprint(model)!=key:
+        raise ValueError("Missing or altered model")
+    c.ot.predict(model,"model check")
+    return model
+
+
+def rollback(previous,reason):
+    # Only an explicitly linked, hash-checked predecessor is safe to restore.
+    before=previous["fallback"]
+    model=archived(before)
+    blocked=set(load("blocked.json",[]))
+    blocked.add(previous["active"])
+    save("blocked.json",sorted(blocked))
+    c.a.write("offer-model.json",c.a.dump(model))
+    info=dict(at=c.a.now(),date=day(),status="rolled_back",reason=reason,
+              before=previous["active"],active=before,code=code_key())
+    save("status.json",info)
+    save(day()+".json",info)
+    return info
+
+
+def check_active(previous,active,checks):
+    try:
+        c.ot.predict(active,"model check")
+    except (KeyError,ValueError,IndexError,TypeError,AttributeError):
+        if previous.get("fallback") and previous.get("active"):
+            return rollback(previous,"missing_or_invalid")
+        raise ValueError("Missing deployed model and no verified fallback")
+    if previous.get("active") and previous["active"]!=fingerprint(active):
+        # A different valid model may be a manual update, never overwrite it.
+        raise ValueError("Deployed model differs from recorded version")
+    if previous.get("fallback"):
+        before=archived(previous["fallback"])
+        for _,rows,gold in checks:
+            stats=compare(rows,gold,before,active)
+            if any(x["introduced"] for x in stats["classes"].values()):
+                return rollback(previous,"new_false_product")
+
+
 def run():
     frozen=load("audit.json")
     batch={r["id"] for r in frozen["rows"] if r["label"]=="unclear"}
@@ -149,6 +226,17 @@ def run():
         current={r["id"]:r for r in c.tr.samples(db)}
     checks=[("original",old,c.read("offer-review.json")),("fresh",latest,c.read("gold.json"))]
     protected,reserved=reserve(checks,load("blind.json"),load("blind-labels.json",{}),old,latest,current)
+    previous=load("status.json",{})
+    active=c.ot.load_model(W.parent/"offer-model.json")
+    recovery=check_active(previous,active,checks)
+    if recovery:
+        return recovery
+    # Post-cutoff rows are available for review only. The frozen training
+    # inventory stays closed even when a new review is submitted.
+    recent={i for i,r in current.items() if i not in old and i not in protected
+            and r["full"] and label(inspect_offer(r["title"],r["body"])) in
+            ("unclear","parts","broken","multi","box","wanted","service")}
+    batch.update(recent)
     edits=load("verified.json",{})
     edits.update(corrections({i:current[i] for i in batch},protected))
     base={r["id"]:r for r in frozen["rows"]}
@@ -164,7 +252,7 @@ def run():
         items[i]=current[i]
         if row["manual"]:
             checked[i]=row["label"]
-        elif row["hash"]!=base[i]["hash"]:
+        elif i not in base or row["hash"]!=base[i]["hash"]:
             checked.pop(i,None)
         labels[i]=row["label"] if row["manual"] or row["full"] else "unclear"
     for entry in c.read("feedback.json"):
@@ -172,26 +260,25 @@ def run():
             i=edit["id"]
             if i not in edits and i in items and i not in protected and edit["hash"]==c.fingerprint(items[i]):
                 labels[i]=checked[i]=edit["label"]
-    train=c.prepare(old,items,labels,checked,reserved)
+    pool=c.prepare(old,items,labels,checked,reserved)
+    train=list(c.tr.independent(pool,reserved))
     verify_split(train,reserved)
     used={r["id"] for r in train}
     training=[(r["id"],r["text"],r["label"],r["weight"]) for r in train]
-    previous=load("status.json",{})
-    active=c.ot.load_model(W.parent/"offer-model.json")
-    if not active:
-        raise ValueError("Missing deployed model")
+    fallback=previous.get("fallback")
     digest=evaluation_key(training,checks,reserved,active)
     status="unchanged"
     stats=previous.get("stats",{})
     if previous.get("digest")!=digest:
         candidate=c.tr.fit(train)
-        stats={key:metrics(c.compare(rows,gold,active,candidate)) for key,rows,gold in checks}
+        stats={key:compare(rows,gold,active,candidate) for key,rows,gold in checks}
         save("candidate-v2.json",candidate)
-        accepted=passes(stats)
+        accepted=passes(stats) and fingerprint(candidate) not in load("blocked.json",[])
         record=dict(at=c.a.now(),before=archive(active),candidate=archive(candidate),
                     stats=stats,approved=accepted,digest=digest,training_ids=sorted(used))
         save("versions/"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")+".json",record)
         if accepted:
+            fallback=record["before"]
             save("previous.json",active)
             c.a.write("offer-model.json",c.a.dump(candidate))
             active=candidate
@@ -205,7 +292,9 @@ def run():
         facts=row["facts"]
         row["reason"]+=" · "+facts["composition"]+" · "+facts["condition"]
     info=dict(date=day(),at=c.a.now(),status=status,stats=stats,digest=digest,train=len(train),
-              active=fingerprint(active),protected=len(protected),
+              active=fingerprint(active),fallback=fallback,code=code_key(),controls=control_key(),
+              protected=len(protected),
+              recent_review_only=len(recent),excluded_related=len(pool)-len(train),
               total=len(ledger),full=sum(r["full"] for r in ledger),manual=sum(r["manual"] for r in ledger),
               trained=sum(r["trained"] for r in ledger),counts=dict(Counter(r["label"] for r in ledger)))
     report=dict(info,rows=ledger,names=c.ot.NAMES)

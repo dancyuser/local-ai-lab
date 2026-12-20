@@ -10,6 +10,22 @@ from avito_price_history import public_history, validate_history
 
 
 class PriceHistoryTest(unittest.TestCase):
+    def test_later_ambiguous_or_unknown_model_invalidates_daily_band(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE TABLE seen(id,at,price,data)")
+            def put(lid, hour, price, title="RTX 3090 24 GB"):
+                db.execute("INSERT INTO seen VALUES(?,?,?,?)", (
+                    lid,f"2026-12-18T0{hour}:00:00Z",price,json.dumps(dict(title=title,city="moskva"))))
+            for lid in range(1,7):
+                put(lid,0,100)
+            put(1,1,60,"Коробка")
+            put(2,1,75)
+            put(2,1,90)
+            put(3,1,150001)
+            row = public_history(db)["days"][0]
+            self.assertEqual(row["groups"][0]["count"],3)
+            self.assertEqual((row["priced_times"],row["conflicting_times"]),(7,1))
+
     def test_days_and_privacy(self):
         with closing(sqlite3.connect(":memory:")) as db:
             db.executescript("""

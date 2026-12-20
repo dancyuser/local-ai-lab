@@ -5,19 +5,23 @@ from datetime import datetime
 from html import escape
 from urllib.parse import parse_qsl, urlsplit
 
-from avito_quality import board_with_cpu, normalize, SYSTEM, BAD, RISK, RAM_KIT
+from avito_quality import board_with_cpu, normalize, SYSTEM, BAD, RISK, RUB
 
 BOARD = re.compile(r"(?i)(?:[xх]99(?:[ -]?(?:f8d?|bd4|[a-z]\d[fmd]?|d8|mr9d|qd4|[a-z]+\d+))?|"
-                   r"h1[12](?:ssl|d)[a-z0-9-]*|romed8[- ]?2t|mz32[- ]?ar0|s8030\w*|krpa[- ]?u16|"
-                   r"sp3|wrx80|c621a?|zx[- ]?(?:du)?99\w+|2011[- /]3|x10(?:dal|drd|drl)\w*)")
-CHIP = re.compile(r"(?i)(?:26\d\d[aа]?\s*[vв]\s*[34]|(?:epyc\s*)?7(?:\d{3}|[fk]\d\d)p?\b|i7[- ]?\d{4}[kx])")
+                   r"h1[12](?:ssl|d)[a-z0-9-]*|romed8[- ]?2t|mz32[- ]?ar[01]|s8030\w*|krpa[- ]?u16|"
+                   r"sp3|wrx80|c621a?|zx[- ]?(?:du)?99\w+|2011[- /]3|x10(?:dal|drd|drl|srl)\w*|z10pa-d8)")
+CHIP = re.compile(r"(?i)(?<!\d)(?:26\d\d[aа]?\s*-?\s*[vв]\s*[34]\b|epyc\s*7(?:\d{3}|[fkd]\d\d)p?\b|i7[- ]?\d{4}[kx])")
 KIT = re.compile(r"комплект|набор|связка|мать\s*\+|материнская плата.+процессор")
-RAM = re.compile(r"(?<!\d)(?:8|16|32|64|128|256|512)\s*(?:gb|гб|гбайт|g)\b",re.I)
+RAM = re.compile(r"(?<!\d)(?:8|16|24|32|48|64|96|128|192|256|384|512)\s*(?:gb|гб|гбайт|g)\b",re.I)
+RAM_KIT = re.compile(r"(?<!\d)([2-9]|1[0-6])\s*(?:[xх×*]|(?:план\w*|шт\.?|штук\w*|модул\w*)?\s*по\s+)(8|16|32|64|128)(?!\d)")
 CPU = re.compile(r"xeon|epyc|[еe]5[- ]?26|\bпроц(?:ессор)?\b|i7-")
 COUNT = re.compile(r"\b(?:две|четыре|восемь)\s+планк|\b(?:[2-9]|[1-9]\d)\s*(?:шт|штук|процессор|модул|планк)|\b[2-9]\s*[хx×*]\s*(?:26\d\d|[eе]5|epyc)")
-VARIANT = re.compile(r"26\*|0[-–]\d+\s*(?:gb|гб)|на выбор|вариант|можно без|разные|комплекты\b|[2-9]\s+комплект")
+VARIANT = re.compile(r"26\*|0[-–]\d+\s*(?:gb|гб)|на выбор|вариант|можно без|разные|комплекты\b|\b[2-9]\s+комплект")
 MEMORY = re.compile(r"ecc|rdimm|reg\b|pc4-|серверн|m393")
-SIGNAL = re.compile(r"не запускается|не стартует|не включается|на запчасти|сломана|пустая коробка|условно[- ]рабоч|не грузить|не реагирует на кнопку")
+SIGNAL = re.compile(r"не запускается|не стартует|не включается|на запчасти|сломана|пустая коробка|"
+                    r"условно[- ]рабоч|не грузить|не реагирует на кнопку|не работаю[тщ]|"
+                    r"работоспособность (?:под вопрос|неизвестна|не провер)|не знаю.{0,15}работает ли|"
+                    r"не (?:видит|определя[ею]т|проходит пост)|без гарантии работоспособности")
 
 
 def parts(title):
@@ -32,7 +36,11 @@ def parts(title):
     explicit = KIT.search(s)
     component = bool(board or re.search(r"материнская плата|мат\.?плата|мать\b|\bплата\b",s))
     has_cpu = bool(cpu or (chips and board))
+    paired = re.search(r"\b(?:с|и)\s+(?:проц|(?:intel |amd )?(?:xeon|zeon|epyc|[еe]5))",s)
+    if re.search(r"\b(?:совместим\w*|под|для)\s+(?:проц|(?:intel |amd )?(?:xeon|epyc|[еe]5))",s) and not explicit and "+" not in s:
+        return None
     if component and (explicit or ("+" in s and (has_cpu or ram)) or (has_cpu and ram)
+                      or paired or (board and chips and re.search(r"\bплата\b",s))
                       or (board and chips and re.search(r"huananzhi|machinist|supermicro",s))):
         if re.search(r"epyc|sp3|h12|h11|s8030|romed|krpa|mz32",s):
             family = "SP3 / EPYC"
@@ -42,17 +50,17 @@ def parts(title):
             family = "Плата и компоненты"
         else:
             return None
-    elif MEMORY.search(s) and (count or COUNT.search(s) or explicit) and (ram or count) and "ddr3" not in s:
+    elif (MEMORY.search(s) or re.search(r"\b(?:ddr[45]|память|озу|ram)\b",s)) and (count or COUNT.search(s) or explicit) and (ram or count) and "ddr3" not in s and not (cpu or chips):
         family = "Набор памяти"
     elif cpu and chips and COUNT.search(s):
         family = "Лот процессоров"
-    elif explicit and cpu and (ram or "ddr4" in s):
+    elif explicit and (cpu or chips) and (ram or "ddr4" in s):
         family = "Процессор и память"
     else:
         return None
     return dict(family=family,board=board[0] if board else None,
                 cpu=", ".join(chips) if chips else None,
-                memory=count[0] if count and family=="Набор памяти" else ", ".join(ram) or None,
+                memory=count[0] if count else ", ".join(ram) or None,
                 cooler="кулер" in s,variable=bool(VARIANT.search(s)))
 
 
@@ -91,7 +99,8 @@ def ingest(db,run,card,price_matches):
             if page["target"] not in sources:
                 sources.append(page["target"])
             found[lid] = dict(item,**hints,sources=sources,at=page["at"],target="kit",category="bundle",
-                              conflict=bool(previous and (previous.get("conflict") or previous["price"]!=item["price"])))
+                              conflict=bool(previous and (previous.get("conflict") or previous["price"]!=item["price"]
+                                                          or previous["title"]!=item["title"])))
     if cfg.get("stream"):
         for record in db.execute("SELECT i.data,d.at FROM inspections i JOIN details d USING(run,id) WHERE i.run=?",(run,)):
             item = json.loads(record[0])
@@ -99,7 +108,8 @@ def ingest(db,run,card,price_matches):
             if hints and item.get("price"):
                 old = found.get(item["id"],{})
                 found[item["id"]] = dict(item,**hints,sources=old.get("sources",item["aliases"]),
-                    at=record[1],target="kit",category="bundle",conflict=old.get("conflict",False))
+                    at=record[1],target="kit",category="bundle",conflict=bool(old and
+                        (old.get("conflict") or old["price"]!=item["price"] or old["title"]!=item["title"])))
     for x in a.snapshot(db,run):
         if x["id"] in found or x["stale"] or not x.get("price") or x["price"]>150000:
             continue
@@ -128,11 +138,43 @@ def ingest(db,run,card,price_matches):
     return found
 
 
-def whole_price(desc):
-    return not re.search(r"за (?:1|одну?|штуку|модуль|планку)|поштучно|на выбор|цена от|без памяти|отдельно|разные цены",desc) and bool(re.search(r"за (?:весь |все |всё )?(?:комплект|набор|лот|все\b|обе|оба|пару)|только комплектом|продаю комплектом",desc))
+def same_card(item, detail):
+    """A newer detail with a different title or price cannot price an earlier lot."""
+    title = detail.get("currentTitle")
+    if title and " ".join(normalize(title).split()) != " ".join(normalize(item["title"]).split()):
+        return False
+    for key in ("currentPrice", "price"):
+        value = detail.get(key)
+        if value is None or value == "":
+            continue
+        if isinstance(value, str):
+            price = re.fullmatch(r"(\d{1,3}(?: \d{3})+|\d+)\s*(?:₽|руб\.?|р\.?)?", normalize(value).strip())
+            if not price:
+                return False
+            value = int(price[1].replace(" ", ""))
+        if type(value) is not int or value != item["price"]:
+            return False
+    return True
+
+
+def whole_price(desc, price=None):
+    text = " ".join(normalize(desc).split())
+    text = re.sub(r"\b(?:отдельно|поштучно|по отдельности) не прода(?:ю|ется|ются|м)\b", "", text)
+    if re.search(r"\bза (?:1(?:\b|шт)|одн\w*|шт|модул|планк|процессор|плату|штуку)|поштучно|на выбор|цена от\b|"
+                 r"без памяти|отдельно|разные цены|по отдельности|за единицу|можно без|за каждый|"
+                 r"не за (?:весь |все )?(?:комплект|набор|лот|все\b)|за [2-9]\d* (?:шт|план|модул)|"
+                 r"\bне (?:прода\w*|только|комплектом|набором)|\bбез (?:платы|процессора|кулера|озу)",text):
+        return False
+    amounts = {int(m[1].replace(" ","")) for m in RUB.finditer(text)}
+    if len(amounts)>1 or (amounts and price is not None and price not in amounts):
+        return False
+    return bool(re.search(r"\bза (?:весь |все )?(?:комплект|набор|лот|все|обе|оба|пару)\b|"
+                          r"\bтолько (?:комплектом|вместе|набором|лотом)\b|"
+                          r"\b(?:продаю|продам|продается|продаются) (?:все )?(?:комплектом|набором|одним лотом)\b", text))
 
 
 def snapshot(db,run):
+    from avito_observation_quality import unreliable
     for row in db.execute("""SELECT k.data,d.at,d.data,
                 (SELECT p.data FROM kits p WHERE p.id=k.id AND p.run=d.run)
         FROM kits k LEFT JOIN details d ON d.id=k.id AND d.run=(
@@ -149,21 +191,23 @@ def snapshot(db,run):
         issue = screen(x)
         if issue and x.get("stream"):
             reason = issue
-        elif SIGNAL.search(desc):
-            reason = "есть признаки неисправности"
-        elif x["conflict"] or x["variable"]:
+        elif SIGNAL.search(desc) or unreliable(x["title"]+"\n"+desc):
+            reason = "проверить состояние или подлинность"
+        elif x["conflict"] or x["variable"] or not same_card(x, detail):
             reason = "варианты или разные цены"
         elif not desc or prior.get("price")!=x["price"] or prior.get("title")!=x["title"] or (
                 datetime.fromisoformat(x["at"])-datetime.fromisoformat(row[1])).total_seconds()>86400:
             reason = "нужно описание"
         elif BAD.search(desc) or SIGNAL.search(desc) or RISK.search(desc.replace("цена за комплект","").replace("за все сразу","")):
             reason = "проверить состояние и условия"
-        elif whole_price(desc):
+        elif whole_price(desc, x["price"]):
             reason = "есть указание цены за комплект"
             whole = True
         else:
             reason = "уточнить, за что цена"
-        if desc and not x["cpu"] and prior.get("price")==x["price"] and prior.get("title")==x["title"]:
+        if (desc and not x["cpu"] and prior.get("price")==x["price"] and prior.get("title")==x["title"]
+                and same_card(x,detail) and row[1] and abs(
+                    (datetime.fromisoformat(x["at"])-datetime.fromisoformat(row[1])).total_seconds()) <= 86400):
             cpu_codes = set(CHIP.findall(desc))
             if len(cpu_codes)==1 and re.search(r"xeon|хеоn|epyc|процессор|стоят",desc):
                 x["cpu"] = cpu_codes.pop()+" (в описании)"

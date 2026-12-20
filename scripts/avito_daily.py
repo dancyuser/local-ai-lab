@@ -1,11 +1,13 @@
 """Build two local daily ZIPs. No network or automatic promotion to the ledger."""
 from collections import Counter, defaultdict
+from contextlib import closing
 from html import escape
 from datetime import date, datetime, timedelta, timezone
 import argparse
 import json
 import os
 import re
+import sqlite3
 from zipfile import ZipFile, ZIP_DEFLATED
 
 import avito_hourly as a
@@ -245,12 +247,30 @@ def export(db, requested=None):
     Архив вопросов содержит тексты объявлений. Проверьте их перед передачей.'''+"".join(links))
 
 
+def daily_snapshot(path, requested=None):
+    """Keep ZIP generation and derived kit tables off the collector connection."""
+    with closing(sqlite3.connect("")) as db:
+        with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True,timeout=30)) as source:
+            source.backup(db,pages=128)
+        db.row_factory = sqlite3.Row
+        export(db,requested)
+
+
+def run_daily(requested=None):
+    path = a.HOME/"market.sqlite"
+    daily_snapshot(path,requested)
+    if requested is None:
+        from avito_learning import scheduled
+        from station_analysis import save
+        try:
+            scheduled()
+        finally:
+            # Publish the read-only assessment even when training fails.
+            save(path)
+
+
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--day",type=date.fromisoformat)
     args = parser.parse_args()
-    db = a.database(a.HOME/"market.sqlite")
-    export(db,args.day)
-    if not args.day:
-        from avito_learning import scheduled
-        scheduled()
+    run_daily(args.day)

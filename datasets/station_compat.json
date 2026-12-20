@@ -1,0 +1,499 @@
+{
+  "scope": "Model references only. No installed revision or actual operating modes verified.",
+  "source_urls": {
+    "MB-QD4": "https://www.huananzhi.com/en/list_6/41.html",
+    "MB-TF6": "https://www.huananzhi.com/list_6/647.html",
+    "MB-T86": "https://www.huananzhi.com/en/list_6/639.html",
+    "MB-X10SRL": "https://www.supermicro.com/en/products/motherboard/X10SRL-F",
+    "MAN-X10SRL": "https://www.supermicro.com/manuals/motherboard/C612/MNL-1585.pdf#page=18",
+    "POP-X10": "https://www.supermicro.com/support/resources/memory/X10_UP_memory%20conf_guide.pdf#page=5",
+    "MB-X10SRI": "https://www.supermicro.com/en/products/motherboard/X10SRi-F",
+    "MB-X10DRL": "https://www.supermicro.com/en/products/motherboard/X10DRL-i",
+    "MB-H11SSLI": "https://www.supermicro.com/en/products/motherboard/H11SSL-I",
+    "MAN-H12SSLI": "https://www.supermicro.com/manuals/motherboard/EPYC7000/MNL-2314.pdf#page=3",
+    "NH-U14S": "https://www.noctua.at/en/products/nh-u14s-tr4-sp3/specifications",
+    "AK620": "https://global.deepcool.com/products/Cooling/cpuaircoolers/AK620-High-Performance-CPU-Cooler/2021/13067.shtml",
+    "PSU-PX": "https://www.deepcool.com/download/pdf/PX_G_V2.pdf#page=20",
+    "PSU-RM850": "https://www.corsair.com/ww/en/p/psu/cp-9020200-ww/rmx-series-rm850x-850-watt-80-plus-gold-fully-modular-atx-psu-ww-cp-9020200-ww",
+    "PSU-RM1000": "https://www.corsair.com/ww/en/p/psu/CP-9020201-NA/rmx-series-rm1000x-1000-watt-80-plus-gold-fully-modular-atx-psu-cp-9020201-na",
+    "PSU-HX1000": "https://www.corsair.com/ww/en/p/psu/cp-9020139-eu/hx-series-hx1000-1000-watt-80-plus-platinum-certified-fully-modular-psu-eu-cp-9020139-eu",
+    "CASE-GUNGNIR": "https://www.msi.com/PC-case/MPG-GUNGNIR-100/Specification",
+    "CASE-DEFINE": "https://www.fractal-design.com/app/uploads/2023/08/Define-7-XL-Manual-V.3-2023-08-21.pdf#page=4",
+    "GPU-3090": "https://www.nvidia.com/en-gb/geforce/graphics-cards/30-series/rtx-3090-3090ti/",
+    "CASE-ENTHOO-CP": "https://phanteks.com/product/enthoo-pro-2-cp/",
+    "MEM-H12SSLI": "https://www.supermicro.com/manuals/motherboard/EPYC7000/MNL-2314.pdf#page=31",
+    "PSU-PQ": "https://www.deepcool.com/download/pdf/PQ_G.pdf#page=15",
+    "CASE-AIR": "https://www.montechpc.com/air-903-max",
+    "MT6-V3": "https://www.snowmanpc.com/productinfo/1492083.html",
+    "EPYC-3DX": "https://www.amd.com/content/dam/amd/en/documents/epyc-business-docs/performance-briefs/amd-epyc-7003-3d-vcache-pb-ansys-cfx.pdf#page=5",
+    "EPYC-7773X": "https://www.amd.com/en/products/processors/server/epyc/7003-series/amd-epyc-7773x.html"
+  },
+  "boards": [
+    {
+      "id": "H52",
+      "name": "Huananzhi X99-F8",
+      "source_ids": ["S152"],
+      "chipsets": ["C612"],
+      "vrm_phases": 6,
+      "form": "ATX",
+      "dimensions_mm": [300, 244],
+      "eps8": 1,
+      "ddr": [4],
+      "reference_module_gib": 32,
+      "pcie_gen_max": 3,
+      "m2_nvme_gen": [3, 2]
+    },
+    {
+      "id": "H73",
+      "name": "Huananzhi X99-F8 GAMING V6.0",
+      "source_ids": ["S178"],
+      "revision": "6.0",
+      "chipsets": ["C612"],
+      "vrm_phases": 6,
+      "form": "ATX",
+      "dimensions_mm": [300, 244],
+      "eps8": 1,
+      "ddr": [4],
+      "reference_module_gib": 32,
+      "pcie_gen_max": 3,
+      "m2_nvme_gen": [3, 2],
+      "socket": "LGA2011-3",
+      "sockets": 1,
+      "dimm_slots": 8,
+      "ram_max_gib": 256,
+      "channels": 4,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": 2
+    },
+    {
+      "id": "H53",
+      "name": "Huananzhi X99-F8D",
+      "require_brand": true,
+      "source_ids": ["S153"],
+      "chipsets": ["C612"],
+      "vrm_phases": 12,
+      "form": "E-ATX",
+      "dimensions_mm": [290, 310],
+      "eps8": 2,
+      "ddr": [4],
+      "pcie_gen_max": 3,
+      "m2_nvme_gen": [3],
+      "m2_sata_shares_ssata": true,
+      "socket": "LGA2011-3",
+      "sockets": 2,
+      "dimm_slots": 8,
+      "ram_max_gib": 256,
+      "channels": 8,
+      "rdimm_support": null,
+      "ordinary_gpu_slots_max": 3
+    },
+    {
+      "id": "H58",
+      "name": "Huananzhi X99-F8D PLUS V1.2",
+      "source_ids": ["S156"],
+      "revision": "1.2",
+      "chipsets": ["C612"],
+      "vrm_phases": 16,
+      "form": "E-ATX",
+      "dimensions_mm": [305, 330],
+      "eps8": 2,
+      "ddr": [4],
+      "reference_module_gib": 64,
+      "pcie_gen_max": 3,
+      "m2_nvme_gen": [3, 3, 2],
+      "m2_sata_shares_ssata": true
+    },
+    {
+      "id": "B-QD4",
+      "name": "Huananzhi X99-QD4",
+      "source_ids": ["MB-QD4"],
+      "chipsets": ["Q87", "Z87"],
+      "vrm_phases": 6,
+      "form": "mATX",
+      "dimensions_mm": [245, 190],
+      "eps8": 1,
+      "ddr": [4],
+      "pcie_gen_max": 3,
+      "m2_nvme_gen": [3, 3],
+      "socket": "LGA2011-3",
+      "sockets": 1,
+      "dimm_slots": 4,
+      "ram_max_gib": 128,
+      "channels": 4,
+      "rdimm_support": null,
+      "ordinary_gpu_slots_max": 1
+    },
+    {
+      "id": "H111",
+      "name": "Huananzhi X99-TF",
+      "source_ids": ["S214"],
+      "chipsets": ["C612"],
+      "vrm_phases": 6,
+      "form": "ATX",
+      "dimensions_mm": [300, 244],
+      "eps8": 1,
+      "ddr": [3, 4],
+      "pcie_gen_max": 3,
+      "m2_nvme_gen": [3, 2],
+      "socket": "LGA2011-3",
+      "sockets": 1,
+      "dimm_slots": 4,
+      "ram_max_gib": 128,
+      "channels": 4,
+      "rdimm_support": null,
+      "ordinary_gpu_slots_max": 2,
+      "notes": "Four DDR3 or four DDR4 slots. No mixed operation."
+    },
+    {
+      "id": "B-TF6",
+      "name": "Huananzhi X99-TF GAMING V6.0",
+      "source_ids": ["MB-TF6"],
+      "revision": "6.0",
+      "chipsets": ["C612"],
+      "vrm_phases": 6,
+      "form": "ATX",
+      "dimensions_mm": [300, 244],
+      "eps8": 1,
+      "ddr": [3, 4],
+      "pcie_gen_max": 3,
+      "m2_nvme_gen": [3, 2],
+      "socket": "LGA2011-3",
+      "sockets": 1,
+      "dimm_slots": 4,
+      "ram_max_gib": 128,
+      "channels": 4,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": 2,
+      "notes": "Four DDR3 or four DDR4 slots. No mixed operation. The third long PCIe slot is x4 electrically."
+    },
+    {
+      "id": "H114",
+      "name": "Huananzhi X99-T8",
+      "source_ids": ["S220"],
+      "chipsets": ["C612"],
+      "vrm_phases": 6,
+      "form": "ATX",
+      "dimensions_mm": [300, 244],
+      "eps8": 1,
+      "ddr": [3],
+      "reference_module_gib": 32,
+      "pcie_gen_max": 3,
+      "m2_nvme_gen": [3, 2],
+      "socket": "LGA2011-3",
+      "sockets": 1,
+      "dimm_slots": 8,
+      "ram_max_gib": 256,
+      "channels": 4,
+      "rdimm_support": null,
+      "ordinary_gpu_slots_max": 2
+    },
+    {
+      "id": "B-T86",
+      "name": "Huananzhi X99-T8 GAMING V6.0",
+      "source_ids": ["MB-T86"],
+      "revision": "6.0",
+      "chipsets": ["C612"],
+      "vrm_phases": 6,
+      "form": "ATX",
+      "dimensions_mm": [300, 244],
+      "eps8": 1,
+      "ddr": [3],
+      "reference_module_gib": 32,
+      "pcie_gen_max": 3,
+      "m2_nvme_gen": [3, 2],
+      "socket": "LGA2011-3",
+      "sockets": 1,
+      "dimm_slots": 8,
+      "ram_max_gib": 256,
+      "channels": 4,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": 2
+    },
+    {
+      "id": "B-X10SRL",
+      "name": "Supermicro X10SRL-F",
+      "source_ids": ["MB-X10SRL", "MAN-X10SRL", "POP-X10"],
+      "chipsets": ["C612"],
+      "form": "ATX",
+      "ddr": [4],
+      "max_tdp_w": 145,
+      "pcie_gen_max": 3,
+      "pcie_lanes_max": 8,
+      "socket": "LGA2011-3",
+      "sockets": 1,
+      "dimm_slots": 8,
+      "ram_max_gib": 1024,
+      "channels": 4,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": 2,
+      "ecc_required": true,
+      "sizes_gib": {
+        "rdimm": [4, 8, 16, 32],
+        "lrdimm": [32, 64],
+        "3ds_lrdimm": [128]
+      },
+      "bios_min": {
+        "xeon_v4": "2.0"
+      },
+      "population": {
+        "1": ["A1"],
+        "2": ["A1", "B1"],
+        "4": ["A1", "B1", "C1", "D1"],
+        "8": ["A1", "A2", "B1", "B2", "C1", "C2", "D1", "D2"]
+      },
+      "notes": "Both full length connectors have PCIe Gen3 x8 links."
+    },
+    {
+      "id": "B-X10SRI",
+      "name": "Supermicro X10SRi-F",
+      "source_ids": ["MB-X10SRI", "POP-X10"],
+      "chipsets": ["C612"],
+      "form": "ATX",
+      "ddr": [4],
+      "max_tdp_w": 145,
+      "pcie_gen_max": 3,
+      "socket": "LGA2011-3",
+      "sockets": 1,
+      "dimm_slots": 8,
+      "ram_max_gib": 1024,
+      "channels": 4,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": 1,
+      "ecc_required": true,
+      "sizes_gib": {
+        "rdimm": [4, 8, 16, 32],
+        "lrdimm": [32, 64],
+        "3ds_lrdimm": [128]
+      },
+      "bios_min": {
+        "xeon_v4": "2.0"
+      },
+      "population": {
+        "1": ["A1"],
+        "2": ["A1", "B1"],
+        "4": ["A1", "B1", "C1", "D1"],
+        "8": ["A1", "A2", "B1", "B2", "C1", "C2", "D1", "D2"]
+      }
+    },
+    {
+      "id": "H117",
+      "name": "Supermicro X10DRL-i",
+      "source_ids": ["MB-X10DRL"],
+      "chipsets": ["C612"],
+      "form": "ATX",
+      "ddr": [4],
+      "max_tdp_w": 145,
+      "pcie_gen_max": 3,
+      "socket": "LGA2011-3",
+      "sockets": 2,
+      "dimm_slots": 8,
+      "ram_max_gib": 1024,
+      "channels": 8,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": 1,
+      "ecc_required": true,
+      "sizes_gib": {
+        "rdimm": [4, 8, 16, 32, 64],
+        "lrdimm": [32, 64],
+        "3ds_lrdimm": [128]
+      },
+      "bios_min": {
+        "xeon_v4": "2.0"
+      }
+    },
+    {
+      "id": "B-H11SSLI",
+      "name": "Supermicro H11SSL-i",
+      "source_ids": ["MB-H11SSLI"],
+      "form": "ATX",
+      "ddr": [4],
+      "pcie_gen_max": 3,
+      "m2_nvme_gen": [3],
+      "socket": "SP3",
+      "sockets": 1,
+      "dimm_slots": 8,
+      "ram_max_gib": 2048,
+      "channels": 8,
+      "rdimm_support": true,
+      "ordinary_gpu_slots_max": 3,
+      "ecc_required": true,
+      "sizes_gib": {
+        "rdimm": [8, 16, 32, 64, 128, 256]
+      },
+      "epyc_series": [7001, 7002],
+      "revision_requirements": {
+        "2.x": {
+          "series": 7002,
+          "ram_above_gib": 1024,
+          "module_above_gib": 128,
+          "clock_above_mt_s": 2666
+        }
+      }
+    },
+    {
+      "id": "H12",
+      "name": "Supermicro H12SSL-i",
+      "source_ids": ["S46", "MAN-H12SSLI", "MEM-H12SSLI"],
+      "form": "ATX",
+      "ddr": [4],
+      "pcie_gen_max": 4,
+      "m2_nvme_gen": [4, 4],
+      "ecc_required": true,
+      "sizes_gib": {
+        "rdimm": [8, 16, 32, 64, 128, 256]
+      },
+      "epyc_series": [7002, 7003],
+      "bios_min": {
+        "epyc_7003": "2.0",
+        "epyc_7003x": "2.3"
+      }
+    },
+    {
+      "id": "H13",
+      "name": "ASRock Rack ROMED8-2T",
+      "source_ids": ["S47"],
+      "form": "ATX",
+      "ddr": [4],
+      "pcie_gen_max": 4,
+      "m2_nvme_gen": [4, 4],
+      "epyc_series": [7002, 7003]
+    },
+    {
+      "id": "H43",
+      "name": "ASUS KRPA-U16",
+      "source_ids": ["S139", "S280"],
+      "form": "EEB",
+      "ddr": [4],
+      "pcie_gen_max": 4,
+      "m2_nvme_gen": [3]
+    },
+    {
+      "id": "H112",
+      "name": "Machinist X99 MR9D Plus",
+      "source_ids": ["S218"],
+      "notes": "Retailer only. Do not assume lane count, RDIMM support, ECC or PCB revision."
+    }
+  ],
+  "components": [
+    {
+      "role": "cooler",
+      "name": "Noctua NH-U14S TR4-SP3",
+      "source_ids": ["NH-U14S"],
+      "sockets": ["SP3", "TR4", "sTRX4", "sWRX8"],
+      "height_mm": 165
+    },
+    {
+      "role": "cooler",
+      "name": "DeepCool AK620",
+      "source_ids": ["AK620"],
+      "sockets": ["LGA2011-3", "LGA2066", "LGA2011", "LGA1700", "LGA1200", "LGA1151", "LGA1150", "LGA1155", "AM4", "AM5"],
+      "height_mm": 160,
+      "ram_clearance_mm": 43
+    },
+    {
+      "role": "case",
+      "name": "MSI Gungnir 100",
+      "source_ids": ["CASE-GUNGNIR"],
+      "cpu_cooler_mm": 170,
+      "gpu_length_mm": 400
+    },
+    {
+      "role": "case",
+      "name": "Fractal Design Define 7 XL",
+      "source_ids": ["CASE-DEFINE"],
+      "cpu_cooler_mm": 185,
+      "gpu_length_mm": 530,
+      "reference_layout": "Open without front fan, manual V3. Check actual revision and drive cages."
+    },
+    {
+      "role": "psu",
+      "name": "Corsair HX1000",
+      "source_ids": ["PSU-HX1000"],
+      "rated_dc_w": 1000
+    },
+    {
+      "role": "psu",
+      "name": "Corsair RM850x",
+      "source_ids": ["PSU-RM850"],
+      "rated_dc_w": 850
+    },
+    {
+      "role": "psu",
+      "name": "Corsair RM1000x",
+      "source_ids": ["PSU-RM1000"],
+      "rated_dc_w": 1000
+    },
+    {
+      "role": "psu",
+      "name": "DeepCool PX1000G",
+      "source_ids": ["PSU-PX"],
+      "rated_dc_w": 1000
+    },
+    {
+      "role": "psu",
+      "name": "DeepCool PX850G",
+      "source_ids": ["PSU-PX"],
+      "rated_dc_w": 850
+    },
+    {
+      "role": "case",
+      "name": "Phanteks Enthoo Pro 2 Closed Panel",
+      "source_ids": ["CASE-ENTHOO-CP"],
+      "cpu_cooler_mm": 195,
+      "gpu_length_mm": 503
+    },
+    {
+      "role": "psu",
+      "name": "DeepCool PQ1000G",
+      "source_ids": ["PSU-PQ"],
+      "rated_dc_w": 1000
+    },
+    {
+      "role": "case",
+      "name": "Montech Air 903 Max",
+      "source_ids": ["CASE-AIR"],
+      "cpu_cooler_mm": 180,
+      "gpu_length_mm": 400
+    },
+    {
+      "role": "cooler",
+      "name": "Snowman MT6-V3",
+      "source_ids": ["MT6-V3"],
+      "fan_mm": 120,
+      "heatpipes": 6,
+      "notes": "Mounting kit and total height require evidence from the exact unit."
+    },
+    {
+      "role": "cpu",
+      "id": "CPU-7373X",
+      "name": "EPYC 7373X",
+      "socket": "SP3",
+      "tdp_w": 240,
+      "source_ids": ["EPYC-3DX"]
+    },
+    {
+      "role": "cpu",
+      "id": "CPU-7473X",
+      "name": "EPYC 7473X",
+      "socket": "SP3",
+      "tdp_w": 240,
+      "source_ids": ["EPYC-3DX"]
+    },
+    {
+      "role": "cpu",
+      "id": "CPU-7573X",
+      "name": "EPYC 7573X",
+      "socket": "SP3",
+      "tdp_w": 280,
+      "source_ids": ["EPYC-3DX"]
+    },
+    {
+      "role": "cpu",
+      "id": "CPU-7773X",
+      "name": "EPYC 7773X",
+      "socket": "SP3",
+      "tdp_w": 280,
+      "source_ids": ["EPYC-3DX", "EPYC-7773X"]
+    }
+  ]
+}

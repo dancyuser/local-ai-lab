@@ -31,5 +31,7 @@ jobs:
           node-version: "22"
       - name: Collector and reports (standard library)
         run: python -S -m unittest discover -s tests -p "test_avito*.py" -v
+      - name: Workstation analysis and evidence (standard library)
+        run: python -S -m unittest discover -s tests -p "test_station*.py" -v
       - name: Browser worker (Node built-ins)
         run: node tests/avito_worker.cjs

@@ -106,7 +106,7 @@ def attributes(title,excerpt):
                 quantity=quantity,price_basis=("за штуку" if unit else "за комплект") if unit!=whole else None)
 
 
-def build(db, *, catalog_only=False):
+def build(db, *, catalog_only=False, now=None):
     from contextlib import nullcontext
     total=Counter()
     unknown=Counter()
@@ -197,7 +197,7 @@ def build(db, *, catalog_only=False):
         from avito_price_audit import compare
         from avito_builder import identify_extra, EXTRA_PATTERNS
         comparison = [identify_extra(r) for r in comparison]
-        prices = compare(comparison, a.now(), extra_patterns=EXTRA_PATTERNS)
+        prices = compare(comparison, now or a.now(), extra_patterns=EXTRA_PATTERNS)
         return catalog.build(comparison, prices)
     tmp.replace(path)
     prices=save_prices(comparison)

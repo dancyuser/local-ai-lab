@@ -105,14 +105,10 @@ def prepare(old,items,labels,checked,reserved):
 
 
 def compare(rows,gold,before,after):
-    seen=set()
+    """Every labeled ID counts, including variants with matching text prefixes."""
     result=[]
     for i,target in gold.items():
         r=rows[i]
-        key=r["text"][:150]
-        if key in seen:
-            continue
-        seen.add(key)
         b,c=(ot.classify(r["title"],r["body"],m) for m in (before,after))
         result.append(dict(id=i,title=r["title"],target=target,old=b["kind"],new=c["kind"],
                            raw_old=b["model"],raw_new=c["model"]))
@@ -161,7 +157,7 @@ def main():
         ledger.append(dict(id=i,title=r["title"],body=r["body"],full=r["full"],hash=fingerprint(r),
                            label=k,reason=why,locked=i in protected))
     reserved=[old[i] for i in review]+[latest[i] for i in gold]
-    train=prepare(old,items,labels,checked,reserved)
+    train=list(tr.independent(prepare(old,items,labels,checked,reserved),reserved))
     model=tr.fit(train)
     used={r["id"] for r in train}
     for row in ledger:

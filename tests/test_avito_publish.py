@@ -69,6 +69,12 @@ class PublicationTests(unittest.TestCase):
             self.assertNotIn(item,text)
             self.assertIn("RTX 3090",text)
 
+    def test_obfuscated_contact(self):
+        for value in ("＋７ ９９９ ５５５ ２２ １１", "8\u200b9\u206099－555–22—11",
+                      "8 999\u2028555\n22 11", "+7 (999)\n555−22−11"):
+            self.assertEqual(publication.public_text(value), "[контакты скрыты]")
+        self.assertEqual(publication.public_text("RTX 3060\n12 GB"), "RTX 3060\n12 GB")
+
     def test_only_public_ids_latest_text(self):
         with closing(sqlite3.connect(":memory:")) as db:
             db.executescript("CREATE TABLE details(id,at,data); CREATE TABLE inbox(id,raw);")

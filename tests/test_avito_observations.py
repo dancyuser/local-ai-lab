@@ -1,11 +1,13 @@
 import json
+import hashlib
 from contextlib import closing
 from pathlib import Path
 import sqlite3
 import sys
+import tempfile
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from avito_observations import archive_page, backfill, rows_for_page
+from avito_observations import archive_page, backfill, coverage_gaps, recover_from_archive, replay_status, rows_for_page
 from avito_stream import setup
 from avito_price_history import public_history
 from avito_price_audit import exact_targets
@@ -20,6 +22,84 @@ def offer(i=0, city="moskva", **kw):
 
 
 class ObservationTests(unittest.TestCase):
+    def test_gap_recovery_requires_both_signatures_and_filter_checks(self):
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as folder, closing(sqlite3.connect("")) as db:
+            path = Path(folder)/"archive #1.sqlite"
+            with closing(sqlite3.connect(path)) as archive:
+                for conn in (db,archive):
+                    setup(conn)
+                    conn.execute("""CREATE TABLE IF NOT EXISTS page_events(
+                        run,at,target,rf,requested,actual,state,signature,rows,missing)""")
+                    for n in range(1,5):
+                        valid = n != (3 if conn is db else 4)
+                        at = AT if conn is db else "2026-12-20T15:00:01+03:00"
+                        conn.execute("INSERT INTO filter_checks VALUES(?,?,?,?,?,?,?)",
+                                     (1,at,"x",1,n,0,json.dumps(dict(accepted=valid,version=5,evidence={"f":"control"}))))
+                        sig = hashlib.sha256(json.dumps([str(100000+n)]).encode()).hexdigest()
+                        if n == 2 and conn is db:
+                            sig = "changed"
+                        conn.execute("""INSERT INTO page_events(run,at,target,rf,requested,actual,state,signature,rows,missing)
+                                      VALUES(?,?,?,?,?,?,?,?,?,?)""",(1,at,"x",1,n,n,"next",sig,1,"[]"))
+                        if conn is archive:
+                            conn.execute("INSERT INTO pages VALUES(?,?,?,?,?,?,?)",
+                                         (1,"x",-n,AT,"{}","[]",json.dumps([offer(n)])))
+                    conn.commit()
+                with self.assertRaises(ValueError):
+                    recover_from_archive(archive,path)
+            original = path.read_bytes()
+            self.assertEqual(coverage_gaps(db),dict(verified_pages=3,missing_pages=3,missing_rows=3,unknown_size_pages=0))
+            self.assertEqual(recover_from_archive(db,path),dict(added=1,verified=1))
+            self.assertEqual(recover_from_archive(db,path),dict(added=0,verified=0))
+            self.assertEqual(coverage_gaps(db)["missing_pages"],2)
+            self.assertEqual(db.execute("SELECT id FROM search_observations").fetchone()[0],"100001")
+            self.assertEqual(path.read_bytes(),original)
+
+    def test_receipt_survives_replacement_of_filtered_page(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            setup(db)
+            backfill(db)
+            db.execute("INSERT INTO filter_checks VALUES(?,?,?,?,?,?,?)",
+                       (1,"2026-12-20T15:00:01+03:00","x",1,1,0,json.dumps(dict(accepted=True,evidence={"f":"local"}))))
+            self.assertEqual(coverage_gaps(db)["unknown_size_pages"],1)
+            archive_page(db,1,"x",-1,AT,[offer(rating=None)],[])
+            self.assertEqual(coverage_gaps(db)["missing_pages"],0)
+            self.assertEqual(replay_status(db)["counts"]["rating_unknown"],1)
+
+    def test_partial_replay_retries_and_does_not_double_count(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            setup(db)
+            db.execute("CREATE TABLE search_replay(page_id,at)")
+            db.execute("INSERT INTO search_replay VALUES(1,?)",(AT,))
+            rows = [offer(),None,offer(2,price=150000),offer(3,rating=None),offer(4,delivery=False)]
+            db.execute("INSERT INTO pages VALUES(?,?,?,?,?,?,?)",(1,"x",-1,AT,"{}","[]",json.dumps(rows)))
+            db.execute("INSERT INTO filter_checks VALUES(?,?,?,?,?,?,?)",
+                       (1,AT,"x",1,1,0,json.dumps(dict(accepted=True,event_at=AT,version=5,evidence={"f":"local"}))))
+            self.assertEqual(backfill(db),2)
+            self.assertEqual(backfill(db),0)
+            status = replay_status(db)
+            self.assertEqual(status["retry_pages"],1)
+            self.assertEqual(status["counts"],dict(rows=5,parse_errors=1,scope=1,rating_unknown=1,accepted=2))
+            rows[1] = offer(1)
+            db.execute("UPDATE pages SET rows_json=?",(json.dumps(rows),))
+            self.assertEqual(backfill(db),1)
+            self.assertEqual(backfill(db),0)
+            status = replay_status(db)
+            self.assertEqual((status["checked_pages"],status["retry_pages"],status["counts"]["accepted"]),(1,0,3))
+            self.assertEqual(tuple(db.execute("SELECT filter_version,complete FROM search_replay_audit").fetchone()),(5,1))
+
+    def test_corrupt_page_does_not_block_next_batch(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            setup(db)
+            for n in range(1,29):
+                db.execute("INSERT INTO pages VALUES(?,?,?,?,?,?,?)",
+                           (1,"x",-n,AT,"{}","[]","{" if n<28 else json.dumps([offer()])))
+                db.execute("INSERT INTO filter_checks VALUES(?,?,?,?,?,?,?)",
+                           (1,AT,"x",1,n,0,json.dumps(dict(accepted=True,evidence={"f":"control"}))))
+            self.assertEqual(backfill(db),1)
+            self.assertEqual(replay_status(db)["retry_pages"],27)
+            db.execute("DELETE FROM pages WHERE page=-1")
+            self.assertEqual(replay_status(db)["unavailable_pages"],1)
+
     def test_scope(self):
         rows = [offer(i,**over) for i,over in enumerate((
             dict(rating=None),dict(rating="4.69"),dict(price="150001"),dict(price="заказ"),

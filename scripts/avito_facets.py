@@ -56,6 +56,17 @@ LIMITED = re.compile(
     r"без (?:предварительного )?согласования|новым и плохим аккаунтам)[, ]+(?:я )?не отправ(?:лю|ляю)\b|"
     r"доставкой по городу не занимаюсь|доставк\w*.{0,20}по (?:согласованию|договоренности)")
 STOCK = re.compile(r"\bв наличии\s+([2-9]|\d{2})\s+(?:одинаковых|шт\b|шту[кч]|процессор)")
+# Functionality, packaging, a brand attribute and authenticity are different
+# claims. A positive claim about one must not settle uncertainty about another.
+AUTHENTICITY = re.compile(
+    r"\b(?:(?:подлинност[ьи]|оригинальност[ьи])(?: товара| изделия| устройства)?\s+"
+    r"(?:не (?:гарантир|ручаюсь|подтвержд|провер|доказан|установлен)|под вопросом|сомнитель)|"
+    r"не (?:могу |буду )?(?:гарантир\w*|подтверд\w*|ручаюсь|знаю|уверен\w*)"
+    r"[^.!?\n]{0,35}\b(?:подлинн\w+|оригинал\w*)\b|"
+    r"сомневаюсь в (?:его |ее )?(?:подлинности|оригинальности)|"
+    r"гарантии (?:подлинности|оригинальности) нет|"
+    r"не ?оригинал\b|(?:оригинал|подлинник)\s*(?:или|/)\s*(?:копия|реплика|подделка)|"
+    r"(?:возможно|вероятно|может быть|похоже на)[,\s]+(?:копи[яю]|реплик[ау]|подделк[ау]))")
 # Avoid assigning a fan's or a previous device's condition to the item.
 OTHER_SUBJECT = re.compile(
     r"\b(?:вентилятор\w*|кулер\w*|подсветк\w*|порт\w*|разъем\w*|старая карта|до поломки|раньше|ранее)"
@@ -102,6 +113,9 @@ def inspect_offer(title,body):
     risk="parts" if "parts" in flags or re.search("под донор",lead) else (
         "broken" if bad or "broken" in flags else "unchecked" if ot.UNKNOWN.search(condition) or DOUBT.search(condition) else
         "working" if evidence else "unknown")
+    doubtful=bool(AUTHENTICITY.search(condition.translate(str.maketrans("aceopxykbtmh","асеорхуквтмн"))))
+    if doubtful and risk in ("working","unknown"):
+        risk="unchecked"
     # Do not let a generic working claim override a disclosed intermittent issue.
     if risk in ("working","unknown") and re.search(
             r"полу[ -]?рабоч\w+|выкидыва\w* (?:разные )?фокусы|дребезжит (?:один из )?(?:вентилятор|кулер)|"
@@ -153,7 +167,8 @@ def inspect_offer(title,body):
     conditional=r"\bтолько самовывоз(?:ом)?[, ]+доставкой отправлю\b"
     restrictions=restrictions or LIMITED.search(delivery_text) or re.search(conditional,delivery_text)
     delivery=LIMITED.sub(" ",re.sub(conditional," ",delivery_text))
-    return dict(composition=form,condition=risk,wear=attr["condition"] if attr["condition"] in ("новое","б/у") else None,
+    return dict(composition=form,condition=risk,authenticity_risk=doubtful,
+                wear=attr["condition"] if attr["condition"] in ("новое","б/у") else None,
                 condition_evidence=evidence if risk=="working" else None,condition_claim=claim,
                 delivery_refused=bool(DELIVERY_REFUSED.search(delivery)),delivery_restricted=bool(restrictions),
                 mentions=mentions,models=attr["models"],memory_sets=attr["sets"],quantity=int(stock[1]) if stock else attr["quantity"],

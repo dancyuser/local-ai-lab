@@ -57,6 +57,7 @@ def audit(home, show_all=False):
 
 
 def summarize(db, items, revision, history, show_all=True):
+    from avito_observations import coverage_gaps, replay_status
     rows = []
     now = datetime.now(timezone.utc)
     for item in items:
@@ -71,6 +72,8 @@ def summarize(db, items, revision, history, show_all=True):
         rows.append(row)
     counts = Counter(row["status"] for row in rows)
     return dict(at=now.isoformat(), revision=revision, routes=len(rows),
+                replay=replay_status(db),
+                observation_gaps=coverage_gaps(db),
                 historical_finished=sum(row["history_completed"] for row in rows),
                 revision_finished=len(rows)-counts["incomplete"], status=dict(counts),
                 oldest_page=min((r["oldest"] for r in rows if r["oldest"]), default=None),

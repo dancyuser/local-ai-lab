@@ -1,6 +1,7 @@
 """Fit private offer-intent model and audit separately reviewed observations."""
 from collections import Counter
 from contextlib import closing
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 import json
@@ -20,19 +21,45 @@ def samples(db):
         detail=json.loads(data or "{}")
         title=x.get("title") or ""
         body=detail.get("description") or x.get("excerpt") or ""
-        yield dict(id=lid,title=title,body=body,full=bool(detail.get("description")),
+        # Display names are a weak proxy, deliberately conservative for a split.
+        authors = tuple(sorted({sha256(" ".join(ot.normalize(x).split()).encode()).hexdigest()
+                                for x in (x.get("author"), detail.get("author"))
+                                if isinstance(x, str) and x.strip()}))
+        yield dict(id=lid,title=title,body=body,full=bool(detail.get("description")),authors=authors,
                    group=" ".join(ot.normalize(title).split()),
                    text=ot.features(title,body))
 
 
+def split_keys(r):
+    """Group relistings even after punctuation edits, retitling or a new ID."""
+    yield "id", r["id"]
+    for author in r.get("authors", ()):
+        yield "author", author
+    for name in ("title", "body"):
+        words = re.findall(r"\w+", ot.normalize(r[name]))
+        if not words:
+            continue
+        if name == "title":
+            words.sort()
+        yield name, " ".join(words)
+        if name == "body" and len(words) >= 24:
+            yield "lead", " ".join(words[:16])
+            yield "tail", " ".join(words[-16:])
+
+
+def independent(rows, reserved):
+    blocked = {key for r in reserved for key in split_keys(r)}
+    for r in rows:
+        if blocked.isdisjoint(split_keys(r)):
+            yield r
+
+
 def split(rows,review):
     reserved=[r for r in rows if r["id"] in review]
-    titles={r["group"] for r in reserved}
-    bodies={ot.normalize(r["body"]).strip() for r in reserved}
     examples={}
     conflicts=set()
-    for r in rows:
-        if not r["group"] or r["group"] in titles or ot.normalize(r["body"]).strip() in bodies:
+    for r in independent(rows, reserved):
+        if not r["group"]:
             continue
         k=ot.weak_label(r["title"],r["body"])
         if not k:

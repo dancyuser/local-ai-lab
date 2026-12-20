@@ -6,6 +6,8 @@
 
 ## Навигация
 
+**[Сравнение сборок и расчёт контекста по бюджетам](docs/station_analysis.md)** · [Справочник совместимости](docs/station_compat.md) · [Замеры CPU и GPU](docs/station_hybrid.md) · [Проверка классификации](docs/station_classification.md)
+
 **Станция до 100 000 ₽** · [Последний автоматический расчёт](https://github.com/dancyuser/local-ai-lab/blob/codex/avito-incoming-20261217/reports/avito-station.md) · [История цен по дням](https://github.com/dancyuser/local-ai-lab/blob/codex/avito-incoming-20261217/reports/avito-price-history.json) · [Контрольный срез этой ветки](reports/avito-station.md)
 
 [Как считаются цены и восстанавливаются пропуски](docs/avito-price-history.md) · [Проверка комплектов](docs/avito-kit-review-2026-12-20.md) · [Методика и источники замеров GPU](benchmarks/affordable/README.md)

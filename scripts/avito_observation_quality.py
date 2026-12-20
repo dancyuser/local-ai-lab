@@ -12,8 +12,10 @@ MIXED = str.maketrans("aceopxykbtmh","асеорхуквтмн")
 
 
 def unreliable(text):
+    from avito_facets import AUTHENTICITY
     s = normalize(text)
-    return bool(INVALID.search(s) or INVALID.search(s.translate(MIXED)))
+    folded = s.translate(MIXED)
+    return bool(INVALID.search(s) or INVALID.search(folded) or AUTHENTICITY.search(folded))
 
 
 def rubles(value):
