@@ -10,7 +10,7 @@ target,region,confirmed_pages,raw_rows_including_repeats,repeated_pages,unavaila
 7f52,spb,1,20,,,single
 7f52,rf_delivery,1,4,,,single
 c621,spb,1,59,,,next
-c621,rf_delivery,1,18,,,single
+c621,rf_delivery,1,19,,,single
 e5-2673v4,spb,1,50,,2,gap
 e5-2673v4,rf_delivery,1,27,,,single
 e5-2696v4,spb,1,35,,,single
@@ -74,9 +74,9 @@ x11spi,rf_delivery,1,2,,,single
 x99-f8,spb,1,59,,,next
 x99-f8,rf_delivery,1,50,,,next
 x99-kit,spb,1,50,,,next
-x99-kit,rf_delivery,19,949,,,next
+x99-kit,rf_delivery,22,1099,,,next
 x99-other,spb,1,50,,,next
-x99-other,rf_delivery,21,1049,,,next
+x99-other,rf_delivery,23,1149,,,next
 xeon-other,spb,1,56,,,next
 xeon-other,rf_delivery,1,35,,,single
 xeon-w,spb,1,54,,,next
